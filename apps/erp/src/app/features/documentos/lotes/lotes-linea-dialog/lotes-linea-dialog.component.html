@@ -50,11 +50,13 @@
             <i class="pi pi-times-circle mr-1.5"></i>{{ m.errorCarga }}
           </p>
         } @else {
-          <div class="overflow-x-auto">
+          <div
+            class="max-h-[min(22rem,50vh)] overflow-auto rounded-lg border border-[rgba(20,48,73,0.08)]"
+          >
             <table class="w-full border-collapse text-[0.82rem]">
               <thead>
                 <tr
-                  class="text-left text-[0.66rem] font-bold uppercase tracking-[0.04em] text-brand-muted"
+                  class="sticky top-0 z-[1] bg-brand-surface text-left text-[0.66rem] font-bold uppercase tracking-[0.04em] text-brand-muted shadow-[inset_0_-1px_0_rgba(20,48,73,0.08)]"
                 >
                   <th class="px-1.5 py-1.5">{{ m.columns.lote }}</th>
                   @if (variosAlmacenes() && fuente() === 'disponibles') {
@@ -72,7 +74,7 @@
                   fila of filas();
                   track fila.opcion.lote + (fila.opcion.almacen_nombre ?? '')
                 ) {
-                  <tr class="align-top">
+                  <tr class="align-middle">
                     <td class="px-1.5 py-1.5 font-medium text-brand-text">
                       {{ fila.opcion.lote }}
                     </td>
@@ -134,11 +136,14 @@
       } @else {
         <p class="m-0 text-[0.78rem] text-brand-muted">{{ m.hintEntrada }}</p>
 
-        <div class="overflow-x-auto">
+        <div
+          #lista
+          class="max-h-[min(22rem,50vh)] overflow-auto rounded-lg border border-[rgba(20,48,73,0.08)]"
+        >
           <table class="w-full border-collapse text-[0.82rem]">
             <thead>
               <tr
-                class="text-left text-[0.66rem] font-bold uppercase tracking-[0.04em] text-brand-muted"
+                class="sticky top-0 z-[1] bg-brand-surface text-left text-[0.66rem] font-bold uppercase tracking-[0.04em] text-brand-muted shadow-[inset_0_-1px_0_rgba(20,48,73,0.08)]"
               >
                 <th class="px-1.5 py-1.5">{{ m.columns.lote }}</th>
                 <th class="w-32 px-1.5 py-1.5 text-right">{{ m.columns.cantidad }}</th>
@@ -164,6 +169,15 @@
                       [control]="fila.controls.lote"
                       [messages]="{ required: m.validation.required }"
                     />
+                    @if (esConocido(fila)) {
+                      <span
+                        class="mt-1 flex items-center gap-1 text-[0.7rem] text-sky-700"
+                        [pTooltip]="m.loteExistenteHint"
+                      >
+                        <i class="pi pi-lock text-[0.6rem]" aria-hidden="true"></i>
+                        {{ m.loteExistente }}
+                      </span>
+                    }
                   </td>
                   <td class="px-1.5 py-1">
                     <p-inputnumber

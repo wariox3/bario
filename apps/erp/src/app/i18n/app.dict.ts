@@ -3539,6 +3539,8 @@ export interface AppDict
       dialog: {
         title: string;
         hintEntrada: string;
+        loteExistente: string;
+        loteExistenteHint: string;
         hintSalida: string;
         hintAfectado: string;
         cargando: string;
@@ -3571,7 +3573,16 @@ export interface AppDict
           maximo: string;
         };
       };
-      resumen: { vence: string };
+      resumen: {
+        vence: string;
+        /** `{n}`: lotes que no caben bajo el ítem. */
+        verMas: string;
+        /** `{n}`: lotes de la línea. */
+        titulo: string;
+        lote: string;
+        cantidad: string;
+        venceColumna: string;
+      };
     };
     inventarioDetalle: {
       title: string;

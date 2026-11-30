@@ -1,6 +1,9 @@
 import {
+  type ElementRef,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -9,6 +12,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -133,6 +137,10 @@ function crearLoteGroup(lote?: Partial<LoteLinea>): LoteGroup {
   styles: ':host { display: contents; }',
 })
 export class LotesLineaDialogComponent {
+  private readonly injector = inject(Injector);
+  /** La lista de lotes del modo entrada, con su propio scroll. */
+  private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
+
   private readonly i18n = inject<I18nService<AppDict>>(I18nService);
   private readonly loteService = inject(LoteService);
   private readonly destroyRef = inject(DestroyRef);
@@ -168,6 +176,12 @@ export class LotesLineaDialogComponent {
 
   // ── Modo entrada ──────────────────────────────────────────────────────────
   protected readonly form = new FormArray<LoteGroup>([], { validators: sinRepetidos });
+  /**
+   * Lotes del ítem con saldo en cualquier almacén, por código. Sus fechas ya
+   * están fijadas: el backend rechaza recibirlos con otras, así que al digitar
+   * uno de estos códigos sus fechas se llenan y se bloquean.
+   */
+  private readonly conocidos = signal<ReadonlyMap<string, LoteOpcion>>(new Map());
 
   // ── Modo selección ────────────────────────────────────────────────────────
   protected readonly filas = signal<readonly FilaSeleccion[]>([]);
@@ -206,7 +220,15 @@ export class LotesLineaDialogComponent {
 
   protected agregar(): void {
     const restante = (this.cantidad() ?? 0) - this.suma();
-    this.form.push(crearLoteGroup({ cantidad: restante > 0 ? restante : null }));
+    this.form.push(this.nuevaFila({ cantidad: restante > 0 ? restante : null }));
+    // La lista scrollea aparte: el foco en el código nuevo la lleva hasta él.
+    afterNextRender(
+      () =>
+        this.lista()
+          ?.nativeElement.querySelector<HTMLInputElement>('tbody tr:last-child input')
+          ?.focus(),
+      { injector: this.injector },
+    );
   }
 
   protected quitar(index: number): void {
@@ -295,8 +317,62 @@ export class LotesLineaDialogComponent {
     this.form.clear({ emitEvent: false });
     // Sin lotes, una fila con la cantidad completa: lo común es recibir un solo lote.
     const filas = lotes.length > 0 ? lotes : [{ cantidad: this.cantidad() }];
-    for (const lote of filas) this.form.push(crearLoteGroup(lote), { emitEvent: false });
+    for (const lote of filas) this.form.push(this.nuevaFila(lote), { emitEvent: false });
     this.form.updateValueAndValidity();
+    this.cargarConocidos();
+  }
+
+  /** El código digitado es de un lote que ya tiene saldo: sus fechas vienen de él. */
+  protected esConocido(fila: LoteGroup): boolean {
+    return this.conocidos().has(normalizarCodigoLote(fila.controls.lote.value));
+  }
+
+  private nuevaFila(lote?: Partial<LoteLinea>): LoteGroup {
+    const fila = crearLoteGroup(lote);
+    fila.controls.lote.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.fijarFechas(fila));
+    this.fijarFechas(fila);
+    return fila;
+  }
+
+  /**
+   * Sin almacén: las fechas son del lote, no del almacén, y basta que tenga saldo
+   * en uno para que no se puedan contradecir. Un lote agotado no llega y queda
+   * libre, igual que en el backend, que en ese caso reemplaza sus fechas.
+   */
+  private cargarConocidos(): void {
+    this.conocidos.set(new Map());
+    const itemId = this.itemId();
+    if (itemId == null) return;
+    this.loteService
+      .disponibles(itemId, null)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((opciones) => {
+        this.conocidos.set(new Map(opciones.map((o) => [o.lote, o])));
+        for (const fila of this.form.controls) this.fijarFechas(fila);
+      });
+  }
+
+  /**
+   * Llena y bloquea las fechas que el lote ya tiene. Una fecha que el lote no
+   * tiene queda libre: el backend acepta completarla. Si el código deja de ser
+   * el de un lote conocido, se liberan y se vacían las que se habían llenado.
+   */
+  private fijarFechas(fila: LoteGroup): void {
+    const conocido = this.conocidos().get(normalizarCodigoLote(fila.controls.lote.value));
+    for (const campo of ['fecha_vence', 'fecha_fabricacion'] as const) {
+      const control = fila.controls[campo];
+      const fija = conocido?.[campo] ?? null;
+      if (fija) {
+        control.setValue(fromIsoDate(fija), { emitEvent: false });
+        control.disable({ emitEvent: false });
+      } else if (control.disabled) {
+        control.enable({ emitEvent: false });
+        control.setValue(null, { emitEvent: false });
+      }
+    }
+    fila.updateValueAndValidity();
   }
 
   /**

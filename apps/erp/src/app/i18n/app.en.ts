@@ -4615,7 +4615,10 @@ export const en: AppDict = {
       dialog: {
         title: 'Line lots',
         hintEntrada:
-          'Enter each lot as printed on the package and split the line quantity among them. If the lot already exists, its expiration date must match.',
+          'Enter each lot as printed on the package and split the line quantity among them. If the lot is already in stock, its dates fill in on their own.',
+        loteExistente: 'In stock: uses its dates',
+        loteExistenteHint:
+          'This lot already has stock and its dates are fixed. To change them, use “Fix dates” in the lot stock report.',
         hintSalida:
           'Choose which lots the quantity comes from. The earliest to expire is suggested first; you can change the split.',
         hintAfectado:
@@ -4650,7 +4653,14 @@ export const en: AppDict = {
           maximo: 'Exceeds what the lot has',
         },
       },
-      resumen: { vence: 'expires' },
+      resumen: {
+        vence: 'expires',
+        verMas: 'See {n} more',
+        titulo: '{n} lots on this line',
+        lote: 'Lot',
+        cantidad: 'Quantity',
+        venceColumna: 'Expires',
+      },
     },
     inventarioDetalle: {
       title: 'Lines',

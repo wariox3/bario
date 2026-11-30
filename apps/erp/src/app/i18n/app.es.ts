@@ -4696,7 +4696,10 @@ export const es: AppDict = {
       dialog: {
         title: 'Lotes de la línea',
         hintEntrada:
-          'Digita cada lote como viene en el empaque y reparte en ellos la cantidad de la línea. Si el lote ya existe, su vencimiento debe ser el mismo.',
+          'Digita cada lote como viene en el empaque y reparte en ellos la cantidad de la línea. Si el lote ya está en inventario, sus fechas se llenan solas.',
+        loteExistente: 'En inventario: usa sus fechas',
+        loteExistenteHint:
+          'Este lote ya tiene saldo y sus fechas están fijadas. Para cambiarlas, usa «Corregir fechas» en el informe de existencia por lote.',
         hintSalida:
           'Elige de qué lotes sale la cantidad. Se propone primero el que vence antes; puedes cambiar el reparto.',
         hintAfectado:
@@ -4732,7 +4735,14 @@ export const es: AppDict = {
           maximo: 'Supera lo que tiene el lote',
         },
       },
-      resumen: { vence: 'vence' },
+      resumen: {
+        vence: 'vence',
+        verMas: 'Ver {n} más',
+        titulo: '{n} lotes en la línea',
+        lote: 'Lote',
+        cantidad: 'Cantidad',
+        venceColumna: 'Vence',
+      },
     },
     inventarioDetalle: {
       title: 'Detalles',
