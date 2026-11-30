@@ -50,6 +50,8 @@ export function formValueToPayload(
   raw: FacturaVentaFormRawValue,
   documentTypeId: number,
   includeDetalles = true,
+  /** Config `lotes`: viajan los lotes de las líneas cuyo ítem los maneja. */
+  capturaLotes = false,
 ): FacturaVentaPayload {
   return {
     documento_tipo: documentTypeId,
@@ -65,6 +67,10 @@ export function formValueToPayload(
     comentario: raw.comentario?.trim() || null,
     asesor: raw.asesor?.id ?? null,
     resolucion: raw.resolucion?.id ?? null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? {
+          detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle, capturaLotes)),
+        }
+      : {}),
   };
 }

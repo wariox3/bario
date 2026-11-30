@@ -25,6 +25,7 @@
           </td>
           <td class="inventario-detalle-table__td font-medium text-brand-text">
             {{ line.item?.nombre || '—' }}
+            <app-lotes-linea-resumen [lotes]="line.lotes" />
           </td>
           <td class="inventario-detalle-table__td text-brand-text">
             {{ line.almacen?.nombre || '—' }}

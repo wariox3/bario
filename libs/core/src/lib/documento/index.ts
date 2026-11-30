@@ -82,3 +82,26 @@ export { posDocumentoToFormValue, posDocumentoToPayload } from './pos/pos-docume
 // Qué se imprime desde un listado (selección / filtros / umbral), ERP y POS.
 export { alcanceImpresion, UMBRAL_CONFIRMACION_IMPRESION } from './impresion/alcance-impresion';
 export type { AlcanceImpresion } from './impresion/alcance-impresion';
+
+// Lotes de una línea (ítems que `maneja_lote`): tipos y reglas, sin UI.
+export type {
+  DetalleLoteRead,
+  DetalleLotePayload,
+  EstadoLotes,
+  LoteLinea,
+  ExistenciaLoteDisponible,
+  LoteOpcion,
+  LotePendiente,
+  ModoLotes,
+} from './lote/lote.model';
+export {
+  estadoLotes,
+  lotesConCantidad,
+  lotesDelPayload,
+  lotesDesdeRead,
+  lotesToPayload,
+  normalizarCodigoLote,
+  repartirFefo,
+  sumaLotes,
+} from './lote/lote.mapper';
+export { LoteService } from './lote/lote.service';

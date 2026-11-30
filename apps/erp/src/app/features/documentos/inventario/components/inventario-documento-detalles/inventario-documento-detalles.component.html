@@ -53,6 +53,9 @@
           <th class="inventario-detalle-table__th w-24 text-right">
             {{ labels.columns.cantidad }}
           </th>
+          @if (modoLotes()) {
+            <th class="inventario-detalle-table__th w-32 text-left">{{ labels.columns.lotes }}</th>
+          }
           <th class="inventario-detalle-table__th w-32 text-right">{{ labels.columns.costo }}</th>
           <th class="inventario-detalle-table__th w-32 text-right">{{ labels.columns.total }}</th>
           <th class="inventario-detalle-table__th w-20 text-center">
@@ -119,6 +122,17 @@
               />
             </td>
 
+            @if (modoLotes()) {
+              <td class="inventario-detalle-table__td">
+                <app-lotes-linea-boton
+                  [manejaLote]="row.controls.item.value?.maneja_lote === true"
+                  [cantidad]="lines()[i]?.cantidad ?? null"
+                  [lotes]="lines()[i]?.lotes ?? []"
+                  (abrir)="abrirLotes(row)"
+                />
+              </td>
+            }
+
             <td class="inventario-detalle-table__td">
               <p-inputnumber
                 formControlName="precio"
@@ -171,7 +185,7 @@
         } @empty {
           <tr>
             <td
-              [attr.colspan]="showOperacion() ? 8 : 7"
+              [attr.colspan]="7 + (showOperacion() ? 1 : 0) + (modoLotes() ? 1 : 0)"
               class="px-5 py-8 text-center text-sm text-brand-muted"
             >
               <i class="pi pi-inbox mr-2"></i>{{ labels.empty }}
@@ -182,3 +196,17 @@
     </table>
   </div>
 </div>
+
+@if (lineaLotes(); as linea) {
+  <app-lotes-linea-dialog
+    [visible]="true"
+    (visibleChange)="$event || lineaLotes.set(null)"
+    [item]="linea.controls.item.value?.nombre ?? ''"
+    [cantidad]="linea.controls.cantidad.value"
+    [lotes]="linea.controls.lotes.value"
+    [modo]="modoDe(linea)"
+    [itemId]="linea.controls.item.value?.id ?? null"
+    [almacenId]="linea.controls.almacen.value?.id ?? null"
+    (aplicar)="aplicarLotes($event)"
+  />
+}

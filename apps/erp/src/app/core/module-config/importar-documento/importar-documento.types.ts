@@ -58,6 +58,8 @@ export interface LineaPendienteApi {
   readonly item_id: number;
   /** Nombre del ítem. */
   readonly item_nombre: string;
+  /** El ítem maneja lote: la línea importada tendrá que repartir su cantidad en lotes. */
+  readonly item_maneja_lote?: boolean | null;
   /** Cantidad de la línea origen (decimal como string). */
   readonly cantidad: string;
   /** Precio unitario de la línea origen (decimal como string). */

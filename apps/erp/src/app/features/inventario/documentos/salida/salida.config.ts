@@ -21,6 +21,8 @@ export const SALIDA_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.salida.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.SALIDA_ALMACEN,
+  // Las líneas de ítems con lote eligen de qué lotes sale la cantidad.
+  lotes: 'salida',
   inventoryEffect: 'outflow',
   schemaVersion: 1,
   columns: SALIDA_COLUMNS,

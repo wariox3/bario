@@ -8,6 +8,7 @@ import {
   type ComercialDetalleFormRawValue,
 } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
+import { LotesLineaResumenComponent } from '../../../lotes/lotes-linea-resumen/lotes-linea-resumen.component';
 
 /**
  * Tabla **tonta** (solo lectura) de las líneas de un documento comercial.
@@ -20,6 +21,7 @@ import type { AppDict } from '@erp/i18n';
 @Component({
   selector: 'app-comercial-documento-lineas-table',
   standalone: true,
+  imports: [LotesLineaResumenComponent],
   templateUrl: './comercial-documento-lineas-table.component.html',
   styleUrl: './comercial-documento-lineas-table.component.scss',
 })

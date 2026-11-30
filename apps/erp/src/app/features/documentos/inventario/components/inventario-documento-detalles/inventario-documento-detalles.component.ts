@@ -19,11 +19,16 @@ import {
   type ItemOption,
   ItemService,
   extractErrorMessage,
+  lotesConCantidad,
+  type LoteLinea,
+  type ModoLotes,
 } from '@reddoc/core';
 import { ErpApiSelectComponent } from '@reddoc/ui';
 import { DocumentoDetalleService } from '@erp/core/module-config';
 import { ErpItemAutocompleteComponent } from '@erp/core/components/item-autocomplete/erp-item-autocomplete.component';
 import type { AppDict } from '@erp/i18n';
+import { LotesLineaBotonComponent } from '../../../lotes/lotes-linea-boton/lotes-linea-boton.component';
+import { LotesLineaDialogComponent } from '../../../lotes/lotes-linea-dialog/lotes-linea-dialog.component';
 import {
   createInventarioDetalleGroup,
   type InventarioDetalleGroup,
@@ -68,6 +73,8 @@ import type {
     ConfirmDialogModule,
     ErpItemAutocompleteComponent,
     ErpApiSelectComponent,
+    LotesLineaBotonComponent,
+    LotesLineaDialogComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './inventario-documento-detalles.component.html',
@@ -114,6 +121,16 @@ export class InventarioDocumentoDetallesComponent {
    * mueve stock en los dos sentidos dentro del mismo documento.
    */
   readonly showOperacion = input(false);
+
+  /**
+   * Cómo capturan lotes las líneas, según la config del documento. Con valor
+   * aparece la columna **Lotes** y viajan los de las líneas cuyo ítem los
+   * maneja; `null` ⇒ el documento no lleva lotes.
+   */
+  readonly modoLotes = input<ModoLotes | null>(null);
+
+  /** Línea cuyo diálogo de lotes está abierto. */
+  protected readonly lineaLotes = signal<InventarioDetalleGroup | null>(null);
 
   /** Opciones del select de operación; se rearman al cambiar de idioma. */
   // Array mutable: `p-select` tipa `options` como `any[]` y rechaza `readonly`.
@@ -228,7 +245,11 @@ export class InventarioDocumentoDetallesComponent {
    */
   private persistRow(group: InventarioDetalleGroup): Observable<InventarioDetalleRead> {
     const docId = this.documentId() as number;
-    const payload = inventarioDetalleToPayload(group.getRawValue(), this.showOperacion());
+    const payload = inventarioDetalleToPayload(
+      group.getRawValue(),
+      this.showOperacion(),
+      this.modoLotes() != null,
+    );
     const id = group.controls.id.value;
     const op =
       id != null
@@ -311,6 +332,30 @@ export class InventarioDocumentoDetallesComponent {
     }).pipe(takeUntilDestroyed(this.destroyRef));
   }
 
+  protected abrirLotes(group: InventarioDetalleGroup): void {
+    this.lineaLotes.set(group);
+  }
+
+  /**
+   * Cómo captura lotes una línea. En el traslado lo decide el sentido de cada
+   * línea —la que sale los elige, la que entra los digita—; en el resto, la
+   * config del documento.
+   */
+  protected modoDe(group: InventarioDetalleGroup): ModoLotes {
+    if (this.showOperacion()) {
+      return group.controls.operacion_inventario.value === -1 ? 'salida' : 'entrada';
+    }
+    return this.modoLotes() ?? 'entrada';
+  }
+
+  /** Lotes confirmados en el diálogo: quedan en la línea, que pasa a estar pendiente. */
+  protected aplicarLotes(lotes: LoteLinea[]): void {
+    const group = this.lineaLotes();
+    if (!group) return;
+    group.controls.lotes.setValue(lotes);
+    group.controls.lotes.markAsDirty();
+  }
+
   /** Valorización de la fila (`cantidad × precio`), derivada del espejo `lines`. */
   protected totalOf(index: number): number {
     const line = this.lines()[index];
@@ -318,18 +363,34 @@ export class InventarioDocumentoDetallesComponent {
   }
 
   /**
-   * Cablea cada fila nueva: al (re)elegir ítem, autollena el precio con su
-   * costo (el campo que declare `costoField`). El autocomplete solo trae el
-   * precio de venta, así que el costo se lee del ítem completo
-   * (`GET /general/item/:id/`).
+   * Cablea cada fila nueva:
+   * - al (re)elegir ítem, autollena el precio con su costo (el campo que declare
+   *   `costoField`; el autocomplete solo trae el precio de venta, así que se lee
+   *   el ítem completo) y descarta los lotes, que eran del ítem anterior;
+   * - al cambiar la cantidad, un lote único la sigue (como `ajustar_lotes` del
+   *   backend); con varios, la línea queda «no cuadra» hasta repartir de nuevo;
+   * - al cambiar el almacén de una línea que sale, descarta los lotes elegidos.
    */
   private wireRows(array: FormArray<InventarioDetalleGroup>): void {
     for (const group of array.controls) {
       if (this.wired.has(group)) continue;
       this.wired.add(group);
-      group.controls.item.valueChanges
+      const { item, cantidad, lotes } = group.controls;
+      item.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((opt) => {
+        if (lotes.value.length > 0) lotes.setValue([]);
+        this.loadItemCosto(group, opt);
+      });
+      cantidad.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((valor) => {
+        const ajustados = lotesConCantidad(lotes.value, valor);
+        if (ajustados !== lotes.value) lotes.setValue(ajustados);
+      });
+      // Los lotes elegidos son del almacén anterior; los digitados en una
+      // entrada no dependen de él.
+      group.controls.almacen.valueChanges
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((opt) => this.loadItemCosto(group, opt));
+        .subscribe(() => {
+          if (this.modoDe(group) === 'salida' && lotes.value.length > 0) lotes.setValue([]);
+        });
     }
   }
 

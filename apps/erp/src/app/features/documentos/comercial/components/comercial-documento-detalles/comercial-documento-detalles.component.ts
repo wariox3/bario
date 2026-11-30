@@ -73,6 +73,8 @@ import {
   totalCantidad,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
+  type LoteLinea,
+  type ModoLotes,
 } from '@reddoc/core';
 import {
   DocumentoDetalleService,
@@ -96,6 +98,8 @@ import {
 } from '@reddoc/core';
 import { ErpApiSelectComponent } from '@reddoc/ui';
 import type { AppDict } from '@erp/i18n';
+import { LotesLineaBotonComponent } from '../../../lotes/lotes-linea-boton/lotes-linea-boton.component';
+import { LotesLineaDialogComponent } from '../../../lotes/lotes-linea-dialog/lotes-linea-dialog.component';
 import {
   LineasDiferidas,
   LineasEnCursoError,
@@ -173,6 +177,8 @@ interface ToastTexto {
     ErpItemAutocompleteComponent,
     ErpImpuestoSelectComponent,
     ErpApiSelectComponent,
+    LotesLineaBotonComponent,
+    LotesLineaDialogComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './comercial-documento-detalles.component.html',
@@ -295,6 +301,31 @@ export class ComercialDocumentoDetallesComponent {
   readonly centroCostoPorDefecto = input<ErpSelectOption | null>(null);
 
   /**
+   * Cómo capturan lotes las líneas, según la config del documento. Con valor
+   * aparece la columna **Lotes** y viajan los de las líneas cuyo ítem los
+   * maneja; `null` ⇒ el documento no lleva lotes (mandarlos daría 400).
+   */
+  readonly modoLotes = input<ModoLotes | null>(null);
+
+  /** Línea cuyo diálogo de lotes está abierto. */
+  protected readonly lineaLotes = signal<ComercialDetalleGroup | null>(null);
+
+  protected abrirLotes(group: ComercialDetalleGroup): void {
+    this.lineaLotes.set(group);
+  }
+
+  /**
+   * Lotes confirmados en el diálogo: quedan en la línea, que pasa a estar
+   * pendiente y se guarda con el documento.
+   */
+  protected aplicarLotes(lotes: LoteLinea[]): void {
+    const group = this.lineaLotes();
+    if (!group) return;
+    group.controls.lotes.setValue(lotes);
+    group.controls.lotes.markAsDirty();
+  }
+
+  /**
    * En edición la tabla trae sus propias líneas, de a una página de 25
    * (`LIST_PAGE_SIZE`), en vez de recibirlas todas del form. El form no las pide
    * ni las empuja al array. Va con `resumenBase`: sin todas las líneas, el
@@ -364,7 +395,8 @@ export class ComercialDocumentoDetallesComponent {
       10 +
       (this.detalleEnabled() ? 1 : 0) +
       (this.almacenEnabled() ? 1 : 0) +
-      (this.centroCostoEnabled() ? 1 : 0),
+      (this.centroCostoEnabled() ? 1 : 0) +
+      (this.modoLotes() ? 1 : 0),
   );
 
   /** Importación en curso; bloquea el botón mientras resuelve los ítems. */
@@ -492,7 +524,7 @@ export class ComercialDocumentoDetallesComponent {
     documentId: () => this.documentId(),
     service: this.detalleService,
     tieneContenido: (fila) => fila.controls.item.value != null,
-    payload: (fila) => comercialDetalleToPayload(fila.getRawValue()),
+    payload: (fila) => comercialDetalleToPayload(fila.getRawValue(), this.modoLotes() != null),
     reconstruir: (leida) => createComercialDetalleGroup(comercialDetalleToFormValue(leida)),
     alGuardar: (cambio) => this.alGuardado(cambio),
   });
@@ -1100,6 +1132,13 @@ export class ComercialDocumentoDetallesComponent {
         this.loadItemTaxes(group, opt),
       );
       sub.add(group.controls.impuestos_ids.valueChanges.subscribe(() => this.ensureCatalog(group)));
+      // En salida los lotes se eligen del almacén de la línea: si cambia, ya no valen.
+      sub.add(
+        group.controls.almacen.valueChanges.subscribe(() => {
+          const { lotes } = group.controls;
+          if (this.modoLotes() === 'salida' && lotes.value.length > 0) lotes.setValue([]);
+        }),
+      );
       this.cableadas.set(group, sub);
       // Cubre las filas pobladas después de que llegó el catálogo (en edición
       // el padre las empuja al FormArray cuando responde su propia consulta).

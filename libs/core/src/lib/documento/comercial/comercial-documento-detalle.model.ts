@@ -1,4 +1,5 @@
 import type { DocumentoDetallePayloadBase, DocumentoDetalleReadBase } from '../documento.types';
+import type { DetalleLotePayload } from '../lote/lote.model';
 
 /**
  * Modelos de lectura/escritura de una línea de detalle **comercial**, comunes a
@@ -51,4 +52,6 @@ export interface ComercialDetallePayload extends DocumentoDetallePayloadBase {
   readonly centro_costo: number | null;
   /** Línea origen afectada (importar desde documento); `null` en líneas normales. */
   readonly documento_detalle_afectado: number | null;
+  /** Lotes de la línea; solo viajan si aplican (ver `lotesDelPayload`). */
+  readonly lotes?: DetalleLotePayload[];
 }

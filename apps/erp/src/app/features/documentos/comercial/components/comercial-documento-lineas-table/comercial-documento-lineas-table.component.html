@@ -61,6 +61,8 @@
           }
           <td class="comercial-detalle-table__td font-medium text-brand-text">
             {{ line.item?.nombre || '—' }}
+            <!-- Sin lotes no pinta nada: aparece solo en las líneas de ítems con lote. -->
+            <app-lotes-linea-resumen [lotes]="line.lotes" />
           </td>
           @if (almacenEnabled()) {
             <td class="comercial-detalle-table__td text-brand-text">

@@ -69,6 +69,8 @@ export function formValueToPayload(
     resolucion: raw.resolucion?.id ?? null,
     orden_compra: raw.orden_compra?.trim() || null,
     comentario: raw.comentario?.trim() || null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? { detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle)) }
+      : {}),
   };
 }

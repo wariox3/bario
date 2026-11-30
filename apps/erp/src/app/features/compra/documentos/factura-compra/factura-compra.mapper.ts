@@ -46,11 +46,15 @@ export function facturaCompraToFormValue(
  * en vivo contra `documento-detalle`. En **alta** viajan embebidos: se concatenan
  * las líneas de ítem (comerciales) y las de cuenta contable en el único array
  * `detalles` que espera el backend (cada una lleva su `tipo_registro`).
+ *
+ * `capturaLotes` (config `lotes`) hace viajar los lotes de las líneas cuyo ítem
+ * los maneja.
  */
 export function formValueToPayload(
   raw: FacturaCompraFormRawValue,
   documentTypeId: number,
   includeDetalles = true,
+  capturaLotes = false,
 ): FacturaCompraPayload {
   return {
     documento_tipo: documentTypeId,
@@ -67,7 +71,7 @@ export function formValueToPayload(
     ...(includeDetalles
       ? {
           detalles: [
-            ...raw.detalles.map(comercialDetalleToPayload),
+            ...raw.detalles.map((detalle) => comercialDetalleToPayload(detalle, capturaLotes)),
             ...raw.cuentas.map(cuentaDetalleToPayload),
           ],
         }

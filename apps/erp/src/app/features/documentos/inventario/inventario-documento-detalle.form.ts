@@ -1,5 +1,5 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import type { ErpSelectOption, ItemOption } from '@reddoc/core';
+import type { ErpSelectOption, ItemOption, LoteLinea } from '@reddoc/core';
 import type {
   InventarioDetalleFormRawValue,
   OperacionInventario,
@@ -13,6 +13,7 @@ export type InventarioDetalleGroup = FormGroup<{
   operacion_inventario: FormControl<OperacionInventario>;
   cantidad: FormControl<number | null>;
   precio: FormControl<number | null>;
+  lotes: FormControl<readonly LoteLinea[]>;
 }>;
 
 /**
@@ -50,5 +51,8 @@ export function createInventarioDetalleGroup(
     precio: new FormControl<number | null>(value?.precio ?? null, {
       validators: [Validators.required, Validators.min(0)],
     }),
+    // Sin validadores: el borrador admite lotes incompletos; el backend exige
+    // que cuadren al aprobar y la fila lo avisa con su botón de lotes.
+    lotes: new FormControl<readonly LoteLinea[]>(value?.lotes ?? [], { nonNullable: true }),
   });
 }

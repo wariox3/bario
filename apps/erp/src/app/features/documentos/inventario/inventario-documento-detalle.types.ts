@@ -1,4 +1,4 @@
-import type { ErpSelectOption, ItemOption } from '@reddoc/core';
+import type { ErpSelectOption, ItemOption, LoteLinea } from '@reddoc/core';
 
 /**
  * Sentido del movimiento de una línea sobre su bodega: `1` suma existencias,
@@ -41,6 +41,11 @@ export interface InventarioDetalleFormRawValue {
    * venta) y queda editable — un movimiento de almacén se valoriza al costo.
    */
   readonly precio: number | null;
+  /**
+   * Reparto de la cantidad en lotes. Solo significa algo si el ítem
+   * `maneja_lote` (lo dice `item.maneja_lote`) y el documento captura lotes.
+   */
+  readonly lotes: readonly LoteLinea[];
 }
 
 /**

@@ -20,6 +20,9 @@ export const REMISION_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.remision.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.REMISION,
+  // La remisión compromete lotes (`operacion_remision`): se eligen entre los que
+  // tienen disponible.
+  lotes: 'salida',
   // La cabecera llega de `documento/<id>/detalle/`, con los impuestos agrupados.
   cabeceraConImpuestos: true,
   inventoryEffect: 'outflow',

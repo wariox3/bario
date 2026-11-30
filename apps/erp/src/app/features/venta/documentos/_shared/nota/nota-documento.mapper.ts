@@ -64,6 +64,8 @@ export function formValueToPayload(
     metodo_pago: raw.metodo_pago?.id ?? null,
     documento_concepto_correccion: raw.documento_concepto_correccion?.id ?? null,
     comentario: comentario ? comentario : null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? { detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle)) }
+      : {}),
   };
 }

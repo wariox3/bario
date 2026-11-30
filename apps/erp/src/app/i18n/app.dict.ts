@@ -3373,6 +3373,7 @@ export interface AppDict
         almacen: string;
         centroCosto: string;
         cantidad: string;
+        lotes: string;
         precio: string;
         descuento: string;
         subtotal: string;
@@ -3526,6 +3527,52 @@ export interface AppDict
         notice: string;
       };
     };
+    /** Lotes de una línea de documento (ítems que manejan lote). */
+    lotesLinea: {
+      boton: {
+        tooltip: string;
+        faltan: string;
+        noCuadra: string;
+        /** `{n}`: cantidad de lotes. */
+        varios: string;
+      };
+      dialog: {
+        title: string;
+        hintEntrada: string;
+        hintSalida: string;
+        hintAfectado: string;
+        cargando: string;
+        errorCarga: string;
+        sinDisponibles: string;
+        sinPendientes: string;
+        sugerir: string;
+        sugerirHint: string;
+        columns: {
+          lote: string;
+          cantidad: string;
+          fechaVence: string;
+          fechaFabricacion: string;
+          almacen: string;
+          disponible: string;
+          pendiente: string;
+        };
+        lotePlaceholder: string;
+        agregar: string;
+        quitar: string;
+        empty: string;
+        suma: string;
+        noCuadra: string;
+        aplicar: string;
+        validation: {
+          required: string;
+          cantidad: string;
+          repetidos: string;
+          fechasInvertidas: string;
+          maximo: string;
+        };
+      };
+      resumen: { vence: string };
+    };
     inventarioDetalle: {
       title: string;
       hint: string;
@@ -3547,6 +3594,7 @@ export interface AppDict
         almacen: string;
         operacion: string;
         cantidad: string;
+        lotes: string;
         costo: string;
         total: string;
         acciones: string;

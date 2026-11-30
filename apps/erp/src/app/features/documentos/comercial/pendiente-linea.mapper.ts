@@ -37,7 +37,12 @@ export function pendienteLineaToFormValue(row: LineaPendienteApi): ComercialDeta
   const base = lineBase({ cantidad, precio, descuento });
   return {
     id: null,
-    item: { id: row.item_id, nombre: row.item_nombre, precio },
+    item: {
+      id: row.item_id,
+      nombre: row.item_nombre,
+      precio,
+      maneja_lote: row.item_maneja_lote === true,
+    },
     cantidad,
     precio,
     descuento,
@@ -50,5 +55,7 @@ export function pendienteLineaToFormValue(row: LineaPendienteApi): ComercialDeta
     almacen: null,
     centro_costo: null,
     documento_detalle_afectado: row.id,
+    // Sin lotes: precargarlos con `lotes-pendientes/` de la línea origen es la fase 4.
+    lotes: [],
   };
 }

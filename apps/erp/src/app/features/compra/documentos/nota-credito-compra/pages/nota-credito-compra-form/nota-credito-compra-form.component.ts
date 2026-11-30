@@ -257,6 +257,7 @@ export class NotaCreditoCompraFormComponent implements OnInit, CanComponentDeact
       this.form.getRawValue(),
       this.document().documentTypeId,
       !id,
+      this.document().lotes != null,
     );
     const operation = id
       ? this.gateway.update(this.document(), Number(id), payload)

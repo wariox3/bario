@@ -35,6 +35,8 @@ export function formValueToPayload(
   raw: RemisionFormRawValue,
   documentTypeId: number,
   includeDetalles = true,
+  /** Config `lotes`: viajan los lotes de las líneas cuyo ítem los maneja. */
+  capturaLotes = false,
 ): RemisionPayload {
   const comentario = raw.comentario?.trim();
   return {
@@ -45,6 +47,10 @@ export function formValueToPayload(
     almacen: raw.almacen?.id ?? null,
     asesor: raw.asesor?.id ?? null,
     comentario: comentario ? comentario : null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? {
+          detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle, capturaLotes)),
+        }
+      : {}),
   };
 }

@@ -1,6 +1,7 @@
 import type { ImpuestoLinea, TasaImpuesto } from '../../calculo';
 import type { ErpSelectOption } from '../../data';
 import type { ItemOption } from '../../item/item-option';
+import type { LoteLinea } from '../lote/lote.model';
 
 /**
  * Valores crudos de una línea de detalle **comercial** (`form.getRawValue()` de
@@ -48,4 +49,9 @@ export interface ComercialDetalleFormRawValue {
    * No se renderiza; viaja al backend en el payload para conservar el vínculo.
    */
   readonly documento_detalle_afectado: number | null;
+  /**
+   * Reparto de la cantidad en lotes. Solo viaja si el documento captura lotes
+   * (config `lotes`) y el ítem los maneja (`item.maneja_lote`).
+   */
+  readonly lotes: readonly LoteLinea[];
 }

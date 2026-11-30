@@ -1,5 +1,6 @@
 import type { ColumnDef, FilterCondition, FilterField, SortSpec } from '../data-list';
 import type { DocumentoListRowBase } from './documento.types';
+import type { ModoLotes } from './lote/lote.model';
 
 /**
  * Tipo discriminador de entidades del framework.
@@ -131,6 +132,15 @@ export interface DocumentEntityConfig {
    * un recaudo: sus líneas son movimientos contables, no ítems).
    */
   readonly inventoryEffect?: InventoryEffect;
+  /**
+   * Cómo capturan lotes sus líneas, para los ítems que `maneja_lote`. Se declara
+   * **solo** en los documentos cuyas líneas mueven inventario o remisión en el
+   * backend (`operacion_inventario`/`operacion_remision` ≠ 0): en los demás,
+   * mandar lotes da 400. No se deriva de `inventoryEffect`, que es metadata y
+   * también lo declaran documentos que no mueven stock (nota débito, pedidos…).
+   * Se omite ⇒ las líneas no llevan lotes.
+   */
+  readonly lotes?: ModoLotes;
   /**
    * El documento **se cobra en el acto**: lleva pagos (cuenta de banco + monto).
    * Lo leen las páginas que comparten documentos con y sin pagos (la familia de

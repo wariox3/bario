@@ -48,13 +48,35 @@ cosméticos).
    - Informe «Existencia lote» con Excel y la acción de fila «Corregir fechas».
    - El checkbox del formulario está oculto tras `MANEJA_LOTE_EN_FORMULARIO`
      (`apps/erp/.../masters/item/item.constants.ts`) hasta que existan las fases 2, 3 y 5.
-2. **Entradas**:
-   - Bloque `libs/core/documento/lote` con tipos, servicio y reparto FEFO.
-   - Diálogo de lotes por línea en la compra y la entrada de almacén.
-   - Lotes en las fichas de solo lectura.
-3. **Salidas**:
-   - Selector con `seleccionar` y sugerencia FEFO.
-   - Factura, cuenta de cobro, salida, remisión, traslado, nota crédito de compra y nota de ajuste.
+2. **Hecho — entradas**:
+   - `libs/core/documento/lote`: tipos (`LoteLinea`, `ModoLotes`) y reglas puras
+     (`estadoLotes`, `lotesConCantidad`, `lotesDelPayload`).
+   - `DocumentEntityConfig.lotes` declara qué documentos capturan lotes. Hoy son la entrada de
+     almacén y la factura de compra, en modo `entrada`. No se deriva de `inventoryEffect`, que
+     también lo declaran documentos que el backend no mueve.
+   - En `features/documentos/lotes/` están el botón de estado por fila, el diálogo «Lotes de la
+     línea» (modo entrada) y el resumen de solo lectura bajo el ítem.
+   - La línea lleva `lotes` en el `FormGroup`. Al cambiar de ítem se borran; un lote único sigue
+     la cantidad. El payload los manda solo si el documento los captura y el ítem los maneja.
+   - Lo que falta de esta fase:
+     - El servicio de `seleccionar` y el reparto FEFO pasan a la fase 3.
+     - Precargar las fechas de un lote ya existente depende de una duda abierta con backend.
+3. **Hecho — salidas**:
+   - `lotes: 'salida'` en factura de venta, cuenta de cobro, factura POS y POS electrónica (sus
+     formularios del ERP), remisión, salida de almacén, nota crédito de compra, nota de ajuste y
+     traslado.
+   - En el traslado, cada línea decide por su sentido: la que sale (-1) elige el lote y la que
+     entra (+1) lo digita.
+   - `LoteService` (`libs/core`) consulta `seleccionar/` (todas las páginas) y
+     `lotes-pendientes/`. `repartirFefo` hace el reparto.
+   - Al abrir sin lotes, el diálogo propone FEFO. El botón «Sugerir por vencimiento» rehace el
+     reparto, y cada cantidad se valida contra lo disponible del lote.
+   - **Línea afectada**: si `lotes-pendientes/` de la línea origen trae algo (una remisión), el
+     diálogo solo ofrece esos lotes, hasta lo pendiente. Si viene vacío (un pedido), el lote es
+     libre y vuelve al modo del documento.
+   - Si cambia el almacén de una línea de salida, se descartan sus lotes.
+   - Pendiente: avisar antes de aprobar. Hoy lo avisa el botón de la fila en edición y, al
+     aprobar, el mensaje del backend. En la ficha, con líneas paginadas, el conteo sería parcial.
 4. **Afectados**: `lotes-pendientes` al importar una remisión a la factura, y las devoluciones.
 5. **POS**:
    - Mientras no exista el reparto automático, bloquear la venta de ítems con lote.

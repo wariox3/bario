@@ -96,6 +96,8 @@ export function lineaDesdeProducto(
     // El POS no maneja centro de costo por línea.
     centro_costo: null,
     documento_detalle_afectado: null,
+    // El POS aún no captura lotes (ver docs/architecture/inventario-lotes.md, fase 5).
+    lotes: [],
     codigo: producto.codigo,
     imagenUrl: producto.imagenUrl,
     disponible: producto.disponible,

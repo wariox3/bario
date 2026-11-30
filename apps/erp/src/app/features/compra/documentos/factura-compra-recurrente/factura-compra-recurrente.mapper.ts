@@ -68,7 +68,7 @@ export function formValueToPayload(
     ...(includeDetalles
       ? {
           detalles: [
-            ...raw.detalles.map(comercialDetalleToPayload),
+            ...raw.detalles.map((detalle) => comercialDetalleToPayload(detalle)),
             ...raw.cuentas.map(cuentaDetalleToPayload),
           ],
         }

@@ -15,7 +15,7 @@ export const ITEMS_FILTERS_STORAGE_KEY = 'items:filters:v1';
  * sigue en el formulario: conserva el valor que trae el ítem y el error del
  * backend sobre `maneja_lote` se sigue mostrando.
  */
-export const MANEJA_LOTE_EN_FORMULARIO = false;
+export const MANEJA_LOTE_EN_FORMULARIO = true;
 
 /**
  * Campo sobre el que opera la búsqueda rápida del toolbar (input de texto).
