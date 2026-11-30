@@ -6459,6 +6459,9 @@ export const en: AppDict = {
         fields: { fechaVence: 'Expiration date', fechaFabricacion: 'Manufacturing date' },
         warning:
           'The change applies to the lot in every warehouse that holds it. Documents keep the date they were recorded with.',
+        antes: 'Before:',
+        antesSinFecha: 'It had no date before',
+        fechasInvertidas: 'Later than expiration',
         submit: 'Save dates',
         toasts: {
           success: { title: 'Dates fixed', desc: 'The lot was updated in {n} warehouse(s).' },

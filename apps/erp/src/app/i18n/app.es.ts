@@ -6549,6 +6549,9 @@ export const es: AppDict = {
         fields: { fechaVence: 'Fecha de vencimiento', fechaFabricacion: 'Fecha de fabricación' },
         warning:
           'El cambio aplica al lote en todos los almacenes donde esté. Los documentos conservan la fecha con la que se registraron.',
+        antes: 'Antes:',
+        antesSinFecha: 'Antes no tenía fecha',
+        fechasInvertidas: 'Es posterior al vencimiento',
         submit: 'Guardar fechas',
         toasts: {
           success: {

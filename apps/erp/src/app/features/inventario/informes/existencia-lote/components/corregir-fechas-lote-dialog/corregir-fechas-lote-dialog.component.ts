@@ -1,5 +1,15 @@
-import { Component, DestroyRef, effect, inject, input, model, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -9,6 +19,7 @@ import {
   I18nService,
   ToastService,
   extractErrorMessage,
+  formatFechaCorta,
   fromIsoDate,
   toIsoDate,
 } from '@reddoc/core';
@@ -63,6 +74,27 @@ export class CorregirFechasLoteDialogComponent {
     fecha_fabricacion: this.fb.control<Date | null>(null),
   });
 
+  private readonly valor = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
+
+  /** Qué fecha difiere de la que tiene el lote: bajo ella se muestra la anterior. */
+  protected readonly cambio = computed(() => {
+    const lote = this.lote();
+    const valor = this.valor();
+    return {
+      vence: !!lote && toIsoDate(valor.fecha_vence ?? null) !== (lote.fecha_vence ?? null),
+      fabricacion:
+        !!lote && toIsoDate(valor.fecha_fabricacion ?? null) !== (lote.fecha_fabricacion ?? null),
+    };
+  });
+
+  /** La fabricación no puede quedar después del vencimiento. */
+  protected readonly invertidas = computed(() => {
+    const { fecha_vence, fecha_fabricacion } = this.valor();
+    return !!fecha_vence && !!fecha_fabricacion && fecha_fabricacion > fecha_vence;
+  });
+
   constructor() {
     // Cada apertura arranca con las fechas actuales del lote.
     effect(() => {
@@ -77,7 +109,7 @@ export class CorregirFechasLoteDialogComponent {
 
   protected submit(): void {
     const lote = this.lote();
-    if (!lote || this.processing()) return;
+    if (!lote || this.processing() || this.invertidas()) return;
 
     const payload = this.cambios(lote);
     // Nada cambió: no hay qué mandar (el backend exige al menos una fecha).
@@ -110,6 +142,12 @@ export class CorregirFechasLoteDialogComponent {
           );
         },
       });
+  }
+
+  /** «Antes: 30/09/2027», o que el lote no tenía esa fecha. */
+  protected antes(iso: string | null): string {
+    const m = this.t().entities.existenciaLote.corregirFechas;
+    return iso ? `${m.antes} ${formatFechaCorta(iso, '')}` : m.antesSinFecha;
   }
 
   /** Body con solo las fechas que cambiaron; `null` si no cambió ninguna. */

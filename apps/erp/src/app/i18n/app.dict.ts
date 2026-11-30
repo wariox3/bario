@@ -5006,6 +5006,10 @@ export interface AppDict
         lote: string;
         fields: { fechaVence: string; fechaFabricacion: string };
         warning: string;
+        /** Bajo una fecha cambiada: la que tenía el lote. */
+        antes: string;
+        antesSinFecha: string;
+        fechasInvertidas: string;
         submit: string;
         toasts: {
           /** `{n}`: almacenes en los que se actualizó el lote. */
