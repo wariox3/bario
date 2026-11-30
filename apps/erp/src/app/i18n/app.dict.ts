@@ -1047,6 +1047,7 @@ export interface AppDict
         producto: string;
         servicio: string;
         inventario: string;
+        manejaLote: string;
       };
       form: {
         createTitle: string;
@@ -1058,6 +1059,8 @@ export interface AppDict
         clasificacion: string;
         /** Aviso del ítem ya movido en documentos (bloquea tipo e inventario). */
         enUso: { titulo: string; hint: string };
+        /** Por qué «Maneja lote» puede no dejarse cambiar (saldo en cero). */
+        manejaLoteHint: string;
         fields: {
           codigo: string;
           nombre: string;
@@ -1067,6 +1070,7 @@ export interface AppDict
           costo: string;
           inventario: string;
           negativo: string;
+          manejaLote: string;
           venta: string;
           favorito: string;
           inactivo: string;
@@ -4919,6 +4923,36 @@ export interface AppDict
         remision: string;
         disponible: string;
         costoPromedio: string;
+      };
+    };
+    existenciaLote: {
+      name: string;
+      columns: {
+        id: string;
+        codigo: string;
+        item: string;
+        referencia: string;
+        almacen: string;
+        lote: string;
+        fechaVence: string;
+        fechaFabricacion: string;
+        existencia: string;
+        remision: string;
+        disponible: string;
+      };
+      /** Diálogo de la acción de fila que corrige las fechas del lote. */
+      corregirFechas: {
+        action: string;
+        title: string;
+        lote: string;
+        fields: { fechaVence: string; fechaFabricacion: string };
+        warning: string;
+        submit: string;
+        toasts: {
+          /** `{n}`: almacenes en los que se actualizó el lote. */
+          success: { title: string; desc: string };
+          error: { title: string; desc: string };
+        };
       };
     };
     inventarioValorizado: {

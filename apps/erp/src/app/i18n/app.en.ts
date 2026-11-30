@@ -1388,6 +1388,7 @@ export const en: AppDict = {
         producto: 'PROD',
         servicio: 'SERV',
         inventario: 'INV',
+        manejaLote: 'LOT',
       },
       form: {
         createTitle: 'New item',
@@ -1405,6 +1406,7 @@ export const en: AppDict = {
           cuentas: 'Accounts to post the item',
         },
         clasificacion: 'Options',
+        manejaLoteHint: 'Lot tracking can only change while the item has zero stock.',
         enUso: {
           titulo: 'This item has been used in documents',
           hint: 'Its type and inventory handling can no longer change; everything else can.',
@@ -1418,6 +1420,7 @@ export const en: AppDict = {
           costo: 'Cost',
           inventario: 'Tracks inventory',
           negativo: 'Allows negative',
+          manejaLote: 'Tracks lots',
           venta: 'Sale',
           favorito: 'Favorite',
           inactivo: 'Inactive',
@@ -6373,6 +6376,35 @@ export const en: AppDict = {
         remision: 'Committed',
         disponible: 'Available',
         costoPromedio: 'Average cost',
+      },
+    },
+    existenciaLote: {
+      name: 'Stock by lot',
+      columns: {
+        id: 'ID',
+        codigo: 'Code',
+        item: 'Item',
+        referencia: 'Reference',
+        almacen: 'Warehouse',
+        lote: 'Lot',
+        fechaVence: 'Expires',
+        fechaFabricacion: 'Manufactured',
+        existencia: 'Stock',
+        remision: 'Delivery notes',
+        disponible: 'Available',
+      },
+      corregirFechas: {
+        action: 'Fix dates',
+        title: 'Fix lot dates',
+        lote: 'Lot',
+        fields: { fechaVence: 'Expiration date', fechaFabricacion: 'Manufacturing date' },
+        warning:
+          'The change applies to the lot in every warehouse that holds it. Documents keep the date they were recorded with.',
+        submit: 'Save dates',
+        toasts: {
+          success: { title: 'Dates fixed', desc: 'The lot was updated in {n} warehouse(s).' },
+          error: { title: 'Could not fix the dates', desc: 'Please try again.' },
+        },
       },
     },
     inventarioValorizado: {

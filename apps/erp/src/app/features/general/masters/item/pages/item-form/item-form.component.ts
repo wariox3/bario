@@ -38,7 +38,7 @@ import { prepararFormModal } from '@erp/core/components/form-modal/form-modal';
 
 /** Id del título del modal: el `role="dialog"` lo usa como nombre accesible. */
 const MODAL_TITLE_ID = 'item-form-modal-title';
-import { ITEM_LIST_PATH } from '../../item.constants';
+import { ITEM_LIST_PATH, MANEJA_LOTE_EN_FORMULARIO } from '../../item.constants';
 import { formValueToPayload, itemToFormValue } from '../../item.mapper';
 
 /**
@@ -139,6 +139,7 @@ export class ItemFormComponent implements OnInit {
     costo: this.fb.control<number>(0),
     inventario: [true],
     negativo: [false],
+    maneja_lote: [false],
     venta: [false],
     favorito: [false],
     inactivo: [false],
@@ -159,6 +160,9 @@ export class ItemFormComponent implements OnInit {
    * editando. Siempre `false` en alta.
    */
   protected readonly enUso = signal(false);
+
+  /** Ver `MANEJA_LOTE_EN_FORMULARIO`: el control existe aunque no se pinte. */
+  protected readonly manejaLoteVisible = MANEJA_LOTE_EN_FORMULARIO;
 
   constructor() {
     this.setupFormReactions();
@@ -223,11 +227,17 @@ export class ItemFormComponent implements OnInit {
 
   // ── Internos ────────────────────────────────────────────────────────────────
 
-  /** Conecta los `valueChanges` del control `tipo` al estado de `inventario`. */
+  /**
+   * Conecta los `valueChanges` del control `tipo` al estado de `inventario`, y
+   * los de `inventario` al de `maneja_lote`.
+   */
   private setupFormReactions(): void {
     const { controls } = this.form;
     controls.tipo.valueChanges.pipe(takeUntilDestroyed()).subscribe((tipo) => {
       this.applyTipo(tipo);
+    });
+    controls.inventario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.applyManejoLote();
     });
     this.applyTipo(controls.tipo.value);
   }
@@ -248,6 +258,26 @@ export class ItemFormComponent implements OnInit {
       inventario.disable({ emitEvent: false });
     } else if (!this.enUso()) {
       inventario.enable({ emitEvent: false });
+    }
+    // `inventario` cambió sin emitir: la reacción de lote no corrió sola.
+    this.applyManejoLote();
+  }
+
+  /**
+   * Solo un ítem de inventario maneja lote (el backend lo exige): sin
+   * inventario, `maneja_lote` se apaga y se deshabilita.
+   *
+   * No se bloquea por `enUso`: el backend no mira si el ítem se movió sino si
+   * tiene **saldo**, y un ítem con historial pero en cero sí puede cambiarlo. Lo
+   * que no se pueda lo responde el backend sobre el propio campo.
+   */
+  private applyManejoLote(): void {
+    const { inventario, maneja_lote } = this.form.controls;
+    if (inventario.value) {
+      maneja_lote.enable({ emitEvent: false });
+    } else {
+      maneja_lote.setValue(false, { emitEvent: false });
+      maneja_lote.disable({ emitEvent: false });
     }
   }
 

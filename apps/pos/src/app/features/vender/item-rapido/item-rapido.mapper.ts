@@ -32,6 +32,8 @@ export function itemRapidoToPayload(v: ItemRapidoValores): ItemPayload {
     servicio: !producto,
     inventario: producto && v.inventario,
     negativo: false,
+    // El lote se configura en el ERP: la caja no captura lotes al vender.
+    maneja_lote: false,
     venta: true,
     favorito: v.favorito,
     inactivo: false,
@@ -65,9 +67,15 @@ export function itemRapidoDesdeItem(item: Item): ItemRapidoValores {
  *
  * `impuestos_ids` reemplaza la lista entera: se suman los impuestos que no son
  * de venta (los de compra) que el ítem ya tenía, para no borrarlos.
+ *
+ * `maneja_lote` no viaja —queda como está en el ERP— salvo que se le quite el
+ * inventario a un ítem con lote: sin inventario no hay lote, y mandarlo en
+ * `false` es lo que deja al backend validar el cambio (exige saldo en cero) en
+ * vez de rechazarlo por la combinación.
  */
 export function itemRapidoToPatch(v: ItemRapidoValores, original: Item): Partial<ItemPayload> {
   const producto = v.tipo === 'producto';
+  const inventario = producto && v.inventario;
   const ajenos = (original.impuestos ?? [])
     .filter((i) => i.impuesto_venta !== true)
     .map((i) => i.impuesto);
@@ -77,7 +85,8 @@ export function itemRapidoToPatch(v: ItemRapidoValores, original: Item): Partial
     precio: v.precio ?? 0,
     producto,
     servicio: !producto,
-    inventario: producto && v.inventario,
+    inventario,
+    ...(!inventario && original.maneja_lote ? { maneja_lote: false } : {}),
     favorito: v.favorito,
     inactivo: v.inactivo,
     impuestos_ids: [...new Set([...ajenos, ...v.impuestos_ids])],

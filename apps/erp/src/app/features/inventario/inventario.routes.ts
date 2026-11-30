@@ -57,6 +57,13 @@ export const INVENTARIO_ROUTES: Route[] = [
           ),
       },
       {
+        path: 'informes/existencia-lote',
+        loadChildren: () =>
+          import('./informes/existencia-lote/existencia-lote.routes').then(
+            (m) => m.EXISTENCIA_LOTE_ROUTES,
+          ),
+      },
+      {
         path: 'informes/inventario-valorizado',
         loadChildren: () =>
           import('./informes/inventario-valorizado/inventario-valorizado.routes').then(

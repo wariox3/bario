@@ -1413,6 +1413,7 @@ export const es: AppDict = {
         producto: 'PROD',
         servicio: 'SERV',
         inventario: 'INV',
+        manejaLote: 'LOTE',
       },
       form: {
         createTitle: 'Nuevo item',
@@ -1430,6 +1431,7 @@ export const es: AppDict = {
           cuentas: 'Cuentas para contabilizar el item',
         },
         clasificacion: 'Opciones',
+        manejaLoteHint: 'Maneja lote solo se puede cambiar con el saldo del ítem en cero.',
         enUso: {
           titulo: 'Este ítem ya se usó en documentos',
           hint: 'Su tipo y el manejo de inventario no se pueden cambiar; el resto sí.',
@@ -1443,6 +1445,7 @@ export const es: AppDict = {
           costo: 'Costo',
           inventario: 'Maneja inventario',
           negativo: 'Permite negativo',
+          manejaLote: 'Maneja lote',
           venta: 'Venta',
           favorito: 'Favorito',
           inactivo: 'Inactivo',
@@ -6462,6 +6465,41 @@ export const es: AppDict = {
         remision: 'Remisión',
         disponible: 'Disponible',
         costoPromedio: 'Costo promedio',
+      },
+    },
+    existenciaLote: {
+      name: 'Existencia lote',
+      columns: {
+        id: 'ID',
+        codigo: 'Código',
+        item: 'Ítem',
+        referencia: 'Referencia',
+        almacen: 'Almacén',
+        lote: 'Lote',
+        fechaVence: 'Vence',
+        fechaFabricacion: 'Fabricación',
+        existencia: 'Existencia',
+        remision: 'Remisión',
+        disponible: 'Disponible',
+      },
+      corregirFechas: {
+        action: 'Corregir fechas',
+        title: 'Corregir fechas del lote',
+        lote: 'Lote',
+        fields: { fechaVence: 'Fecha de vencimiento', fechaFabricacion: 'Fecha de fabricación' },
+        warning:
+          'El cambio aplica al lote en todos los almacenes donde esté. Los documentos conservan la fecha con la que se registraron.',
+        submit: 'Guardar fechas',
+        toasts: {
+          success: {
+            title: 'Fechas corregidas',
+            desc: 'Se actualizó el lote en {n} almacén(es).',
+          },
+          error: {
+            title: 'No se pudieron corregir las fechas',
+            desc: 'Intenta de nuevo.',
+          },
+        },
       },
     },
     inventarioValorizado: {

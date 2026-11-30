@@ -1,0 +1,86 @@
+@let m = t().entities.existenciaLote.corregirFechas;
+
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!processing()"
+  [dismissableMask]="!processing()"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+      >
+        <i class="pi pi-calendar text-[1.05rem]"></i>
+      </span>
+      <div class="flex min-w-0 flex-col gap-[0.1rem]">
+        <h2 class="m-0 text-[1.02rem] font-bold leading-tight tracking-tight text-brand-text">
+          {{ m.title }}
+        </h2>
+        @if (lote(); as l) {
+          <p class="m-0 truncate text-[0.75rem] text-brand-muted">
+            {{ m.lote }} {{ l.lote }} · {{ l.item_codigo }} {{ l.item_nombre }}
+          </p>
+        }
+      </div>
+    </div>
+  </ng-template>
+
+  @if (visible()) {
+    <form [formGroup]="form" class="flex flex-col gap-4 pt-1" (ngSubmit)="submit()">
+      <div class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <label for="cfl-fecha-vence" class="text-[0.8rem] font-medium text-brand-text">
+            {{ m.fields.fechaVence }}
+          </label>
+          <p-datepicker
+            inputId="cfl-fecha-vence"
+            formControlName="fecha_vence"
+            [showIcon]="true"
+            [showClear]="true"
+            appendTo="body"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cfl-fecha-fabricacion" class="text-[0.8rem] font-medium text-brand-text">
+            {{ m.fields.fechaFabricacion }}
+          </label>
+          <p-datepicker
+            inputId="cfl-fecha-fabricacion"
+            formControlName="fecha_fabricacion"
+            [showIcon]="true"
+            [showClear]="true"
+            appendTo="body"
+          />
+        </div>
+      </div>
+
+      <p class="m-0 rounded-lg bg-amber-50 px-3 py-2 text-[0.78rem] text-amber-800">
+        <i class="pi pi-info-circle mr-1.5"></i>{{ m.warning }}
+      </p>
+    </form>
+  }
+
+  <ng-template pTemplate="footer">
+    <p-button
+      severity="secondary"
+      [text]="true"
+      [label]="t().common.actions.cancel"
+      [disabled]="processing()"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      icon="pi pi-check"
+      [label]="m.submit"
+      [loading]="processing()"
+      [disabled]="processing()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>
