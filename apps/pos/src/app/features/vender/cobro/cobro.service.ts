@@ -12,11 +12,12 @@ import {
   throwError,
   catchError,
 } from 'rxjs';
-import { DocumentoPagoService, startOfToday } from '@reddoc/core';
+import { DocumentoPagoService, LoteService, startOfToday, type LoteOpcion } from '@reddoc/core';
 import { CatalogosCobroService } from './catalogos-cobro.service';
 import { pagosToPayload, solicitudToPayload } from './cobro.mapper';
 import { CobroError, type EventoCobro, type FaseCobro, type SolicitudCobro } from './cobro.model';
 import { VentaPosService } from '../../../core/documento/venta-pos.service';
+import { asignarLotesFefo, pideLotes } from './lotes-cobro';
 
 /**
  * Cobra una venta: crea el documento, registra sus pagos y lo aprueba.
@@ -32,6 +33,7 @@ export class CobroService {
   private readonly ventas = inject(VentaPosService);
   private readonly pagos = inject(DocumentoPagoService);
   private readonly catalogos = inject(CatalogosCobroService);
+  private readonly lotes = inject(LoteService);
 
   cobrar(solicitud: SolicitudCobro): Observable<EventoCobro> {
     const retomado = solicitud.venta.cobro;
@@ -59,9 +61,9 @@ export class CobroService {
     const crear = paso('guardando', () =>
       documentoId !== null
         ? of(null)
-        : this.catalogos.plazoContado().pipe(
-            switchMap((plazo) =>
-              this.ventas.crear(solicitudToPayload(solicitud, plazo, startOfToday())),
+        : forkJoin([this.catalogos.plazoContado(), this.conLotes(solicitud)]).pipe(
+            switchMap(([plazo, conLotes]) =>
+              this.ventas.crear(solicitudToPayload(conLotes, plazo, startOfToday())),
             ),
             tap((id) => (documentoId = id)),
           ),
@@ -101,6 +103,26 @@ export class CobroService {
           causa instanceof CobroError ? causa : new CobroError(fase, documentoId, pagado, causa),
         ),
       ),
+    );
+  }
+
+  /**
+   * La solicitud con los lotes de cada línea de ítem con lote: los que tienen
+   * disponible en el almacén de la caja, primero el que vence antes. Si no
+   * alcanzan, falla con `LotesInsuficientesError` antes de crear la factura.
+   */
+  private conLotes(solicitud: SolicitudCobro): Observable<SolicitudCobro> {
+    const { venta, almacen } = solicitud;
+    const itemIds = [...new Set(venta.lineas.filter(pideLotes).map((l) => l.item.id))];
+    if (itemIds.length === 0) return of(solicitud);
+    return forkJoin(itemIds.map((id) => this.lotes.disponibles(id, almacen.id))).pipe(
+      map((porItem) => {
+        const disponibles = new Map<number, readonly LoteOpcion[]>(
+          itemIds.map((id, i) => [id, porItem[i]]),
+        );
+        const lineas = asignarLotesFefo(venta.lineas, disponibles);
+        return { ...solicitud, venta: { ...venta, lineas } };
+      }),
     );
   }
 }

@@ -73,7 +73,10 @@ import {
   totalCantidad,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
+  LoteService,
+  lotesSugeridos,
   type LoteLinea,
+  type LoteOpcion,
   type ModoLotes,
 } from '@reddoc/core';
 import {
@@ -188,6 +191,7 @@ export class ComercialDocumentoDetallesComponent {
   private readonly i18n = inject<I18nService<AppDict>>(I18nService);
   private readonly detalleService = inject(DocumentoDetalleService);
   private readonly itemService = inject(ItemService);
+  private readonly loteService = inject(LoteService);
   private readonly precioDetalleService = inject(PrecioDetalleService);
   private readonly selectData = inject(ErpSelectDataService);
   private readonly confirmation = inject(ConfirmationService);
@@ -895,12 +899,44 @@ export class ComercialDocumentoDetallesComponent {
   /**
    * Construye las líneas desde las filas seleccionadas (la fila `pendiente/` ya
    * trae item/precio/impuestos, no hace falta lectura extra) y las agrega.
+   *
+   * Si el documento captura lotes, las líneas de ítems con lote llegan con su
+   * reparto: de los lotes que le quedan a la línea origen (una remisión), primero
+   * el que vence antes. Si la consulta falla o la origen no tiene lotes, la línea
+   * entra sin ellos y su botón lo avisa.
    */
   private resolveAndAdd(rows: readonly LineaPendienteApi[]): void {
-    this.agregarLineas(
-      rows.map(pendienteLineaToFormValue),
-      this.t().documentImport.toasts.addSuccess,
-    );
+    const lineas = rows.map((row) => pendienteLineaToFormValue(row));
+    const exito = this.t().documentImport.toasts.addSuccess;
+    const pideLotes = (linea: ComercialDetalleFormRawValue): boolean =>
+      linea.item?.maneja_lote === true && linea.documento_detalle_afectado != null;
+    if (this.modoLotes() == null || !lineas.some(pideLotes)) {
+      this.agregarLineas(lineas, exito);
+      return;
+    }
+    this.importing.set(true);
+    forkJoin(
+      lineas.map((linea) =>
+        pideLotes(linea)
+          ? this.loteService
+              .pendientes(linea.documento_detalle_afectado as number)
+              .pipe(catchError(() => of<LoteOpcion[]>([])))
+          : of<LoteOpcion[]>([]),
+      ),
+    )
+      .pipe(
+        finalize(() => this.importing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((opciones) =>
+        this.agregarLineas(
+          lineas.map((linea, i) => ({
+            ...linea,
+            lotes: lotesSugeridos(linea.cantidad, opciones[i]),
+          })),
+          exito,
+        ),
+      );
   }
 
   /**

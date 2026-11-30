@@ -4,6 +4,7 @@ import {
   lotesDelPayload,
   lotesDesdeRead,
   lotesToPayload,
+  lotesSugeridos,
   repartirFefo,
   sumaLotes,
 } from './lote.mapper';
@@ -117,5 +118,20 @@ describe('repartirFefo', () => {
 
   it('sin cantidad no reparte nada', () => {
     expect(repartirFefo(null, opciones).size).toBe(0);
+  });
+});
+
+describe('lotesSugeridos', () => {
+  it('arma los lotes del reparto con las fechas de cada lote', () => {
+    expect(
+      lotesSugeridos(5, [
+        { lote: 'A', maximo: 3, fecha_vence: '2027-01-01', fecha_fabricacion: null },
+        { lote: 'B', maximo: 9, fecha_vence: '2027-06-01', fecha_fabricacion: null },
+        { lote: 'C', maximo: 9, fecha_vence: null, fecha_fabricacion: null },
+      ]),
+    ).toEqual([
+      { lote: 'A', cantidad: 3, fecha_vence: '2027-01-01', fecha_fabricacion: null },
+      { lote: 'B', cantidad: 2, fecha_vence: '2027-06-01', fecha_fabricacion: null },
+    ]);
   });
 });

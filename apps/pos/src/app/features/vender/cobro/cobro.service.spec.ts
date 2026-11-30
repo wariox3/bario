@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { lastValueFrom, of, throwError, toArray } from 'rxjs';
-import { DOCUMENT_TYPE_ID, DocumentoPagoService, type PagoRead } from '@reddoc/core';
+import { DOCUMENT_TYPE_ID, DocumentoPagoService, LoteService, type PagoRead } from '@reddoc/core';
+import type { LineaCarrito } from '../carrito/carrito.model';
+import { LotesInsuficientesError } from './lotes-cobro';
 import type { Carrito } from '../carrito/carrito.model';
 import { CatalogosCobroService } from './catalogos-cobro.service';
 import { CobroError, type EventoCobro, type SolicitudCobro } from './cobro.model';
@@ -41,14 +43,22 @@ function preparar() {
   const catalogos = {
     plazoContado: jest.fn().mockReturnValue(of({ id: 1, nombre: 'Contado' })),
   };
+  const lotes = {
+    disponibles: jest
+      .fn()
+      .mockReturnValue(
+        of([{ lote: 'L1', maximo: 5, fecha_vence: '2027-01-01', fecha_fabricacion: null }]),
+      ),
+  };
   TestBed.configureTestingModule({
     providers: [
       { provide: VentaPosService, useValue: ventas },
       { provide: DocumentoPagoService, useValue: pagos },
       { provide: CatalogosCobroService, useValue: catalogos },
+      { provide: LoteService, useValue: lotes },
     ],
   });
-  return { servicio: TestBed.inject(CobroService), ventas, pagos, catalogos };
+  return { servicio: TestBed.inject(CobroService), ventas, pagos, catalogos, lotes };
 }
 
 const eventos = (obs: ReturnType<CobroService['cobrar']>) => lastValueFrom(obs.pipe(toArray()));
@@ -102,5 +112,44 @@ describe('CobroService', () => {
     ventas.estaAprobado.mockReturnValue(of(true));
     await eventos(servicio.cobrar(solicitud({ cobro: { documentoId: 77, pagado: true } })));
     expect(ventas.aprobar).not.toHaveBeenCalled();
+  });
+
+  describe('lotes', () => {
+    const conLote = (cantidad: number): LineaCarrito =>
+      ({
+        item: { id: 7, nombre: 'Jarabe', precio: 1000, maneja_lote: true },
+        cantidad,
+        precio: 1000,
+        descuento: 0,
+        impuestos_ids: [],
+        impuestos_totales: [],
+        impuestos_disponibles: [],
+        detalle: null,
+        almacen: null,
+        centro_costo: null,
+        documento_detalle_afectado: null,
+        lotes: [],
+      }) as unknown as LineaCarrito;
+
+    it('asigna los lotes del almacén de la caja antes de crear la factura', async () => {
+      const { servicio, ventas, lotes } = preparar();
+      await eventos(servicio.cobrar(solicitud({ lineas: [conLote(2)] })));
+      expect(lotes.disponibles).toHaveBeenCalledWith(7, 2);
+      const payload = ventas.crear.mock.calls[0][0];
+      expect(payload.detalles[0].lotes).toEqual([
+        { lote: 'L1', cantidad: 2, fecha_vence: '2027-01-01', fecha_fabricacion: null },
+      ]);
+    });
+
+    it('si no alcanzan, no crea la factura', async () => {
+      const { servicio, ventas } = preparar();
+      const error = await eventos(servicio.cobrar(solicitud({ lineas: [conLote(9)] }))).catch(
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(CobroError);
+      expect((error as CobroError).causa).toBeInstanceOf(LotesInsuficientesError);
+      expect((error as CobroError).documentoId).toBeNull();
+      expect(ventas.crear).not.toHaveBeenCalled();
+    });
   });
 });

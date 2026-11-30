@@ -536,6 +536,8 @@ export const es: AppDict = {
         turno: 'No tienes un turno abierto: ábrelo en la sección Turno para cobrar.',
         cuenta: 'Todavía no se cargan las cuentas. Intenta de nuevo en un momento.',
         plazoContado: 'La empresa no tiene un plazo de pago de contado (0 días).',
+        lotes:
+          'No hay lotes suficientes de {item} en el almacén de la caja: hay {disponible} y se piden {cantidad}.',
         sinValor: 'La venta está en $0: el total debe ser mayor que cero para cobrar.',
         descartar: 'No se pudo descartar el documento.',
         imprimir: {

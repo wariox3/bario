@@ -43,6 +43,9 @@ export function solicitudToPayload(
       detalles: venta.lineas.map((linea) => ({ ...linea, almacen })),
     },
     solicitud.documentoTipoId,
+    true,
+    // Las facturas POS mueven inventario: los lotes de las líneas con lote viajan.
+    true,
   );
   return { ...documento, soporte: solicitud.soporte, turno: solicitud.turno };
 }

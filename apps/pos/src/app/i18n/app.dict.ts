@@ -413,6 +413,8 @@ export interface AppDict
         turno: string;
         /** Lleva `{medio}` (en minúscula) y `{codigo}`, el código DIAN que no está. */
         plazoContado: string;
+        /** Lleva `{item}`, `{disponible}` y `{cantidad}`. */
+        lotes: string;
         descartar: string;
         imprimir: { title: string; desc: string };
         descargar: { title: string; desc: string };

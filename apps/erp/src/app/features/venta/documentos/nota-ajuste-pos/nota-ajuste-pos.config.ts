@@ -25,6 +25,9 @@ export const NOTA_AJUSTE_POS_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.notaAjustePos.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.NOTA_AJUSTE_POS,
+  // Devolución: la mercancía vuelve a entrar con su lote. Las líneas copiadas de
+  // la factura traen sus lotes; sin línea afectada el backend deja el lote libre.
+  lotes: 'entrada',
   // La cabecera llega de `documento/<id>/detalle/`, con los impuestos agrupados.
   cabeceraConImpuestos: true,
   inventoryEffect: 'inflow',

@@ -77,10 +77,29 @@ cosméticos).
    - Si cambia el almacén de una línea de salida, se descartan sus lotes.
    - Pendiente: avisar antes de aprobar. Hoy lo avisa el botón de la fila en edición y, al
      aprobar, el mensaje del backend. En la ficha, con líneas paginadas, el conteo sería parcial.
-4. **Afectados**: `lotes-pendientes` al importar una remisión a la factura, y las devoluciones.
-5. **POS**:
-   - Mientras no exista el reparto automático, bloquear la venta de ítems con lote.
-   - Después, reparto FEFO al cobrar.
+4. **Hecho — devoluciones y afectados**:
+   - `lotes: 'entrada'` en la nota crédito de venta y la nota de ajuste POS. Las líneas copiadas
+     de la factura (`lineaReferenciaToFormValue`) traen sus lotes. La nota crédito de compra,
+     en salida, también los trae como punto de partida.
+   - Al importar líneas de una remisión en la factura, cada línea con lote llega con el reparto
+     FEFO de `lotes-pendientes/` de su línea origen (`lotesSugeridos`).
+   - **Decisión abierta**: las notas no enlazan `documento_detalle_afectado` con la línea de la
+     factura, así que el backend deja el lote libre. Enlazarlas restringiría la nota a los lotes
+     y cantidades pendientes de la factura, pero también activa `_validar_unidades_afectadas`.
+     Es una decisión de producto y de backend.
+5. **Hecho — POS**:
+   - El catálogo sabe si el producto maneja lote (`manejaLote`), y la línea del carrito lo lleva en
+     `item.maneja_lote`.
+   - Al cobrar, antes de crear la factura, `CobroService` consulta los lotes con disponible de cada
+     ítem en el almacén de la caja y los reparte FEFO (`asignarLotesFefo`). Si un ítem aparece en
+     varias líneas, cada una toma de lo que dejó la anterior.
+   - Si no alcanzan, el cobro se detiene con `LotesInsuficientesError` y su mensaje, sin crear la
+     factura ni dejarla a medio cobrar.
+   - La caja no ofrece elegir el lote a mano: siempre sale el que vence antes.
+
+**Para liberar el checkbox** del formulario del ítem (`MANEJA_LOTE_EN_FORMULARIO`) falta la
+fase 0: probar contra staging el ciclo completo de entrada, venta, remisión → factura, traslado,
+devolución, cobro POS y desaprobar/anular.
 
 ## Dudas abiertas con backend
 

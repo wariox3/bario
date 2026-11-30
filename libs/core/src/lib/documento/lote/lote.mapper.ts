@@ -1,5 +1,11 @@
 import { toFiniteNumber } from '../../utils/currency.utils';
-import type { DetalleLotePayload, DetalleLoteRead, EstadoLotes, LoteLinea } from './lote.model';
+import type {
+  DetalleLotePayload,
+  DetalleLoteRead,
+  EstadoLotes,
+  LoteLinea,
+  LoteOpcion,
+} from './lote.model';
 
 /** Decimales con los que el backend compara la suma de lotes con la cantidad. */
 const DECIMALES_CANTIDAD = 6;
@@ -101,4 +107,24 @@ export function repartirFefo(
     restante = redondearCantidad(restante - toma);
   }
   return reparto;
+}
+
+/**
+ * Lotes de la línea según el reparto FEFO de `opciones`: lo que propone el
+ * diálogo al abrir, armado sin abrirlo (p. ej. al importar una remisión, cuyas
+ * líneas ya traen de qué lotes pueden tomar). Las fechas son las del lote.
+ */
+export function lotesSugeridos(
+  cantidad: number | null,
+  opciones: readonly LoteOpcion[],
+): LoteLinea[] {
+  const reparto = repartirFefo(cantidad, opciones);
+  return opciones
+    .filter((opcion) => reparto.has(opcion.lote))
+    .map((opcion) => ({
+      lote: opcion.lote,
+      cantidad: reparto.get(opcion.lote) ?? null,
+      fecha_vence: opcion.fecha_vence,
+      fecha_fabricacion: opcion.fecha_fabricacion,
+    }));
 }

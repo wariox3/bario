@@ -192,6 +192,7 @@ export {
   lotesDelPayload,
   lotesDesdeRead,
   lotesToPayload,
+  lotesSugeridos,
   normalizarCodigoLote,
   repartirFefo,
   sumaLotes,
