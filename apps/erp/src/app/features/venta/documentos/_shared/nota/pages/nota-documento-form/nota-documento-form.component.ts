@@ -168,7 +168,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   protected readonly detallesTable = viewChild(ComercialDocumentoDetallesComponent);
 
   /** Tabla de pagos: en edición se guarda con el documento; en alta registra los pagos al crear. */
-  private readonly pagosTable = viewChild(DocumentoPagosComponent);
+  protected readonly pagosTable = viewChild(DocumentoPagosComponent);
 
   /** Guardado en curso en la tabla de líneas o la de pagos: el botón Guardar espera a que termine. */
   protected readonly tablasOcupadas = computed(

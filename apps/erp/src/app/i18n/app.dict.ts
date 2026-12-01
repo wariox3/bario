@@ -3327,9 +3327,12 @@ export interface AppDict
         button: string;
         confirmHeader: string;
         confirmMessage: string;
+        /** Variante cuando también se reemplazan los pagos (documentos POS). */
+        confirmMessageConPagos: string;
         confirmAccept: string;
         toasts: {
           success: { title: string; desc: string };
+          successConPagos: { title: string; desc: string };
           sinLineas: { title: string; desc: string };
           error: { title: string; desc: string };
         };

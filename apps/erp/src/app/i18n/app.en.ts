@@ -4347,11 +4347,17 @@ export const en: AppDict = {
         confirmHeader: 'Replace lines',
         confirmMessage:
           'The current lines will be replaced by those of the reference document. Continue?',
+        confirmMessageConPagos:
+          'The current lines and payments will be replaced by those of the reference document. Continue?',
         confirmAccept: 'Replace',
         toasts: {
           success: {
             title: 'Lines loaded',
             desc: 'The document now has the reference document lines',
+          },
+          successConPagos: {
+            title: 'Lines and payments loaded',
+            desc: 'The document now has the reference document lines and payments',
           },
           sinLineas: { title: 'No lines', desc: 'The reference document has no lines' },
           error: { title: 'Load error', desc: 'The reference document lines could not be loaded' },

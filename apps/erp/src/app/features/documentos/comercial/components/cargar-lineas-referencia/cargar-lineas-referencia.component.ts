@@ -8,17 +8,24 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, map } from 'rxjs';
+import { forkJoin, finalize, map, of } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import {
   DocumentoDetalleService,
+  DocumentoPagoService,
   I18nService,
   ToastService,
+  calcularResumen,
   lineaReferenciaToFormValue,
+  toLineaCalculo,
   type ComercialDetalleRead,
+  type PagoRead,
 } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
+import type { DocumentoPagosComponent } from '@erp/features/documentos/pagos/components/documento-pagos/documento-pagos.component';
+import type { PagoFormRawValue } from '@erp/features/documentos/pagos/pago.form';
+import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
 import type { ComercialDocumentoDetallesComponent } from '../comercial-documento-detalles/comercial-documento-detalles.component';
 
 /**
@@ -31,8 +38,12 @@ import type { ComercialDocumentoDetallesComponent } from '../comercial-documento
  * - El reemplazo lo hace la tabla (`reemplazarLineas`), siempre en memoria: en
  *   edición las líneas viejas se borran y las nuevas se crean recién al guardar
  *   la nota, así que salir sin guardar la deja como estaba.
- * - No copia los pagos del documento referenciado (el legacy sí, y la nota
- *   quedaba con dinero que pertenece a la factura).
+ * - Los pagos del documento referenciado solo se copian si el form pasa su tabla
+ *   de pagos (`pagos`): los documentos POS, que devuelven en caja por el mismo
+ *   medio con que se cobró (`cargaPagosReferencia`). Entran como pagos nuevos de
+ *   la nota, sin los anulados y recortados al total de las líneas cargadas. El
+ *   resto de notas no los copia (el legacy sí, y la nota crédito quedaba con
+ *   dinero que pertenece a la factura).
  *
  * Usa el `ConfirmationService` del formulario que lo contiene (el que pinta el
  * `<p-confirmdialog>`).
@@ -59,6 +70,7 @@ import type { ComercialDocumentoDetallesComponent } from '../comercial-documento
 })
 export class CargarLineasReferenciaComponent {
   private readonly detalleService = inject(DocumentoDetalleService);
+  private readonly pagoService = inject(DocumentoPagoService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -70,6 +82,8 @@ export class CargarLineasReferenciaComponent {
   readonly referenciaId = input<number | null>(null);
   /** Tabla de líneas de la nota: hace el reemplazo. */
   readonly tabla = input.required<ComercialDocumentoDetallesComponent | undefined>();
+  /** Tabla de pagos de la nota: si llega, también se reemplazan los pagos. */
+  readonly pagos = input<DocumentoPagosComponent | undefined>(undefined);
   /** Deshabilita el botón mientras el formulario guarda (la tabla ocupada ya lo bloquea). */
   readonly disabled = input<boolean>(false);
 
@@ -77,7 +91,11 @@ export class CargarLineasReferenciaComponent {
 
   /** Sin referencia, con el form guardando o con la tabla persistiendo líneas no se carga. */
   protected readonly bloqueado = computed(
-    () => this.referenciaId() == null || this.disabled() || (this.tabla()?.ocupado() ?? false),
+    () =>
+      this.referenciaId() == null ||
+      this.disabled() ||
+      (this.tabla()?.ocupado() ?? false) ||
+      (this.pagos()?.ocupado() ?? false),
   );
 
   protected onCargar(): void {
@@ -96,7 +114,7 @@ export class CargarLineasReferenciaComponent {
     const textos = this.t().entities.comercialDetalle.cargarReferencia;
     this.confirmation.confirm({
       header: textos.confirmHeader,
-      message: textos.confirmMessage,
+      message: this.pagos() ? textos.confirmMessageConPagos : textos.confirmMessage,
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: textos.confirmAccept,
       rejectLabel: this.t().common.actions.cancel,
@@ -106,13 +124,21 @@ export class CargarLineasReferenciaComponent {
 
   private cargar(referenciaId: number, tabla: ComercialDocumentoDetallesComponent): void {
     const toasts = this.t().entities.comercialDetalle.cargarReferencia.toasts;
+    const pagosTabla = this.pagos();
     this.cargando.set(true);
-    this.detalleService
-      .listarPorDocumento<ComercialDetalleRead>(referenciaId)
+    forkJoin({
+      lineas: this.detalleService.listarPorDocumento<ComercialDetalleRead>(referenciaId),
+      pagos: pagosTabla ? this.pagoService.listarPorDocumento(referenciaId) : of(null),
+    })
       .pipe(
-        map((lineas) => {
+        map(({ lineas, pagos }) => {
           const values = lineas.map(lineaReferenciaToFormValue);
-          if (values.length > 0) tabla.reemplazarLineas(values);
+          if (values.length === 0) return 0;
+          tabla.reemplazarLineas(values);
+          if (pagosTabla && pagos) {
+            const total = calcularResumen(values.map(toLineaCalculo)).total;
+            pagosTabla.reemplazarPagos(recortarPagos(pagos, total));
+          }
           return values.length;
         }),
         finalize(() => this.cargando.set(false)),
@@ -125,9 +151,29 @@ export class CargarLineasReferenciaComponent {
             return;
           }
           tabla.detalles().markAsDirty();
-          this.toast.success(toasts.success.title, toasts.success.desc);
+          const exito = pagosTabla ? toasts.successConPagos : toasts.success;
+          this.toast.success(exito.title, exito.desc);
         },
         error: () => this.toast.error(toasts.error.title, toasts.error.desc),
       });
   }
+}
+
+/**
+ * Pagos vigentes del documento referenciado como filas nuevas, sin pasar de
+ * `total`: se toman en orden y el que cruza el total se recorta; los que sobran no
+ * entran. Así una devolución parcial no nace con pagos que exceden la nota.
+ */
+function recortarPagos(pagos: readonly PagoRead[], total: number): readonly PagoFormRawValue[] {
+  const filas: PagoFormRawValue[] = [];
+  let restante = Math.round(total * 100) / 100;
+  for (const pago of pagos) {
+    if (pago.estado_anulado || restante <= 0) continue;
+    const fila = pagoReadToFormValue(pago);
+    const monto = Math.min(fila.pago, restante);
+    if (monto <= 0) continue;
+    filas.push({ ...fila, id: null, pago: monto });
+    restante = Math.round((restante - monto) * 100) / 100;
+  }
+  return filas;
 }

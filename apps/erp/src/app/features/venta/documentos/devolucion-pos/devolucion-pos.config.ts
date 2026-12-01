@@ -35,6 +35,8 @@ export const DEVOLUCION_POS_CONFIG: DocumentEntityConfig = {
   hasPagos: true,
   // Arranca igual a la factura POS que devuelve: el form carga sus líneas con un botón.
   cargaLineasReferencia: true,
+  // …y sus pagos, recortados al total: se devuelve por el mismo medio con que se cobró.
+  cargaPagosReferencia: true,
   almacenGeneral: true,
   referencia: {
     documentoClaseId: DOCUMENTO_CLASE_ID.FACTURA_POS,

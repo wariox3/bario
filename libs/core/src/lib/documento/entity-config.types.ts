@@ -156,6 +156,14 @@ export interface DocumentEntityConfig {
    */
   readonly cargaLineasReferencia?: boolean;
   /**
+   * Con `cargaLineasReferencia`, el botón también trae los **pagos** del documento
+   * referencia, recortados al total de las líneas cargadas. Lo declaran los
+   * documentos POS (nota de ajuste y devolución): el cajero devuelve por el mismo
+   * medio con que cobró. La nota crédito no: abona a cartera y la plata es de la
+   * factura. Se omite ⇒ solo líneas.
+   */
+  readonly cargaPagosReferencia?: boolean;
+  /**
    * La cabecera lleva **almacén general**, el que heredan las líneas nuevas. Lo
    * leen las páginas que comparten documentos con y sin él (la familia de notas
    * de venta: la nota crédito lo tiene, la débito no, como en el ERP anterior).

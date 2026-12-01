@@ -35,6 +35,8 @@ export const NOTA_AJUSTE_POS_CONFIG: DocumentEntityConfig = {
   hasPagos: true,
   // Arranca igual a la factura POS que ajusta: el form carga sus líneas con un botón.
   cargaLineasReferencia: true,
+  // …y sus pagos, recortados al total: se devuelve por el mismo medio con que se cobró.
+  cargaPagosReferencia: true,
   almacenGeneral: true,
   // Motivo DIAN de la nota: los conceptos de la clase nota de ajuste POS.
   conceptoCorreccionClaseId: DOCUMENTO_CLASE_ID.NOTA_AJUSTE_POS,

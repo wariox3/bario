@@ -126,6 +126,7 @@
               <app-cargar-lineas-referencia
                 [referenciaId]="form.controls.documento_referencia.value?.id ?? null"
                 [tabla]="detallesTable()"
+                [pagos]="document().cargaPagosReferencia ? pagosTable() : undefined"
                 [disabled]="isSaving()"
               />
             }

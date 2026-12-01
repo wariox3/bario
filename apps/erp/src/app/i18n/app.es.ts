@@ -4422,11 +4422,17 @@ export const es: AppDict = {
         confirmHeader: 'Reemplazar líneas',
         confirmMessage:
           'Las líneas actuales se reemplazarán por las del documento de referencia. ¿Continuar?',
+        confirmMessageConPagos:
+          'Las líneas y los pagos actuales se reemplazarán por los del documento de referencia. ¿Continuar?',
         confirmAccept: 'Reemplazar',
         toasts: {
           success: {
             title: 'Líneas cargadas',
             desc: 'El documento tiene ahora las líneas del documento de referencia',
+          },
+          successConPagos: {
+            title: 'Líneas y pagos cargados',
+            desc: 'El documento tiene ahora las líneas y los pagos del documento de referencia',
           },
           sinLineas: { title: 'Sin líneas', desc: 'El documento de referencia no tiene líneas' },
           error: {
