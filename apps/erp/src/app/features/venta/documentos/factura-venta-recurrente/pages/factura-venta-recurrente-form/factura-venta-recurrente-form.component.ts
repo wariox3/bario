@@ -54,6 +54,7 @@ import type { AppDict } from '@erp/i18n';
 import { METODO_PAGO_ENDPOINT, SEDE_ENDPOINT } from '../../factura-venta-recurrente.constants';
 import { setupPlazoPagoDesdeContacto } from '@erp/features/documentos/comercial/plazo-pago-contacto';
 import { setupAsesorDesdeContacto } from '@erp/features/documentos/comercial/asesor-contacto';
+import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
 import { ComercialDocumentoDetallesComponent } from '@erp/features/documentos/comercial/components/comercial-documento-detalles/comercial-documento-detalles.component';
 import type { ComercialDetalleGroup } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import {
@@ -229,6 +230,15 @@ export class FacturaVentaRecurrenteFormComponent implements OnInit, CanComponent
     setupAsesorDesdeContacto({
       contacto: this.form.controls.contacto,
       asesor: this.form.controls.asesor,
+      destroyRef: this.destroyRef,
+    });
+
+    // Al elegir cliente, sugiere su sede; si no tiene, la del usuario (en
+    // edición la cabecera se puebla con `emitEvent: false`).
+    setupSedeDesdeContacto({
+      contacto: this.form.controls.contacto,
+      sede: this.form.controls.sede,
+      respaldo: () => (this.isEditMode() ? null : this.configuracionUsuario.sede()),
       destroyRef: this.destroyRef,
     });
   }

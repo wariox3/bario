@@ -953,6 +953,7 @@ export interface AppDict
         correo: string;
         telefono: string;
         celular: string;
+        sede: string;
         cliente: string;
         proveedor: string;
         empleado: string;
@@ -993,6 +994,7 @@ export interface AppDict
           plazoPago: string;
           precio: string;
           asesor: string;
+          sede: string;
           correoFacturacion: string;
           banco: string;
           bancoPlaceholder: string;

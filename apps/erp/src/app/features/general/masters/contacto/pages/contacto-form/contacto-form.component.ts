@@ -221,6 +221,7 @@ export class ContactoFormComponent implements OnInit {
     plazo_pago: this.fb.control<ErpSelectOption | null>(null),
     precio: this.fb.control<ErpSelectOption | null>(null),
     asesor: this.fb.control<ErpSelectOption | null>(null),
+    sede: this.fb.control<ErpSelectOption | null>(null),
     // Varios correos unidos por `;`: la validación de cada uno la aporta
     // `lib-email-chips-input`.
     correo_facturacion_electronica: [''],

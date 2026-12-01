@@ -67,6 +67,7 @@ import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/com
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
 import { setupAsesorDesdeContacto } from '@erp/features/documentos/comercial/asesor-contacto';
+import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
 
 /**
  * Formulario de alta/edición de la **cabecera** de una Remisión.
@@ -224,6 +225,15 @@ export class RemisionFormComponent implements OnInit, CanComponentDeactivate {
     setupAsesorDesdeContacto({
       contacto: this.form.controls.contacto,
       asesor: this.form.controls.asesor,
+      destroyRef: this.destroyRef,
+    });
+
+    // Al elegir cliente, sugiere su sede; si no tiene, la del usuario (en
+    // edición la cabecera se puebla con `emitEvent: false`).
+    setupSedeDesdeContacto({
+      contacto: this.form.controls.contacto,
+      sede: this.form.controls.sede,
+      respaldo: () => (this.isEditMode() ? null : this.configuracionUsuario.sede()),
       destroyRef: this.destroyRef,
     });
   }

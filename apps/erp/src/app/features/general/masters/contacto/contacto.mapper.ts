@@ -54,6 +54,7 @@ export function contactoToFormValue(c: Contacto): Partial<ContactoFormRawValue> 
     plazo_pago: c.plazo_pago != null ? { id: c.plazo_pago, nombre: '' } : null,
     precio: c.precio != null ? { id: c.precio, nombre: '' } : null,
     asesor: c.asesor != null ? { id: c.asesor, nombre: c.asesor_nombre_corto ?? '' } : null,
+    sede: c.sede != null ? { id: c.sede, nombre: c.sede_nombre ?? '' } : null,
     correo_facturacion_electronica: c.correo_facturacion_electronica ?? '',
     banco: c.banco != null ? { id: c.banco, nombre: c.banco_nombre ?? '' } : null,
     numero_cuenta: c.numero_cuenta ?? '',
@@ -109,6 +110,7 @@ export function formValueToPayload(v: ContactoFormRawValue): ContactoPayload {
     plazo_pago: v.plazo_pago?.id ?? null,
     precio: v.precio?.id ?? null,
     asesor: v.asesor?.id ?? null,
+    sede: v.sede?.id ?? null,
     correo_facturacion_electronica: v.correo_facturacion_electronica || null,
     banco: v.banco?.id ?? null,
     numero_cuenta: v.numero_cuenta || null,
@@ -123,8 +125,8 @@ export function formValueToPayload(v: ContactoFormRawValue): ContactoPayload {
  *
  * Los documentos leen de esa opción más que la etiqueta: el plazo pactado en
  * cada sentido (`plazo_pago_id`, `plazo_pago_proveedor_id`, ver
- * `plazo-pago-contacto.ts`) y la lista de precios (`precio_id`, ver
- * `precioListaDeContacto`). El `POST` los devuelve con el nombre del FK
+ * `plazo-pago-contacto.ts`), la lista de precios (`precio_id`, ver
+ * `precioListaDeContacto`) y la sede (`sede_id`, ver `sede-contacto.ts`). El `POST` los devuelve con el nombre del FK
  * pelado, así que se traducen a las claves del `seleccionar`: un tercero creado
  * desde el documento autocompleta lo mismo que uno elegido de la lista.
  */
@@ -137,5 +139,7 @@ export function contactoToSeleccionarOption(c: Contacto): ErpSelectOption {
     plazo_pago_id: c.plazo_pago,
     plazo_pago_proveedor_id: c.plazo_pago_proveedor,
     precio_id: c.precio,
+    sede_id: c.sede,
+    sede_nombre: c.sede_nombre ?? null,
   };
 }

@@ -27,6 +27,7 @@ import {
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ventaDocumentoBreadcrumb } from '@erp/features/venta/shared/venta-breadcrumb';
+import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
 import { ErpContactoSelectComponent } from '@reddoc/ui';
 import { ErpApiSelectComponent } from '@reddoc/ui';
 import type { ErpSelectOption } from '@reddoc/core';
@@ -199,6 +200,15 @@ export class ServicioDocumentoFormComponent implements OnInit {
         if (lock && contacto.enabled) contacto.disable({ emitEvent: false });
         else if (!lock && contacto.disabled) contacto.enable({ emitEvent: false });
       });
+
+    // Al elegir cliente, sugiere su sede; si no tiene, la del usuario (en
+    // edición la cabecera se puebla con `emitEvent: false`).
+    setupSedeDesdeContacto({
+      contacto: this.form.controls.contacto,
+      sede: this.form.controls.sede,
+      respaldo: () => (this.isEditMode() ? null : this.configuracionUsuario.sede()),
+      destroyRef: this.destroyRef,
+    });
   }
 
   ngOnInit(): void {
@@ -293,9 +303,12 @@ export class ServicioDocumentoFormComponent implements OnInit {
       });
   }
 
-  /** Pobla la cabecera en el form. */
+  /**
+   * Pobla la cabecera en el form. `emitEvent: false`: el contacto cargado no debe
+   * pisar la sede guardada en el documento con la suya.
+   */
   private applyCabecera(read: ServicioDocumentoRead): void {
-    this.form.patchValue(servicioDocumentoToFormValue(read));
+    this.form.patchValue(servicioDocumentoToFormValue(read), { emitEvent: false });
   }
 
   /**
