@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.38](https://github.com/wariox3/bario/compare/v0.1.37...v0.1.38) (2026-12-01)
+
+### Features
+
+- **contacto:** sede del contacto y sugerida en los documentos de venta ([2765f27](https://github.com/wariox3/bario/commit/2765f275006e686f1a75263b10b1be9637efaf1f))
+- **documentos:** lotes en las líneas de entrada y salida ([8f054f8](https://github.com/wariox3/bario/commit/8f054f8aaf6fd91c416ddddf60ece6106aba0e64))
+- **inventario:** maneja lote en el ítem e informe de existencia por lote ([564fce2](https://github.com/wariox3/bario/commit/564fce22c3be164b48674161efa88b5958caf87a))
+- **inventario:** rediseño del diálogo de corregir fechas del lote ([fadb38a](https://github.com/wariox3/bario/commit/fadb38a81f8c5cc0b622ff474bd6bf6ddcee4b9e))
+- **lotes:** devoluciones, líneas importadas y cobro del POS con lotes ([ce7659b](https://github.com/wariox3/bario/commit/ce7659bb696ea983c1d46ebe8cf1e74634e00f02))
+- **lotes:** scroll propio en el diálogo y fechas fijas de lotes con saldo ([1aa717d](https://github.com/wariox3/bario/commit/1aa717d85cee4fa276571cb0b33f0efcd2c92fec))
+- **venta:** cargar líneas trae los pagos en los documentos POS ([7d08c9e](https://github.com/wariox3/bario/commit/7d08c9e1fb70e1d2770b554e4e8b5bfc16af8654))
+- **venta:** devolución POS para la factura POS sin envío ([4bd2fbd](https://github.com/wariox3/bario/commit/4bd2fbdca9b8cdf22e78d2eee6267dbe97f65328))
+
+### Bug Fixes
+
+- **venta:** solo facturas de tipo electrónico en enviar factura electrónica ([a11c0ec](https://github.com/wariox3/bario/commit/a11c0ec8c7678b4239bb092d5e98c194fe530921))
+
 ## [0.1.37](https://github.com/wariox3/bario/compare/v0.1.36...v0.1.37) (2026-11-27)
 
 ### Features
