@@ -20,6 +20,7 @@ export const BASE_FILTERS: readonly FilterCondition[] = [
   { field: 'estado_aprobado', operator: 'eq', value: true },
   { field: 'estado_electronico', operator: 'eq', value: false },
   { field: 'estado_electronico_descartado', operator: 'eq', value: false },
+  { field: 'documento_tipo__electronico', operator: 'eq', value: true },
   { field: 'documento_tipo__documento_clase__grupo', operator: 'eq', value: GRUPO_FACTURAS },
 ];
 
