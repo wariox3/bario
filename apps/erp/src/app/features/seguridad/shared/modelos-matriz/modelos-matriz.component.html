@@ -1,4 +1,4 @@
-@let m = t().seguridad.grupos.detalle.modelos;
+@let m = textos();
 
 <div class="flex flex-col gap-4">
   @if (isLoading()) {
@@ -17,25 +17,29 @@
           {{ m.empty.desc }}
         </p>
       </div>
-      <p-button
-        type="button"
-        size="small"
-        icon="pi pi-plus"
-        [label]="m.agregar"
-        (onClick)="abrirPicker()"
-      />
+      @if (!soloLectura()) {
+        <p-button
+          type="button"
+          size="small"
+          icon="pi pi-plus"
+          [label]="m.agregar"
+          (onClick)="abrirPicker()"
+        />
+      }
     </div>
   } @else {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <span class="text-[0.78rem] text-brand-muted">{{ countLabel() }}</span>
-      <p-button
-        type="button"
-        size="small"
-        icon="pi pi-plus"
-        [outlined]="true"
-        [label]="m.agregar"
-        (onClick)="abrirPicker()"
-      />
+      @if (!soloLectura()) {
+        <p-button
+          type="button"
+          size="small"
+          icon="pi pi-plus"
+          [outlined]="true"
+          [label]="m.agregar"
+          (onClick)="abrirPicker()"
+        />
+      }
     </div>
 
     <!-- Matriz modelo × acción: bandas por app, contador n/4 por fila y la
@@ -87,7 +91,7 @@
                     <button
                       type="button"
                       [class]="filaTodoClass(n)"
-                      [disabled]="estaPendiente(fila)"
+                      [disabled]="soloLectura() || estaPendiente(fila)"
                       [attr.aria-pressed]="n === acciones.length"
                       [title]="filaTitulo(fila)"
                       [attr.aria-label]="filaTitulo(fila)"
@@ -102,7 +106,7 @@
                     <button
                       type="button"
                       [class]="celdaClass(fila[accion])"
-                      [disabled]="estaPendiente(fila)"
+                      [disabled]="soloLectura() || estaPendiente(fila)"
                       [attr.aria-pressed]="fila[accion]"
                       [attr.aria-label]="celdaTitulo(fila, accion)"
                       [title]="celdaTitulo(fila, accion)"
@@ -114,20 +118,24 @@
                 }
                 <td class="border-b border-[rgba(20,48,73,0.04)] py-2 text-center align-middle">
                   <!-- Se insinúa con el hover de la fila: quitar es la acción rara. -->
-                  <button
-                    type="button"
-                    class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-brand-muted opacity-40 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 disabled:cursor-wait"
-                    [disabled]="estaPendiente(fila)"
-                    [title]="m.quitarModelo.replace('{modelo}', fila.modelo_nombre ?? '')"
-                    [attr.aria-label]="m.quitarModelo.replace('{modelo}', fila.modelo_nombre ?? '')"
-                    (click)="quitar(fila)"
-                  >
-                    @if (estaPendiente(fila)) {
-                      <i class="pi pi-spin pi-spinner text-[0.7rem]" aria-hidden="true"></i>
-                    } @else {
-                      <i class="pi pi-trash text-[0.7rem]" aria-hidden="true"></i>
-                    }
-                  </button>
+                  @if (!soloLectura()) {
+                    <button
+                      type="button"
+                      class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-brand-muted opacity-40 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 disabled:cursor-wait"
+                      [disabled]="soloLectura() || estaPendiente(fila)"
+                      [title]="m.quitarModelo.replace('{modelo}', fila.modelo_nombre ?? '')"
+                      [attr.aria-label]="
+                        m.quitarModelo.replace('{modelo}', fila.modelo_nombre ?? '')
+                      "
+                      (click)="quitar(fila)"
+                    >
+                      @if (estaPendiente(fila)) {
+                        <i class="pi pi-spin pi-spinner text-[0.7rem]" aria-hidden="true"></i>
+                      } @else {
+                        <i class="pi pi-trash text-[0.7rem]" aria-hidden="true"></i>
+                      }
+                    </button>
+                  }
                 </td>
               </tr>
             }
@@ -137,7 +145,9 @@
     </div>
   }
 
-  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">{{ m.hint }}</p>
+  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
+    {{ soloLectura() ? m.soloLectura : m.hint }}
+  </p>
 </div>
 
 <!-- Picker: el catálogo de modelos, para sumar uno al grupo. -->

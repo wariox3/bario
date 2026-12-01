@@ -7713,6 +7713,7 @@ export const en: AppDict = {
           quitar: 'Remove',
           quitarModelo: 'Remove {modelo} from the group',
           hint: 'Tap a cell, or the row counter to grant or remove all 4 actions.',
+          soloLectura: 'Read only.',
           empty: {
             title: 'This group has no models yet',
             desc: 'Add the models the group allows to read, create, edit or delete.',
@@ -7797,7 +7798,7 @@ export const en: AppDict = {
       },
       detalle: {
         eyebrow: 'Container user',
-        tabs: { grupos: 'Groups' },
+        tabs: { modelos: 'Models', grupos: 'Groups' },
         administrador: {
           title: 'Admin',
           desc: 'Manages the company like the owner: opens every module, invites and manages users. Cannot delete or transfer it.',
@@ -7839,6 +7840,49 @@ export const en: AppDict = {
             loadError: {
               title: 'Could not load the applications',
               desc: 'Try again in a few seconds.',
+            },
+          },
+        },
+        modelos: {
+          count: { zero: 'No own models', one: '1 own model', other: '{n} own models' },
+          agregar: 'Add model',
+          modeloHeader: 'Model',
+          acciones: { leer: 'Read', crear: 'Create', editar: 'Edit', eliminar: 'Delete' },
+          darHint: 'Allow {accion} on {modelo}',
+          quitarHint: 'Stop allowing {accion} on {modelo}',
+          fila: {
+            darHint: 'Allow all 4 actions on {modelo}',
+            quitarHint: 'Remove all 4 actions from {modelo}',
+          },
+          quitar: 'Remove',
+          quitarModelo: 'Remove {modelo} from the person',
+          hint: 'What they have here adds to what their groups give them. Tap a cell, or the row counter to grant or remove all 4 actions.',
+          soloLectura: 'The permissions of a support user cannot be changed.',
+          empty: {
+            title: 'No own models',
+            desc: 'What they can do comes from their groups. Add a model when they need something specific.',
+          },
+          dialog: {
+            title: 'Add model',
+            subtitle: 'Pick the model to add to the person.',
+            search: 'Search model...',
+            todas: 'All',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No models match the search.',
+            hint: 'It starts with read only; grant the other actions in the table.',
+          },
+          toasts: {
+            agregado: { title: 'Model added', desc: '{modelo} was added with read.' },
+            quitado: { title: 'Model removed', desc: '{modelo} is no longer on the person.' },
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the models',
+              desc: 'Try again in a few seconds.',
+            },
+            catalogoError: {
+              title: 'Could not load the catalog',
+              desc: 'Close and reopen to try again.',
             },
           },
         },

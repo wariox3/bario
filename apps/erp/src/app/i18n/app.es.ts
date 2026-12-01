@@ -7828,6 +7828,7 @@ export const es: AppDict = {
           quitar: 'Quitar',
           quitarModelo: 'Quitar {modelo} del grupo',
           hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          soloLectura: 'Solo lectura.',
           empty: {
             title: 'El grupo aún no tiene modelos',
             desc: 'Agrega los modelos sobre los que el grupo permite leer, crear, editar o eliminar.',
@@ -7918,7 +7919,7 @@ export const es: AppDict = {
       },
       detalle: {
         eyebrow: 'Usuario del contenedor',
-        tabs: { grupos: 'Grupos' },
+        tabs: { modelos: 'Modelos', grupos: 'Grupos' },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
         accesoHint:
           'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos que ve esta persona salen de sus aplicaciones.',
@@ -7973,6 +7974,56 @@ export const es: AppDict = {
             loadError: {
               title: 'No se pudieron cargar las aplicaciones',
               desc: 'Intenta de nuevo en unos segundos.',
+            },
+          },
+        },
+        modelos: {
+          count: {
+            zero: 'Sin modelos propios',
+            one: '1 modelo propio',
+            other: '{n} modelos propios',
+          },
+          agregar: 'Agregar modelo',
+          modeloHeader: 'Modelo',
+          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
+          darHint: 'Permitir {accion} en {modelo}',
+          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          fila: {
+            darHint: 'Permitir las 4 acciones en {modelo}',
+            quitarHint: 'Quitar las 4 acciones de {modelo}',
+          },
+          quitar: 'Quitar',
+          quitarModelo: 'Quitar {modelo} de la persona',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          empty: {
+            title: 'Sin modelos propios',
+            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un modelo cuando necesite algo puntual.',
+          },
+          dialog: {
+            title: 'Agregar modelo',
+            subtitle: 'Elige el modelo que sumas a la persona.',
+            search: 'Buscar modelo...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en la persona con leer.' },
+            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en la persona.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los modelos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
             },
           },
         },

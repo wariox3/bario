@@ -2,21 +2,23 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ACCIONES_MODELO,
   TIPOS_PERMISO,
-  type GrupoModelo,
   type GrupoModeloAcciones,
+  type ModeloFila,
   type PermisoCatalogo,
   type TipoPermiso,
 } from './grupo.model';
 
 /** Banda de la matriz de modelos: una app con sus filas, ordenadas por nombre. */
-export interface ModelosPorApp {
+export interface ModelosPorApp<T extends ModeloFila = ModeloFila> {
   readonly app: string;
-  readonly filas: readonly GrupoModelo[];
+  readonly filas: readonly T[];
 }
 
-/** Agrupa las filas del grupo por app (alfabético) y, dentro, por nombre del modelo. */
-export function agruparModelosPorApp(filas: readonly GrupoModelo[]): ModelosPorApp[] {
-  const porApp = new Map<string, GrupoModelo[]>();
+/** Agrupa las filas por app (alfabético) y, dentro, por nombre del modelo. */
+export function agruparModelosPorApp<T extends ModeloFila>(
+  filas: readonly T[],
+): ModelosPorApp<T>[] {
+  const porApp = new Map<string, T[]>();
   for (const fila of filas) {
     // El serializer los declara nullable; la FK no lo es, así que vacío no debería llegar.
     const app = fila.modelo_app ?? '';

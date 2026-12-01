@@ -61,6 +61,44 @@ export interface AporteDetalleCampos {
   total: string;
 }
 
+/**
+ * Textos de la matriz de modelos de Seguridad (`app-modelos-matriz`). La usan el
+ * grupo y el usuario; cada uno trae su bloque porque hablan de «el grupo» o de
+ * «la persona».
+ */
+export interface ModelosMatrizDict {
+  count: { zero: string; one: string; other: string };
+  agregar: string;
+  modeloHeader: string;
+  acciones: { leer: string; crear: string; editar: string; eliminar: string };
+  darHint: string;
+  quitarHint: string;
+  fila: { darHint: string; quitarHint: string };
+  quitar: string;
+  quitarModelo: string;
+  hint: string;
+  /** Pie en solo lectura (soporte). */
+  soloLectura: string;
+  empty: { title: string; desc: string };
+  dialog: {
+    title: string;
+    subtitle: string;
+    search: string;
+    todas: string;
+    agregar: string;
+    agregado: string;
+    noResults: string;
+    hint: string;
+  };
+  toasts: {
+    agregado: { title: string; desc: string };
+    quitado: { title: string; desc: string };
+    error: { title: string; desc: string };
+    loadError: { title: string; desc: string };
+    catalogoError: { title: string; desc: string };
+  };
+}
+
 export interface AppDict
   extends
     AuthTranslationsHost,
@@ -5868,36 +5906,7 @@ export interface AppDict
         desc: string;
         notFound: { title: string; desc: string };
         tabs: { modelo: string; permiso: string };
-        modelos: {
-          count: { zero: string; one: string; other: string };
-          agregar: string;
-          modeloHeader: string;
-          acciones: { leer: string; crear: string; editar: string; eliminar: string };
-          darHint: string;
-          quitarHint: string;
-          fila: { darHint: string; quitarHint: string };
-          quitar: string;
-          quitarModelo: string;
-          hint: string;
-          empty: { title: string; desc: string };
-          dialog: {
-            title: string;
-            subtitle: string;
-            search: string;
-            todas: string;
-            agregar: string;
-            agregado: string;
-            noResults: string;
-            hint: string;
-          };
-          toasts: {
-            agregado: { title: string; desc: string };
-            quitado: { title: string; desc: string };
-            error: { title: string; desc: string };
-            loadError: { title: string; desc: string };
-            catalogoError: { title: string; desc: string };
-          };
-        };
+        modelos: ModelosMatrizDict;
         permisos: {
           count: string;
           tipos: { I: string; T: string; U: string; P: string };
@@ -5939,7 +5948,7 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { grupos: string };
+        tabs: { modelos: string; grupos: string };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };
@@ -5980,6 +5989,7 @@ export interface AppDict
             loadError: { title: string; desc: string };
           };
         };
+        modelos: ModelosMatrizDict;
         grupos: {
           count: { one: string; other: string };
           agregar: string;

@@ -138,12 +138,22 @@
     <div class="px-5 pt-3 pb-6">
       <p-tabs [value]="activeTab()" (valueChange)="onTabChange($any($event))" class="detalle-tabs">
         <p-tablist>
+          <p-tab value="modelos">{{ det.tabs.modelos }}</p-tab>
           <p-tab value="grupos">{{ det.tabs.grupos }}</p-tab>
         </p-tablist>
 
         <p-tabpanels>
-          <p-tabpanel value="grupos">
+          <p-tabpanel value="modelos">
             <!-- El aire bajo la tira vive aquí (pt-7): el padding de .p-tabpanels no es confiable. -->
+            <div class="pt-7">
+              <!-- Montado solo con la pestaña activa: pide sus datos al entrar a ella. -->
+              @if (activeTab() === 'modelos') {
+                <app-usuario-modelos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />
+              }
+            </div>
+          </p-tabpanel>
+
+          <p-tabpanel value="grupos">
             <div class="pt-7">
               @if (activeTab() === 'grupos') {
                 <app-usuario-grupos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />

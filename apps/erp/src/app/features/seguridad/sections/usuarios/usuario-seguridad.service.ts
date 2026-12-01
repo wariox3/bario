@@ -7,7 +7,13 @@ import {
   type FilterCondition,
   type PaginatedResponse,
 } from '@reddoc/core';
-import type { UsuarioGrupo, UsuarioGrupoPayload } from './usuario-seguridad.model';
+import type { GrupoModeloAcciones } from '../grupos/grupo.model';
+import type {
+  UsuarioGrupo,
+  UsuarioGrupoPayload,
+  UsuarioModelo,
+  UsuarioModeloPayload,
+} from './usuario-seguridad.model';
 
 /**
  * Grupos y permisos de un usuario dentro de la empresa.
@@ -21,6 +27,7 @@ import type { UsuarioGrupo, UsuarioGrupoPayload } from './usuario-seguridad.mode
 @Injectable({ providedIn: 'root' })
 export class UsuarioSeguridadService extends BaseHttpService {
   private readonly usuarioGrupoPath = '/general/seguridad-usuario-grupo/';
+  private readonly usuarioModeloPath = '/general/seguridad-usuario-modelo/';
 
   // ── Grupos del usuario ────────────────────────────────────────────────────
 
@@ -39,6 +46,31 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   quitarGrupo(id: number): Observable<void> {
     return this.delete<void>(`${this.usuarioGrupoPath}${id}/`, { errorToast: false });
+  }
+
+  // ── Modelos del usuario ───────────────────────────────────────────────────
+
+  /** Sus modelos propios (no los que le dan sus grupos): son pocos, de una vez. */
+  modelosDelUsuario(usuarioId: number): Observable<UsuarioModelo[]> {
+    return fetchAllPages((page) =>
+      this.listaDelUsuario<UsuarioModelo>(this.usuarioModeloPath, usuarioId, page),
+    );
+  }
+
+  agregarModelo(payload: UsuarioModeloPayload): Observable<UsuarioModelo> {
+    return this.post<UsuarioModelo>(this.usuarioModeloPath, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  actualizarModelo(id: number, cambios: Partial<GrupoModeloAcciones>): Observable<UsuarioModelo> {
+    return this.patch<UsuarioModelo>(`${this.usuarioModeloPath}${id}/`, cambios, {
+      errorToast: false,
+    });
+  }
+
+  quitarModelo(id: number): Observable<void> {
+    return this.delete<void>(`${this.usuarioModeloPath}${id}/`, { errorToast: false });
   }
 
   // ── Interno ───────────────────────────────────────────────────────────────

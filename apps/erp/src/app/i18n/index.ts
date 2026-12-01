@@ -3,6 +3,6 @@ import type { AppDict } from './app.dict';
 import { es } from './app.es';
 import { en } from './app.en';
 
-export type { AppDict } from './app.dict';
+export type { AppDict, ModelosMatrizDict } from './app.dict';
 
 export const dictionaries: Record<Lang, AppDict> = { es, en };

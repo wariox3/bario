@@ -21,22 +21,26 @@ export interface GrupoSeguridadPayload {
 export const ACCIONES_MODELO = ['leer', 'crear', 'editar', 'eliminar'] as const;
 export type AccionModelo = (typeof ACCIONES_MODELO)[number];
 
-/** Fila de `gen_seguridad_grupo_modelo`: lo que el grupo permite sobre un modelo. */
-export interface GrupoModelo {
+/** Las 4 banderas de una fila de modelo. */
+export type GrupoModeloAcciones = Readonly<Record<AccionModelo, boolean>>;
+
+/**
+ * Lo común a una fila de modelo, sea de un grupo o de un usuario: el modelo con
+ * sus etiquetas y las 4 banderas. Es lo que pinta la matriz compartida.
+ */
+export interface ModeloFila extends GrupoModeloAcciones {
   readonly id: number;
-  readonly grupo: number;
-  readonly grupo_nombre: string | null;
   readonly modelo: number;
   readonly modelo_nombre: string | null;
   readonly modelo_app: string | null;
   readonly modelo_tipo: string | null;
-  readonly leer: boolean;
-  readonly crear: boolean;
-  readonly editar: boolean;
-  readonly eliminar: boolean;
 }
 
-export type GrupoModeloAcciones = Pick<GrupoModelo, AccionModelo>;
+/** Fila de `gen_seguridad_grupo_modelo`: lo que el grupo permite sobre un modelo. */
+export interface GrupoModelo extends ModeloFila {
+  readonly grupo: number;
+  readonly grupo_nombre: string | null;
+}
 
 export interface GrupoModeloPayload extends GrupoModeloAcciones {
   grupo: number;
