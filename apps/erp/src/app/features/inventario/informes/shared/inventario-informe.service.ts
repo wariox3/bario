@@ -21,7 +21,7 @@ import {
 export const INVENTARIO_INFORME_ENDPOINT = '/inventario/informe/';
 
 /**
- * Los cuatro informes del enum. Cada uno acota el queryset y elige su serializer,
+ * Los informes del enum. Cada uno acota el queryset y elige su serializer,
  * así que **no hay filtros base que mandar desde el front**: el discriminador ya
  * los encapsula (antes cada pantalla pegaba a un master distinto y agregaba un
  * `inventario = true` a mano).
@@ -29,6 +29,7 @@ export const INVENTARIO_INFORME_ENDPOINT = '/inventario/informe/';
 export type InventarioInformeId =
   | 'existencia'
   | 'existencia_almacen'
+  | 'existencia_lote'
   | 'inventario_valorizado'
   | 'historial_movimiento';
 

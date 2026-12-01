@@ -67,6 +67,7 @@ export const CONTACTOS_COLUMNS: readonly ColumnDef[] = [
   },
   { field: 'correo', headerKey: 'entities.contacto.columns.correo', type: 'text' },
   { field: 'celular', headerKey: 'entities.contacto.columns.celular', type: 'text' },
+  { field: 'sede_nombre', headerKey: 'entities.contacto.columns.sede', type: 'text' },
   {
     field: 'cliente',
     headerKey: 'entities.contacto.columns.cliente',

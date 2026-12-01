@@ -9,6 +9,7 @@ import { FACTURA_VENTA_RECURRENTE_CONFIG } from './documentos/factura-venta-recu
 import { NOTA_CREDITO_CONFIG } from './documentos/nota-credito/nota-credito.config';
 import { NOTA_DEBITO_CONFIG } from './documentos/nota-debito/nota-debito.config';
 import { NOTA_AJUSTE_POS_CONFIG } from './documentos/nota-ajuste-pos/nota-ajuste-pos.config';
+import { DEVOLUCION_POS_CONFIG } from './documentos/devolucion-pos/devolucion-pos.config';
 import { PEDIDO_CLIENTE_CONFIG } from './documentos/pedido-cliente/pedido-cliente.config';
 import { REMISION_CONFIG } from './documentos/remision/remision.config';
 
@@ -36,6 +37,7 @@ export const VENTA_CONFIG: ModuleConfig = {
     NOTA_CREDITO_CONFIG,
     NOTA_DEBITO_CONFIG,
     NOTA_AJUSTE_POS_CONFIG,
+    DEVOLUCION_POS_CONFIG,
     CONTRATO_SERVICIO_CONFIG,
     PEDIDO_SERVICIO_CONFIG,
   ],

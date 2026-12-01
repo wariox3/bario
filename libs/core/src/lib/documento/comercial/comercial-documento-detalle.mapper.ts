@@ -12,6 +12,7 @@ import type {
   ComercialDetallePayload,
 } from './comercial-documento-detalle.model';
 import type { ComercialDetalleFormRawValue } from './comercial-documento-detalle.types';
+import { lotesDelPayload, lotesDesdeRead } from '../lote/lote.mapper';
 
 /**
  * Subtotal bruto de la línea: `cantidad × precio`, redondeado a centavos. Con
@@ -156,7 +157,15 @@ export function comercialDetalleToFormValue(
   const precio = toFiniteNumber(read.precio) ?? 0;
   return {
     id: read.id ?? null,
-    item: read.item != null ? { id: read.item, nombre: read.item_nombre ?? '', precio } : null,
+    item:
+      read.item != null
+        ? {
+            id: read.item,
+            nombre: read.item_nombre ?? '',
+            precio,
+            maneja_lote: read.item_maneja_lote === true,
+          }
+        : null,
     cantidad: toFiniteNumber(read.cantidad),
     precio,
     descuento: toFiniteNumber(read.porcentaje_descuento) ?? 0,
@@ -185,6 +194,7 @@ export function comercialDetalleToFormValue(
         ? { id: read.centro_costo, nombre: read.centro_costo_nombre ?? '' }
         : null,
     documento_detalle_afectado: read.documento_detalle_afectado ?? null,
+    lotes: lotesDesdeRead(read.lotes),
   };
 }
 
@@ -207,9 +217,15 @@ export function lineaReferenciaToFormValue(
   };
 }
 
-/** Valores del formulario → payload de una línea comercial (POST/PATCH). */
+/**
+ * Valores del formulario → payload de una línea comercial (POST/PATCH).
+ *
+ * `capturaLotes` lo prende el documento que declara `lotes` en su config: solo
+ * entonces —y si el ítem maneja lote— viajan los lotes de la línea.
+ */
 export function comercialDetalleToPayload(
   raw: ComercialDetalleFormRawValue,
+  capturaLotes = false,
 ): ComercialDetallePayload {
   return {
     item: raw.item?.id ?? null,
@@ -221,6 +237,7 @@ export function comercialDetalleToPayload(
     centro_costo: raw.centro_costo?.id ?? null,
     impuestos_ids: raw.impuestos_ids,
     documento_detalle_afectado: raw.documento_detalle_afectado,
+    ...lotesDelPayload(capturaLotes, raw.item?.maneja_lote === true, raw.lotes),
   };
 }
 

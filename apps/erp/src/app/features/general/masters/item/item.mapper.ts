@@ -43,6 +43,7 @@ export function itemToFormValue(item: Item): Partial<ItemFormRawValue> {
     costo: item.costo,
     inventario: item.inventario,
     negativo: item.negativo,
+    maneja_lote: item.maneja_lote ?? false,
     venta: item.venta,
     favorito: item.favorito,
     inactivo: item.inactivo,
@@ -83,12 +84,15 @@ export function impuestoIdsFromForm(v: ItemFormRawValue): number[] {
  * Reglas:
  * - `producto`/`servicio` se derivan del control `tipo` (excluyentes).
  * - Si es servicio, `inventario` se fuerza a `false` (no maneja existencias).
+ * - Sin inventario no hay lote: `maneja_lote` se fuerza a `false` (el backend
+ *   respondería 400 «Solo un item de inventario puede manejar lotes»).
  * - Los strings vacíos se normalizan a `null`.
  * - Las cuentas exponen sólo su `id` (o `null`).
  * - `impuestos_ids` es la unión deduplicada de venta + compra.
  */
 export function formValueToPayload(v: ItemFormRawValue): ItemPayload {
   const esServicio = v.tipo === 'servicio';
+  const inventario = esServicio ? false : (v.inventario ?? false);
 
   return {
     codigo: v.codigo ?? '',
@@ -98,8 +102,9 @@ export function formValueToPayload(v: ItemFormRawValue): ItemPayload {
     costo: v.costo ?? 0,
     producto: !esServicio,
     servicio: esServicio,
-    inventario: esServicio ? false : (v.inventario ?? false),
+    inventario,
     negativo: v.negativo ?? false,
+    maneja_lote: inventario && (v.maneja_lote ?? false),
     venta: v.venta ?? false,
     favorito: v.favorito ?? false,
     inactivo: v.inactivo ?? false,

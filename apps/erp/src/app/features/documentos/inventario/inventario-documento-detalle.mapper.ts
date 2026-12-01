@@ -1,4 +1,11 @@
-import { calcularResumen, redondearMoneda, toFiniteNumber, type LineaCalculo } from '@reddoc/core';
+import {
+  calcularResumen,
+  lotesDelPayload,
+  lotesDesdeRead,
+  redondearMoneda,
+  toFiniteNumber,
+  type LineaCalculo,
+} from '@reddoc/core';
 import type {
   InventarioDetalleRead,
   InventarioDetallePayload,
@@ -54,11 +61,20 @@ export function inventarioDetalleToFormValue(
     id: read.id ?? null,
     // `ItemOption.precio` es el costo de la línea: en inventario el autocomplete
     // solo aporta la etiqueta y el monto vigente es el que ya tiene la línea.
-    item: read.item != null ? { id: read.item, nombre: read.item_nombre ?? '', precio } : null,
+    item:
+      read.item != null
+        ? {
+            id: read.item,
+            nombre: read.item_nombre ?? '',
+            precio,
+            maneja_lote: read.item_maneja_lote === true,
+          }
+        : null,
     almacen: read.almacen != null ? { id: read.almacen, nombre: read.almacen_nombre ?? '' } : null,
     operacion_inventario: toOperacionInventario(read.operacion_inventario),
     cantidad: toFiniteNumber(read.cantidad),
     precio,
+    lotes: lotesDesdeRead(read.lotes),
   };
 }
 
@@ -69,10 +85,14 @@ export function inventarioDetalleToFormValue(
  * movimiento (el traslado). En entrada y salida el sentido lo deriva el backend
  * del tipo de documento: mandarlo sería redundante en el mejor caso y
  * contradictorio en el peor.
+ *
+ * `capturaLotes` lo prende el documento que declara `lotes` en su config: solo
+ * entonces —y si el ítem maneja lote— viajan los lotes de la línea.
  */
 export function inventarioDetalleToPayload(
   raw: InventarioDetalleFormRawValue,
   incluirOperacion = false,
+  capturaLotes = false,
 ): InventarioDetallePayload {
   return {
     tipo_registro: 'I',
@@ -82,5 +102,6 @@ export function inventarioDetalleToPayload(
     cantidad: raw.cantidad ?? null,
     precio: (raw.precio ?? 0).toFixed(2),
     total: lineTotal(raw).toFixed(2),
+    ...lotesDelPayload(capturaLotes, raw.item?.maneja_lote === true, raw.lotes),
   };
 }

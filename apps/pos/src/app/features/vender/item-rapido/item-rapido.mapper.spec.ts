@@ -109,6 +109,22 @@ describe('itemRapidoToPatch', () => {
     expect(patch.impuestos_ids).toEqual([20]);
   });
 
+  it('no toca el lote de un ítem que sigue con inventario', () => {
+    const conLote = { ...original, maneja_lote: true } as Item;
+    const patch = itemRapidoToPatch(itemRapidoDesdeItem(conLote), conLote);
+    expect('maneja_lote' in patch).toBe(false);
+  });
+
+  it('quitar el inventario a un ítem con lote también le quita el lote', () => {
+    const conLote = { ...original, maneja_lote: true } as Item;
+    const patch = itemRapidoToPatch(
+      { ...itemRapidoDesdeItem(conLote), inventario: false },
+      conLote,
+    );
+    expect(patch.inventario).toBe(false);
+    expect(patch.maneja_lote).toBe(false);
+  });
+
   it('desactivar el ítem viaja en el patch', () => {
     const patch = itemRapidoToPatch({ ...itemRapidoDesdeItem(original), inactivo: true }, original);
     expect(patch.inactivo).toBe(true);

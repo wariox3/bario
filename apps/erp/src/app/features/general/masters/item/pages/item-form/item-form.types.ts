@@ -19,6 +19,7 @@ export interface ItemFormRawValue {
   readonly costo: number | null;
   readonly inventario: boolean | null;
   readonly negativo: boolean | null;
+  readonly maneja_lote: boolean | null;
   readonly venta: boolean | null;
   readonly favorito: boolean | null;
   readonly inactivo: boolean | null;

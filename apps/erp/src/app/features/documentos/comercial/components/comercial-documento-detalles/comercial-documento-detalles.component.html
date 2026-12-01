@@ -101,6 +101,11 @@
           <th class="comercial-detalle-table__th w-24 text-right">
             {{ t().entities.comercialDetalle.columns.cantidad }}
           </th>
+          @if (modoLotes()) {
+            <th class="comercial-detalle-table__th w-32 text-left">
+              {{ t().entities.comercialDetalle.columns.lotes }}
+            </th>
+          }
           <th class="comercial-detalle-table__th w-40 text-right">
             {{ t().entities.comercialDetalle.columns.precio }}
           </th>
@@ -197,6 +202,18 @@
                 inputStyleClass="text-right"
               />
             </td>
+
+            @if (modoLotes()) {
+              @let linea = lines()[i];
+              <td class="comercial-detalle-table__td">
+                <app-lotes-linea-boton
+                  [manejaLote]="linea?.item?.maneja_lote === true"
+                  [cantidad]="linea?.cantidad ?? null"
+                  [lotes]="linea?.lotes ?? []"
+                  (abrir)="abrirLotes(row)"
+                />
+              </td>
+            }
 
             <td class="comercial-detalle-table__td">
               <div class="flex items-center gap-1">
@@ -348,3 +365,18 @@
     />
   </div>
 </p-popover>
+
+@if (lineaLotes(); as linea) {
+  <app-lotes-linea-dialog
+    [visible]="true"
+    (visibleChange)="$event || lineaLotes.set(null)"
+    [item]="linea.controls.item.value?.nombre ?? ''"
+    [cantidad]="linea.controls.cantidad.value"
+    [lotes]="linea.controls.lotes.value"
+    [modo]="modoLotes() ?? 'entrada'"
+    [itemId]="linea.controls.item.value?.id ?? null"
+    [almacenId]="(linea.controls.almacen.value ?? almacenPorDefecto())?.id ?? null"
+    [afectadoId]="linea.controls.documento_detalle_afectado.value"
+    (aplicar)="aplicarLotes($event)"
+  />
+}

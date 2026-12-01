@@ -47,6 +47,8 @@ export function posDocumentoToPayload(
   raw: PosDocumentoValores,
   documentTypeId: number,
   includeDetalles = true,
+  /** Config `lotes` del ERP: viajan los lotes de las líneas cuyo ítem los maneja. */
+  capturaLotes = false,
 ): PosDocumentoPayload {
   const comentario = raw.comentario?.trim() ?? '';
   const ordenCompra = raw.orden_compra?.trim() ?? '';
@@ -63,6 +65,10 @@ export function posDocumentoToPayload(
     asesor: raw.asesor?.id ?? null,
     orden_compra: ordenCompra ? ordenCompra : null,
     comentario: comentario ? comentario : null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? {
+          detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle, capturaLotes)),
+        }
+      : {}),
   };
 }

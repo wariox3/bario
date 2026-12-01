@@ -18,6 +18,7 @@ function linea(
     operacion_inventario: 1,
     cantidad,
     precio,
+    lotes: [],
     ...extra,
   };
 }
@@ -104,6 +105,27 @@ describe('inventarioDetalleToPayload', () => {
   });
 });
 
+describe('inventarioDetalleToPayload: lotes', () => {
+  const conLote = linea(6, 1, {
+    item: { id: 10, nombre: 'Jarabe', precio: 1, maneja_lote: true },
+    lotes: [{ lote: 'l01', cantidad: 6, fecha_vence: '2027-03-05', fecha_fabricacion: null }],
+  });
+
+  it('manda los lotes si el documento los captura y el ítem los maneja', () => {
+    expect(inventarioDetalleToPayload(conLote, false, true).lotes).toEqual([
+      { lote: 'L01', cantidad: 6, fecha_vence: '2027-03-05', fecha_fabricacion: null },
+    ]);
+  });
+
+  it('no manda la clave si el documento no captura lotes', () => {
+    expect('lotes' in inventarioDetalleToPayload(conLote, false, false)).toBe(false);
+  });
+
+  it('no manda la clave si el ítem no maneja lote', () => {
+    expect('lotes' in inventarioDetalleToPayload(linea(1, 1), false, true)).toBe(false);
+  });
+});
+
 describe('inventarioDetalleToFormValue', () => {
   it('convierte los decimales del backend a números y arma las opciones', () => {
     const form = inventarioDetalleToFormValue({
@@ -119,12 +141,37 @@ describe('inventarioDetalleToFormValue', () => {
 
     expect(form).toEqual({
       id: 8,
-      item: { id: 10, nombre: 'Tornillo', precio: 1250.5 },
+      item: { id: 10, nombre: 'Tornillo', precio: 1250.5, maneja_lote: false },
       almacen: { id: 2, nombre: 'Principal' },
       operacion_inventario: -1,
       cantidad: 4,
       precio: 1250.5,
+      lotes: [],
     });
+  });
+
+  it('trae los lotes de la línea y si el ítem los maneja', () => {
+    const form = inventarioDetalleToFormValue({
+      id: 8,
+      item: 10,
+      item_maneja_lote: true,
+      cantidad: '6.000000',
+      precio: '1',
+      lotes: [
+        {
+          id: 1,
+          lote: 'L01',
+          cantidad: '6.000000',
+          fecha_vence: '2027-03-05',
+          fecha_fabricacion: null,
+        },
+      ],
+    });
+
+    expect(form.item?.maneja_lote).toBe(true);
+    expect(form.lotes).toEqual([
+      { lote: 'L01', cantidad: 6, fecha_vence: '2027-03-05', fecha_fabricacion: null },
+    ]);
   });
 
   it('cualquier sentido distinto de -1 cae a 1 (suma)', () => {

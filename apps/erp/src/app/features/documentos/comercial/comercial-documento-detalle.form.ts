@@ -1,8 +1,9 @@
 import { type FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import type { ErpSelectOption, ImpuestoLinea, TasaImpuesto } from '@reddoc/core';
+import type { ErpSelectOption, ImpuestoLinea, LoteLinea, TasaImpuesto } from '@reddoc/core';
 import {
   type ItemOption,
   type ComercialDetalleFormRawValue,
+  lotesConCantidad,
   recomputeImpuestosLinea,
 } from '@reddoc/core';
 
@@ -23,6 +24,8 @@ export type ComercialDetalleGroup = FormGroup<{
   centro_costo: FormControl<ErpSelectOption | null>;
   /** Línea origen afectada (importar desde documento); `null` en líneas normales. */
   documento_detalle_afectado: FormControl<number | null>;
+  /** Lotes de la línea; solo se capturan donde la tabla recibe `modoLotes`. */
+  lotes: FormControl<readonly LoteLinea[]>;
 }>;
 
 /**
@@ -80,10 +83,22 @@ export function createComercialDetalleGroup(
     documento_detalle_afectado: new FormControl<number | null>(
       value?.documento_detalle_afectado ?? null,
     ),
+    // Sin validadores: el borrador admite lotes incompletos; el backend exige
+    // que cuadren al aprobar y la fila lo avisa con su botón de lotes.
+    lotes: new FormControl<readonly LoteLinea[]>(value?.lotes ?? [], { nonNullable: true }),
   });
 
   group.controls.item.valueChanges.subscribe((opt) => {
     if (opt) group.controls.precio.setValue(opt.precio);
+    // Los lotes eran del ítem anterior (el backend también los borra).
+    if (group.controls.lotes.value.length > 0) group.controls.lotes.setValue([]);
+  });
+
+  // Un lote único sigue la cantidad de la línea, como `ajustar_lotes` del backend.
+  group.controls.cantidad.valueChanges.subscribe((cantidad) => {
+    const lotes = group.controls.lotes.value;
+    const ajustados = lotesConCantidad(lotes, cantidad);
+    if (ajustados !== lotes) group.controls.lotes.setValue(ajustados);
   });
 
   const recompute = (): void => {

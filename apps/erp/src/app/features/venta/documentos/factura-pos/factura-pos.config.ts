@@ -22,6 +22,8 @@ export const FACTURA_POS_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.facturaPos.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.FACTURA_POS,
+  // Las líneas de ítems con lote eligen de qué lotes sale la cantidad.
+  lotes: 'salida',
   // La cabecera llega de `documento/<id>/detalle/`, con los impuestos agrupados.
   cabeceraConImpuestos: true,
   inventoryEffect: 'outflow',

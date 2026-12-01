@@ -18,6 +18,7 @@ export function itemToProductoCatalogo(item: Item): ProductoCatalogo {
     favorito: item.favorito,
     disponible: controlaStock ? (toFiniteNumber(item.disponible) ?? 0) : null,
     imagenUrl: item.imagen_principal_url_miniatura ?? item.imagen_principal_url ?? null,
+    manejaLote: item.maneja_lote === true,
   };
 }
 

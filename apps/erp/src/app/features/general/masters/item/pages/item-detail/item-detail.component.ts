@@ -45,7 +45,7 @@ import { ButtonGroupModule } from 'primeng/buttongroup';
  * campo `Sí`/`No` la ausencia se lee como ausencia.
  */
 interface ItemFlag {
-  readonly labelKey: 'inventario' | 'negativo' | 'venta' | 'favorito';
+  readonly labelKey: 'inventario' | 'negativo' | 'manejaLote' | 'venta' | 'favorito';
   readonly value: boolean;
 }
 
@@ -175,6 +175,7 @@ export class ItemDetailComponent implements OnInit {
     if (!it.servicio) {
       flags.push({ labelKey: 'inventario', value: it.inventario });
       flags.push({ labelKey: 'negativo', value: it.negativo });
+      flags.push({ labelKey: 'manejaLote', value: it.maneja_lote ?? false });
     }
     flags.push({ labelKey: 'venta', value: it.venta });
     flags.push({ labelKey: 'favorito', value: it.favorito });

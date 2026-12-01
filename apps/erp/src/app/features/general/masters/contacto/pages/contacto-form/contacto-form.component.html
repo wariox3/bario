@@ -437,6 +437,14 @@
             <lib-asesor-select inputId="asesor" formControlName="asesor" />
           </div>
 
+          <!-- Sede -->
+          <div class="flex flex-col gap-1.5">
+            <label for="sede" class="contacto-form__label">
+              {{ t().entities.contacto.form.fields.sede }}
+            </label>
+            <lib-api-select inputId="sede" formControlName="sede" [endpoint]="endpoints.sede" />
+          </div>
+
           <!-- Correo facturación electrónica -->
           <div class="flex flex-col gap-1.5">
             <label for="correo_facturacion_electronica" class="contacto-form__label">

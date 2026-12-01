@@ -79,5 +79,6 @@ export function aiuLineaToFormValue(item: Item, precio: number): ComercialDetall
     almacen: null,
     centro_costo: null,
     documento_detalle_afectado: null,
+    lotes: [],
   };
 }

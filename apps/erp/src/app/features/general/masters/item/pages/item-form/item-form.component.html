@@ -165,6 +165,14 @@
                   {{ t().entities.item.form.fields.negativo }}
                 </span>
               </label>
+              @if (manejaLoteVisible) {
+                <label for="maneja_lote" class="flex cursor-pointer items-center gap-2">
+                  <p-checkbox inputId="maneja_lote" formControlName="maneja_lote" [binary]="true" />
+                  <span class="text-[0.85rem] text-brand-text">
+                    {{ t().entities.item.form.fields.manejaLote }}
+                  </span>
+                </label>
+              }
             }
             <label for="venta" class="flex cursor-pointer items-center gap-2">
               <p-checkbox inputId="venta" formControlName="venta" [binary]="true" />
@@ -185,6 +193,15 @@
               </span>
             </label>
           </div>
+          @if (manejaLoteVisible && isEditMode() && !esServicio()) {
+            <p class="m-0 text-[0.72rem] text-brand-muted">
+              {{ t().entities.item.form.manejaLoteHint }}
+            </p>
+          }
+          <!-- Fuera del @if del checkbox: si el backend rechaza el lote (p. ej. al
+               quitar inventario a un ítem que lo maneja), el mensaje se tiene que
+               ver aunque el checkbox no se pinte; si no, el error queda callado. -->
+          <lib-field-error [control]="form.controls.maneja_lote" />
         </div>
       </div>
     </div>

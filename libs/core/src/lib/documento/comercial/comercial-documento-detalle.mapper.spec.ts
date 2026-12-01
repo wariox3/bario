@@ -219,7 +219,7 @@ describe('comercial detalle · línea de la factura referencia', () => {
 
   it('conserva ítem, cantidad, precio, descuento, impuestos, nota y almacén', () => {
     const linea = lineaReferenciaToFormValue(read);
-    expect(linea.item).toEqual({ id: 3, nombre: 'Ítem', precio: 1000 });
+    expect(linea.item).toEqual({ id: 3, nombre: 'Ítem', precio: 1000, maneja_lote: false });
     expect(linea.cantidad).toBe(2);
     expect(linea.precio).toBe(1000);
     expect(linea.descuento).toBe(10);
@@ -266,5 +266,41 @@ describe('comercial detalle · centro de costo', () => {
       centro_costo_nombre: 'Administración',
     };
     expect(comercialDetalleToPayload(comercialDetalleToFormValue(read)).centro_costo).toBe(8);
+  });
+});
+
+describe('comercial detalle · lotes', () => {
+  const read: ComercialDetalleRead = {
+    id: 9,
+    item: 3,
+    item_nombre: 'Jarabe',
+    item_maneja_lote: true,
+    cantidad: '6.000000',
+    precio: '1000.00',
+    lotes: [
+      {
+        id: 1,
+        lote: 'L01',
+        cantidad: '4.000000',
+        fecha_vence: '2027-03-05',
+        fecha_fabricacion: null,
+      },
+      { id: 2, lote: 'L02', cantidad: '2.000000', fecha_vence: null, fecha_fabricacion: null },
+    ],
+  };
+
+  it('lee los lotes y si el ítem los maneja', () => {
+    const linea = comercialDetalleToFormValue(read);
+    expect(linea.item?.maneja_lote).toBe(true);
+    expect(linea.lotes.map((l) => [l.lote, l.cantidad])).toEqual([
+      ['L01', 4],
+      ['L02', 2],
+    ]);
+  });
+
+  it('los manda solo si el documento captura lotes', () => {
+    const linea = comercialDetalleToFormValue(read);
+    expect(comercialDetalleToPayload(linea, true).lotes?.length).toBe(2);
+    expect('lotes' in comercialDetalleToPayload(linea)).toBe(false);
   });
 });

@@ -1,0 +1,116 @@
+@let m = t().entities.existenciaLote.corregirFechas;
+
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [modal]="true"
+  [showHeader]="false"
+  [focusOnShow]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [closeOnEscape]="!processing()"
+  [dismissableMask]="!processing()"
+  styleClass="erp-action-dialog"
+  [style]="{ width: '30rem' }"
+  [breakpoints]="{ '640px': '92vw' }"
+>
+  @if (visible() && lote(); as l) {
+    <form [formGroup]="form" class="flex flex-col gap-5" (ngSubmit)="submit()">
+      <!-- Encabezado -->
+      <div class="flex items-center gap-3.5">
+        <span
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+        >
+          <i class="pi pi-calendar text-[1.05rem]" aria-hidden="true"></i>
+        </span>
+        <div class="flex min-w-0 flex-col gap-[0.1rem]">
+          <h2
+            class="m-0 text-[1.05rem] font-extrabold leading-tight tracking-[-0.03em] text-brand-navy"
+          >
+            {{ m.title }}
+          </h2>
+          <p class="m-0 truncate text-[0.75rem] text-brand-muted">
+            {{ l.item_codigo }} {{ l.item_nombre }}
+          </p>
+        </div>
+      </div>
+
+      <!-- El lote que se corrige -->
+      <div
+        class="flex items-center gap-2 rounded-lg bg-[rgba(20,48,73,0.04)] px-3 py-2 text-[0.8rem]"
+      >
+        <i class="pi pi-tags text-[0.75rem] text-brand-muted" aria-hidden="true"></i>
+        <span class="text-brand-muted">{{ m.lote }}</span>
+        <span class="font-semibold text-brand-text">{{ l.lote }}</span>
+      </div>
+
+      <!-- Fechas -->
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="cfl-fecha-vence" class="text-[0.8rem] font-medium text-brand-text">
+            {{ m.fields.fechaVence }}
+          </label>
+          <p-datepicker
+            inputId="cfl-fecha-vence"
+            formControlName="fecha_vence"
+            [showIcon]="true"
+            [showClear]="true"
+            [fluid]="true"
+            appendTo="body"
+          />
+          @if (cambio().vence) {
+            <span class="text-[0.72rem] text-brand-muted">
+              {{ antes(l.fecha_vence) }}
+            </span>
+          }
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cfl-fecha-fabricacion" class="text-[0.8rem] font-medium text-brand-text">
+            {{ m.fields.fechaFabricacion }}
+          </label>
+          <p-datepicker
+            inputId="cfl-fecha-fabricacion"
+            formControlName="fecha_fabricacion"
+            [showIcon]="true"
+            [showClear]="true"
+            [fluid]="true"
+            appendTo="body"
+            [invalid]="invertidas()"
+          />
+          @if (invertidas()) {
+            <span class="text-[0.72rem] text-red-600">{{ m.fechasInvertidas }}</span>
+          } @else if (cambio().fabricacion) {
+            <span class="text-[0.72rem] text-brand-muted">
+              {{ antes(l.fecha_fabricacion) }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <p class="m-0 flex gap-2 text-[0.75rem] leading-snug text-brand-muted">
+        <i class="pi pi-info-circle mt-[0.15rem] text-[0.75rem]" aria-hidden="true"></i>
+        <span>{{ m.warning }}</span>
+      </p>
+
+      <!-- Acciones -->
+      <div class="flex items-center justify-end gap-3 border-t border-[rgba(20,48,73,0.08)] pt-5">
+        <p-button
+          type="button"
+          severity="secondary"
+          [text]="true"
+          [label]="t().common.actions.cancel"
+          [disabled]="processing()"
+          (onClick)="visible.set(false)"
+        />
+        <p-button
+          type="submit"
+          icon="pi pi-check"
+          [label]="m.submit"
+          [loading]="processing()"
+          [disabled]="processing()"
+        />
+      </div>
+    </form>
+  }
+</p-dialog>

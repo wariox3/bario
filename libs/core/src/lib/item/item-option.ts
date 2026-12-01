@@ -8,6 +8,12 @@ import { toFiniteNumber } from '../utils/currency.utils';
  */
 export interface ItemOption extends ErpSelectOption {
   readonly precio: number;
+  /**
+   * El ítem lleva su saldo por lote: la línea que lo mueva tiene que repartir
+   * su cantidad en lotes. Opcional porque no todas las opciones salen de
+   * `seleccionar/` (p. ej. las reconstruidas desde una línea guardada).
+   */
+  readonly maneja_lote?: boolean;
 }
 
 /**
@@ -19,6 +25,7 @@ export interface ItemApiRow {
   readonly codigo?: string;
   readonly nombre?: string;
   readonly precio?: number | string;
+  readonly maneja_lote?: boolean;
 }
 
 /** Endpoint de selección de ítems. */
@@ -31,5 +38,10 @@ export const ITEM_SELECCIONAR_ENDPOINT = '/general/item/seleccionar/';
  */
 export function toItemOption(row: ItemApiRow): ItemOption {
   const label = [row.codigo, row.nombre].filter(Boolean).join(' - ');
-  return { id: row.id, nombre: label || row.nombre || '', precio: toFiniteNumber(row.precio) ?? 0 };
+  return {
+    id: row.id,
+    nombre: label || row.nombre || '',
+    precio: toFiniteNumber(row.precio) ?? 0,
+    maneja_lote: row.maneja_lote === true,
+  };
 }

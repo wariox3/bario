@@ -54,6 +54,7 @@ import {
 } from '@erp/features/documentos/tablas-en-vivo';
 import { CambiosSinGuardarComponent } from '@erp/features/documentos/components/cambios-sin-guardar/cambios-sin-guardar.component';
 import type { AppDict } from '@erp/i18n';
+import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
 import { ComercialDocumentoDetallesComponent } from '@erp/features/documentos/comercial/components/comercial-documento-detalles/comercial-documento-detalles.component';
 import type { ComercialDetalleGroup } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import { pedidoClienteToFormValue, formValueToPayload } from '../../pedido-cliente.mapper';
@@ -194,6 +195,17 @@ export class PedidoClienteFormComponent implements OnInit, CanComponentDeactivat
    * cabecera en edición. La tabla, paginada, parte de él; `null` en alta.
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
+
+  constructor() {
+    // Al elegir cliente, sugiere su sede; si no tiene, la del usuario (en
+    // edición la cabecera se puebla con `emitEvent: false`).
+    setupSedeDesdeContacto({
+      contacto: this.form.controls.contacto,
+      sede: this.form.controls.sede,
+      respaldo: () => (this.isEditMode() ? null : this.configuracionUsuario.sede()),
+      destroyRef: this.destroyRef,
+    });
+  }
 
   ngOnInit(): void {
     const id = this.id();

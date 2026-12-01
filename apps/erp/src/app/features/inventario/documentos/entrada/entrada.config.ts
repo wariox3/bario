@@ -20,6 +20,8 @@ export const ENTRADA_CONFIG: DocumentEntityConfig = {
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.ENTRADA_ALMACEN,
   inventoryEffect: 'inflow',
+  // Las líneas de ítems con lote los digitan: código, cantidad y fechas.
+  lotes: 'entrada',
   schemaVersion: 1,
   columns: ENTRADA_COLUMNS,
   filters: ENTRADA_FILTERS,

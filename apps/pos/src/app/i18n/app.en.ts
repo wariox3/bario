@@ -529,6 +529,8 @@ export const en: AppDict = {
         configuracion: 'The register is not set up: document type or warehouse.',
         turno: 'You have no open shift: open it in the Shift section to charge.',
         plazoContado: 'The company has no cash payment term (0 days).',
+        lotes:
+          'Not enough lots of {item} in the register warehouse: {disponible} available, {cantidad} requested.',
         sinValor: 'The sale is at $0: the total must be greater than zero to charge.',
         descartar: 'The document could not be discarded.',
         imprimir: {

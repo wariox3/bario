@@ -1,4 +1,4 @@
-import type { DocumentoDetalleReadBase } from '@reddoc/core';
+import type { DetalleLotePayload, DocumentoDetalleReadBase } from '@reddoc/core';
 import type { OperacionInventario } from './inventario-documento-detalle.types';
 
 /**
@@ -48,4 +48,9 @@ export interface InventarioDetallePayload {
   readonly precio: string;
   /** Valorización de la línea (`cantidad × precio`) como string con 2 decimales. */
   readonly total: string;
+  /**
+   * Lotes de la línea. Solo viaja si el documento captura lotes y el ítem los
+   * maneja; si no viaja, el backend no toca los que ya tenía (ver `lotesDelPayload`).
+   */
+  readonly lotes?: DetalleLotePayload[];
 }

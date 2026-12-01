@@ -23,6 +23,8 @@ export const NOTA_CREDITO_COMPRA_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.notaCreditoCompra.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.NOTA_CREDITO_COMPRA,
+  // Las líneas de ítems con lote eligen de qué lotes sale la cantidad.
+  lotes: 'salida',
   // La cabecera llega de `documento/<id>/detalle/`, con los impuestos agrupados.
   cabeceraConImpuestos: true,
   inventoryEffect: 'outflow',

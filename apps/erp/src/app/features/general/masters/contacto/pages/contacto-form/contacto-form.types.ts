@@ -29,6 +29,7 @@ export interface ContactoFormRawValue {
   readonly plazo_pago: ErpSelectOption | null;
   readonly precio: ErpSelectOption | null;
   readonly asesor: ErpSelectOption | null;
+  readonly sede: ErpSelectOption | null;
   readonly correo_facturacion_electronica: string | null;
   readonly banco: ErpSelectOption | null;
   readonly numero_cuenta: string | null;

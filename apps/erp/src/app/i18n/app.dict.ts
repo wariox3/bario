@@ -953,6 +953,7 @@ export interface AppDict
         correo: string;
         telefono: string;
         celular: string;
+        sede: string;
         cliente: string;
         proveedor: string;
         empleado: string;
@@ -993,6 +994,7 @@ export interface AppDict
           plazoPago: string;
           precio: string;
           asesor: string;
+          sede: string;
           correoFacturacion: string;
           banco: string;
           bancoPlaceholder: string;
@@ -1047,6 +1049,7 @@ export interface AppDict
         producto: string;
         servicio: string;
         inventario: string;
+        manejaLote: string;
       };
       form: {
         createTitle: string;
@@ -1058,6 +1061,8 @@ export interface AppDict
         clasificacion: string;
         /** Aviso del ítem ya movido en documentos (bloquea tipo e inventario). */
         enUso: { titulo: string; hint: string };
+        /** Por qué «Maneja lote» puede no dejarse cambiar (saldo en cero). */
+        manejaLoteHint: string;
         fields: {
           codigo: string;
           nombre: string;
@@ -1067,6 +1072,7 @@ export interface AppDict
           costo: string;
           inventario: string;
           negativo: string;
+          manejaLote: string;
           venta: string;
           favorito: string;
           inactivo: string;
@@ -2340,6 +2346,24 @@ export interface AppDict
       };
       filters: { aprobado: string; anulado: string; electronico: string; contabilizado: string };
     };
+    /** Devolución POS (tipo 37). Listado sin «Ele»: no se emite. Form/ficha en `notaVenta`. */
+    devolucionPos: {
+      name: string;
+      columns: {
+        id: string;
+        numero: string;
+        fecha: string;
+        identificacion: string;
+        contacto: string;
+        subtotal: string;
+        impuesto: string;
+        total: string;
+        aprobado: string;
+        anulado: string;
+        contabilizado: string;
+      };
+      filters: { aprobado: string; anulado: string; contabilizado: string };
+    };
     /**
      * Textos del **form y la ficha compartidos por las notas de venta** (nota
      * crédito, nota débito). El nombre del documento no vive acá: lo resuelve cada
@@ -3305,9 +3329,12 @@ export interface AppDict
         button: string;
         confirmHeader: string;
         confirmMessage: string;
+        /** Variante cuando también se reemplazan los pagos (documentos POS). */
+        confirmMessageConPagos: string;
         confirmAccept: string;
         toasts: {
           success: { title: string; desc: string };
+          successConPagos: { title: string; desc: string };
           sinLineas: { title: string; desc: string };
           error: { title: string; desc: string };
         };
@@ -3369,6 +3396,7 @@ export interface AppDict
         almacen: string;
         centroCosto: string;
         cantidad: string;
+        lotes: string;
         precio: string;
         descuento: string;
         subtotal: string;
@@ -3522,6 +3550,63 @@ export interface AppDict
         notice: string;
       };
     };
+    /** Lotes de una línea de documento (ítems que manejan lote). */
+    lotesLinea: {
+      boton: {
+        tooltip: string;
+        faltan: string;
+        noCuadra: string;
+        /** `{n}`: cantidad de lotes. */
+        varios: string;
+      };
+      dialog: {
+        title: string;
+        hintEntrada: string;
+        loteExistente: string;
+        loteExistenteHint: string;
+        hintSalida: string;
+        hintAfectado: string;
+        cargando: string;
+        errorCarga: string;
+        sinDisponibles: string;
+        sinPendientes: string;
+        sugerir: string;
+        sugerirHint: string;
+        columns: {
+          lote: string;
+          cantidad: string;
+          fechaVence: string;
+          fechaFabricacion: string;
+          almacen: string;
+          disponible: string;
+          pendiente: string;
+        };
+        lotePlaceholder: string;
+        agregar: string;
+        quitar: string;
+        empty: string;
+        suma: string;
+        noCuadra: string;
+        aplicar: string;
+        validation: {
+          required: string;
+          cantidad: string;
+          repetidos: string;
+          fechasInvertidas: string;
+          maximo: string;
+        };
+      };
+      resumen: {
+        vence: string;
+        /** `{n}`: lotes que no caben bajo el ítem. */
+        verMas: string;
+        /** `{n}`: lotes de la línea. */
+        titulo: string;
+        lote: string;
+        cantidad: string;
+        venceColumna: string;
+      };
+    };
     inventarioDetalle: {
       title: string;
       hint: string;
@@ -3543,6 +3628,7 @@ export interface AppDict
         almacen: string;
         operacion: string;
         cantidad: string;
+        lotes: string;
         costo: string;
         total: string;
         acciones: string;
@@ -4919,6 +5005,40 @@ export interface AppDict
         remision: string;
         disponible: string;
         costoPromedio: string;
+      };
+    };
+    existenciaLote: {
+      name: string;
+      columns: {
+        id: string;
+        codigo: string;
+        item: string;
+        referencia: string;
+        almacen: string;
+        lote: string;
+        fechaVence: string;
+        fechaFabricacion: string;
+        existencia: string;
+        remision: string;
+        disponible: string;
+      };
+      /** Diálogo de la acción de fila que corrige las fechas del lote. */
+      corregirFechas: {
+        action: string;
+        title: string;
+        lote: string;
+        fields: { fechaVence: string; fechaFabricacion: string };
+        warning: string;
+        /** Bajo una fecha cambiada: la que tenía el lote. */
+        antes: string;
+        antesSinFecha: string;
+        fechasInvertidas: string;
+        submit: string;
+        toasts: {
+          /** `{n}`: almacenes en los que se actualizó el lote. */
+          success: { title: string; desc: string };
+          error: { title: string; desc: string };
+        };
       };
     };
     inventarioValorizado: {

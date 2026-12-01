@@ -48,6 +48,9 @@ export interface Contacto {
   readonly cuenta_banco_clase: number | null;
   readonly responsabilidad: number | null;
   readonly responsabilidad_nombre: string | null;
+  /** Sede que los documentos le proponen al contacto; opcional. */
+  readonly sede: number | null;
+  readonly sede_nombre?: string | null;
   /**
    * Nombres de los FK que **solo el detalle** (`getById`) acompaña al id: el
    * serializador de lista no los trae, por eso son opcionales. Verificados
@@ -103,4 +106,9 @@ export interface ContactoPayload {
   readonly numero_cuenta: string | null;
   readonly cuenta_banco_clase: number | null;
   readonly plazo_pago_proveedor: number | null;
+  /**
+   * Opcional por la misma razón que `estado_inactivo`: el master de empleado no
+   * la edita y, al omitirla, el backend conserva la que el contacto ya tenía.
+   */
+  readonly sede?: number | null;
 }

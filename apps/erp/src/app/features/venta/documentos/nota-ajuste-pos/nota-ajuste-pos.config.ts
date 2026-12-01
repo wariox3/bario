@@ -25,6 +25,9 @@ export const NOTA_AJUSTE_POS_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.notaAjustePos.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.NOTA_AJUSTE_POS,
+  // Devolución: la mercancía vuelve a entrar con su lote. Las líneas copiadas de
+  // la factura traen sus lotes; sin línea afectada el backend deja el lote libre.
+  lotes: 'entrada',
   // La cabecera llega de `documento/<id>/detalle/`, con los impuestos agrupados.
   cabeceraConImpuestos: true,
   inventoryEffect: 'inflow',
@@ -32,6 +35,8 @@ export const NOTA_AJUSTE_POS_CONFIG: DocumentEntityConfig = {
   hasPagos: true,
   // Arranca igual a la factura POS que ajusta: el form carga sus líneas con un botón.
   cargaLineasReferencia: true,
+  // …y sus pagos, recortados al total: se devuelve por el mismo medio con que se cobró.
+  cargaPagosReferencia: true,
   almacenGeneral: true,
   // Motivo DIAN de la nota: los conceptos de la clase nota de ajuste POS.
   conceptoCorreccionClaseId: DOCUMENTO_CLASE_ID.NOTA_AJUSTE_POS,

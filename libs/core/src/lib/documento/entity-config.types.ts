@@ -1,5 +1,6 @@
 import type { ColumnDef, FilterCondition, FilterField, SortSpec } from '../data-list';
 import type { DocumentoListRowBase } from './documento.types';
+import type { ModoLotes } from './lote/lote.model';
 
 /**
  * Tipo discriminador de entidades del framework.
@@ -132,6 +133,15 @@ export interface DocumentEntityConfig {
    */
   readonly inventoryEffect?: InventoryEffect;
   /**
+   * Cómo capturan lotes sus líneas, para los ítems que `maneja_lote`. Se declara
+   * **solo** en los documentos cuyas líneas mueven inventario o remisión en el
+   * backend (`operacion_inventario`/`operacion_remision` ≠ 0): en los demás,
+   * mandar lotes da 400. No se deriva de `inventoryEffect`, que es metadata y
+   * también lo declaran documentos que no mueven stock (nota débito, pedidos…).
+   * Se omite ⇒ las líneas no llevan lotes.
+   */
+  readonly lotes?: ModoLotes;
+  /**
    * El documento **se cobra en el acto**: lleva pagos (cuenta de banco + monto).
    * Lo leen las páginas que comparten documentos con y sin pagos (la familia de
    * notas de venta: la nota crédito los tiene, la débito no) para mostrar la
@@ -145,6 +155,14 @@ export interface DocumentEntityConfig {
    * devuelve; la débito agrega cobros nuevos y no lo necesita. Se omite ⇒ sin botón.
    */
   readonly cargaLineasReferencia?: boolean;
+  /**
+   * Con `cargaLineasReferencia`, el botón también trae los **pagos** del documento
+   * referencia, recortados al total de las líneas cargadas. Lo declaran los
+   * documentos POS (nota de ajuste y devolución): el cajero devuelve por el mismo
+   * medio con que cobró. La nota crédito no: abona a cartera y la plata es de la
+   * factura. Se omite ⇒ solo líneas.
+   */
+  readonly cargaPagosReferencia?: boolean;
   /**
    * La cabecera lleva **almacén general**, el que heredan las líneas nuevas. Lo
    * leen las páginas que comparten documentos con y sin él (la familia de notas

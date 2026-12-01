@@ -24,6 +24,12 @@ export interface Item {
   readonly servicio: boolean;
   readonly inventario: boolean;
   readonly negativo: boolean;
+  /**
+   * El ítem lleva su saldo por lote (código + vencimiento). Solo un ítem de
+   * `inventario` puede manejarlo, y el backend solo deja cambiarlo con los
+   * saldos del ítem en cero en todos los almacenes.
+   */
+  readonly maneja_lote: boolean;
   readonly venta: boolean;
   readonly favorito: boolean;
   readonly inactivo: boolean;
@@ -90,6 +96,8 @@ export interface ItemPayload {
   readonly servicio: boolean;
   readonly inventario: boolean;
   readonly negativo: boolean;
+  /** `true` exige `inventario: true` (si no, 400 del backend). */
+  readonly maneja_lote: boolean;
   readonly venta: boolean;
   readonly favorito: boolean;
   readonly inactivo: boolean;

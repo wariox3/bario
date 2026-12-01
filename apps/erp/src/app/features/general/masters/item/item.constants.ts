@@ -6,6 +6,18 @@ import { IMPORT_MASTERS_ALL } from '@erp/core/components/import-dialog/import-ma
 export const ITEMS_FILTERS_STORAGE_KEY = 'items:filters:v1';
 
 /**
+ * Pinta el checkbox «Maneja lote» en el formulario del ítem.
+ *
+ * Apagado a propósito: un ítem con lote no aprueba ningún documento que lo mueva
+ * si la línea no lleva sus lotes, y hoy ni las líneas del ERP ni el POS los
+ * capturan. Se prende cuando entradas y salidas los capturen (fases 2 y 3 de
+ * `docs/architecture/inventario-lotes.md`). Con el checkbox oculto el control
+ * sigue en el formulario: conserva el valor que trae el ítem y el error del
+ * backend sobre `maneja_lote` se sigue mostrando.
+ */
+export const MANEJA_LOTE_EN_FORMULARIO = true;
+
+/**
  * Campo sobre el que opera la búsqueda rápida del toolbar (input de texto).
  * El término escrito se convierte en un filtro `contiene` sobre este campo y
  * viaja junto a los filtros avanzados (ver `quickSearchCondition`).
@@ -60,6 +72,13 @@ export const ITEMS_COLUMNS: readonly ColumnDef[] = [
     width: '80px',
     align: 'center',
   },
+  {
+    field: 'maneja_lote',
+    headerKey: 'entities.item.columns.manejaLote',
+    type: 'boolean',
+    width: '80px',
+    align: 'center',
+  },
 ];
 
 /**
@@ -77,6 +96,7 @@ export const ITEMS_FILTER_FIELDS: readonly FilterField[] = [
   { name: 'producto', displayNameKey: 'entities.item.columns.producto', type: 'boolean' },
   { name: 'servicio', displayNameKey: 'entities.item.columns.servicio', type: 'boolean' },
   { name: 'inventario', displayNameKey: 'entities.item.columns.inventario', type: 'boolean' },
+  { name: 'maneja_lote', displayNameKey: 'entities.item.columns.manejaLote', type: 'boolean' },
 ];
 
 export const ITEMS_ROW_ACTIONS: readonly RowAction[] = [

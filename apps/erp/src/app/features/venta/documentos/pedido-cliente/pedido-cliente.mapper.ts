@@ -38,6 +38,8 @@ export function formValueToPayload(
     contacto: raw.contacto?.id ?? null,
     fecha: toIsoDate(raw.fecha),
     sede: raw.sede?.id ?? null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? { detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle)) }
+      : {}),
   };
 }

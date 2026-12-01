@@ -168,6 +168,9 @@ export class MovimientoDocumentoFormComponent implements OnInit, CanComponentDea
    */
   protected readonly showOperacion = computed(() => usaOperacionInventario(this.document().id));
 
+  /** Cómo capturan lotes las líneas (`null` ⇒ no los capturan). Lo declara la config. */
+  protected readonly modoLotes = computed(() => this.document().lotes ?? null);
+
   protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() =>
     inventarioDocumentoBreadcrumb(
       this.t(),
@@ -259,6 +262,7 @@ export class MovimientoDocumentoFormComponent implements OnInit, CanComponentDea
     const payload = formValueToPayload(this.form.getRawValue(), this.document().documentTypeId, {
       includeDetalles: !id,
       incluirOperacion: this.showOperacion(),
+      capturaLotes: this.modoLotes() != null,
     });
     const operation = id
       ? this.gateway.update(this.document(), Number(id), payload)

@@ -48,6 +48,7 @@ import {
   type FaseCobro,
   type SolicitudCobro,
 } from '../../cobro.model';
+import { LotesInsuficientesError } from '../../lotes-cobro';
 import {
   CuentasCobroService,
   cuentaPropuesta,
@@ -531,6 +532,14 @@ export class CobroDialogComponent {
     }
     if (err.causa instanceof CatalogoCobroError) {
       this.error.set(errores.plazoContado);
+    } else if (err.causa instanceof LotesInsuficientesError) {
+      const { item, disponible, cantidad } = err.causa;
+      this.error.set(
+        errores.lotes
+          .replace('{item}', item)
+          .replace('{disponible}', String(disponible))
+          .replace('{cantidad}', String(cantidad)),
+      );
     } else {
       this.error.set(extractErrorMessage(err.causa, errores.generico));
     }

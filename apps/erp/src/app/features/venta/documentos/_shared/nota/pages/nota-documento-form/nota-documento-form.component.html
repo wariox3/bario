@@ -126,6 +126,7 @@
               <app-cargar-lineas-referencia
                 [referenciaId]="form.controls.documento_referencia.value?.id ?? null"
                 [tabla]="detallesTable()"
+                [pagos]="document().cargaPagosReferencia ? pagosTable() : undefined"
                 [disabled]="isSaving()"
               />
             }
@@ -276,6 +277,7 @@
             [contactoId]="form.controls.contacto.value?.id ?? null"
             [precioListaId]="precioListaId()"
             [almacenEnabled]="true"
+            [modoLotes]="document().lotes ?? null"
             [almacenPorDefecto]="form.controls.almacen.value"
             [paginada]="paginada()"
             [resumenBase]="resumenBase()"

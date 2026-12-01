@@ -84,7 +84,12 @@ export function lineaDesdeProducto(
   const etiqueta = [producto.codigo, producto.nombre].filter(Boolean).join(' - ');
   return recalcular({
     id: null,
-    item: { id: producto.id, nombre: etiqueta || producto.nombre, precio },
+    item: {
+      id: producto.id,
+      nombre: etiqueta || producto.nombre,
+      precio,
+      maneja_lote: producto.manejaLote === true,
+    },
     cantidad: 1,
     precio,
     descuento: 0,
@@ -96,6 +101,8 @@ export function lineaDesdeProducto(
     // El POS no maneja centro de costo por línea.
     centro_costo: null,
     documento_detalle_afectado: null,
+    // Los lotes se asignan al cobrar, con el almacén de la caja en ese momento.
+    lotes: [],
     codigo: producto.codigo,
     imagenUrl: producto.imagenUrl,
     disponible: producto.disponible,

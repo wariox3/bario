@@ -66,6 +66,7 @@ import {
 } from '@erp/core/guards/leave-document-form';
 import { CambiosSinGuardarComponent } from '@erp/features/documentos/components/cambios-sin-guardar/cambios-sin-guardar.component';
 import type { AppDict } from '@erp/i18n';
+import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
 import { ComercialDocumentoDetallesComponent } from '@erp/features/documentos/comercial/components/comercial-documento-detalles/comercial-documento-detalles.component';
 import {
   createComercialDetalleGroup,
@@ -168,7 +169,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   protected readonly detallesTable = viewChild(ComercialDocumentoDetallesComponent);
 
   /** Tabla de pagos: en edición se guarda con el documento; en alta registra los pagos al crear. */
-  private readonly pagosTable = viewChild(DocumentoPagosComponent);
+  protected readonly pagosTable = viewChild(DocumentoPagosComponent);
 
   /** Guardado en curso en la tabla de líneas o la de pagos: el botón Guardar espera a que termine. */
   protected readonly tablasOcupadas = computed(
@@ -353,6 +354,15 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   });
 
   constructor() {
+    // Al elegir cliente, sugiere su sede; si no tiene, la del usuario (en
+    // edición la cabecera se puebla con `emitEvent: false`).
+    setupSedeDesdeContacto({
+      contacto: this.form.controls.contacto,
+      sede: this.form.controls.sede,
+      respaldo: () => (this.isEditMode() ? null : this.configuracionUsuario.sede()),
+      destroyRef: this.destroyRef,
+    });
+
     // El documento referencia depende del cliente: al cambiarlo se acota su lista
     // (vía `referenciaParams`), se habilita el control y se limpia la referencia
     // previa (pertenecía a otro cliente).
@@ -478,6 +488,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
       this.form.getRawValue(),
       this.document().documentTypeId,
       !id,
+      this.document().lotes != null,
     );
     const operation = id
       ? this.gateway.update(this.document(), Number(id), payload)

@@ -26,6 +26,10 @@ export const TRASLADO_CONFIG: DocumentEntityConfig = {
   displayNameKey: 'entities.traslado.name',
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.TRASLADO_ALMACEN,
+  // Cada línea elige sus lotes según su sentido: la que sale (-1) entre los que
+  // tienen disponible en su almacén; la que entra (+1) los digita (las fechas se
+  // heredan del lote).
+  lotes: 'salida',
   schemaVersion: 1,
   columns: TRASLADO_COLUMNS,
   filters: TRASLADO_FILTERS,

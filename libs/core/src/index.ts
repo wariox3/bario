@@ -177,6 +177,28 @@ export {
 } from './lib/documento';
 export type { AlcanceImpresion } from './lib/documento';
 export type {
+  DetalleLoteRead,
+  DetalleLotePayload,
+  EstadoLotes,
+  LoteLinea,
+  ExistenciaLoteDisponible,
+  LoteOpcion,
+  LotePendiente,
+  ModoLotes,
+} from './lib/documento';
+export {
+  estadoLotes,
+  lotesConCantidad,
+  lotesDelPayload,
+  lotesDesdeRead,
+  lotesToPayload,
+  lotesSugeridos,
+  normalizarCodigoLote,
+  repartirFefo,
+  sumaLotes,
+  LoteService,
+} from './lib/documento';
+export type {
   EntityKind,
   InventoryEffect,
   DocumentCapabilities,

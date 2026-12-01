@@ -85,6 +85,11 @@ export const VENTA_MODULE: ErpModuleDescriptor = {
               path: 'nota-ajuste-pos/list',
               activeMatch: 'nota-ajuste-pos',
             },
+            {
+              labelKey: 'entities.devolucionPos.name',
+              path: 'devolucion-pos/list',
+              activeMatch: 'devolucion-pos',
+            },
             // Contrato y pedido de servicio quedan fuera del menú por ahora: sus rutas
             // siguen vivas (`venta.routes.ts`) para enlaces guardados.
           ],

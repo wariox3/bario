@@ -51,6 +51,8 @@ export function formValueToPayload(
   raw: NotaVentaFormRawValue,
   documentTypeId: number,
   includeDetalles = true,
+  /** Config `lotes`: viajan los lotes de las líneas cuyo ítem los maneja. */
+  capturaLotes = false,
 ): NotaVentaPayload {
   const comentario = raw.comentario?.trim() ?? '';
 
@@ -64,6 +66,10 @@ export function formValueToPayload(
     metodo_pago: raw.metodo_pago?.id ?? null,
     documento_concepto_correccion: raw.documento_concepto_correccion?.id ?? null,
     comentario: comentario ? comentario : null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? {
+          detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle, capturaLotes)),
+        }
+      : {}),
   };
 }

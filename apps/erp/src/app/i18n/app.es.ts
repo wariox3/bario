@@ -1270,6 +1270,7 @@ export const es: AppDict = {
         correo: 'Correo',
         telefono: 'Teléfono',
         celular: 'Celular',
+        sede: 'Sede',
         cliente: 'CLI',
         proveedor: 'PRO',
         empleado: 'EMP',
@@ -1318,6 +1319,7 @@ export const es: AppDict = {
           plazoPago: 'Plazo de pago',
           precio: 'Lista de precios',
           asesor: 'Asesor',
+          sede: 'Sede',
           correoFacturacion: 'Correo facturación electrónica',
           banco: 'Banco',
           bancoPlaceholder: 'Buscar banco…',
@@ -1413,6 +1415,7 @@ export const es: AppDict = {
         producto: 'PROD',
         servicio: 'SERV',
         inventario: 'INV',
+        manejaLote: 'LOTE',
       },
       form: {
         createTitle: 'Nuevo item',
@@ -1430,6 +1433,7 @@ export const es: AppDict = {
           cuentas: 'Cuentas para contabilizar el item',
         },
         clasificacion: 'Opciones',
+        manejaLoteHint: 'Maneja lote solo se puede cambiar con el saldo del ítem en cero.',
         enUso: {
           titulo: 'Este ítem ya se usó en documentos',
           hint: 'Su tipo y el manejo de inventario no se pueden cambiar; el resto sí.',
@@ -1443,6 +1447,7 @@ export const es: AppDict = {
           costo: 'Costo',
           inventario: 'Maneja inventario',
           negativo: 'Permite negativo',
+          manejaLote: 'Maneja lote',
           venta: 'Venta',
           favorito: 'Favorito',
           inactivo: 'Inactivo',
@@ -3151,6 +3156,27 @@ export const es: AppDict = {
         contabilizado: 'Contabilizado',
       },
     },
+    devolucionPos: {
+      name: 'Devolución POS',
+      columns: {
+        id: 'ID',
+        numero: 'Número',
+        fecha: 'Fecha',
+        identificacion: 'Identificación',
+        contacto: 'Contacto',
+        subtotal: 'Subtotal',
+        impuesto: 'Impuesto',
+        total: 'Total',
+        aprobado: 'Apr',
+        anulado: 'Anu',
+        contabilizado: 'Con',
+      },
+      filters: {
+        aprobado: 'Aprobado',
+        anulado: 'Anulado',
+        contabilizado: 'Contabilizado',
+      },
+    },
     notaVenta: {
       form: {
         createHint: 'Datos principales de la nueva nota',
@@ -4398,11 +4424,17 @@ export const es: AppDict = {
         confirmHeader: 'Reemplazar líneas',
         confirmMessage:
           'Las líneas actuales se reemplazarán por las del documento de referencia. ¿Continuar?',
+        confirmMessageConPagos:
+          'Las líneas y los pagos actuales se reemplazarán por los del documento de referencia. ¿Continuar?',
         confirmAccept: 'Reemplazar',
         toasts: {
           success: {
             title: 'Líneas cargadas',
             desc: 'El documento tiene ahora las líneas del documento de referencia',
+          },
+          successConPagos: {
+            title: 'Líneas y pagos cargados',
+            desc: 'El documento tiene ahora las líneas y los pagos del documento de referencia',
           },
           sinLineas: { title: 'Sin líneas', desc: 'El documento de referencia no tiene líneas' },
           error: {
@@ -4489,6 +4521,7 @@ export const es: AppDict = {
         item: 'Ítem',
         almacen: 'Almacén',
         centroCosto: 'Centro de costo',
+        lotes: 'Lotes',
         cantidad: 'Cant.',
         precio: 'Precio',
         descuento: 'Desc. %',
@@ -4682,6 +4715,64 @@ export const es: AppDict = {
           'Las líneas del archivo se agregan a las que el documento ya tiene; no reemplazan nada. Si alguna fila falla no se guarda ninguna.',
       },
     },
+    lotesLinea: {
+      boton: {
+        tooltip: 'Lotes de la línea',
+        faltan: 'Sin lotes',
+        noCuadra: 'No cuadra',
+        varios: '{n} lotes',
+      },
+      dialog: {
+        title: 'Lotes de la línea',
+        hintEntrada:
+          'Digita cada lote como viene en el empaque y reparte en ellos la cantidad de la línea. Si el lote ya está en inventario, sus fechas se llenan solas.',
+        loteExistente: 'En inventario: usa sus fechas',
+        loteExistenteHint:
+          'Este lote ya tiene saldo y sus fechas están fijadas. Para cambiarlas, usa «Corregir fechas» en el informe de existencia por lote.',
+        hintSalida:
+          'Elige de qué lotes sale la cantidad. Se propone primero el que vence antes; puedes cambiar el reparto.',
+        hintAfectado:
+          'La línea afecta a otra ya aprobada: solo puede tomar de sus lotes, hasta lo que le queda pendiente.',
+        cargando: 'Cargando lotes…',
+        errorCarga: 'No se pudieron cargar los lotes. Cierra el diálogo e intenta de nuevo.',
+        sinDisponibles: 'El ítem no tiene lotes con disponible en este almacén.',
+        sinPendientes: 'La línea afectada no tiene lotes pendientes.',
+        sugerir: 'Sugerir por vencimiento',
+        sugerirHint: 'Reparte la cantidad empezando por el lote que vence antes',
+        columns: {
+          lote: 'Lote',
+          cantidad: 'Cantidad',
+          fechaVence: 'Vencimiento',
+          fechaFabricacion: 'Fabricación',
+          almacen: 'Almacén',
+          disponible: 'Disponible',
+          pendiente: 'Pendiente',
+        },
+        lotePlaceholder: 'Código del lote',
+        agregar: 'Agregar lote',
+        quitar: 'Quitar lote',
+        empty: 'Sin lotes. Agrega el primero',
+        suma: 'Suma de los lotes',
+        noCuadra:
+          'La suma de los lotes debe ser igual a la cantidad de la línea para poder aprobar el documento.',
+        aplicar: 'Aplicar',
+        validation: {
+          required: 'Obligatorio',
+          cantidad: 'Debe ser mayor que cero',
+          repetidos: 'Hay lotes repetidos: cada código va una sola vez por línea.',
+          fechasInvertidas: 'Es posterior al vencimiento',
+          maximo: 'Supera lo que tiene el lote',
+        },
+      },
+      resumen: {
+        vence: 'vence',
+        verMas: 'Ver {n} más',
+        titulo: '{n} lotes en la línea',
+        lote: 'Lote',
+        cantidad: 'Cantidad',
+        venceColumna: 'Vence',
+      },
+    },
     inventarioDetalle: {
       title: 'Detalles',
       hint: 'Ítems que mueve el documento',
@@ -4702,6 +4793,7 @@ export const es: AppDict = {
         item: 'Ítem',
         almacen: 'Almacén',
         operacion: 'Operación',
+        lotes: 'Lotes',
         cantidad: 'Cant.',
         costo: 'Costo',
         total: 'Total',
@@ -6462,6 +6554,44 @@ export const es: AppDict = {
         remision: 'Remisión',
         disponible: 'Disponible',
         costoPromedio: 'Costo promedio',
+      },
+    },
+    existenciaLote: {
+      name: 'Existencia lote',
+      columns: {
+        id: 'ID',
+        codigo: 'Código',
+        item: 'Ítem',
+        referencia: 'Referencia',
+        almacen: 'Almacén',
+        lote: 'Lote',
+        fechaVence: 'Vence',
+        fechaFabricacion: 'Fabricación',
+        existencia: 'Existencia',
+        remision: 'Remisión',
+        disponible: 'Disponible',
+      },
+      corregirFechas: {
+        action: 'Corregir fechas',
+        title: 'Corregir fechas del lote',
+        lote: 'Lote',
+        fields: { fechaVence: 'Fecha de vencimiento', fechaFabricacion: 'Fecha de fabricación' },
+        warning:
+          'El cambio aplica al lote en todos los almacenes donde esté. Los documentos conservan la fecha con la que se registraron.',
+        antes: 'Antes:',
+        antesSinFecha: 'Antes no tenía fecha',
+        fechasInvertidas: 'Es posterior al vencimiento',
+        submit: 'Guardar fechas',
+        toasts: {
+          success: {
+            title: 'Fechas corregidas',
+            desc: 'Se actualizó el lote en {n} almacén(es).',
+          },
+          error: {
+            title: 'No se pudieron corregir las fechas',
+            desc: 'Intenta de nuevo.',
+          },
+        },
       },
     },
     inventarioValorizado: {

@@ -48,6 +48,8 @@ export function formValueToPayload(
     documento_referencia: raw.documento_referencia?.id ?? null,
     centro_costo: raw.centro_costo?.id ?? null,
     comentario: raw.comentario?.trim() || null,
-    ...(includeDetalles ? { detalles: raw.detalles.map(comercialDetalleToPayload) } : {}),
+    ...(includeDetalles
+      ? { detalles: raw.detalles.map((detalle) => comercialDetalleToPayload(detalle)) }
+      : {}),
   };
 }

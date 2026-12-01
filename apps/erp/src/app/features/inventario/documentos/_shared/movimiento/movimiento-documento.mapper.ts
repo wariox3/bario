@@ -30,6 +30,8 @@ interface PayloadOptions {
    * (ver `usaOperacionInventario`).
    */
   readonly incluirOperacion?: boolean;
+  /** Enviar los lotes de las líneas cuyo ítem los maneja (config `lotes`). */
+  readonly capturaLotes?: boolean;
 }
 
 /**
@@ -40,7 +42,7 @@ interface PayloadOptions {
 export function formValueToPayload(
   raw: MovimientoFormRawValue,
   documentTypeId: number,
-  { includeDetalles = true, incluirOperacion = false }: PayloadOptions = {},
+  { includeDetalles = true, incluirOperacion = false, capturaLotes = false }: PayloadOptions = {},
 ): MovimientoPayload {
   return {
     documento_tipo: documentTypeId,
@@ -49,7 +51,11 @@ export function formValueToPayload(
     fecha: toIsoDate(raw.fecha),
     comentario: raw.comentario?.trim() || null,
     ...(includeDetalles
-      ? { detalles: raw.detalles.map((line) => inventarioDetalleToPayload(line, incluirOperacion)) }
+      ? {
+          detalles: raw.detalles.map((line) =>
+            inventarioDetalleToPayload(line, incluirOperacion, capturaLotes),
+          ),
+        }
       : {}),
   };
 }

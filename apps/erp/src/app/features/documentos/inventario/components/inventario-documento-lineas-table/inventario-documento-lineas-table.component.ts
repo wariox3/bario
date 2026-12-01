@@ -1,6 +1,7 @@
 import { Component, inject, input } from '@angular/core';
 import { I18nService, formatCop } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
+import { LotesLineaResumenComponent } from '../../../lotes/lotes-linea-resumen/lotes-linea-resumen.component';
 import { lineTotal } from '../../inventario-documento-detalle.mapper';
 import type { InventarioDetalleFormRawValue } from '../../inventario-documento-detalle.types';
 
@@ -14,6 +15,7 @@ import type { InventarioDetalleFormRawValue } from '../../inventario-documento-d
 @Component({
   selector: 'app-inventario-documento-lineas-table',
   standalone: true,
+  imports: [LotesLineaResumenComponent],
   templateUrl: './inventario-documento-lineas-table.component.html',
   styleUrl: './inventario-documento-lineas-table.component.scss',
 })

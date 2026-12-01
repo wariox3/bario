@@ -1,3 +1,5 @@
+import type { DetalleLoteRead } from './lote/lote.model';
+
 /**
  * Contrato base de **Documento** (cross-app).
  *
@@ -153,6 +155,13 @@ export interface DocumentoDetalleReadBase {
   readonly cantidad: string | number | null;
   readonly precio: string | number | null;
   readonly impuestos?: readonly DocumentoDetalleImpuestoRead[] | null;
+  /**
+   * El ítem de la línea maneja lote. Con él la línea sabe, al cargar en
+   * edición, si debe pedir lotes sin volver a leer el ítem.
+   */
+  readonly item_maneja_lote?: boolean | null;
+  /** Reparto de la cantidad en lotes (vacío si el ítem no maneja lote). */
+  readonly lotes?: readonly DetalleLoteRead[] | null;
 }
 
 /** Cuerpo común de una línea de detalle enviada en `POST`/`PATCH`. */

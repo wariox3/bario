@@ -303,6 +303,27 @@ export class DocumentoPagosComponent {
     });
   }
 
+  /**
+   * Reemplaza los pagos por `values` (filas nuevas, sin `id`). Lo usa "Cargar líneas"
+   * en los documentos POS, que arrancan con los pagos de la factura que corrigen.
+   *
+   * En edición los pagos ya guardados pasan a `eliminados`, igual que al quitarlos a
+   * mano: el `DELETE` espera al guardado, así que salir sin guardar los conserva. Los
+   * anulados se quedan: son de solo lectura y no se borran.
+   */
+  reemplazarPagos(values: readonly PagoFormRawValue[]): void {
+    if (this.ocupado()) return;
+    const array = this.pagos();
+    const quitar = array.controls.filter((row) => !this.isAnulado(row));
+    const ids = quitar.map((row) => row.controls.id.value).filter((id): id is number => id != null);
+    if (this.documentId() != null && ids.length > 0) {
+      this.eliminados.update((actuales) => [...actuales, ...ids]);
+    }
+    for (const row of quitar) this.removeRow(row);
+    for (const value of values) array.push(createPagoGroup({ ...value, id: null }));
+    array.markAsDirty();
+  }
+
   private removeRow(group: PagoGroup): void {
     const index = this.pagos().controls.indexOf(group);
     if (index >= 0) this.pagos().removeAt(index);

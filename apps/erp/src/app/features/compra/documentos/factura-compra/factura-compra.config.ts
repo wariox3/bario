@@ -25,6 +25,8 @@ export const FACTURA_COMPRA_CONFIG: DocumentEntityConfig = {
   endpoint: '/api/general/documento',
   documentTypeId: DOCUMENT_TYPE_ID.COMPRA,
   inventoryEffect: 'inflow',
+  // Las líneas de ítems con lote los digitan: código, cantidad y fechas.
+  lotes: 'entrada',
   // La cabecera llega de `documento/<id>/detalle/`, con los impuestos agrupados.
   cabeceraConImpuestos: true,
   schemaVersion: 1,

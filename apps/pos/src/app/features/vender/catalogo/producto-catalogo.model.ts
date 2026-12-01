@@ -15,6 +15,8 @@ export interface ProductoCatalogo {
    */
   readonly disponible: number | null;
   readonly imagenUrl: string | null;
+  /** El ítem lleva saldo por lote: al cobrar se le asignan los que vencen antes. */
+  readonly manejaLote?: boolean;
 }
 
 /** El producto controla stock y ya no le queda. */

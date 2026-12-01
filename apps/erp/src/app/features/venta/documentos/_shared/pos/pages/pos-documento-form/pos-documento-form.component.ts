@@ -93,6 +93,7 @@ import {
 import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
 import { setupPlazoPagoDesdeContacto } from '@erp/features/documentos/comercial/plazo-pago-contacto';
 import { setupAsesorDesdeContacto } from '@erp/features/documentos/comercial/asesor-contacto';
+import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
 import {
   setupVencimientoAutocompute,
   type VencimientoAutocompute,
@@ -367,6 +368,15 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
       destroyRef: this.destroyRef,
     });
 
+    // Al elegir cliente, sugiere su sede; si no tiene, la del usuario (en
+    // edición la cabecera se puebla con `emitEvent: false`).
+    setupSedeDesdeContacto({
+      contacto: this.form.controls.contacto,
+      sede: this.form.controls.sede,
+      respaldo: () => (this.isEditMode() ? null : this.configuracionUsuario.sede()),
+      destroyRef: this.destroyRef,
+    });
+
     // Espejo reactivo de las líneas para el total del documento.
     this.form.controls.detalles.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -472,6 +482,7 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
       this.form.getRawValue(),
       this.document().documentTypeId,
       !id,
+      this.document().lotes != null,
     );
     const operation = id
       ? this.gateway.update(this.document(), Number(id), payload)
