@@ -27,6 +27,7 @@ import {
   accionesDadas,
   agruparModelosPorApp,
   esErrorDeValidacion,
+  normalizarBusqueda,
   todasLasAcciones,
 } from '../../grupos.utils';
 
@@ -92,10 +93,11 @@ export class GrupoModelosPanelComponent {
   );
 
   protected readonly opciones = computed<readonly ModeloOpcion[]>(() => {
-    const termino = normalizar(this.busqueda().trim());
+    const termino = normalizarBusqueda(this.busqueda().trim());
     const app = this.appActiva();
     return (this.catalogo() ?? []).filter(
-      (m) => (!app || m.app === app) && (!termino || normalizar(m.nombre).includes(termino)),
+      (m) =>
+        (!app || m.app === app) && (!termino || normalizarBusqueda(m.nombre).includes(termino)),
     );
   });
 
@@ -351,9 +353,4 @@ function pickAcciones(fila: Partial<GrupoModelo> | null): Partial<GrupoModeloAcc
     if (typeof fila[accion] === 'boolean') out[accion] = fila[accion];
   }
   return out;
-}
-
-/** Minúsculas y sin tildes, para que «telefono» encuentre «Teléfono». */
-function normalizar(texto: string): string {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }

@@ -3,231 +3,243 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
-  linkedSignal,
   signal,
+  untracked,
+  viewChild,
+  type ElementRef,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map, of, switchMap, type Observable } from 'rxjs';
-import {
-  I18nService,
-  ToastService,
-  type GrupoSeguridad,
-  type UsuarioClienteGrupo,
-} from '@reddoc/core';
-import { iconoDeGrupo } from '@reddoc/ui';
+import { RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { finalize } from 'rxjs';
+import { I18nService, TenantService, ToastService, extractErrorMessage } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { SeguridadUsuariosService } from '../../usuarios.service';
+import type { GrupoSeguridad } from '../../../grupos/grupo.model';
+import { SEGURIDAD_GRUPOS_PATH } from '../../../grupos/grupos.constants';
+import { SeguridadGruposService } from '../../../grupos/grupos.service';
+import { esErrorDeValidacion, normalizarBusqueda } from '../../../grupos/grupos.utils';
+import type { UsuarioGrupo } from '../../usuario-seguridad.model';
+import { UsuarioSeguridadService } from '../../usuario-seguridad.service';
 
 /**
- * Nivel de acceso de la persona a un módulo. Un grupo es un módulo y su fila
- * de `usuario-cliente-grupo` lo enciende en uno de dos niveles según
- * `heredar_permisos`; sin fila no hay acceso.
- */
-export type NivelAcceso = 'ninguno' | 'menu' | 'completo';
-
-const NIVELES: readonly NivelAcceso[] = ['ninguno', 'menu', 'completo'];
-
-/** Lo que de verdad hay guardado para un grupo: su fila y su flag. */
-interface Asignacion {
-  readonly id: number;
-  readonly heredar: boolean;
-}
-
-function nivelDe(asignacion: Asignacion | undefined): NivelAcceso {
-  if (!asignacion) return 'ninguno';
-  return asignacion.heredar ? 'completo' : 'menu';
-}
-
-/**
- * Acceso del miembro módulo por módulo: el catálogo **completo** de grupos
- * (`/seguridad/grupo/`) como lista, y en cada fila un selector segmentado
- * de tres pasos — sin acceso · solo menú · completo. No es una tabla: hay una
- * sola decisión por fila y se toma de un clic, sin columnas que leer.
+ * Pestaña **Grupos** de la ficha del usuario (`gen_seguridad_usuario_grupo`).
  *
- * El backend no tiene PUT: pasar de "solo menú" a "completo" (o al revés) es
- * borrar la fila y crear otra con el `heredar_permisos` nuevo. Se hace en
- * serie; si el alta falla después de un borrado exitoso, el módulo queda sin
- * acceso y así se muestra (es lo que quedó guardado).
+ * Muestra **solo los grupos que tiene**; los de la empresa se eligen en un
+ * modal (el mismo picker que la pestaña Modelos del grupo: buscador, «Agregar»
+ * por fila y «Agregado» en lo que ya tiene). El catálogo se pide al abrir el
+ * modal, cada vez, por si se crearon grupos desde la última.
  *
- * El cambio es **optimista**: el segmento salta al instante, la fila se
- * bloquea mientras vuela y se revierte a lo guardado si falla (el toast de
- * error lo pone el `errorInterceptor` global).
+ * Agregar = `POST`; quitar = `DELETE` con la papelera de la fila (no hay PUT:
+ * la fila es solo el par usuario–grupo). Cada petición bloquea su fila hasta
+ * responder; el panel avisa cualquier error.
+ *
+ * `soloLectura` para soporte: el backend rechaza tocar sus permisos.
  */
 @Component({
   selector: 'app-usuario-grupos-panel',
   standalone: true,
+  imports: [ButtonModule, DialogModule, RouterLink],
   templateUrl: './usuario-grupos-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsuarioGruposPanelComponent {
-  private readonly service = inject(SeguridadUsuariosService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly grupos = inject(SeguridadGruposService);
+  private readonly service = inject(UsuarioSeguridadService);
+  private readonly tenant = inject(TenantService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject<I18nService<AppDict>>(I18nService);
 
   protected readonly t = this.i18n.t;
-  protected readonly niveles = NIVELES;
-  protected readonly iconoDeGrupo = iconoDeGrupo;
 
-  /** `id` de la membresía (`usuario_cliente` del `POST`). */
-  readonly usuarioClienteId = input.required<number>();
+  /** Id de `SegUsuario` (el `usuario_id` de la membresía, no su `id`). */
+  readonly usuarioId = input.required<number>();
+  readonly soloLectura = input(false);
 
-  /** Filas de `usuario-cliente-grupo` de la membresía. */
-  readonly asignados = input<readonly UsuarioClienteGrupo[]>([]);
+  /** Grupos del usuario, por nombre. */
+  protected readonly filas = signal<readonly UsuarioGrupo[]>([]);
+  protected readonly isLoading = signal(true);
+  /** Filas que se están quitando (id de fila). */
+  private readonly quitando = signal<ReadonlySet<number>>(new Set());
 
+  // ── Picker ────────────────────────────────────────────────────────────────
+
+  protected readonly pickerAbierto = signal(false);
   protected readonly catalogo = signal<readonly GrupoSeguridad[]>([]);
-  protected readonly isLoadingCatalogo = signal(true);
+  protected readonly isLoadingCatalogo = signal(false);
+  protected readonly busqueda = signal('');
+  /** Grupos que se están agregando (id de grupo, no de fila). */
+  private readonly agregando = signal<ReadonlySet<number>>(new Set());
+  /**
+   * Los que ya tenía al abrir el modal: van al final. Se fija al abrir y no con
+   * cada alta, para que la fila recién agregada no salte de debajo del cursor.
+   */
+  private readonly tenidosAlAbrir = signal<ReadonlySet<number>>(new Set());
+  private readonly buscador = viewChild<ElementRef<HTMLInputElement>>('buscador');
 
-  /** Grupos con petición en vuelo: su fila se bloquea hasta que responda. */
-  protected readonly pendientes = signal<readonly number[]>([]);
+  /** Con pocos grupos el buscador sobra: se ven todos de una. */
+  protected readonly conBuscador = computed(() => this.catalogo().length > 6);
 
-  /** Lo guardado, por grupo. Nace del input y se actualiza con cada respuesta. */
-  private readonly guardado = linkedSignal<ReadonlyMap<number, Asignacion>>(
-    () =>
-      new Map(
-        this.asignados().map((a) => [a.grupo, { id: a.id, heredar: a.heredar_permisos === true }]),
-      ),
-  );
+  /** Lo que falta primero y lo que ya tenía al final, cada parte por nombre. */
+  protected readonly opciones = computed<readonly GrupoSeguridad[]>(() => {
+    const termino = normalizarBusqueda(this.busqueda().trim());
+    const tenidos = this.tenidosAlAbrir();
+    const visibles = termino
+      ? this.catalogo().filter((g) => normalizarBusqueda(g.nombre).includes(termino))
+      : this.catalogo();
+    return [
+      ...visibles.filter((g) => !tenidos.has(g.id)),
+      ...visibles.filter((g) => tenidos.has(g.id)),
+    ];
+  });
 
-  /** Lo que se pinta: lo guardado más los cambios optimistas en vuelo. */
-  private readonly optimista = signal<ReadonlyMap<number, NivelAcceso>>(new Map());
-
-  /** Catálogo completo + asignados que no estén en él (no perder membresías). */
-  protected readonly items = computed<readonly GrupoSeguridad[]>(() => {
-    const catalogo = this.catalogo();
-    const extras = this.asignados()
-      .filter((a) => !catalogo.some((c) => c.id === a.grupo))
-      .map((a) => ({ id: a.grupo, nombre: a.grupo_name ?? '' }));
-    return [...catalogo, ...extras];
+  /** Ruta base de Seguridad → Grupos en el tenant activo (`null` sin tenant). */
+  protected readonly gruposLink = computed(() => {
+    const slug = this.tenant.currentSlug();
+    return slug ? ['', 't', slug, ...SEGURIDAD_GRUPOS_PATH].join('/') : null;
   });
 
   protected readonly countLabel = computed(() => {
-    const dict = this.t().seguridad.usuarios.detalle.grupos;
-    const niveles = this.items().map((g) => this.nivel(g.id));
-    const conAcceso = niveles.filter((n) => n !== 'ninguno').length;
-    const completos = niveles.filter((n) => n === 'completo').length;
-    if (conAcceso === 0) return dict.count.zero;
-    const total = String(this.items().length);
-    const base = (conAcceso === 1 ? dict.count.one : dict.count.other)
-      .replace('{n}', String(conAcceso))
-      .replace('{total}', total);
-    return completos > 0 ? `${base} · ${dict.completos.replace('{n}', String(completos))}` : base;
+    const dict = this.t().seguridad.usuarios.detalle.grupos.count;
+    const n = this.filas().length;
+    return (n === 1 ? dict.one : dict.other).replace('{n}', String(n));
   });
 
   constructor() {
-    this.service
-      .getGrupos()
-      .pipe(takeUntilDestroyed())
-      .subscribe({
-        next: (grupos) => {
-          this.catalogo.set(grupos);
-          this.isLoadingCatalogo.set(false);
-        },
-        error: () => {
-          this.catalogo.set([]);
-          this.isLoadingCatalogo.set(false);
-        },
-      });
+    effect(() => {
+      const usuarioId = this.usuarioId();
+      untracked(() => this.cargar(usuarioId));
+    });
+
+    // El buscador aparece cuando llega el catálogo (y solo si hay muchos grupos):
+    // al aparecer se lleva el foco, así se escribe sin un clic de más.
+    effect(() => {
+      this.buscador()?.nativeElement.focus();
+    });
   }
 
-  protected nivel(grupoId: number): NivelAcceso {
-    return this.optimista().get(grupoId) ?? nivelDe(this.guardado().get(grupoId));
+  protected estaQuitando(fila: UsuarioGrupo): boolean {
+    return this.quitando().has(fila.id);
   }
 
-  protected estaPendiente(grupoId: number): boolean {
-    return this.pendientes().includes(grupoId);
-  }
-
-  protected cambiar(grupo: GrupoSeguridad, destino: NivelAcceso): void {
-    if (this.estaPendiente(grupo.id) || this.nivel(grupo.id) === destino) return;
-    const actual = this.guardado().get(grupo.id);
-
-    this.setOptimista(grupo.id, destino);
-    this.pendientes.update((ids) => [...ids, grupo.id]);
-
-    this.transicion(grupo.id, actual, destino)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (nueva) => {
-          this.setGuardado(grupo.id, nueva);
-          this.terminar(grupo.id);
-          const dict = this.t().seguridad.usuarios.detalle.grupos;
-          this.toast.success(
-            dict.toasts.changed.title,
-            dict.toasts.changed.desc
-              .replace('{grupo}', grupo.nombre)
-              .replace('{nivel}', dict.niveles[destino]),
-          );
-        },
-        error: () => this.terminar(grupo.id),
-      });
-  }
-
-  /**
-   * De lo guardado al nivel destino. Devuelve la asignación resultante
-   * (`undefined` = sin acceso). Cambiar de nivel teniendo fila es borrar y
-   * crear: si el borrado entró y el alta no, se anota la baja antes de
-   * propagar el error, para no mostrar un acceso que ya no existe.
-   */
-  private transicion(
-    grupoId: number,
-    actual: Asignacion | undefined,
-    destino: NivelAcceso,
-  ): Observable<Asignacion | undefined> {
-    const borrar$: Observable<void> = actual
-      ? this.service.removeGrupo(actual.id).pipe(
-          map(() => {
-            this.setGuardado(grupoId, undefined);
-          }),
-        )
-      : of(undefined);
-
-    if (destino === 'ninguno') return borrar$.pipe(map(() => undefined));
-
-    const heredar = destino === 'completo';
-    return borrar$.pipe(
-      switchMap(() => this.service.addGrupo(this.usuarioClienteId(), grupoId, heredar)),
-      map((fila) => ({ id: fila.id, heredar: fila.heredar_permisos ?? heredar })),
+  protected quitarLabel(fila: UsuarioGrupo): string {
+    return this.t().seguridad.usuarios.detalle.grupos.quitar.replace(
+      '{grupo}',
+      fila.grupo_nombre ?? '',
     );
   }
 
-  private terminar(grupoId: number): void {
-    this.pendientes.update((ids) => ids.filter((id) => id !== grupoId));
-    this.setOptimista(grupoId, undefined);
+  protected quitar(fila: UsuarioGrupo): void {
+    if (this.soloLectura() || this.estaQuitando(fila)) return;
+    const dict = this.t().seguridad.usuarios.detalle.grupos.toasts.error;
+    this.marcar(this.quitando, fila.id, true);
+    this.service
+      .quitarGrupo(fila.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.marcar(this.quitando, fila.id, false)),
+      )
+      .subscribe({
+        next: () => this.filas.update((filas) => filas.filter((f) => f.id !== fila.id)),
+        error: (err: unknown) => this.toast.error(dict.title, extractErrorMessage(err, dict.desc)),
+      });
   }
 
-  private setOptimista(grupoId: number, nivel: NivelAcceso | undefined): void {
-    this.optimista.update((actual) => {
-      const siguiente = new Map(actual);
-      if (nivel === undefined) siguiente.delete(grupoId);
-      else siguiente.set(grupoId, nivel);
-      return siguiente;
+  // ── Picker ────────────────────────────────────────────────────────────────
+
+  protected abrirPicker(): void {
+    this.busqueda.set('');
+    this.tenidosAlAbrir.set(new Set(this.filas().map((f) => f.grupo)));
+    this.pickerAbierto.set(true);
+    this.cargarCatalogo();
+  }
+
+  protected onBusquedaInput(event: Event): void {
+    this.busqueda.set((event.target as HTMLInputElement).value);
+  }
+
+  protected yaAgregado(grupo: GrupoSeguridad): boolean {
+    return this.filas().some((f) => f.grupo === grupo.id);
+  }
+
+  protected estaAgregando(grupo: GrupoSeguridad): boolean {
+    return this.agregando().has(grupo.id);
+  }
+
+  protected agregar(grupo: GrupoSeguridad): void {
+    if (this.yaAgregado(grupo) || this.estaAgregando(grupo)) return;
+    const dict = this.t().seguridad.usuarios.detalle.grupos.toasts.error;
+    this.marcar(this.agregando, grupo.id, true);
+    this.service
+      .asignarGrupo({ usuario_id: this.usuarioId(), grupo: grupo.id })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.marcar(this.agregando, grupo.id, false)),
+      )
+      .subscribe({
+        next: (fila) => this.filas.update((filas) => ordenar([...filas, fila])),
+        error: (err: unknown) => this.toast.error(dict.title, extractErrorMessage(err, dict.desc)),
+      });
+  }
+
+  // ── Interno ───────────────────────────────────────────────────────────────
+
+  private cargar(usuarioId: number): void {
+    this.isLoading.set(true);
+    this.service
+      .gruposDelUsuario(usuarioId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isLoading.set(false)),
+      )
+      .subscribe({
+        next: (filas) => this.filas.set(ordenar(filas)),
+        error: (err: unknown) => {
+          this.filas.set([]);
+          // El resto de status ya lo avisó el interceptor.
+          if (!esErrorDeValidacion(err)) return;
+          const dict = this.t().seguridad.usuarios.detalle.grupos.toasts.loadError;
+          this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
+        },
+      });
+  }
+
+  /** Cada apertura pide el catálogo de nuevo: pudieron crearse grupos desde la última. */
+  private cargarCatalogo(): void {
+    this.isLoadingCatalogo.set(true);
+    this.grupos
+      .todos()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isLoadingCatalogo.set(false)),
+      )
+      .subscribe({
+        next: (catalogo) => this.catalogo.set(catalogo),
+        error: (err: unknown) => {
+          this.catalogo.set([]);
+          if (!esErrorDeValidacion(err)) return;
+          const dict = this.t().seguridad.usuarios.detalle.grupos.toasts.loadError;
+          this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
+        },
+      });
+  }
+
+  private marcar(conjunto: WritableSignal<ReadonlySet<number>>, id: number, activo: boolean): void {
+    conjunto.update((actual) => {
+      const nuevo = new Set(actual);
+      if (activo) nuevo.add(id);
+      else nuevo.delete(id);
+      return nuevo;
     });
   }
+}
 
-  private setGuardado(grupoId: number, asignacion: Asignacion | undefined): void {
-    this.guardado.update((actual) => {
-      const siguiente = new Map(actual);
-      if (asignacion === undefined) siguiente.delete(grupoId);
-      else siguiente.set(grupoId, asignacion);
-      return siguiente;
-    });
-  }
-
-  /**
-   * Segmento del selector: misma caja en todos los estados, solo cambia la
-   * tinta. El idioma de la ficha navy: tenue = tiene algo, sólido = lleno;
-   * "sin acceso" activo es neutro, no navy — no hay nada que afirmar.
-   */
-  protected segmentoClass(nivel: NivelAcceso, activo: boolean): string {
-    const base =
-      'cursor-pointer rounded-md px-2.5 py-1 text-[0.75rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[rgba(20,48,73,0.4)] disabled:cursor-wait ';
-    if (!activo)
-      return base + 'text-brand-muted hover:bg-[rgba(20,48,73,0.04)] hover:text-brand-text';
-    if (nivel === 'completo') return base + 'bg-brand-navy text-white';
-    if (nivel === 'menu') return base + 'bg-[rgba(20,48,73,0.1)] text-brand-navy';
-    return base + 'bg-[rgba(19,38,60,0.06)] text-brand-text';
-  }
+/** Por nombre, igual que el catálogo del picker. */
+function ordenar(filas: readonly UsuarioGrupo[]): readonly UsuarioGrupo[] {
+  return [...filas].sort((a, b) => (a.grupo_nombre ?? '').localeCompare(b.grupo_nombre ?? ''));
 }

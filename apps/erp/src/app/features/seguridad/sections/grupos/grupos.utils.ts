@@ -80,3 +80,11 @@ export function agruparPermisos(catalogo: readonly PermisoCatalogo[]): PermisosP
 export function esErrorDeValidacion(err: unknown): boolean {
   return err instanceof HttpErrorResponse && (err.status === 400 || err.status === 422);
 }
+
+/** Minúsculas y sin tildes, para que «telefono» encuentre «Teléfono» al buscar. */
+export function normalizarBusqueda(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}

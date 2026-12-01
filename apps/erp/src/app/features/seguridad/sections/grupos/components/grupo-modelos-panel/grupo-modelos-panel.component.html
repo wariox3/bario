@@ -238,10 +238,12 @@
                 </span>
               </div>
               @if (agregado) {
+                <!-- Misma caja que el p-button small (32px, .78rem/600, radio 7px) y
+                     el mismo ancho mínimo: la columna no cambia al agregar. -->
                 <span
-                  class="inline-flex shrink-0 items-center gap-1 rounded-md bg-[rgba(20,48,73,0.06)] px-2 py-1 text-[0.72rem] font-medium text-brand-navy"
+                  class="inline-flex h-8 min-w-[6.5rem] shrink-0 items-center justify-center gap-[0.4rem] rounded-[7px] bg-[rgba(20,48,73,0.06)] px-3 text-[0.78rem] font-semibold tracking-[-0.01em] text-brand-navy"
                 >
-                  <i class="pi pi-check text-[0.6rem]" aria-hidden="true"></i>
+                  <i class="pi pi-check text-[0.78rem]" aria-hidden="true"></i>
                   {{ m.dialog.agregado }}
                 </span>
               } @else {
@@ -251,6 +253,7 @@
                   icon="pi pi-plus"
                   severity="secondary"
                   [outlined]="true"
+                  styleClass="min-w-[6.5rem]"
                   [label]="m.dialog.agregar"
                   [loading]="estaAgregando(modelo)"
                   [disabled]="estaAgregando(modelo)"

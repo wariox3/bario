@@ -1,5 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { Observable, forkJoin, map, of, tap } from 'rxjs';
+import { Observable, forkJoin, map, of } from 'rxjs';
 import {
   ContenedorService,
   FileDownloadService,
@@ -7,22 +7,12 @@ import {
   buildFiltros,
   type Aplicacion,
   type FilterCondition,
-  type GrupoSeguridad,
-  type PaginatedResponse,
-  type PermisoCatalogoFiltros,
-  type PermisoSeguridad,
   type UserSearchResult,
-  type UsuarioClienteGrupo,
-  type UsuarioClientePermiso,
+  type UsuarioClienteAplicacion,
 } from '@reddoc/core';
 import { ContenedorNoResueltoError } from '../../seguridad.errors';
 import { SEGURIDAD_USUARIOS_EXPORT_URL } from './usuarios.constants';
-import {
-  conRol,
-  permisoCatalogoKey,
-  usuariosQueryParams,
-  type UsuarioFila,
-} from './usuarios.utils';
+import { conRol, usuariosQueryParams, type UsuarioFila } from './usuarios.utils';
 
 /**
  * Operaciones sobre los usuarios del contenedor activo.
@@ -46,9 +36,6 @@ export class SeguridadUsuariosService {
   readonly clienteId = computed<number | null>(
     () => this.tenant.currentContenedor()?.cliente_id ?? null,
   );
-
-  /** Cache por consulta del catálogo de permisos (ver `getCatalogoPermisos`). */
-  private readonly catalogoPermisosCache = new Map<string, PaginatedResponse<PermisoSeguridad>>();
 
   /**
    * Miembros del contenedor activo, con la búsqueda y los filtros **resueltos
@@ -80,64 +67,26 @@ export class SeguridadUsuariosService {
     return this.contenedor.searchUsers(term);
   }
 
-  /** Grupos de seguridad (verticales, globales) para asignar en la invitación. */
-  getGrupos(): Observable<readonly GrupoSeguridad[]> {
-    return this.contenedor.getGrupos();
-  }
-
-  /**
-   * Una página del catálogo de permisos individuales (verticales, globales)
-   * asignables, con filtros y paginación resueltos en el backend. Se cachea
-   * por combinación de filtros + página: es un catálogo estático que solo
-   * cambia con un deploy del backend, así que volver a una página ya visitada
-   * no repite la petición.
-   */
-  getCatalogoPermisos(
-    filtros: PermisoCatalogoFiltros = {},
-  ): Observable<PaginatedResponse<PermisoSeguridad>> {
-    const clave = permisoCatalogoKey(filtros);
-    const cacheado = this.catalogoPermisosCache.get(clave);
-    if (cacheado) return of(cacheado);
-    return this.contenedor
-      .getPermisos(filtros)
-      .pipe(tap((pagina) => this.catalogoPermisosCache.set(clave, pagina)));
-  }
-
-  /** Grupos de la membresía (`id` de `lista-usuario`, no el `usuario_id`). */
-  getGruposMiembro(usuarioClienteId: number): Observable<readonly UsuarioClienteGrupo[]> {
-    return this.contenedor.getMemberGrupos(usuarioClienteId);
-  }
-
-  /** Permisos personalizados de la membresía. */
-  getPermisosMiembro(usuarioClienteId: number): Observable<readonly UsuarioClientePermiso[]> {
-    return this.contenedor.getMemberPermisos(usuarioClienteId);
-  }
-
-  /**
-   * Asigna un grupo a la membresía con su nivel (`heredarPermisos`); devuelve
-   * la fila creada (su `id` sirve para quitarlo).
-   */
-  addGrupo(
+  /** Aplicaciones de la membresía (`id` de `lista-usuario`, no el `usuario_id`). */
+  getAplicacionesMiembro(
     usuarioClienteId: number,
-    grupoId: number,
-    heredarPermisos: boolean,
-  ): Observable<UsuarioClienteGrupo> {
-    return this.contenedor.addMemberGrupo(usuarioClienteId, grupoId, heredarPermisos);
+  ): Observable<readonly UsuarioClienteAplicacion[]> {
+    return this.contenedor.getMemberAplicaciones(usuarioClienteId);
   }
 
-  /** Quita un grupo por el `id` de su fila. */
-  removeGrupo(asignacionId: number): Observable<unknown> {
-    return this.contenedor.removeMemberGrupo(asignacionId);
+  /** Da una aplicación a la membresía. El panel avisa cualquier error. */
+  addAplicacion(
+    usuarioClienteId: number,
+    aplicacionId: number,
+  ): Observable<UsuarioClienteAplicacion> {
+    return this.contenedor.addMemberAplicacion(usuarioClienteId, aplicacionId, {
+      errorToast: false,
+    });
   }
 
-  /** Asigna un permiso a la membresía; devuelve la fila creada. */
-  addPermiso(usuarioClienteId: number, permisoId: number): Observable<UsuarioClientePermiso> {
-    return this.contenedor.addMemberPermiso(usuarioClienteId, permisoId);
-  }
-
-  /** Quita un permiso por el `id` de su fila. */
-  removePermiso(asignacionId: number): Observable<unknown> {
-    return this.contenedor.removeMemberPermiso(asignacionId);
+  /** Quita una aplicación por el `id` de su fila. El panel avisa cualquier error. */
+  removeAplicacion(asignacionId: number): Observable<unknown> {
+    return this.contenedor.removeMemberAplicacion(asignacionId, { errorToast: false });
   }
 
   /**

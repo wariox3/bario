@@ -1,76 +1,224 @@
 @let g = t().seguridad.usuarios.detalle.grupos;
 
 <div class="flex flex-col gap-4">
-  <p class="m-0 text-[0.8rem] text-brand-muted">{{ countLabel() }}</p>
-
-  @if (isLoadingCatalogo()) {
+  @if (isLoading()) {
     <div class="flex items-center justify-center py-10 text-brand-muted">
       <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
     </div>
-  } @else if (items().length > 0) {
-    <!--
-      Un módulo por fila y un solo control: el nivel de acceso. Sin columnas
-      que leer — la fila se entiende de izquierda a derecha.
-    -->
-    <ul
-      class="m-0 list-none divide-y divide-[rgba(19,38,60,0.06)] rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+  } @else if (filas().length === 0) {
+    <!-- Sin grupos: placeholder de crecimiento con el CTA dentro. -->
+    <div
+      class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[rgba(20,48,73,0.2)] px-6 py-10 text-center"
     >
-      @for (grupo of items(); track grupo.id) {
-        @let actual = nivel(grupo.id);
-        @let conAcceso = actual !== 'ninguno';
-        @let pendiente = estaPendiente(grupo.id);
-        <li class="flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3">
-          <div class="flex min-w-0 flex-1 items-center gap-2.5">
-            <span
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors"
-              [class]="
-                conAcceso
-                  ? 'bg-[rgba(20,48,73,0.08)] text-brand-navy'
-                  : 'bg-[rgba(19,38,60,0.04)] text-brand-muted'
-              "
-            >
-              <i [class]="iconoDeGrupo(grupo.nombre)" class="text-[0.8rem]" aria-hidden="true"></i>
-            </span>
-            <span
-              class="min-w-0 truncate text-[0.85rem] font-medium transition-colors"
-              [class]="conAcceso ? 'text-brand-text' : 'text-brand-muted'"
-            >
-              {{ grupo.nombre }}
-            </span>
-            @if (pendiente) {
-              <i
-                class="pi pi-spin pi-spinner text-[0.7rem] text-brand-muted"
-                aria-hidden="true"
-              ></i>
-            }
-          </div>
+      <i class="pi pi-sitemap text-xl text-brand-muted opacity-60" aria-hidden="true"></i>
+      <div>
+        <p class="m-0 text-[0.9rem] font-bold text-brand-text">{{ g.empty.title }}</p>
+        <p class="m-0 mt-1 max-w-80 text-[0.78rem] leading-relaxed text-brand-muted">
+          {{ g.empty.desc }}
+        </p>
+      </div>
+      @if (!soloLectura()) {
+        <p-button
+          type="button"
+          size="small"
+          icon="pi pi-plus"
+          [label]="g.agregar"
+          (onClick)="abrirPicker()"
+        />
+      }
+    </div>
+  } @else {
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span class="text-[0.78rem] text-brand-muted tabular-nums">{{ countLabel() }}</span>
+      @if (!soloLectura()) {
+        <p-button
+          type="button"
+          size="small"
+          icon="pi pi-plus"
+          [outlined]="true"
+          [label]="g.agregar"
+          (onClick)="abrirPicker()"
+        />
+      }
+    </div>
 
-          <div
-            role="radiogroup"
-            [attr.aria-label]="grupo.nombre"
-            class="inline-flex shrink-0 gap-0.5 self-start rounded-lg border border-[rgba(20,48,73,0.1)] p-0.5 transition-opacity sm:self-auto"
-            [class.opacity-60]="pendiente"
+    <!-- Tope de alto como las otras pestañas: con muchos grupos scrollea la lista, no la card. -->
+    <ul
+      class="m-0 max-h-[32rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+    >
+      @for (fila of filas(); track fila.id) {
+        <li
+          class="group flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-[rgba(20,48,73,0.02)]"
+        >
+          <span
+            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[rgba(20,48,73,0.06)] text-brand-navy"
+            aria-hidden="true"
           >
-            @for (opcion of niveles; track opcion) {
-              <button
-                type="button"
-                role="radio"
-                [attr.aria-checked]="actual === opcion"
-                [title]="g.nivelesHint[opcion]"
-                [class]="segmentoClass(opcion, actual === opcion)"
-                [disabled]="pendiente"
-                (click)="cambiar(grupo, opcion)"
-              >
-                {{ g.niveles[opcion] }}
-              </button>
-            }
-          </div>
+            <i class="pi pi-sitemap text-[0.72rem]"></i>
+          </span>
+          <!-- El nombre lleva a la ficha del grupo: ahí se ve qué permite. -->
+          @if (gruposLink(); as link) {
+            <a
+              class="min-w-0 flex-1 truncate text-[0.85rem] font-medium text-brand-text no-underline hover:text-brand-navy hover:underline"
+              [routerLink]="link + '/detalle/' + fila.grupo"
+              [title]="g.verGrupo.replace('{grupo}', fila.grupo_nombre ?? '')"
+            >
+              {{ fila.grupo_nombre }}
+            </a>
+          } @else {
+            <span class="min-w-0 flex-1 truncate text-[0.85rem] font-medium text-brand-text">
+              {{ fila.grupo_nombre }}
+            </span>
+          }
+          @if (!soloLectura()) {
+            <!-- Se insinúa con el hover de la fila: quitar es la acción rara. -->
+            <button
+              type="button"
+              class="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-brand-muted opacity-40 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 disabled:cursor-wait"
+              [disabled]="estaQuitando(fila)"
+              [title]="quitarLabel(fila)"
+              [attr.aria-label]="quitarLabel(fila)"
+              (click)="quitar(fila)"
+            >
+              @if (estaQuitando(fila)) {
+                <i class="pi pi-spin pi-spinner text-[0.7rem]" aria-hidden="true"></i>
+              } @else {
+                <i class="pi pi-trash text-[0.7rem]" aria-hidden="true"></i>
+              }
+            </button>
+          }
         </li>
       }
     </ul>
-  } @else {
-    <p class="m-0 text-[0.8rem] text-brand-muted">{{ g.emptyCatalog }}</p>
   }
 
-  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">{{ g.hint }}</p>
+  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
+    {{ soloLectura() ? g.soloLectura : g.hint }}
+  </p>
 </div>
+
+<!-- Picker: los grupos de la empresa, para sumar uno al usuario. -->
+<p-dialog
+  [visible]="pickerAbierto()"
+  (visibleChange)="pickerAbierto.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '520px', maxWidth: '94vw' }"
+>
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3.5">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-blue/15"
+      >
+        <i class="pi pi-sitemap text-[1.1rem] text-brand-blue"></i>
+      </span>
+      <div class="flex flex-col gap-[0.1rem]">
+        <h2
+          class="m-0 text-[1.05rem] leading-tight font-extrabold tracking-[-0.03em] text-brand-navy"
+        >
+          {{ g.dialog.title }}
+        </h2>
+        <p class="m-0 text-[0.75rem] tracking-[0.01em] text-brand-muted">{{ g.dialog.subtitle }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  @if (pickerAbierto()) {
+    <div class="flex flex-col gap-4 pt-1">
+      @if (conBuscador()) {
+        <label class="relative min-w-0">
+          <i
+            class="pi pi-search pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[0.75rem] text-brand-muted"
+            aria-hidden="true"
+          ></i>
+          <input
+            #buscador
+            type="search"
+            class="w-full rounded-lg border border-[rgba(20,48,73,0.12)] bg-[rgba(20,48,73,0.02)] py-2 pr-3 pl-9 text-[0.85rem] text-brand-text transition-colors placeholder:text-brand-muted focus:border-[rgba(20,48,73,0.35)] focus:outline-none"
+            [placeholder]="g.dialog.search"
+            [value]="busqueda()"
+            (input)="onBusquedaInput($event)"
+          />
+        </label>
+      }
+
+      @if (isLoadingCatalogo()) {
+        <div class="flex items-center justify-center py-10 text-brand-muted">
+          <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+        </div>
+      } @else if (catalogo().length === 0) {
+        <!-- La empresa no tiene grupos: se arman en Seguridad → Grupos. -->
+        <div
+          class="flex flex-col items-center gap-3 rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center"
+        >
+          <div>
+            <p class="m-0 text-[0.85rem] font-semibold text-brand-text">
+              {{ g.dialog.sinGrupos.title }}
+            </p>
+            <p class="m-0 mt-1 text-[0.78rem] leading-relaxed text-brand-muted">
+              {{ g.dialog.sinGrupos.desc }}
+            </p>
+          </div>
+          @if (gruposLink(); as link) {
+            <p-button
+              size="small"
+              icon="pi pi-plus"
+              [outlined]="true"
+              [label]="g.dialog.sinGrupos.crear"
+              [routerLink]="link + '/nuevo'"
+            />
+          }
+        </div>
+      } @else if (opciones().length === 0) {
+        <div
+          class="rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center text-[0.8rem] text-brand-muted"
+        >
+          {{ g.dialog.noResults }}
+        </div>
+      } @else {
+        <ul
+          class="m-0 max-h-[24rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+        >
+          @for (grupo of opciones(); track grupo.id) {
+            @let agregado = yaAgregado(grupo);
+            <li class="flex items-center gap-3 px-3.5 py-2">
+              <span
+                class="min-w-0 flex-1 truncate text-[0.85rem] font-medium"
+                [class.text-brand-text]="!agregado"
+                [class.text-brand-muted]="agregado"
+              >
+                {{ grupo.nombre }}
+              </span>
+              @if (agregado) {
+                <!-- Misma caja que el p-button small (32px, .78rem/600, radio 7px) y
+                     el mismo ancho mínimo: la columna no cambia al agregar. -->
+                <span
+                  class="inline-flex h-8 min-w-[6.5rem] shrink-0 items-center justify-center gap-[0.4rem] rounded-[7px] bg-[rgba(20,48,73,0.06)] px-3 text-[0.78rem] font-semibold tracking-[-0.01em] text-brand-navy"
+                >
+                  <i class="pi pi-check text-[0.78rem]" aria-hidden="true"></i>
+                  {{ g.dialog.agregado }}
+                </span>
+              } @else {
+                <p-button
+                  type="button"
+                  size="small"
+                  icon="pi pi-plus"
+                  severity="secondary"
+                  [outlined]="true"
+                  styleClass="min-w-[6.5rem]"
+                  [label]="g.dialog.agregar"
+                  [loading]="estaAgregando(grupo)"
+                  [disabled]="estaAgregando(grupo)"
+                  (onClick)="agregar(grupo)"
+                />
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</p-dialog>

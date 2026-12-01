@@ -49,6 +49,13 @@ export class SeguridadGruposService extends BaseHttpService {
     );
   }
 
+  /** Todos los grupos de la empresa, por nombre: los pide la ficha del usuario. */
+  todos(): Observable<GrupoSeguridad[]> {
+    return fetchAllPages((page) =>
+      this.list({ filters: [], sort: [{ field: 'nombre', direction: 'asc' }], page: page - 1 }),
+    );
+  }
+
   getById(id: number): Observable<GrupoSeguridad> {
     return this.get<GrupoSeguridad>(`${this.grupoPath}${id}/`);
   }

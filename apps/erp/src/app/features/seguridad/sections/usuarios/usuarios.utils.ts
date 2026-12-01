@@ -1,16 +1,5 @@
-import type {
-  ContenedorMember,
-  FilterCondition,
-  ParamValue,
-  PermisoCatalogoFiltros,
-  PermisoSeguridad,
-  UsuarioClientePermiso,
-} from '@reddoc/core';
-import {
-  ACCIONES_PERMISO,
-  SEGURIDAD_USUARIOS_SEARCH_PARAM,
-  type AccionColumna,
-} from './usuarios.constants';
+import type { ContenedorMember, FilterCondition, ParamValue } from '@reddoc/core';
+import { SEGURIDAD_USUARIOS_SEARCH_PARAM } from './usuarios.constants';
 
 /**
  * Búsqueda + filtros de la pantalla → **query params** de `lista-cliente/`.
@@ -43,91 +32,6 @@ export function usuariosQueryParams(
   }
 
   return params;
-}
-
-/**
- * Identidad de una consulta al catálogo de permisos: la comparten la cache del
- * servicio y el dedupe del stream del picker, para que no puedan divergir (una
- * clave que ignore un filtro se traga consultas en silencio).
- */
-export function permisoCatalogoKey(filtros: PermisoCatalogoFiltros): string {
-  return [filtros.app, filtros.modelo, filtros.accion, filtros.search, filtros.page]
-    .map((valor) => valor ?? '')
-    .join('|');
-}
-
-/**
- * Fila de `usuario-cliente-permiso` → la forma del catálogo, para pintarla en
- * la misma matriz. La acción sale del prefijo del `codename` (`view_gencontacto`
- * → `view`); lo que no sea una de las cuatro estándar cae a los extras.
- *
- * La fila no trae la etiqueta legible del modelo, así que se muestra el nombre
- * técnico (`gencontacto`) hasta que el backend la serialice.
- */
-export function permisoDeAsignacion(fila: UsuarioClientePermiso): PermisoSeguridad {
-  const codename = fila.permiso_codename ?? '';
-  const modelo = fila.permiso_content_type_model ?? '';
-  const separador = codename.indexOf('_');
-  return {
-    id: fila.permiso,
-    app: fila.permiso_content_type_app_label ?? '',
-    modelo,
-    modelo_label: modelo,
-    accion: separador > 0 ? codename.slice(0, separador) : codename,
-    codename,
-    nombre: fila.permiso_name ?? codename,
-  };
-}
-
-/** Fila de la matriz de permisos: un modelo con su permiso por acción. */
-export interface PermisoModeloFila {
-  readonly modelo: string;
-  readonly label: string;
-  readonly porAccion: ReadonlyMap<AccionColumna, PermisoSeguridad>;
-  /** Permisos custom fuera de las cuatro acciones estándar. */
-  readonly extras: readonly PermisoSeguridad[];
-}
-
-export interface PermisoAppGrupo {
-  readonly app: string;
-  readonly modelos: readonly PermisoModeloFila[];
-}
-
-/**
- * Permisos → matriz app → modelo × acción. La usan tanto la lista de asignados
- * como el picker del catálogo: ambos reciben el mismo serializador del backend
- * y se pintan con la misma tabla.
- */
-export function agruparPermisos(permisos: readonly PermisoSeguridad[]): readonly PermisoAppGrupo[] {
-  const porApp = new Map<
-    string,
-    Map<
-      string,
-      { label: string; porAccion: Map<AccionColumna, PermisoSeguridad>; extras: PermisoSeguridad[] }
-    >
-  >();
-
-  for (const permiso of permisos) {
-    let modelos = porApp.get(permiso.app);
-    if (!modelos) porApp.set(permiso.app, (modelos = new Map()));
-    let fila = modelos.get(permiso.modelo);
-    if (!fila) {
-      modelos.set(
-        permiso.modelo,
-        (fila = { label: permiso.modelo_label, porAccion: new Map(), extras: [] }),
-      );
-    }
-    if ((ACCIONES_PERMISO as readonly string[]).includes(permiso.accion)) {
-      fila.porAccion.set(permiso.accion as AccionColumna, permiso);
-    } else {
-      fila.extras.push(permiso);
-    }
-  }
-
-  return [...porApp].map(([app, modelos]) => ({
-    app,
-    modelos: [...modelos].map(([modelo, fila]) => ({ modelo, ...fila })),
-  }));
 }
 
 /** Relación de la persona con la empresa; una sola por fila. */

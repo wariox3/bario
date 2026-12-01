@@ -5939,7 +5939,7 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { grupos: string; permisos: string };
+        tabs: { grupos: string };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };
@@ -5965,35 +5965,43 @@ export interface AppDict
             error: { title: string; desc: string };
           };
         };
-        grupos: {
-          count: { zero: string; one: string; other: string };
-          completos: string;
-          niveles: { ninguno: string; menu: string; completo: string };
-          nivelesHint: { ninguno: string; menu: string; completo: string };
-          emptyCatalog: string;
-          hint: string;
-          toasts: { changed: { title: string; desc: string } };
-        };
-        permisos: {
-          agregar: string;
-          empty: { title: string; desc: string };
-          dialog: { title: string; subtitle: string };
+        aplicaciones: {
+          label: string;
+          /** «{n} de {total}», junto a la etiqueta. */
+          contador: string;
+          darHint: string;
           quitarHint: string;
-          agregarHint: string;
-          /** Contador n/4 de la fila: dar o quitar todas las acciones del modelo. */
-          fila: { darHint: string; quitarHint: string };
-          search: string;
-          todas: string;
-          modeloHeader: string;
-          acciones: { view: string; add: string; change: string; delete: string };
-          count: { zero: string; one: string; other: string };
-          noResults: string;
-          hint: string;
+          empty: string;
+          /** Propietario o administrador: ve todas sin importar las marcadas. */
+          administra: string;
+          soloLectura: string;
           toasts: {
-            added: { title: string; desc: string };
-            removed: { title: string; desc: string };
-            filaAdded: { title: string; desc: string };
-            filaRemoved: { title: string; desc: string };
+            error: { title: string; desc: string };
+            loadError: { title: string; desc: string };
+          };
+        };
+        grupos: {
+          count: { one: string; other: string };
+          agregar: string;
+          quitar: string;
+          /** El nombre de la fila lleva a la ficha del grupo. */
+          verGrupo: string;
+          empty: { title: string; desc: string };
+          hint: string;
+          soloLectura: string;
+          dialog: {
+            title: string;
+            subtitle: string;
+            search: string;
+            agregar: string;
+            agregado: string;
+            noResults: string;
+            /** La empresa no tiene grupos todavía. */
+            sinGrupos: { title: string; desc: string; crear: string };
+          };
+          toasts: {
+            error: { title: string; desc: string };
+            loadError: { title: string; desc: string };
           };
         };
       };

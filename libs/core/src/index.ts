@@ -296,6 +296,7 @@ export type {
   GrupoSeguridad,
   PermisoCatalogoFiltros,
   PermisoSeguridad,
+  UsuarioClienteAplicacion,
   UsuarioClienteGrupo,
   UsuarioClientePermiso,
   ContenedoresResponse,

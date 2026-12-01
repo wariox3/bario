@@ -7918,10 +7918,10 @@ export const es: AppDict = {
       },
       detalle: {
         eyebrow: 'Usuario del contenedor',
-        tabs: { grupos: 'Grupos', permisos: 'Permisos' },
+        tabs: { grupos: 'Grupos' },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
         accesoHint:
-          'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos a los que entra esta persona salen de sus grupos.',
+          'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos que ve esta persona salen de sus aplicaciones.',
         notFound: {
           title: 'Usuario no encontrado',
           desc: 'Puede que le hayan quitado el acceso a esta empresa.',
@@ -7957,62 +7957,57 @@ export const es: AppDict = {
           title: 'El propietario no se gestiona desde aquí',
           desc: 'La cuenta propietaria tiene control total de la empresa; sus grupos y permisos no se administran.',
         },
-        grupos: {
-          count: {
-            zero: 'Todavía no accede a ningún módulo.',
-            one: 'Accede a 1 de {total} módulos',
-            other: 'Accede a {n} de {total} módulos',
-          },
-          completos: '{n} con acceso completo',
-          niveles: { ninguno: 'Sin acceso', menu: 'Solo menú', completo: 'Completo' },
-          nivelesHint: {
-            ninguno: 'No ve el módulo.',
-            menu: 'Ve el módulo y sus pendientes; lo que puede hacer sale de sus permisos personalizados.',
-            completo: 'Tiene todos los permisos del grupo.',
-          },
-          emptyCatalog: 'No hay grupos disponibles.',
-          hint: 'Solo menú muestra el módulo sin darle permisos: lo que puede hacer ahí lo defines en la pestaña Permisos. Completo le da todos los permisos del grupo.',
+        aplicaciones: {
+          label: 'Aplicaciones',
+          contador: '{n} de {total}',
+          darHint: 'Darle {aplicacion}',
+          quitarHint: 'Quitarle {aplicacion}',
+          empty: 'No hay aplicaciones disponibles.',
+          administra: 've todas porque administra la empresa',
+          soloLectura: 'las de soporte no se modifican',
           toasts: {
-            changed: { title: 'Acceso actualizado', desc: '{grupo}: {nivel}.' },
+            error: {
+              title: 'No se pudo cambiar la aplicación',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar las aplicaciones',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
           },
         },
-        permisos: {
-          agregar: 'Agregar permisos',
+        grupos: {
+          count: { one: 'Pertenece a 1 grupo', other: 'Pertenece a {n} grupos' },
+          agregar: 'Agregar grupos',
+          quitar: 'Quitar de {grupo}',
+          verGrupo: 'Ver el grupo {grupo}',
           empty: {
-            title: 'Sin permisos directos',
-            desc: 'Todo lo que puede hacer le llega por sus grupos. Agrega permisos puntuales cuando necesite algo extra.',
+            title: 'Todavía no pertenece a ningún grupo',
+            desc: 'Agrégalo a los grupos de la empresa y tendrá lo que cada uno permite.',
           },
+          hint: 'Lo que permite cada grupo se suma a los modelos y permisos propios de la persona.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           dialog: {
-            title: 'Agregar permisos',
-            subtitle: 'Toca una casilla, o el contador de la fila para dar todo el modelo',
-          },
-          quitarHint: 'Quitar {permiso}',
-          agregarHint: 'Asignar {permiso}',
-          fila: {
-            darHint: 'Dar las {total} acciones de {modelo}',
-            quitarHint: 'Quitar las {total} acciones de {modelo}',
-          },
-          search: 'Buscar permiso o modelo',
-          todas: 'Todas',
-          modeloHeader: 'Modelo',
-          acciones: { view: 'Ver', add: 'Agregar', change: 'Cambiar', delete: 'Eliminar' },
-          count: {
-            zero: 'Sin permisos directos',
-            one: 'Tiene 1 permiso directo',
-            other: 'Tiene {n} permisos directos',
-          },
-          noResults: 'Ningún permiso coincide con la búsqueda.',
-          hint: 'Los permisos directos se suman a los que hereda de sus grupos.',
-          toasts: {
-            added: { title: 'Permiso asignado', desc: 'La persona ahora tiene "{permiso}".' },
-            removed: { title: 'Permiso quitado', desc: 'La persona ya no tiene "{permiso}".' },
-            filaAdded: {
-              title: 'Permisos asignados',
-              desc: 'La persona ahora tiene {n} acciones sobre {modelo}.',
+            title: 'Agregar grupos',
+            subtitle: 'Lo que permite cada grupo se suma a lo propio de la persona',
+            search: 'Buscar grupo',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'Ningún grupo coincide con la búsqueda.',
+            sinGrupos: {
+              title: 'La empresa no tiene grupos',
+              desc: 'Arma los grupos en Seguridad → Grupos y vuelve para asignarlos.',
+              crear: 'Crear grupo',
             },
-            filaRemoved: {
-              title: 'Permisos quitados',
-              desc: 'La persona ya no tiene {n} acciones sobre {modelo}.',
+          },
+          toasts: {
+            error: {
+              title: 'No se pudo cambiar el grupo',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los grupos',
+              desc: 'Intenta de nuevo en unos segundos.',
             },
           },
         },

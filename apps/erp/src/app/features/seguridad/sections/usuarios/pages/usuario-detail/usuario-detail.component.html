@@ -93,6 +93,13 @@
       </div>
     </dl>
 
+    <!-- Aplicaciones: qué módulos ve. Van con la identidad, no con los permisos. -->
+    <app-usuario-aplicaciones-strip
+      [usuarioClienteId]="u.id"
+      [soloLectura]="u.soporte"
+      [administra]="u.administrador"
+    />
+
     <!-- Rol de administrador: soporte no se marca (el backend lo rechaza). -->
     @if (!u.soporte) {
       <div
@@ -124,7 +131,7 @@
     <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">{{ det.accesoHint }}</p>
   </section>
 
-  <!-- Debajo, la card de acceso: usuario-cliente-grupo y usuario-cliente-permiso. -->
+  <!-- Debajo, la card de acceso: la seguridad del usuario dentro de la empresa. -->
   <section
     class="overflow-hidden rounded-xl border border-[rgba(19,38,60,0.08)] bg-white shadow-[0_1px_2px_rgba(19,38,60,0.04)]"
   >
@@ -132,38 +139,14 @@
       <p-tabs [value]="activeTab()" (valueChange)="onTabChange($any($event))" class="detalle-tabs">
         <p-tablist>
           <p-tab value="grupos">{{ det.tabs.grupos }}</p-tab>
-          <p-tab value="permisos">{{ det.tabs.permisos }}</p-tab>
         </p-tablist>
 
         <p-tabpanels>
           <p-tabpanel value="grupos">
             <!-- El aire bajo la tira vive aquí (pt-7): el padding de .p-tabpanels no es confiable. -->
             <div class="pt-7">
-              @if (isLoadingPermiso()) {
-                <div class="flex items-center justify-center py-10 text-brand-muted">
-                  <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
-                </div>
-              } @else {
-                <app-usuario-grupos-panel [usuarioClienteId]="u.id" [asignados]="grupos()" />
-              }
-            </div>
-          </p-tabpanel>
-
-          <p-tabpanel value="permisos">
-            <div class="pt-7">
-              <!-- Montado solo con la pestaña activa: así el panel dispara
-                   /seguridad/permiso/ al entrar a la tab, no al cargar la página. -->
-              @if (activeTab() === 'permisos') {
-                @if (isLoadingPermiso()) {
-                  <div class="flex items-center justify-center py-10 text-brand-muted">
-                    <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
-                  </div>
-                } @else {
-                  <app-usuario-permisos-panel
-                    [usuarioClienteId]="u.id"
-                    [asignaciones]="permisos()"
-                  />
-                }
+              @if (activeTab() === 'grupos') {
+                <app-usuario-grupos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />
               }
             </div>
           </p-tabpanel>

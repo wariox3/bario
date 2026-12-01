@@ -7797,7 +7797,7 @@ export const en: AppDict = {
       },
       detalle: {
         eyebrow: 'Container user',
-        tabs: { grupos: 'Groups', permisos: 'Permissions' },
+        tabs: { grupos: 'Groups' },
         administrador: {
           title: 'Admin',
           desc: 'Manages the company like the owner: opens every module, invites and manages users. Cannot delete or transfer it.',
@@ -7823,68 +7823,57 @@ export const en: AppDict = {
           title: 'The owner is not managed from here',
           desc: 'The owner account has full control of the company; their groups and permissions are not administered.',
         },
-        grupos: {
-          count: {
-            zero: 'No access to any module yet.',
-            one: 'Has access to 1 of {total} modules',
-            other: 'Has access to {n} of {total} modules',
-          },
-          completos: '{n} with full access',
-          niveles: { ninguno: 'No access', menu: 'Menu only', completo: 'Full' },
-          nivelesHint: {
-            ninguno: 'Does not see the module.',
-            menu: 'Sees the module and its pending items; what they can do comes from their custom permissions.',
-            completo: 'Has every permission of the group.',
-          },
-          emptyCatalog: 'No groups available.',
-          hint: 'Menu only shows the module without granting permissions: define what they can do there in the Permissions tab. Full grants every permission of the group.',
+        aplicaciones: {
+          label: 'Applications',
+          contador: '{n} of {total}',
+          darHint: 'Give {aplicacion}',
+          quitarHint: 'Remove {aplicacion}',
+          empty: 'No applications available.',
+          administra: 'sees all of them because they manage the company',
+          soloLectura: 'support ones cannot be changed',
           toasts: {
-            changed: { title: 'Access updated', desc: '{grupo}: {nivel}.' },
+            error: {
+              title: 'Could not change the application',
+              desc: 'Try again in a few seconds.',
+            },
+            loadError: {
+              title: 'Could not load the applications',
+              desc: 'Try again in a few seconds.',
+            },
           },
         },
-        permisos: {
-          agregar: 'Add permissions',
+        grupos: {
+          count: { one: 'In 1 group', other: 'In {n} groups' },
+          agregar: 'Add groups',
+          quitar: 'Remove from {grupo}',
+          verGrupo: 'Open the {grupo} group',
           empty: {
-            title: 'No direct permissions',
-            desc: 'Everything they can do comes from their groups. Add specific permissions when they need something extra.',
+            title: 'Not in any group yet',
+            desc: 'Add them to the company groups and they get what each one allows.',
           },
+          hint: 'What each group allows adds to the person’s own models and permissions.',
+          soloLectura: 'The permissions of a support user cannot be changed.',
           dialog: {
-            title: 'Add permissions',
-            subtitle: 'Click a cell, or the row counter to grant the whole model',
+            title: 'Add groups',
+            subtitle: 'What each group allows adds to the person’s own',
+            search: 'Search group',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No group matches your search.',
+            sinGrupos: {
+              title: 'The company has no groups',
+              desc: 'Build the groups in Security → Groups and come back to assign them.',
+              crear: 'Create group',
+            },
           },
-          quitarHint: 'Remove {permiso}',
-          agregarHint: 'Assign {permiso}',
-          fila: {
-            darHint: 'Grant all {total} actions on {modelo}',
-            quitarHint: 'Remove all {total} actions on {modelo}',
-          },
-          search: 'Search permission or model',
-          todas: 'All',
-          modeloHeader: 'Model',
-          acciones: { view: 'View', add: 'Add', change: 'Change', delete: 'Delete' },
-          count: {
-            zero: 'No direct permissions',
-            one: 'Has 1 direct permission',
-            other: 'Has {n} direct permissions',
-          },
-          noResults: 'No permission matches your search.',
-          hint: 'Direct permissions add to the ones inherited from their groups.',
           toasts: {
-            added: { title: 'Permission assigned', desc: 'The person now has "{permiso}".' },
-            removed: { title: 'Permission removed', desc: 'The person no longer has "{permiso}".' },
-            filaAdded: {
-              title: 'Permissions assigned',
-              desc: 'The person now has {n} actions on {modelo}.',
-            },
-            filaRemoved: {
-              title: 'Permissions removed',
-              desc: 'The person no longer has {n} actions on {modelo}.',
-            },
+            error: { title: 'Could not change the group', desc: 'Try again in a few seconds.' },
+            loadError: { title: 'Could not load the groups', desc: 'Try again in a few seconds.' },
           },
         },
         fields: { usuarioId: 'User ID', rol: 'Role' },
         accesoHint:
-          'The owner and admins manage the company; everyone else only operates it. The modules this person can open come from their groups.',
+          'The owner and admins manage the company; everyone else only operates it. The modules this person sees come from their applications.',
         notFound: {
           title: 'User not found',
           desc: 'Their access to this company may have been removed.',

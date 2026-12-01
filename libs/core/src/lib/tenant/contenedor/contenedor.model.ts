@@ -147,6 +147,19 @@ export interface PermisoCatalogoFiltros {
 }
 
 /**
+ * Fila de `/seguridad/usuario-cliente-aplicacion/`: una aplicación (módulo) de
+ * una membresía. Decide qué ve en el menú y de qué recibe pendientes; no da
+ * permisos. No hay PUT: la fila es solo el par (membresía, aplicación).
+ */
+export interface UsuarioClienteAplicacion {
+  readonly id: number;
+  /** `id` de la membresía (`usuario-cliente`). */
+  readonly usuario_cliente: number;
+  readonly aplicacion: number;
+  readonly aplicacion_nombre: string | null;
+}
+
+/**
  * Fila de `/seguridad/usuario-cliente-grupo/`: un grupo de una membresía.
  *
  * Vive en el schema público (sin `X-Tenant`) y se filtra por
