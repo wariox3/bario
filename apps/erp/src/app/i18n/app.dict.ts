@@ -3409,7 +3409,7 @@ export interface AppDict
       resumen: {
         subtotal: string;
         descuento: string;
-        cantidad: string;
+        lineas: string;
         totalImpuestos: string;
         total: string;
       };

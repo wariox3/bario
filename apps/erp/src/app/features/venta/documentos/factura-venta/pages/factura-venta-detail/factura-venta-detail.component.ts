@@ -22,7 +22,7 @@ import {
   TenantService,
   ToastService,
   calcularResumen,
-  cantidadDesdeCabecera,
+  lineasDesdeCabecera,
   LIST_PAGE_SIZE,
   resumenDesdeCabecera,
   resolucionTexto,
@@ -30,7 +30,6 @@ import {
   type ResumenDocumento,
   comercialDetalleToFormValue,
   toLineaCalculo,
-  totalCantidad,
   calcularPagos,
   DocumentoPagoService,
   type ComercialDetalleRead,
@@ -165,15 +164,15 @@ export class FacturaVentaDetailComponent implements OnInit {
   protected readonly cargandoItems = signal(false);
   /** Resumen con los acumulados del backend (`resumenDesdeCabecera`). */
   private readonly resumenCabecera = signal<ResumenDocumento | null>(null);
-  /** Suma de cantidades según la cabecera (`cantidadDesdeCabecera`). */
-  private readonly cantidadCabecera = signal<number | null>(null);
+  /** Número de líneas según la cabecera (`lineasDesdeCabecera`). */
+  private readonly lineasCabecera = signal<number | null>(null);
   /**
-   * Los ítems se paginan solo si la cabecera trae el resumen y la suma de
-   * cantidades (`cantidad_detalles`, para «Total cantidad»). Si faltara alguno
+   * Los ítems se paginan solo si la cabecera trae el resumen y el número
+   * de líneas (`cantidad_detalles`, para «Total líneas»). Si faltara alguno
    * se traen todos para sumarlos, como antes.
    */
   protected readonly paginada = computed(
-    () => this.resumenCabecera() !== null && this.cantidadCabecera() !== null,
+    () => this.resumenCabecera() !== null && this.lineasCabecera() !== null,
   );
   /** Pagos del documento (`documento-pago`), anulados incluidos, en la forma del front. */
   protected readonly pagos = signal<readonly PagoFormRawValue[]>([]);
@@ -225,10 +224,10 @@ export class FacturaVentaDetailComponent implements OnInit {
       : calcularResumen(this.lines().map(toLineaCalculo));
   });
 
-  /** Suma de cantidades de las líneas (fila «Total cantidad» del resumen). */
-  protected readonly cantidadTotal = computed(() => {
-    const cabecera = this.cantidadCabecera();
-    return this.paginada() && cabecera !== null ? cabecera : totalCantidad(this.lines());
+  /** Número de líneas del documento (fila «Total líneas» del resumen). */
+  protected readonly totalLineas = computed(() => {
+    const cabecera = this.lineasCabecera();
+    return this.paginada() && cabecera !== null ? cabecera : this.lines().length;
   });
 
   /** Recibido, saldo y exceso de los pagos frente al total: misma función que el formulario. */
@@ -382,7 +381,7 @@ export class FacturaVentaDetailComponent implements OnInit {
             },
           });
           this.resumenCabecera.set(resumenDesdeCabecera(read));
-          this.cantidadCabecera.set(cantidadDesdeCabecera(read));
+          this.lineasCabecera.set(lineasDesdeCabecera(read));
           this.pagina.set(0);
           this.totalItems.set(lineas.count);
           this.lines.set(lineas.results.map((line) => comercialDetalleToFormValue(line)));

@@ -1,5 +1,5 @@
 import {
-  cantidadDesdeCabecera,
+  lineasDesdeCabecera,
   cuentasDesdeCabecera,
   resumenDesdeCabecera,
 } from './documento-resumen';
@@ -126,12 +126,12 @@ describe('cuentasDesdeCabecera', () => {
   });
 });
 
-describe('cantidadDesdeCabecera', () => {
-  it('lee la suma de cantidades, con decimales', () => {
-    expect(cantidadDesdeCabecera({ ...factura154, cantidad_detalles: '12.500000' })).toBe(12.5);
+describe('lineasDesdeCabecera', () => {
+  it('lee el número de líneas', () => {
+    expect(lineasDesdeCabecera({ ...factura154, cantidad_detalles: '3' })).toBe(3);
   });
 
-  it('sin el campo devuelve null: no se puede paginar sin perder el total', () => {
-    expect(cantidadDesdeCabecera(factura154)).toBeNull();
+  it('sin el campo devuelve null: no se puede paginar sin perder el conteo', () => {
+    expect(lineasDesdeCabecera(factura154)).toBeNull();
   });
 });

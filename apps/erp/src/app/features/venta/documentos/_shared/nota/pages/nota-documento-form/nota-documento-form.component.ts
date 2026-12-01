@@ -35,7 +35,6 @@ import {
   ToastService,
   comercialDetalleToFormValue,
   toLineaCalculo,
-  totalCantidad,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
   precioListaDeContacto,
@@ -43,7 +42,7 @@ import {
   type PagoRead,
   DocumentoPagoService,
   type ResumenDocumento,
-  cantidadDesdeCabecera,
+  lineasDesdeCabecera,
   resumenDesdeCabecera,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -302,9 +301,9 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   /** Total del documento: contra él se validan y se prellenan los pagos. */
   protected readonly totalGeneral = computed(() => this.resumen().total);
 
-  /** Suma de cantidades de las líneas (fila «Total cantidad» del resumen). */
-  protected readonly cantidadTotal = computed(
-    () => this.detallesTable()?.cantidadTotal() ?? totalCantidad(this.lines()),
+  /** Número de líneas del documento (fila «Total líneas» del resumen). */
+  protected readonly totalLineas = computed(
+    () => this.detallesTable()?.conteoLineas() ?? this.lines().length,
   );
 
   /** Espejo reactivo de los pagos para el resumen y la validación del guardado. */
@@ -392,22 +391,22 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   }
 
   /**
-   * Resumen y suma de cantidades que calculó el backend con todas las líneas
+   * Resumen y número de líneas que calculó el backend con todas las líneas
    * guardadas, leídos de la cabecera en edición; `null` en alta.
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
-  protected readonly cantidadBase = signal<number | null>(null);
+  protected readonly lineasBase = signal<number | null>(null);
 
   /** Líneas guardadas en camino cuando la tabla no pagina y las trae todas. */
   protected readonly cargandoLineas = signal(false);
 
   /**
-   * La tabla pagina sus líneas solo si la cabecera trae el resumen y la suma de
-   * cantidades (`cantidad_detalles`, para «Total cantidad»). Si faltara alguno
+   * La tabla pagina sus líneas solo si la cabecera trae el resumen y el número
+   * de líneas (`cantidad_detalles`, para «Total líneas»). Si faltara alguno
    * se traen todas las líneas, como antes.
    */
   protected readonly paginada = computed(
-    () => this.resumenBase() !== null && this.cantidadBase() !== null,
+    () => this.resumenBase() !== null && this.lineasBase() !== null,
   );
 
   ngOnInit(): void {
@@ -649,7 +648,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   private applyCabecera(read: NotaVentaRead): void {
     this.form.patchValue(notaVentaToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
-    this.cantidadBase.set(cantidadDesdeCabecera(read));
+    this.lineasBase.set(lineasDesdeCabecera(read));
     this.syncReferenciaState();
   }
 

@@ -11,7 +11,7 @@ export type {
 } from './documento.types';
 export { impuestosAgrupadosToResumen } from './documento-impuestos';
 export {
-  cantidadDesdeCabecera,
+  lineasDesdeCabecera,
   cuentasDesdeCabecera,
   resumenDesdeCabecera,
 } from './documento-resumen';
@@ -56,7 +56,6 @@ export {
   comercialDetalleToFormValue,
   lineaReferenciaToFormValue,
   comercialDetalleToPayload,
-  totalCantidad,
 } from './comercial/comercial-documento-detalle.mapper';
 export { precioListaDeContacto } from './comercial/precio-lista-contacto';
 

@@ -240,8 +240,3 @@ export function comercialDetalleToPayload(
     ...lotesDelPayload(capturaLotes, raw.item?.maneja_lote === true, raw.lotes),
   };
 }
-
-/** Suma de cantidades de las líneas (fila «Total cantidad» del resumen). */
-export function totalCantidad(lines: readonly ComercialDetalleFormRawValue[]): number {
-  return lines.reduce((acc, line) => acc + (line.cantidad ?? 0), 0);
-}

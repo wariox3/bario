@@ -23,11 +23,11 @@ export function cuentasDesdeCabecera(read: DocumentoTotalesRead): CuentasCabecer
 }
 
 /**
- * Suma de cantidades de las líneas de ítem según la cabecera (`cantidad_detalles`). `null`
- * si no la trae: entonces se suman las líneas, y quien la muestra no puede
- * paginarlas.
+ * Número de líneas del documento según la cabecera (`cantidad_detalles`): todas,
+ * ítems y cuentas, como las cuenta el backend. `null` si no la trae: entonces se
+ * cuentan las líneas cargadas, y quien la muestra no puede paginarlas.
  */
-export function cantidadDesdeCabecera(read: DocumentoTotalesRead): number | null {
+export function lineasDesdeCabecera(read: DocumentoTotalesRead): number | null {
   return read.cantidad_detalles == null ? null : (toFiniteNumber(read.cantidad_detalles) ?? null);
 }
 
