@@ -7,7 +7,7 @@ import type { PaginatedResponse } from '../../models/pagination.model';
  * La relación con la empresa sale de tres banderas: `propietario`,
  * `administrador` (todo lo del propietario salvo eliminar y transferir) y
  * `soporte` (staff que entró a ayudar). Ninguna = miembro. Los módulos salen de
- * `grupos`.
+ * `aplicaciones`.
  */
 export interface ContenedorMember {
   readonly id: number;
@@ -18,7 +18,9 @@ export interface ContenedorMember {
   readonly propietario: boolean;
   readonly administrador: boolean;
   readonly soporte: boolean;
-  /** Ids de los grupos de la membresía (ver `GRUPO_ACCESO`). */
+  /** Ids de las aplicaciones de la membresía: los módulos (ver `APLICACION_ACCESO`). */
+  readonly aplicaciones: readonly number[];
+  /** Ids de los grupos de permisos de la membresía. Ya no deciden el menú. */
   readonly grupos: readonly number[];
 }
 
@@ -93,7 +95,7 @@ export interface SendInviteRequest {
 
 /**
  * Aplicación (módulo) del producto, de `/contenedor/aplicacion/` (`{ id, nombre }`).
- * Catálogo global del schema público; los ids son los de `GRUPO_ACCESO`.
+ * Catálogo global del schema público; los ids son los de `APLICACION_ACCESO`.
  */
 export interface Aplicacion {
   readonly id: number;
@@ -295,7 +297,9 @@ export interface Contenedor extends ContenedorAccesoFlags {
    * de la empresa. Opcional: un despliegue que no lo mande se lee como `false`.
    */
   soporte?: boolean;
-  /** Grupos de la membresía: deciden a qué módulos entra (ver `GRUPO_ACCESO`). */
+  /** Aplicaciones de la membresía: deciden a qué módulos entra (ver `APLICACION_ACCESO`). */
+  readonly aplicaciones: readonly number[];
+  /** Grupos de permisos de la membresía. Ya no deciden el menú. */
   readonly grupos: readonly number[];
 }
 
@@ -324,7 +328,9 @@ export interface MembresiaContenedor {
   /** Ausente se lee como `false`. */
   readonly administrador?: boolean;
   readonly soporte: boolean;
-  /** Ids de los grupos de la membresía. */
+  /** Ids de las aplicaciones de la membresía: los módulos. */
+  readonly aplicaciones: readonly number[];
+  /** Ids de los grupos de permisos de la membresía. Ya no deciden el menú. */
   readonly grupos: readonly number[];
   readonly cliente_nombre?: string | null;
   readonly cliente_imagen_thumbnail?: string | null;

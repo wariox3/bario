@@ -28,7 +28,7 @@ export interface ErpModuleDescriptor {
   readonly defaultChildPath: string | null;
   /**
    * Flag que habilita este módulo, p. ej. `'acceso_venta'`. La deriva
-   * `readModuleAccessFlags` de los grupos de la membresía (`GRUPO_ACCESO`).
+   * `readModuleAccessFlags` de las aplicaciones de la membresía (`APLICACION_ACCESO`).
    *
    * Es el eje **a qué módulos entra**, no qué puede hacer dentro (eso son los
    * permisos por modelo). Sin declarar, el módulo

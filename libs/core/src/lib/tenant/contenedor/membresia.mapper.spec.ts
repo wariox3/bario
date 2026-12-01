@@ -10,7 +10,8 @@ const MEMBRESIA: MembresiaContenedor = {
   propietario: true,
   administrador: false,
   soporte: false,
-  grupos: [1, 7],
+  aplicaciones: [1, 7],
+  grupos: [2],
   cliente_nombre: 'Acme',
   cliente_imagen_thumbnail: 'https://cdn/acme.webp',
 };
@@ -23,7 +24,7 @@ describe('membresiaToAccess', () => {
       propietario: true,
       administrador: false,
       soporte: false,
-      grupos: [1, 7],
+      aplicaciones: [1, 7],
       cliente_nombre: 'Acme',
       cliente_imagen_thumbnail: 'https://cdn/acme.webp',
     });

@@ -32,7 +32,8 @@ const MEMBRESIA = {
   soporte: false,
   administrador: false,
   // Contabilidad (7), no Venta (1).
-  grupos: [7],
+  aplicaciones: [7],
+  grupos: [],
 };
 
 const URL_MEMBRESIA = '/api/seguridad/usuario-cliente/usuario/?schema_name=seguridad';
@@ -47,8 +48,8 @@ const URL_MEMBRESIA = '/api/seguridad/usuario-cliente/usuario/?schema_name=segur
  * bloqueaba —ahí ya estaba cargado—, o sea que el mismo link se comportaba
  * distinto según cómo llegaras.
  *
- * Hoy el acceso sale de los **grupos** de la membresía (ver `GRUPO_ACCESO`), que
- * el guard de acceso trae en la recarga dura: tiene que dejarlos en el tenant
+ * Hoy el acceso sale de las **aplicaciones** de la membresía (ver `APLICACION_ACCESO`),
+ * que el guard de acceso trae en la recarga dura: tiene que dejarlas en el tenant
  * **antes** de que el guard de módulos decida.
  */
 describe('acceso a módulos · recarga dura sobre un módulo fuera del plan', () => {
@@ -101,11 +102,11 @@ describe('acceso a módulos · recarga dura sobre un módulo fuera del plan', ()
     expect(TestBed.inject(Router).url).toBe('/t/seguridad/venta/contactos');
   });
 
-  it('con el grupo de Venta abre normal y deja el contenedor poblado', async () => {
+  it('con la aplicación de Venta abre normal y deja el contenedor poblado', async () => {
     const harness = await RouterTestingHarness.create();
     const navegacion = harness.navigateByUrl('/t/seguridad/venta/contactos');
     await dejarCorrerElGuard();
-    http.expectOne(URL_MEMBRESIA).flush({ ...MEMBRESIA, grupos: [1, 7] });
+    http.expectOne(URL_MEMBRESIA).flush({ ...MEMBRESIA, aplicaciones: [1, 7] });
 
     expect(await navegacion).toBeInstanceOf(VentaStubComponent);
     expect(TestBed.inject(TenantService).currentContenedor()?.cliente_id).toBe(13);
@@ -133,7 +134,7 @@ describe('acceso a módulos · recarga dura sobre un módulo fuera del plan', ()
                   schema_name: 'seguridad',
                   cliente_id: MEMBRESIA.cliente_id,
                   propietario: false,
-                  grupos: MEMBRESIA.grupos,
+                  aplicaciones: MEMBRESIA.aplicaciones,
                 });
                 return true;
               },

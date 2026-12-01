@@ -19,7 +19,7 @@ export function membresiaToAccess(
     propietario: membresia.propietario === true,
     administrador: membresia.administrador === true,
     soporte: membresia.soporte,
-    grupos: membresia.grupos,
+    aplicaciones: membresia.aplicaciones,
     cliente_nombre: membresia.cliente_nombre ?? null,
     cliente_imagen_thumbnail: membresia.cliente_imagen_thumbnail ?? null,
   };

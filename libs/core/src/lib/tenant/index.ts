@@ -11,7 +11,7 @@ export { rutaSinTenant } from './ruta-sin-tenant';
 export { ContenedorService } from './contenedor/contenedor.service';
 export {
   MODULE_ACCESS_PREFIX,
-  GRUPO_ACCESO,
+  APLICACION_ACCESO,
   readModuleAccessFlags,
   administraContenedor,
   accesoFlag,

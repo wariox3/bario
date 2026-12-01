@@ -2,8 +2,8 @@ import type { ContenedorAccess } from '../tenant.types';
 
 /**
  * Prefijo de las flags de acceso por módulo (`acceso_venta`, `acceso_compra`, …).
- * El backend ya no las manda: hoy las deriva `readModuleAccessFlags` de los
- * grupos, y siguen siendo el idioma de los descriptores del ERP y de los guards.
+ * El backend ya no las manda: hoy las deriva `readModuleAccessFlags` de las
+ * aplicaciones, y siguen siendo el idioma de los descriptores del ERP y de los guards.
  */
 export const MODULE_ACCESS_PREFIX = 'acceso_';
 
@@ -24,12 +24,13 @@ export const accesoFlag = (id: ContenedorAccesoId): AccesoFlagName =>
   `${MODULE_ACCESS_PREFIX}${id}`;
 
 /**
- * Grupo de seguridad → acceso. Los ids son fijos en todos los contenedores
- * (los siembra el backend al crearlos), así que el mapa vive acá y no se
- * consulta. Un `Map` y no un objeto: `get()` responde `undefined` para un grupo
- * que no abre ningún módulo, y el tipo lo dice.
+ * Aplicación (`CtnAplicacion`) → acceso. Los ids son fijos en todos los
+ * entornos (catálogo del backend, los mismos de los grupos del producto), así
+ * que el mapa vive acá y no se consulta. Un `Map` y no un objeto: `get()`
+ * responde `undefined` para una aplicación que no abre ningún módulo, y el tipo
+ * lo dice.
  */
-export const GRUPO_ACCESO: ReadonlyMap<number, ContenedorAccesoId> = new Map([
+export const APLICACION_ACCESO: ReadonlyMap<number, ContenedorAccesoId> = new Map([
   [1, 'venta'],
   [2, 'compra'],
   [3, 'tesoreria'],
@@ -41,7 +42,7 @@ export const GRUPO_ACCESO: ReadonlyMap<number, ContenedorAccesoId> = new Map([
 ]);
 
 /** El contenedor activo, o lo mínimo de él que decide los accesos. */
-type AccesoDeMembresia = Pick<ContenedorAccess, 'grupos' | 'propietario'> &
+type AccesoDeMembresia = Pick<ContenedorAccess, 'aplicaciones' | 'propietario'> &
   Partial<Pick<ContenedorAccess, 'soporte' | 'administrador'>>;
 
 /**
@@ -62,10 +63,11 @@ export function administraContenedor(
  * (`'acceso_venta'`). Quién mapea flag → módulo es el `ErpModuleDescriptor`
  * (vía su `accessFlag`) o el guard de cada app.
  *
- * **Se decide por los grupos de la membresía**, que mandan tanto `lista-usuario`
- * como `/seguridad/usuario-cliente/usuario/`: cada grupo de `GRUPO_ACCESO`
- * habilita su módulo y los demás no habilitan nada. Un `Set` vacío deja solo
- * General.
+ * **Se decide por las aplicaciones de la membresía**
+ * (`SegUsuarioClienteAplicacion`), que mandan tanto `lista-usuario` como
+ * `/seguridad/usuario-cliente/usuario/`: cada aplicación de `APLICACION_ACCESO`
+ * habilita su módulo y las demás no habilitan nada. Un `Set` vacío deja solo
+ * General. Los `grupos` de la membresía ya no deciden el menú.
  *
  * `null` significa **sin restricción**:
  *  - sin contenedor en memoria (todavía no se validó; los guards de acceso
@@ -80,8 +82,8 @@ export function readModuleAccessFlags(
   if (administraContenedor(contenedor) || contenedor.soporte) return null;
 
   const flags = new Set<AccesoFlagName>();
-  for (const grupo of contenedor.grupos) {
-    const acceso = GRUPO_ACCESO.get(grupo);
+  for (const aplicacion of contenedor.aplicaciones) {
+    const acceso = APLICACION_ACCESO.get(aplicacion);
     if (acceso !== undefined) flags.add(accesoFlag(acceso));
   }
   return flags;

@@ -70,7 +70,8 @@ describe('tenantAccessGuard', () => {
       propietario: true,
       soporte: false,
       administrador: false,
-      grupos: [1, 7],
+      aplicaciones: [1, 7],
+      grupos: [],
       cliente_nombre: 'Acme',
     });
     await navegacion;
@@ -78,7 +79,7 @@ describe('tenantAccessGuard', () => {
     expect(router.url).toBe('/t/acme');
     // El mapeo completo lo cubre `membresia.mapper.spec`; acá, que se guardó.
     expect(tenant.currentContenedor()?.cliente_id).toBe(8);
-    expect(tenant.currentContenedor()?.grupos).toEqual([1, 7]);
+    expect(tenant.currentContenedor()?.aplicaciones).toEqual([1, 7]);
   });
 
   it('un 404 (no es miembro) avisa y vuelve a la lista de contenedores', async () => {
@@ -117,7 +118,7 @@ describe('tenantAccessGuard', () => {
   });
 
   it('si el contenedor activo ya es el del slug, no vuelve a preguntar', async () => {
-    tenant.setCurrent({ schema_name: 'acme', cliente_id: 8, propietario: false, grupos: [] });
+    tenant.setCurrent({ schema_name: 'acme', cliente_id: 8, propietario: false, aplicaciones: [] });
 
     await router.navigateByUrl('/t/acme');
 

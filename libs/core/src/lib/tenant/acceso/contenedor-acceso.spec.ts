@@ -1,26 +1,33 @@
-import { GRUPO_ACCESO, administraContenedor, readModuleAccessFlags } from './contenedor-acceso';
+import {
+  APLICACION_ACCESO,
+  administraContenedor,
+  readModuleAccessFlags,
+} from './contenedor-acceso';
 
 const MIEMBRO = { propietario: false, administrador: false, soporte: false } as const;
 
 describe('readModuleAccessFlags', () => {
-  it('cada grupo del catálogo habilita su módulo y los demás grupos se ignoran', () => {
-    const flags = readModuleAccessFlags({ ...MIEMBRO, grupos: [1, 7, 42] });
+  it('cada aplicación del catálogo habilita su módulo y las demás se ignoran', () => {
+    const flags = readModuleAccessFlags({ ...MIEMBRO, aplicaciones: [1, 7, 42] });
     expect(flags).toEqual(new Set(['acceso_venta', 'acceso_contabilidad']));
   });
 
-  it('el catálogo cubre los 8 accesos, uno por grupo', () => {
-    const flags = readModuleAccessFlags({ ...MIEMBRO, grupos: [...GRUPO_ACCESO.keys()] });
+  it('el catálogo cubre los 8 accesos, uno por aplicación', () => {
+    const flags = readModuleAccessFlags({
+      ...MIEMBRO,
+      aplicaciones: [...APLICACION_ACCESO.keys()],
+    });
     expect(flags?.size).toBe(8);
   });
 
-  it('sin grupos no habilita ningún módulo (Set vacío, no null)', () => {
-    expect(readModuleAccessFlags({ ...MIEMBRO, grupos: [] })).toEqual(new Set());
+  it('sin aplicaciones no habilita ningún módulo (Set vacío, no null)', () => {
+    expect(readModuleAccessFlags({ ...MIEMBRO, aplicaciones: [] })).toEqual(new Set());
   });
 
   it.each(['propietario', 'administrador', 'soporte'] as const)(
-    '%s entra a todo aunque no tenga grupos',
+    '%s entra a todo aunque no tenga aplicaciones',
     (bandera) => {
-      expect(readModuleAccessFlags({ ...MIEMBRO, grupos: [], [bandera]: true })).toBeNull();
+      expect(readModuleAccessFlags({ ...MIEMBRO, aplicaciones: [], [bandera]: true })).toBeNull();
     },
   );
 

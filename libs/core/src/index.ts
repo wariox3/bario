@@ -263,7 +263,7 @@ export {
   readModuleAccessFlags,
   administraContenedor,
   accesoFlag,
-  GRUPO_ACCESO,
+  APLICACION_ACCESO,
   rutaSinTenant,
   aplicacionesDeInvitacion,
 } from './lib/tenant';
