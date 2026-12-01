@@ -3088,6 +3088,27 @@ export const en: AppDict = {
         contabilizado: 'Posted',
       },
     },
+    devolucionPos: {
+      name: 'POS return',
+      columns: {
+        id: 'ID',
+        numero: 'Number',
+        fecha: 'Date',
+        identificacion: 'ID number',
+        contacto: 'Contact',
+        subtotal: 'Subtotal',
+        impuesto: 'Tax',
+        total: 'Total',
+        aprobado: 'Apr',
+        anulado: 'Voi',
+        contabilizado: 'Pos',
+      },
+      filters: {
+        aprobado: 'Approved',
+        anulado: 'Voided',
+        contabilizado: 'Posted',
+      },
+    },
     notaVenta: {
       form: {
         createHint: 'Main details of the new note',

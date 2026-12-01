@@ -53,6 +53,8 @@ export const DOCUMENT_TYPE_ID = {
   PEDIDO_SERVICIO: 35,
   /** Nota de ajuste POS: ajusta una factura POS electrónica ante la DIAN. */
   NOTA_AJUSTE_POS: 36,
+  /** Devolución POS: devuelve una factura POS que la DIAN no tiene; no se emite. */
+  DEVOLUCION_POS: 37,
 } as const satisfies Readonly<Record<string, number>>;
 
 /** Nombre semántico (clave) de un tipo de documento registrado. */
@@ -76,6 +78,7 @@ export const DOCUMENTO_CLASE_ID = {
   /** Factura POS, electrónica (24) y no electrónica (27). */
   FACTURA_POS: 105,
   NOTA_AJUSTE_POS: 111,
+  DEVOLUCION_POS: 112,
   FACTURA_COMPRA: 300,
   DOCUMENTO_SOPORTE: 303,
   NOTA_AJUSTE: 304,

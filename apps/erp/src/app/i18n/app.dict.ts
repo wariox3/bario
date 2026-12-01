@@ -2344,6 +2344,24 @@ export interface AppDict
       };
       filters: { aprobado: string; anulado: string; electronico: string; contabilizado: string };
     };
+    /** Devolución POS (tipo 37). Listado sin «Ele»: no se emite. Form/ficha en `notaVenta`. */
+    devolucionPos: {
+      name: string;
+      columns: {
+        id: string;
+        numero: string;
+        fecha: string;
+        identificacion: string;
+        contacto: string;
+        subtotal: string;
+        impuesto: string;
+        total: string;
+        aprobado: string;
+        anulado: string;
+        contabilizado: string;
+      };
+      filters: { aprobado: string; anulado: string; contabilizado: string };
+    };
     /**
      * Textos del **form y la ficha compartidos por las notas de venta** (nota
      * crédito, nota débito). El nombre del documento no vive acá: lo resuelve cada

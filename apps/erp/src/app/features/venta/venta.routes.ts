@@ -109,6 +109,13 @@ export const VENTA_ROUTES: Route[] = [
           ),
       },
       {
+        path: 'devolucion-pos',
+        loadChildren: () =>
+          import('./documentos/devolucion-pos/devolucion-pos.routes').then(
+            (m) => m.DEVOLUCION_POS_ROUTES,
+          ),
+      },
+      {
         path: 'contrato-servicio',
         loadChildren: () =>
           import('./documentos/contrato-servicio/contrato-servicio.routes').then(

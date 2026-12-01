@@ -2,8 +2,15 @@ import type { ColumnDef, FilterField } from '@reddoc/core';
 
 /**
  * Constantes compartidas por las **notas de venta**: nota crédito (2), nota
- * débito (3) y nota de ajuste POS (36). Las tres se emiten a la DIAN.
+ * débito (3), nota de ajuste POS (36) y devolución POS (37). Todas menos la
+ * devolución POS se emiten a la DIAN.
  */
+
+/** Opciones de las factories de columnas y filtros de una nota de venta. */
+export interface NotaListOptions {
+  /** Columna «Ele» y filtro Electrónico. Se omite ⇒ `true`; la devolución POS no se emite. */
+  readonly electronico?: boolean;
+}
 
 /** Endpoint `seleccionar` de sedes. */
 export const SEDE_ENDPOINT = '/general/sede/seleccionar/';
@@ -18,9 +25,12 @@ export const METODO_PAGO_NO_DEFINIDO = '1';
  * notas; solo cambian las claves i18n. Mismo set canónico de
  * `DocumentoListRowBase` que la factura de venta.
  */
-export function buildNotaColumns(i18nNamespace: string): readonly ColumnDef[] {
+export function buildNotaColumns(
+  i18nNamespace: string,
+  { electronico = true }: NotaListOptions = {},
+): readonly ColumnDef[] {
   const ns = `entities.${i18nNamespace}.columns`;
-  return [
+  const columns: readonly ColumnDef[] = [
     { field: 'id', headerKey: `${ns}.id`, type: 'number', width: '80px', align: 'right' },
     { field: 'numero', headerKey: `${ns}.numero`, type: 'text', width: '130px' },
     { field: 'fecha', headerKey: `${ns}.fecha`, type: 'date', width: '110px' },
@@ -67,7 +77,11 @@ export function buildNotaColumns(i18nNamespace: string): readonly ColumnDef[] {
       width: '70px',
       align: 'center',
     },
-    // Las tres notas de venta se emiten a la DIAN: «Ele» al final, como la factura.
+  ];
+  if (!electronico) return columns;
+  // Las notas que se emiten a la DIAN llevan «Ele» al final, como la factura.
+  return [
+    ...columns,
     {
       field: 'estado_electronico',
       headerKey: `${ns}.electronico`,
@@ -83,7 +97,10 @@ export function buildNotaColumns(i18nNamespace: string): readonly ColumnDef[] {
  * namespace i18n dado. El filtro implícito `documento_tipo_id` lo inyecta el
  * gateway desde `documentTypeId` del config — acá solo van los del usuario.
  */
-export function buildNotaFilters(i18nNamespace: string): readonly FilterField[] {
+export function buildNotaFilters(
+  i18nNamespace: string,
+  { electronico = true }: NotaListOptions = {},
+): readonly FilterField[] {
   const cols = `entities.${i18nNamespace}.columns`;
   const filters = `entities.${i18nNamespace}.filters`;
   return [
@@ -97,7 +114,15 @@ export function buildNotaFilters(i18nNamespace: string): readonly FilterField[] 
     { name: 'contacto__nombre_corto', displayNameKey: `${cols}.contacto`, type: 'string' },
     { name: 'estado_aprobado', displayNameKey: `${filters}.aprobado`, type: 'boolean' },
     { name: 'estado_anulado', displayNameKey: `${filters}.anulado`, type: 'boolean' },
-    { name: 'estado_electronico', displayNameKey: `${filters}.electronico`, type: 'boolean' },
+    ...(electronico
+      ? [
+          {
+            name: 'estado_electronico',
+            displayNameKey: `${filters}.electronico`,
+            type: 'boolean',
+          } satisfies FilterField,
+        ]
+      : []),
     { name: 'estado_contabilizado', displayNameKey: `${filters}.contabilizado`, type: 'boolean' },
   ];
 }
