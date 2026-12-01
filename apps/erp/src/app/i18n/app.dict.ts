@@ -99,6 +99,25 @@ export interface ModelosMatrizDict {
   };
 }
 
+/**
+ * Textos de la lista de permisos de Seguridad (`app-permisos-lista`). La usan el
+ * grupo y el usuario, cada uno con su bloque.
+ */
+export interface PermisosListaDict {
+  count: string;
+  tipos: { I: string; T: string; U: string; P: string };
+  darHint: string;
+  quitarHint: string;
+  hint: string;
+  /** Pie en solo lectura (soporte). */
+  soloLectura: string;
+  empty: { title: string; desc: string };
+  toasts: {
+    error: { title: string; desc: string };
+    loadError: { title: string; desc: string };
+  };
+}
+
 export interface AppDict
   extends
     AuthTranslationsHost,
@@ -5907,18 +5926,7 @@ export interface AppDict
         notFound: { title: string; desc: string };
         tabs: { modelo: string; permiso: string };
         modelos: ModelosMatrizDict;
-        permisos: {
-          count: string;
-          tipos: { I: string; T: string; U: string; P: string };
-          darHint: string;
-          quitarHint: string;
-          hint: string;
-          empty: { title: string; desc: string };
-          toasts: {
-            error: { title: string; desc: string };
-            loadError: { title: string; desc: string };
-          };
-        };
+        permisos: PermisosListaDict;
       };
     };
     usuarios: {
@@ -5948,7 +5956,7 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { modelos: string; grupos: string };
+        tabs: { modelos: string; permisos: string; grupos: string };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };
@@ -5990,6 +5998,7 @@ export interface AppDict
           };
         };
         modelos: ModelosMatrizDict;
+        permisos: PermisosListaDict;
         grupos: {
           count: { one: string; other: string };
           agregar: string;

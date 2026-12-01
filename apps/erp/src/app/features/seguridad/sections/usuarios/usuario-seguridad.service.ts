@@ -13,6 +13,8 @@ import type {
   UsuarioGrupoPayload,
   UsuarioModelo,
   UsuarioModeloPayload,
+  UsuarioPermiso,
+  UsuarioPermisoPayload,
 } from './usuario-seguridad.model';
 
 /**
@@ -28,6 +30,7 @@ import type {
 export class UsuarioSeguridadService extends BaseHttpService {
   private readonly usuarioGrupoPath = '/general/seguridad-usuario-grupo/';
   private readonly usuarioModeloPath = '/general/seguridad-usuario-modelo/';
+  private readonly usuarioPermisoPath = '/general/seguridad-usuario-permiso/';
 
   // ── Grupos del usuario ────────────────────────────────────────────────────
 
@@ -71,6 +74,33 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   quitarModelo(id: number): Observable<void> {
     return this.delete<void>(`${this.usuarioModeloPath}${id}/`, { errorToast: false });
+  }
+
+  // ── Permisos del usuario ──────────────────────────────────────────────────
+
+  /** Sus permisos propios (no los que le dan sus grupos). */
+  permisosDelUsuario(usuarioId: number): Observable<UsuarioPermiso[]> {
+    return fetchAllPages((page) =>
+      this.listaDelUsuario<UsuarioPermiso>(this.usuarioPermisoPath, usuarioId, page),
+    );
+  }
+
+  darPermiso(payload: UsuarioPermisoPayload): Observable<UsuarioPermiso> {
+    return this.post<UsuarioPermiso>(this.usuarioPermisoPath, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  actualizarPermiso(id: number, permitir: boolean): Observable<UsuarioPermiso> {
+    return this.patch<UsuarioPermiso>(
+      `${this.usuarioPermisoPath}${id}/`,
+      { permitir },
+      { errorToast: false },
+    );
+  }
+
+  quitarPermiso(id: number): Observable<void> {
+    return this.delete<void>(`${this.usuarioPermisoPath}${id}/`, { errorToast: false });
   }
 
   // ── Interno ───────────────────────────────────────────────────────────────

@@ -7866,6 +7866,7 @@ export const es: AppDict = {
           darHint: 'Permitir {permiso}',
           quitarHint: 'Dejar de permitir {permiso}',
           hint: 'Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          soloLectura: 'Solo lectura.',
           empty: {
             title: 'Aún no hay permisos para asignar',
             desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
@@ -7919,7 +7920,7 @@ export const es: AppDict = {
       },
       detalle: {
         eyebrow: 'Usuario del contenedor',
-        tabs: { modelos: 'Modelos', grupos: 'Grupos' },
+        tabs: { modelos: 'Modelos', permisos: 'Permisos', grupos: 'Grupos' },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
         accesoHint:
           'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos que ve esta persona salen de sus aplicaciones.',
@@ -8024,6 +8025,28 @@ export const es: AppDict = {
             catalogoError: {
               title: 'No se pudo cargar el catálogo',
               desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
+        permisos: {
+          count: 'Tiene {n} de {total}',
+          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          darHint: 'Permitir {permiso}',
+          quitarHint: 'Dejar de permitir {permiso}',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          empty: {
+            title: 'Aún no hay permisos para asignar',
+            desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+          },
+          toasts: {
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los permisos',
+              desc: 'Intenta de nuevo en unos segundos.',
             },
           },
         },

@@ -7748,6 +7748,7 @@ export const en: AppDict = {
           darHint: 'Allow {permiso}',
           quitarHint: 'Stop allowing {permiso}',
           hint: 'Tap a permission to grant or remove it; it saves right away.',
+          soloLectura: 'Read only.',
           empty: {
             title: 'No permissions to assign yet',
             desc: 'Reports, cards, utilities and processes show up here once available.',
@@ -7798,7 +7799,7 @@ export const en: AppDict = {
       },
       detalle: {
         eyebrow: 'Container user',
-        tabs: { modelos: 'Models', grupos: 'Groups' },
+        tabs: { modelos: 'Models', permisos: 'Permissions', grupos: 'Groups' },
         administrador: {
           title: 'Admin',
           desc: 'Manages the company like the owner: opens every module, invites and manages users. Cannot delete or transfer it.',
@@ -7883,6 +7884,25 @@ export const en: AppDict = {
             catalogoError: {
               title: 'Could not load the catalog',
               desc: 'Close and reopen to try again.',
+            },
+          },
+        },
+        permisos: {
+          count: 'Has {n} of {total}',
+          tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
+          darHint: 'Allow {permiso}',
+          quitarHint: 'Stop allowing {permiso}',
+          hint: 'What they have here adds to what their groups give them. Tap a permission to grant or remove it; it saves right away.',
+          soloLectura: 'The permissions of a support user cannot be changed.',
+          empty: {
+            title: 'No permissions to assign yet',
+            desc: 'Reports, cards, utilities and processes show up here once available.',
+          },
+          toasts: {
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the permissions',
+              desc: 'Try again in a few seconds.',
             },
           },
         },

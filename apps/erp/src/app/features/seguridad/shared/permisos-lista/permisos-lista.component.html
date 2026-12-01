@@ -1,4 +1,4 @@
-@let p = t().seguridad.grupos.detalle.permisos;
+@let p = textos();
 
 <div class="flex flex-col gap-4">
   @if (isLoading()) {
@@ -43,10 +43,10 @@
                     <!-- La fila entera es el toggle: más fácil de acertar que la celda sola. -->
                     <button
                       type="button"
-                      class="group flex w-full cursor-pointer items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-[rgba(20,48,73,0.02)] disabled:cursor-wait disabled:opacity-60"
-                      [disabled]="estaPendiente(permiso)"
+                      [class]="filaClass()"
+                      [disabled]="soloLectura() || estaPendiente(permiso)"
                       [attr.aria-pressed]="dado"
-                      [title]="celdaTitulo(permiso)"
+                      [title]="soloLectura() ? '' : celdaTitulo(permiso)"
                       (click)="toggle(permiso)"
                     >
                       <span
@@ -74,5 +74,7 @@
     </div>
   }
 
-  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">{{ p.hint }}</p>
+  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
+    {{ soloLectura() ? p.soloLectura : p.hint }}
+  </p>
 </div>

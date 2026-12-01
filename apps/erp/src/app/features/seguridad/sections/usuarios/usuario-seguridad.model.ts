@@ -9,7 +9,7 @@
  * Contrato: serializers `GenSeguridadUsuario*Serializer` de `general/` en el backend.
  */
 
-import type { GrupoModeloAcciones, ModeloFila } from '../grupos/grupo.model';
+import type { GrupoModeloAcciones, ModeloFila, PermisoFila } from '../grupos/grupo.model';
 
 /** Fila de `gen_seguridad_usuario_grupo`: un `GenSeguridadGrupo` del usuario. */
 export interface UsuarioGrupo {
@@ -32,4 +32,15 @@ export interface UsuarioModelo extends ModeloFila {
 export interface UsuarioModeloPayload extends GrupoModeloAcciones {
   usuario_id: number;
   modelo: number;
+}
+
+/** Fila de `gen_seguridad_usuario_permiso`: un permiso propio de la persona. */
+export interface UsuarioPermiso extends PermisoFila {
+  readonly usuario_id: number;
+}
+
+export interface UsuarioPermisoPayload {
+  usuario_id: number;
+  permiso: number;
+  permitir: boolean;
 }

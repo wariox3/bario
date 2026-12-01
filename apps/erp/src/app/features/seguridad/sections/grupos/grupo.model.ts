@@ -70,18 +70,22 @@ export interface PermisoCatalogo {
   readonly orden: number;
 }
 
-/** Fila de `gen_seguridad_grupo_permiso`. */
-export interface GrupoPermiso {
+/** Lo común a una fila de permiso, sea de un grupo o de un usuario. */
+export interface PermisoFila {
   readonly id: number;
+  readonly permiso: number;
+  readonly permitir: boolean;
+}
+
+/** Fila de `gen_seguridad_grupo_permiso`. */
+export interface GrupoPermiso extends PermisoFila {
   readonly grupo: number;
   readonly grupo_nombre?: string | null;
-  readonly permiso: number;
   readonly permiso_app?: string | null;
   readonly permiso_codigo?: string | null;
   readonly permiso_nombre?: string | null;
   readonly permiso_tipo?: TipoPermiso | null;
   readonly permiso_tipo_nombre?: string | null;
-  readonly permitir: boolean;
 }
 
 export interface GrupoPermisoPayload {
