@@ -9,6 +9,7 @@ import {
 import type { PaginatedResponse } from '../../models/pagination.model';
 import { fetchAllPages } from '../../data-list/data/fetch-all-pages';
 import {
+  Aplicacion,
   Contenedor,
   ContenedorDetalle,
   ContenedorEstadoResponse,
@@ -190,6 +191,16 @@ export class ContenedorService extends BaseHttpService {
   /** Rechaza una invitación recibida. No se deshace: hace falta otra invitación. */
   rechazarInvitacion(id: number, opts?: RequestOptions): Observable<unknown> {
     return this.post(`/contenedor/invitacion/${id}/rechazar/`, {}, undefined, opts);
+  }
+
+  /**
+   * Catálogo de aplicaciones (módulos) para invitar: global, del schema
+   * público, sin `X-Tenant`.
+   */
+  getAplicaciones(): Observable<readonly Aplicacion[]> {
+    return fetchAllPages((page) =>
+      this.get<PaginatedResponse<Aplicacion>>('/contenedor/aplicacion/', { page }),
+    );
   }
 
   /**

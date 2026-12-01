@@ -25,10 +25,10 @@ import {
   ToastService,
   extractErrorMessage,
   getInitials,
-  type GrupoSeguridad,
+  type Aplicacion,
   type UserSearchResult,
 } from '@reddoc/core';
-import { GruposSeguridadComponent } from '@reddoc/ui';
+import { AplicacionesSelectorComponent } from '@reddoc/ui';
 import type { AppDict } from '@erp/i18n';
 import { SeguridadUsuariosService } from '../../usuarios.service';
 
@@ -43,13 +43,19 @@ const SEARCH_MIN_LENGTH = 3;
  * eso el diálogo no toca el listado: emite `invited` y el host recarga.
  *
  * **El rol no se pide ni se manda**: se cambia desde la fila del listado. Lo
- * que sí se define acá es con qué entra la persona: sus **grupos de
- * seguridad** (`grupo_ids`). Arrancan todos apagados.
+ * que sí se define acá es con qué entra la persona: sus **aplicaciones**
+ * (`aplicacion_ids`). Arrancan todas apagadas.
  */
 @Component({
   selector: 'app-invitar-usuario-dialog',
   standalone: true,
-  imports: [FormsModule, DialogModule, ButtonModule, AutoCompleteModule, GruposSeguridadComponent],
+  imports: [
+    FormsModule,
+    DialogModule,
+    ButtonModule,
+    AutoCompleteModule,
+    AplicacionesSelectorComponent,
+  ],
   templateUrl: './invitar-usuario-dialog.component.html',
   styles: ':host { display: contents; }',
 })
@@ -80,10 +86,10 @@ export class InvitarUsuarioDialogComponent {
     return typeof value === 'object' && value !== null ? value : null;
   });
 
-  protected readonly grupos = signal<readonly GrupoSeguridad[]>([]);
-  /** Grupos marcados. Arranca vacío: se asigna lo que se marque, nada más. */
-  protected readonly selectedGrupoIds = signal<readonly number[]>([]);
-  protected readonly isLoadingGrupos = signal(false);
+  protected readonly aplicaciones = signal<readonly Aplicacion[]>([]);
+  /** Aplicaciones marcadas. Arranca vacío: se asigna lo que se marque, nada más. */
+  protected readonly selectedAplicacionIds = signal<readonly number[]>([]);
+  protected readonly isLoadingAplicaciones = signal(false);
 
   /** Contenedor al que se invita: el activo. Su nombre va en el título. */
   protected readonly contenedor = this.tenant.currentContenedor;
@@ -107,32 +113,32 @@ export class InvitarUsuarioDialogComponent {
         this.isSearching.set(false);
       });
 
-    // Cada apertura arranca limpia: no arrastra el intento anterior. Los
-    // grupos se piden en cada apertura por si cambiaron desde la última vez.
+    // Cada apertura arranca limpia: no arrastra el intento anterior. Las
+    // aplicaciones se piden en cada apertura por si cambiaron desde la última vez.
     effect(() => {
       if (this.visible()) {
         this.selection.set('');
         this.suggestions.set([]);
-        this.selectedGrupoIds.set([]);
+        this.selectedAplicacionIds.set([]);
         this.isSending.set(false);
-        this.loadGrupos();
+        this.loadAplicaciones();
       }
     });
   }
 
-  private loadGrupos(): void {
-    this.isLoadingGrupos.set(true);
+  private loadAplicaciones(): void {
+    this.isLoadingAplicaciones.set(true);
     this.service
-      .getGrupos()
+      .getAplicaciones()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (grupos) => {
-          this.grupos.set(grupos);
-          this.isLoadingGrupos.set(false);
+        next: (aplicaciones) => {
+          this.aplicaciones.set(aplicaciones);
+          this.isLoadingAplicaciones.set(false);
         },
         error: () => {
-          this.grupos.set([]);
-          this.isLoadingGrupos.set(false);
+          this.aplicaciones.set([]);
+          this.isLoadingAplicaciones.set(false);
         },
       });
   }
@@ -160,7 +166,7 @@ export class InvitarUsuarioDialogComponent {
     this.isSending.set(true);
     const toasts = this.t().seguridad.usuarios.toasts;
     this.service
-      .invite(user.id, this.selectedGrupoIds())
+      .invite(user.id, this.selectedAplicacionIds())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

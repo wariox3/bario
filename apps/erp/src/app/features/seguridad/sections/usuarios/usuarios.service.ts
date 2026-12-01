@@ -5,6 +5,7 @@ import {
   FileDownloadService,
   TenantService,
   buildFiltros,
+  type Aplicacion,
   type FilterCondition,
   type GrupoSeguridad,
   type PaginatedResponse,
@@ -140,18 +141,23 @@ export class SeguridadUsuariosService {
   }
 
   /**
-   * Invita a un usuario al contenedor con lo que entra: sus grupos y sus
-   * accesos por módulo.
+   * Invita a un usuario al contenedor con lo que entra: sus aplicaciones
+   * (módulos que verá y de los que salen sus modelos iniciales).
    *
    * **Sin rol**: el rol no viaja en la invitación, se cambia desde la fila del
-   * listado. Los grupos solo viajan cuando se eligió alguno.
+   * listado. Las aplicaciones solo viajan cuando se eligió alguna.
    */
-  invite(usuarioId: number, grupoIds: readonly number[] = []): Observable<unknown> {
+  invite(usuarioId: number, aplicacionIds: readonly number[] = []): Observable<unknown> {
     return this.contenedor.sendInvitation({
       cliente_id: this.requireClienteId(),
       usuario_id: usuarioId,
-      ...(grupoIds.length > 0 ? { grupo_ids: grupoIds } : {}),
+      ...(aplicacionIds.length > 0 ? { aplicacion_ids: aplicacionIds } : {}),
     });
+  }
+
+  /** Catálogo de aplicaciones (global) para elegir con qué entra el invitado. */
+  getAplicaciones(): Observable<readonly Aplicacion[]> {
+    return this.contenedor.getAplicaciones();
   }
 
   /**

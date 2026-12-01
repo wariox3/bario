@@ -39,6 +39,7 @@ export type {
   InvitacionRecibida,
   InvitacionesRecibidasResponse,
   SendInviteRequest,
+  Aplicacion,
   GrupoSeguridad,
   PermisoCatalogoFiltros,
   PermisoSeguridad,
@@ -48,3 +49,4 @@ export type {
   CreateContenedorRequest,
   UserSearchResult,
 } from './contenedor/contenedor.model';
+export { aplicacionesDeInvitacion } from './contenedor/contenedor.model';

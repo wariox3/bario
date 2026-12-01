@@ -32,7 +32,8 @@ export type ContenedorInvitacionEstado = 'P' | 'A' | 'R';
  * recibe (`pendiente-usuario/`).
  *
  * `usuario*` es **quien invita**; del invitado solo llega su id
- * (`usuario_invitado`). `grupos_nombres` es con qué entrará al aceptar.
+ * (`usuario_invitado`). `aplicaciones_nombres` es con qué entrará al aceptar
+ * (ver `aplicacionesDeInvitacion`).
  */
 export interface ContenedorInvitacion {
   readonly id: number;
@@ -42,6 +43,13 @@ export interface ContenedorInvitacion {
   readonly usuario_nombre_corto: string;
   readonly usuario_email: string;
   readonly usuario_invitado: number;
+  /** Aplicaciones (`CtnAplicacion`) con las que entrará al aceptar. */
+  readonly aplicaciones: readonly number[];
+  readonly aplicaciones_nombres: readonly string[];
+  /**
+   * Solo en invitaciones pendientes de antes de las aplicaciones: el backend las
+   * acepta con los mismos ids. Las nuevas los traen vacíos.
+   */
   readonly grupos: readonly number[];
   readonly grupos_nombres: readonly string[];
   readonly estado: ContenedorInvitacionEstado;
@@ -73,13 +81,32 @@ export type InvitacionesRecibidasResponse = PaginatedResponse<InvitacionRecibida
  * `CtnInvitacionCrearRequest`).
  *
  * Además de a quién se invita, la invitación lleva **con qué entra**: sus
- * grupos de seguridad. Los accesos por módulo ya no viajan acá.
+ * aplicaciones (los módulos que verá). Al aceptar, el backend también le copia
+ * los modelos iniciales de esas aplicaciones en el contenedor.
  */
 export interface SendInviteRequest {
   cliente_id: number;
   usuario_id: number;
-  /** Grupos de seguridad a los que pertenecerá el invitado al aceptar. */
-  grupo_ids?: readonly number[];
+  /** Aplicaciones (`CtnAplicacion`) con las que entrará el invitado al aceptar. */
+  aplicacion_ids?: readonly number[];
+}
+
+/**
+ * Aplicación (módulo) del producto, de `/contenedor/aplicacion/` (`{ id, nombre }`).
+ * Catálogo global del schema público; los ids son los de `GRUPO_ACCESO`.
+ */
+export interface Aplicacion {
+  readonly id: number;
+  readonly nombre: string;
+}
+
+/**
+ * Nombres de las aplicaciones con las que entrará el invitado. Una invitación
+ * pendiente de antes de las aplicaciones solo trae `grupos_nombres` (mismos ids,
+ * y el backend la acepta con ellos), así que se cae a esos.
+ */
+export function aplicacionesDeInvitacion(inv: ContenedorInvitacion): readonly string[] {
+  return inv.aplicaciones_nombres?.length ? inv.aplicaciones_nombres : (inv.grupos_nombres ?? []);
 }
 
 /** Grupo de seguridad de `/seguridad/grupo/` (`{ id, nombre }`). */

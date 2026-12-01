@@ -1,6 +1,6 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
 import type {
-  GruposSeguridadTranslationsHost,
+  AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
   AuthTranslationsHost,
   PhoneInputTranslationsHost,
@@ -16,7 +16,7 @@ export interface AppDict
     PhoneInputTranslationsHost,
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
-    GruposSeguridadTranslationsHost {
+    AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
     actions: {

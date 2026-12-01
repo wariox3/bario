@@ -1,6 +1,6 @@
 import { contenedoresEs } from '@reddoc/feature-contenedores/i18n';
 import {
-  gruposSeguridadEs,
+  aplicacionesSelectorEs,
   appSwitcherEs,
   authEs,
   phoneInputEs,
@@ -16,7 +16,7 @@ export const es: AppDict = {
   phoneInput: phoneInputEs,
   saludo: saludoEs,
   contenedores: contenedoresEs,
-  gruposSeguridad: gruposSeguridadEs,
+  aplicacionesSelector: aplicacionesSelectorEs,
   common: {
     comingSoon: 'Próximamente disponible.',
     masInformacion: { title: 'Más información', hint: 'opcional' },

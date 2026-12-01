@@ -9,10 +9,13 @@
 export type { AuthDict, AuthTranslationsHost } from './lib/auth/i18n';
 export { authEs, authEn } from './lib/auth/i18n';
 export type {
-  GruposSeguridadDict,
-  GruposSeguridadTranslationsHost,
-} from './lib/components/grupos-seguridad/i18n';
-export { gruposSeguridadEs, gruposSeguridadEn } from './lib/components/grupos-seguridad/i18n';
+  AplicacionesSelectorDict,
+  AplicacionesSelectorTranslationsHost,
+} from './lib/components/aplicaciones-selector/i18n';
+export {
+  aplicacionesSelectorEs,
+  aplicacionesSelectorEn,
+} from './lib/components/aplicaciones-selector/i18n';
 export type { PhoneInputDict, PhoneInputTranslationsHost } from './lib/components/phone-input/i18n';
 export { phoneInputEs, phoneInputEn } from './lib/components/phone-input/i18n';
 export type { AppSwitcherDict, AppSwitcherTranslationsHost } from './lib/app-switcher/i18n';

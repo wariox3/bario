@@ -89,11 +89,11 @@
       <!--
         El rol no se pide acá a propósito: se cambia desde la fila del listado.
       -->
-      <lib-grupos-seguridad
-        [grupos]="grupos()"
-        [loading]="isLoadingGrupos()"
-        [(selected)]="selectedGrupoIds"
-        inputIdPrefix="invitar-grupo"
+      <lib-aplicaciones-selector
+        [aplicaciones]="aplicaciones()"
+        [loading]="isLoadingAplicaciones()"
+        [(selected)]="selectedAplicacionIds"
+        inputIdPrefix="invitar-aplicacion"
       />
 
       <!--

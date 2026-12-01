@@ -265,6 +265,7 @@ export {
   accesoFlag,
   GRUPO_ACCESO,
   rutaSinTenant,
+  aplicacionesDeInvitacion,
 } from './lib/tenant';
 export type {
   AccesoFlagName,
@@ -291,6 +292,7 @@ export type {
   InvitacionRecibida,
   InvitacionesRecibidasResponse,
   SendInviteRequest,
+  Aplicacion,
   GrupoSeguridad,
   PermisoCatalogoFiltros,
   PermisoSeguridad,

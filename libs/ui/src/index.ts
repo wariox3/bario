@@ -36,13 +36,16 @@ export {
 export { TelefonoPipe } from './lib/pipes/telefono.pipe';
 export type { AuthDict, AuthTranslationsHost } from './lib/auth/i18n';
 export { authEs, authEn } from './lib/auth/i18n';
-export { GruposSeguridadComponent } from './lib/components/grupos-seguridad/grupos-seguridad.component';
-export { iconoDeGrupo } from './lib/components/grupos-seguridad/icono-de-grupo';
+export { AplicacionesSelectorComponent } from './lib/components/aplicaciones-selector/aplicaciones-selector.component';
+export { iconoDeGrupo } from './lib/components/aplicaciones-selector/icono-de-grupo';
 export type {
-  GruposSeguridadDict,
-  GruposSeguridadTranslationsHost,
-} from './lib/components/grupos-seguridad/i18n';
-export { gruposSeguridadEs, gruposSeguridadEn } from './lib/components/grupos-seguridad/i18n';
+  AplicacionesSelectorDict,
+  AplicacionesSelectorTranslationsHost,
+} from './lib/components/aplicaciones-selector/i18n';
+export {
+  aplicacionesSelectorEs,
+  aplicacionesSelectorEn,
+} from './lib/components/aplicaciones-selector/i18n';
 export { PhoneInputComponent } from './lib/components/phone-input/phone-input.component';
 export { EmailChipsInputComponent } from './lib/components/email-chips-input/email-chips-input.component';
 export type { PhoneInputDict, PhoneInputTranslationsHost } from './lib/components/phone-input/i18n';
