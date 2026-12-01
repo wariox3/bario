@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, finalize, forkJoin, of } from 'rxjs';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -398,6 +398,9 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
   protected readonly cantidadBase = signal<number | null>(null);
 
+  /** Líneas guardadas en camino cuando la tabla no pagina y las trae todas. */
+  protected readonly cargandoLineas = signal(false);
+
   /**
    * La tabla pagina sus líneas solo si la cabecera trae el resumen y la suma de
    * cantidades (`cantidad_detalles`, para «Total cantidad»). Si faltara alguno
@@ -597,13 +600,17 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
    * aportó el resolver). Paginada, las líneas las trae la tabla.
    */
   private loadLineas(id: number): void {
+    this.cargandoLineas.set(!this.paginada());
     forkJoin({
       lineas: this.paginada()
         ? of(null)
         : this.detalleService.listarPorDocumento<ComercialDetalleRead>(id),
       pagos: this.listarPagos(id),
     })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.cargandoLineas.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: ({ lineas, pagos }) => {
           if (lineas) this.populateLineas(lineas);
@@ -615,9 +622,13 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
 
   /** Todas las líneas, para cuando la tabla no pagina (ver `paginada`). */
   private loadTodasLasLineas(id: number): void {
+    this.cargandoLineas.set(true);
     this.detalleService
       .listarPorDocumento<ComercialDetalleRead>(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.cargandoLineas.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (lineas) => this.populateLineas(lineas),
         error: () => this.notifyLoadError(),

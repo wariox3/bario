@@ -4368,6 +4368,7 @@ export const en: AppDict = {
       title: 'Lines',
       hint: 'Products and services of the document',
       empty: 'No lines yet. Add the first one to start',
+      cargando: 'Loading lines…',
       addLine: 'Add line',
       removeLine: 'Remove line',
       pendingSuffix: 'unsaved',

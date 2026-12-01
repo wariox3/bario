@@ -4446,6 +4446,7 @@ export const es: AppDict = {
       title: 'Detalles',
       hint: 'Productos y servicios del documento',
       empty: 'Aún no hay líneas. Agrega la primera para empezar',
+      cargando: 'Cargando líneas…',
       addLine: 'Agregar línea',
       removeLine: 'Eliminar línea',
       pendingSuffix: 'sin guardar',

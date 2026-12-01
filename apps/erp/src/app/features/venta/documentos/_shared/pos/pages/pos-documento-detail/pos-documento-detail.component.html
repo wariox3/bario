@@ -208,6 +208,7 @@
       <p-tabpanels>
         <p-tabpanel value="detalles">
           <app-comercial-documento-lineas-table
+            [cargando]="cargandoItems()"
             [lines]="lines()"
             [linkable]="true"
             [almacenEnabled]="true"

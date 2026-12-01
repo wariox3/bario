@@ -391,6 +391,15 @@ export class ComercialDocumentoDetallesComponent {
   readonly detalleEnabled = input<boolean>(true);
 
   /**
+   * El padre está trayendo las líneas guardadas (la tabla no pagina y las pide
+   * todas): en vez del estado vacío se ve «Cargando líneas…».
+   */
+  readonly cargando = input<boolean>(false);
+
+  /** Aviso de carga: las líneas del padre o la página que pide la tabla. */
+  protected readonly mostrarCargando = computed(() => this.cargando() || this.cargandoPagina());
+
+  /**
    * Columnas de la tabla, para el `colspan` del estado vacío: 10 fijas más las
    * opcionales que el documento haya encendido.
    */

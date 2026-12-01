@@ -3342,6 +3342,7 @@ export interface AppDict
       title: string;
       hint: string;
       empty: string;
+      cargando: string;
       addLine: string;
       removeLine: string;
       pendingSuffix: string;
