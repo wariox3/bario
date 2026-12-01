@@ -7781,7 +7781,107 @@ export const es: AppDict = {
   },
   seguridad: {
     title: 'Seguridad',
-    menu: { usuarios: 'Usuarios' },
+    menu: { usuarios: 'Usuarios', grupos: 'Grupos' },
+    grupos: {
+      searchPlaceholder: 'Buscar por nombre...',
+      columns: { id: 'Id', nombre: 'Nombre' },
+      confirms: {
+        delete: 'Se eliminará el grupo con sus modelos y permisos. ¿Deseas continuar?',
+      },
+      form: {
+        createTitle: 'Nuevo grupo',
+        editTitle: 'Editar grupo',
+        createSubtitle: 'Ponle un nombre; lo que permite lo defines en su ficha.',
+        editSubtitle: 'Cambia el nombre del grupo.',
+        fields: { nombre: 'Nombre' },
+        validation: { required: 'Este campo es obligatorio.' },
+        toasts: {
+          createSuccess: { title: 'Grupo creado', desc: 'Ahora define qué permite.' },
+          editSuccess: { title: 'Grupo actualizado', desc: 'Los cambios quedaron guardados.' },
+          createError: { title: 'No se pudo crear el grupo', desc: 'Revisa los datos.' },
+          editError: { title: 'No se pudo guardar el grupo', desc: 'Revisa los datos.' },
+        },
+      },
+      detalle: {
+        eyebrow: 'Grupo',
+        desc: 'Los permisos se suman: un usuario tiene todo lo que le dan sus grupos y sus permisos propios.',
+        notFound: {
+          title: 'Grupo no encontrado',
+          desc: 'Puede que se haya eliminado o que el enlace no sea correcto.',
+        },
+        tabs: { modelo: 'Modelo', permiso: 'Permiso' },
+        modelos: {
+          count: {
+            zero: 'Sin modelos',
+            one: '1 modelo',
+            other: '{n} modelos',
+          },
+          agregar: 'Agregar modelo',
+          modeloHeader: 'Modelo',
+          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
+          darHint: 'Permitir {accion} en {modelo}',
+          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          fila: {
+            darHint: 'Permitir las 4 acciones en {modelo}',
+            quitarHint: 'Quitar las 4 acciones de {modelo}',
+          },
+          quitar: 'Quitar',
+          quitarModelo: 'Quitar {modelo} del grupo',
+          hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          empty: {
+            title: 'El grupo aún no tiene modelos',
+            desc: 'Agrega los modelos sobre los que el grupo permite leer, crear, editar o eliminar.',
+          },
+          dialog: {
+            title: 'Agregar modelo',
+            subtitle: 'Elige el modelo que sumas al grupo.',
+            search: 'Buscar modelo...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en el grupo con leer.' },
+            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en el grupo.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los modelos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
+        permisos: {
+          count: 'Permite {n} de {total}',
+          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          darHint: 'Permitir {permiso}',
+          quitarHint: 'Dejar de permitir {permiso}',
+          hint: 'Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          empty: {
+            title: 'Aún no hay permisos para asignar',
+            desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+          },
+          toasts: {
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los permisos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+          },
+        },
+      },
+    },
     usuarios: {
       searchPlaceholder: 'Buscar por nombre o correo...',
       columns: {

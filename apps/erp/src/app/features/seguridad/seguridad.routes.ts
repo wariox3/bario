@@ -32,6 +32,11 @@ export const SEGURIDAD_ROUTES: Routes = [
         loadChildren: () =>
           import('./sections/usuarios/usuarios.routes').then((m) => m.SEGURIDAD_USUARIOS_ROUTES),
       },
+      {
+        path: 'grupos',
+        loadChildren: () =>
+          import('./sections/grupos/grupos.routes').then((m) => m.SEGURIDAD_GRUPOS_ROUTES),
+      },
     ],
   },
 ];

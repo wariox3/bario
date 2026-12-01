@@ -1,0 +1,49 @@
+<lib-list-shell [breadcrumb]="breadcrumbItems()" [title]="t().seguridad.menu.grupos">
+  <lib-data-toolbar
+    toolbar
+    [primaryAction]="primaryAction"
+    [searchEnabled]="true"
+    [searchValue]="searchValue()"
+    [searchPlaceholderKey]="'seguridad.grupos.searchPlaceholder'"
+    [filtersEnabled]="true"
+    [activeFilters]="activeFilters()"
+    [filterFields]="filterFields"
+    [deleteSelectedEnabled]="hasSelection()"
+    [deleteSelectedCount]="selectedRows().length"
+    (searched)="onSearch($event)"
+    (actionInvoked)="onToolbarAction($event)"
+    (filtersToggle)="openFilters()"
+    (filterEdit)="openFilters($event)"
+    (filterRemove)="removeFilter($event)"
+    (filtersClear)="clearFilters()"
+    (deleteSelected)="removeSelected()"
+  />
+
+  <lib-data-table
+    table
+    [columns]="columns"
+    [items]="items()"
+    [totalCount]="totalCount()"
+    [loading]="isLoading()"
+    [currentPage]="currentPage()"
+    [sort]="sort()"
+    selectionMode="multiple"
+    [selectedRows]="selectedRows()"
+    [rowActions]="rowActions"
+    (pageChange)="onPageChange($event)"
+    (sortChange)="onSortChange($event)"
+    (selectionChange)="onSelectionChange($event)"
+    (rowActionInvoked)="onRowAction($event)"
+  />
+</lib-list-shell>
+
+<lib-data-filter-modal
+  [fields]="filterFields"
+  [value]="activeFilters()"
+  [visible]="filtersVisible()"
+  [focusRow]="filterFocusRow()"
+  (visibleChange)="filtersVisible.set($event)"
+  (apply)="onFiltersApply($event)"
+/>
+
+<p-confirmDialog />

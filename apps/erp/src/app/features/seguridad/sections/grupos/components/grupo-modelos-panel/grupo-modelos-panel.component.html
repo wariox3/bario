@@ -1,0 +1,267 @@
+@let m = t().seguridad.grupos.detalle.modelos;
+
+<div class="flex flex-col gap-4">
+  @if (isLoading()) {
+    <div class="flex items-center justify-center py-10 text-brand-muted">
+      <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+    </div>
+  } @else if (filas().length === 0) {
+    <!-- Sin modelos: placeholder de crecimiento con el CTA dentro. -->
+    <div
+      class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[rgba(20,48,73,0.2)] px-6 py-10 text-center"
+    >
+      <i class="pi pi-table text-xl text-brand-muted opacity-60" aria-hidden="true"></i>
+      <div>
+        <p class="m-0 text-[0.9rem] font-bold text-brand-text">{{ m.empty.title }}</p>
+        <p class="m-0 mt-1 max-w-80 text-[0.78rem] leading-relaxed text-brand-muted">
+          {{ m.empty.desc }}
+        </p>
+      </div>
+      <p-button
+        type="button"
+        size="small"
+        icon="pi pi-plus"
+        [label]="m.agregar"
+        (onClick)="abrirPicker()"
+      />
+    </div>
+  } @else {
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <span class="text-[0.78rem] text-brand-muted">{{ countLabel() }}</span>
+      <p-button
+        type="button"
+        size="small"
+        icon="pi pi-plus"
+        [outlined]="true"
+        [label]="m.agregar"
+        (onClick)="abrirPicker()"
+      />
+    </div>
+
+    <!-- Matriz modelo × acción: bandas por app, contador n/4 por fila y la
+         papelera al final para sacar el modelo del grupo. -->
+    <div class="max-h-[32rem] overflow-auto">
+      <table class="w-full min-w-[34rem] table-fixed border-separate border-spacing-0">
+        <thead>
+          <tr>
+            <th
+              class="sticky top-0 z-10 border-b border-[rgba(20,48,73,0.1)] bg-white pb-2 text-left text-[0.7rem] font-semibold text-brand-muted"
+            >
+              {{ m.modeloHeader }}
+            </th>
+            @for (accion of acciones; track accion) {
+              <th
+                class="sticky top-0 z-10 w-16 border-b border-[rgba(20,48,73,0.1)] bg-white pb-2 text-center text-[0.7rem] font-semibold text-brand-muted sm:w-20"
+              >
+                {{ m.acciones[accion] }}
+              </th>
+            }
+            <th class="sticky top-0 z-10 w-10 border-b border-[rgba(20,48,73,0.1)] bg-white pb-2">
+              <span class="sr-only">{{ m.quitar }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (banda of bandas(); track banda.app) {
+            <tr>
+              <td colspan="6" class="border-b border-[rgba(20,48,73,0.1)] pt-4 pb-1.5">
+                <span
+                  class="inline-block text-[0.65rem] font-semibold tracking-[0.08em] text-brand-muted uppercase"
+                >
+                  {{ banda.app }}
+                </span>
+              </td>
+            </tr>
+            @for (fila of banda.filas; track fila.id) {
+              @let n = dadas(fila);
+              <tr class="group transition-colors hover:bg-[rgba(20,48,73,0.02)]">
+                <td class="border-b border-[rgba(20,48,73,0.04)] py-2 pr-3">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="min-w-0 flex-1 truncate text-[0.85rem]"
+                      [class.text-brand-text]="n > 0"
+                      [class.text-brand-muted]="n === 0"
+                    >
+                      {{ fila.modelo_nombre }}
+                    </span>
+                    <button
+                      type="button"
+                      [class]="filaTodoClass(n)"
+                      [disabled]="estaPendiente(fila)"
+                      [attr.aria-pressed]="n === acciones.length"
+                      [title]="filaTitulo(fila)"
+                      [attr.aria-label]="filaTitulo(fila)"
+                      (click)="toggleFila(fila)"
+                    >
+                      {{ n }}/{{ acciones.length }}
+                    </button>
+                  </div>
+                </td>
+                @for (accion of acciones; track accion) {
+                  <td class="border-b border-[rgba(20,48,73,0.04)] py-2 text-center align-middle">
+                    <button
+                      type="button"
+                      [class]="celdaClass(fila[accion])"
+                      [disabled]="estaPendiente(fila)"
+                      [attr.aria-pressed]="fila[accion]"
+                      [attr.aria-label]="celdaTitulo(fila, accion)"
+                      [title]="celdaTitulo(fila, accion)"
+                      (click)="toggleCelda(fila, accion)"
+                    >
+                      <i class="pi pi-check text-[0.55rem]" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                }
+                <td class="border-b border-[rgba(20,48,73,0.04)] py-2 text-center align-middle">
+                  <!-- Se insinúa con el hover de la fila: quitar es la acción rara. -->
+                  <button
+                    type="button"
+                    class="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-brand-muted opacity-40 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 disabled:cursor-wait"
+                    [disabled]="estaPendiente(fila)"
+                    [title]="m.quitarModelo.replace('{modelo}', fila.modelo_nombre ?? '')"
+                    [attr.aria-label]="m.quitarModelo.replace('{modelo}', fila.modelo_nombre ?? '')"
+                    (click)="quitar(fila)"
+                  >
+                    @if (estaPendiente(fila)) {
+                      <i class="pi pi-spin pi-spinner text-[0.7rem]" aria-hidden="true"></i>
+                    } @else {
+                      <i class="pi pi-trash text-[0.7rem]" aria-hidden="true"></i>
+                    }
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">{{ m.hint }}</p>
+</div>
+
+<!-- Picker: el catálogo de modelos, para sumar uno al grupo. -->
+<p-dialog
+  [visible]="pickerAbierto()"
+  (visibleChange)="pickerAbierto.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '640px', maxWidth: '94vw' }"
+>
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3.5">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-blue/15"
+      >
+        <i class="pi pi-table text-[1.1rem] text-brand-blue"></i>
+      </span>
+      <div class="flex flex-col gap-[0.1rem]">
+        <h2
+          class="m-0 text-[1.05rem] leading-tight font-extrabold tracking-[-0.03em] text-brand-navy"
+        >
+          {{ m.dialog.title }}
+        </h2>
+        <p class="m-0 text-[0.75rem] tracking-[0.01em] text-brand-muted">{{ m.dialog.subtitle }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  @if (pickerAbierto()) {
+    <div class="flex flex-col gap-4 pt-1">
+      <label class="relative min-w-0">
+        <i
+          class="pi pi-search pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[0.75rem] text-brand-muted"
+          aria-hidden="true"
+        ></i>
+        <input
+          type="search"
+          class="w-full rounded-lg border border-[rgba(20,48,73,0.12)] bg-[rgba(20,48,73,0.02)] py-2 pr-3 pl-9 text-[0.85rem] text-brand-text transition-colors placeholder:text-brand-muted focus:border-[rgba(20,48,73,0.35)] focus:outline-none"
+          [placeholder]="m.dialog.search"
+          [value]="busqueda()"
+          (input)="onBusquedaInput($event)"
+        />
+      </label>
+
+      @if (appsCatalogo().length > 1) {
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            [class]="pillClass(appActiva() === null)"
+            [attr.aria-pressed]="appActiva() === null"
+            (click)="seleccionarApp(null)"
+          >
+            {{ m.dialog.todas }}
+          </button>
+          @for (app of appsCatalogo(); track app) {
+            <button
+              type="button"
+              [class]="pillClass(appActiva() === app)"
+              [attr.aria-pressed]="appActiva() === app"
+              (click)="seleccionarApp(app)"
+            >
+              {{ app }}
+            </button>
+          }
+        </div>
+      }
+
+      @if (isLoadingCatalogo()) {
+        <div class="flex items-center justify-center py-10 text-brand-muted">
+          <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+        </div>
+      } @else if (opciones().length === 0) {
+        <div
+          class="rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center text-[0.8rem] text-brand-muted"
+        >
+          {{ m.dialog.noResults }}
+        </div>
+      } @else {
+        <ul
+          class="m-0 max-h-[24rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+        >
+          @for (modelo of opciones(); track modelo.id) {
+            @let agregado = yaAgregado(modelo);
+            <li class="flex items-center gap-3 px-3.5 py-2">
+              <div class="flex min-w-0 flex-1 flex-col">
+                <span
+                  class="truncate text-[0.85rem] font-medium"
+                  [class.text-brand-text]="!agregado"
+                  [class.text-brand-muted]="agregado"
+                >
+                  {{ modelo.nombre }}
+                </span>
+                <span class="truncate text-[0.7rem] text-brand-muted first-letter:uppercase">
+                  {{ modelo.app }} · {{ modelo.tipo_nombre }}
+                </span>
+              </div>
+              @if (agregado) {
+                <span
+                  class="inline-flex shrink-0 items-center gap-1 rounded-md bg-[rgba(20,48,73,0.06)] px-2 py-1 text-[0.72rem] font-medium text-brand-navy"
+                >
+                  <i class="pi pi-check text-[0.6rem]" aria-hidden="true"></i>
+                  {{ m.dialog.agregado }}
+                </span>
+              } @else {
+                <p-button
+                  type="button"
+                  size="small"
+                  icon="pi pi-plus"
+                  severity="secondary"
+                  [outlined]="true"
+                  [label]="m.dialog.agregar"
+                  [loading]="estaAgregando(modelo)"
+                  [disabled]="estaAgregando(modelo)"
+                  (onClick)="agregar(modelo)"
+                />
+              }
+            </li>
+          }
+        </ul>
+      }
+      <p class="m-0 text-[0.72rem] leading-relaxed text-brand-muted">{{ m.dialog.hint }}</p>
+    </div>
+  }
+</p-dialog>

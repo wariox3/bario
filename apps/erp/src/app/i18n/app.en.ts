@@ -7666,7 +7666,101 @@ export const en: AppDict = {
   },
   seguridad: {
     title: 'Security',
-    menu: { usuarios: 'Users' },
+    menu: { usuarios: 'Users', grupos: 'Groups' },
+    grupos: {
+      searchPlaceholder: 'Search by name...',
+      columns: { id: 'Id', nombre: 'Name' },
+      confirms: {
+        delete: 'The group will be deleted along with its models and permissions. Continue?',
+      },
+      form: {
+        createTitle: 'New group',
+        editTitle: 'Edit group',
+        createSubtitle: 'Give it a name; you define what it allows on its page.',
+        editSubtitle: 'Change the group name.',
+        fields: { nombre: 'Name' },
+        validation: { required: 'This field is required.' },
+        toasts: {
+          createSuccess: { title: 'Group created', desc: 'Now define what it allows.' },
+          editSuccess: { title: 'Group updated', desc: 'Your changes were saved.' },
+          createError: { title: 'Could not create the group', desc: 'Check the data.' },
+          editError: { title: 'Could not save the group', desc: 'Check the data.' },
+        },
+      },
+      detalle: {
+        eyebrow: 'Group',
+        desc: 'Permissions add up: a user gets everything their groups and own permissions grant.',
+        notFound: {
+          title: 'Group not found',
+          desc: 'It may have been deleted or the link may be wrong.',
+        },
+        tabs: { modelo: 'Model', permiso: 'Permission' },
+        modelos: {
+          count: {
+            zero: 'No models',
+            one: '1 model',
+            other: '{n} models',
+          },
+          agregar: 'Add model',
+          modeloHeader: 'Model',
+          acciones: { leer: 'Read', crear: 'Create', editar: 'Edit', eliminar: 'Delete' },
+          darHint: 'Allow {accion} on {modelo}',
+          quitarHint: 'Stop allowing {accion} on {modelo}',
+          fila: {
+            darHint: 'Allow all 4 actions on {modelo}',
+            quitarHint: 'Remove all 4 actions from {modelo}',
+          },
+          quitar: 'Remove',
+          quitarModelo: 'Remove {modelo} from the group',
+          hint: 'Tap a cell, or the row counter to grant or remove all 4 actions.',
+          empty: {
+            title: 'This group has no models yet',
+            desc: 'Add the models the group allows to read, create, edit or delete.',
+          },
+          dialog: {
+            title: 'Add model',
+            subtitle: 'Pick the model to add to the group.',
+            search: 'Search model...',
+            todas: 'All',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No models match the search.',
+            hint: 'It starts with read only; grant the other actions in the table.',
+          },
+          toasts: {
+            agregado: { title: 'Model added', desc: '{modelo} was added with read.' },
+            quitado: { title: 'Model removed', desc: '{modelo} is no longer in the group.' },
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the models',
+              desc: 'Try again in a few seconds.',
+            },
+            catalogoError: {
+              title: 'Could not load the catalog',
+              desc: 'Close and reopen to try again.',
+            },
+          },
+        },
+        permisos: {
+          count: 'Allows {n} of {total}',
+          tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
+          darHint: 'Allow {permiso}',
+          quitarHint: 'Stop allowing {permiso}',
+          hint: 'Tap a permission to grant or remove it; it saves right away.',
+          empty: {
+            title: 'No permissions to assign yet',
+            desc: 'Reports, cards, utilities and processes show up here once available.',
+          },
+          toasts: {
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the permissions',
+              desc: 'Try again in a few seconds.',
+            },
+          },
+        },
+      },
+    },
     usuarios: {
       searchPlaceholder: 'Search by name or email...',
       columns: {

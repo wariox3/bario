@@ -5844,7 +5844,74 @@ export interface AppDict
   };
   seguridad: {
     title: string;
-    menu: { usuarios: string };
+    menu: { usuarios: string; grupos: string };
+    grupos: {
+      searchPlaceholder: string;
+      columns: { id: string; nombre: string };
+      confirms: { delete: string };
+      form: {
+        createTitle: string;
+        editTitle: string;
+        createSubtitle: string;
+        editSubtitle: string;
+        fields: { nombre: string };
+        validation: { required: string };
+        toasts: {
+          createSuccess: { title: string; desc: string };
+          editSuccess: { title: string; desc: string };
+          createError: { title: string; desc: string };
+          editError: { title: string; desc: string };
+        };
+      };
+      detalle: {
+        eyebrow: string;
+        desc: string;
+        notFound: { title: string; desc: string };
+        tabs: { modelo: string; permiso: string };
+        modelos: {
+          count: { zero: string; one: string; other: string };
+          agregar: string;
+          modeloHeader: string;
+          acciones: { leer: string; crear: string; editar: string; eliminar: string };
+          darHint: string;
+          quitarHint: string;
+          fila: { darHint: string; quitarHint: string };
+          quitar: string;
+          quitarModelo: string;
+          hint: string;
+          empty: { title: string; desc: string };
+          dialog: {
+            title: string;
+            subtitle: string;
+            search: string;
+            todas: string;
+            agregar: string;
+            agregado: string;
+            noResults: string;
+            hint: string;
+          };
+          toasts: {
+            agregado: { title: string; desc: string };
+            quitado: { title: string; desc: string };
+            error: { title: string; desc: string };
+            loadError: { title: string; desc: string };
+            catalogoError: { title: string; desc: string };
+          };
+        };
+        permisos: {
+          count: string;
+          tipos: { I: string; T: string; U: string; P: string };
+          darHint: string;
+          quitarHint: string;
+          hint: string;
+          empty: { title: string; desc: string };
+          toasts: {
+            error: { title: string; desc: string };
+            loadError: { title: string; desc: string };
+          };
+        };
+      };
+    };
     usuarios: {
       searchPlaceholder: string;
       columns: {
