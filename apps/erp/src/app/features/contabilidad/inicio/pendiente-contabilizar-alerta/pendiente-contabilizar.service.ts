@@ -6,7 +6,7 @@ export const PENDIENTE_CONTABILIZAR_ENDPOINT = '/contabilidad/tarjeta/pendiente-
 
 /** Respuesta de `GET contabilidad/tarjeta/pendiente-contabilizar/`. */
 export interface PendienteContabilizar {
-  /** Periodo consultado, `AAAAMM`. */
+  /** Periodo que resolvió el backend, `AAAAMM`. */
   readonly periodo_id: number;
   /** Documentos aprobados, no anulados y sin contabilizar con fecha contable en el periodo. */
   readonly cantidad: number;
@@ -15,9 +15,8 @@ export interface PendienteContabilizar {
 /** Cuántos documentos del periodo quedan sin contabilizar. */
 @Injectable({ providedIn: 'root' })
 export class PendienteContabilizarService extends BaseHttpService {
-  obtener(periodoId: number): Observable<PendienteContabilizar> {
-    return this.get<PendienteContabilizar>(PENDIENTE_CONTABILIZAR_ENDPOINT, {
-      periodo_id: periodoId,
-    });
+  /** El backend resuelve el periodo; no se le manda `periodo_id`. */
+  obtener(): Observable<PendienteContabilizar> {
+    return this.get<PendienteContabilizar>(PENDIENTE_CONTABILIZAR_ENDPOINT);
   }
 }
