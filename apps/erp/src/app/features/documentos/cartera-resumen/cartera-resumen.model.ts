@@ -1,5 +1,6 @@
 /**
- * Respuesta de `GET general/tablero/cartera/?tipo=`. Cifras de las
+ * Respuesta de `GET cartera/tarjeta/resumen/` y `tesoreria/tarjeta/resumen/` (y de
+ * `cartera`/`tesoreria` en `general/tarjeta/resumen-negocio/`). Cifras de las
  * cuentas por cobrar o por pagar **a una fecha de corte** (hoy). Vencido +
  * vigente = pendiente; un documento sin `fecha_vence` vence en su `fecha`.
  *

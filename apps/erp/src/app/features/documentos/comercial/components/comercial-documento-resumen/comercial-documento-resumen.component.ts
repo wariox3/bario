@@ -1,5 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { I18nService, formatCop, type ResumenDocumento, type ResumenPagos } from '@reddoc/core';
+import {
+  I18nService,
+  formatCantidad,
+  formatCop,
+  type ResumenDocumento,
+  type ResumenPagos,
+} from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 
 /** Débitos y créditos de las cuentas contables que acompañan a los ítems. */
@@ -9,7 +15,7 @@ export interface ResumenCuentasDocumento {
 }
 
 /**
- * Aside de **resumen** de un documento comercial: total de líneas (si se declara),
+ * Aside de **resumen** de un documento comercial: pie de conteo (líneas · unidades, si se declaran),
  * subtotal, descuento (si aplica), desglose por impuesto, total de impuestos y
  * total. Con `cuentas` suma los débitos y créditos de las líneas contables (el
  * `total` que llega ya los incluye). Con `pagos` suma lo recibido y el saldo
@@ -27,8 +33,17 @@ export class ComercialDocumentoResumenComponent {
 
   readonly resumen = input.required<ResumenDocumento>();
 
-  /** Número de líneas del documento. `null` (default) oculta la fila. */
+  /**
+   * Número de líneas del documento. Va con las unidades en el pie de conteo, arriba de la
+   * caja y fuera de la cuenta de plata: son datos de las líneas, no montos. `null` lo omite.
+   */
   readonly lineas = input<number | null>(null);
+
+  /** Unidades del documento (suma de cantidades de los ítems). `null` (default) las omite. */
+  readonly cantidad = input<number | null>(null);
+
+  protected readonly mostrarLineas = computed(() => (this.lineas() ?? 0) > 0);
+  protected readonly mostrarCantidad = computed(() => (this.cantidad() ?? 0) > 0);
 
   /**
    * Débitos y créditos de las cuentas contables del documento. `null` (default)
@@ -53,4 +68,5 @@ export class ComercialDocumentoResumenComponent {
   );
 
   protected readonly formatMoney = formatCop;
+  protected readonly formatCantidad = formatCantidad;
 }

@@ -32,6 +32,7 @@ import {
   TenantService,
   ToastService,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
   type ResumenDocumento,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -273,6 +274,12 @@ export class DocumentoSoporteFormComponent implements OnInit, CanComponentDeacti
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
 
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(() => this.detallesTable()?.totalCantidad() ?? null);
+
   ngOnInit(): void {
     const id = this.id();
     if (!id) return;
@@ -409,6 +416,7 @@ export class DocumentoSoporteFormComponent implements OnInit, CanComponentDeacti
   private applyCabecera(read: DocumentoSoporteRead): void {
     this.form.patchValue(documentoSoporteToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
   }
 
   private notifyLoadError(): void {

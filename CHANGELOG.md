@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.40](https://github.com/wariox3/bario/compare/v0.1.39...v0.1.40) (2026-12-02)
+
+### Features
+
+- **documentos:** el resumen muestra el total de cantidad ([c3d0009](https://github.com/wariox3/bario/commit/c3d0009b06e3cb4f7e1fb2f3c4de846f64d722ea))
+- **documentos:** líneas y unidades van en un pie del resumen ([b1a9420](https://github.com/wariox3/bario/commit/b1a942048172935fd4c51eb0cfc87f3d451788a6))
+- **inicio:** las tarjetas sin permiso no se muestran ([0bf626a](https://github.com/wariox3/bario/commit/0bf626adda42931131326996cf2aeda4e8e19f22))
+- **seguridad:** la pestaña de permisos agrega desde un modal ([47fcd1e](https://github.com/wariox3/bario/commit/47fcd1e9224167b3eee6de88f6ee97bc7e1059f8))
+
+### Bug Fixes
+
+- **inicio:** el aviso de pendientes por contabilizar no manda periodo_id ([dbe9a7c](https://github.com/wariox3/bario/commit/dbe9a7c4b984c4ade488f55a810c0711e4d124f1))
+- **inicio:** las tarjetas usan los endpoints `tarjeta` del backend ([2c3360a](https://github.com/wariox3/bario/commit/2c3360a30e6aa8f32d372fdac68676f39309c085))
+
 ## [0.1.39](https://github.com/wariox3/bario/compare/v0.1.38...v0.1.39) (2026-12-02)
 
 ### Features

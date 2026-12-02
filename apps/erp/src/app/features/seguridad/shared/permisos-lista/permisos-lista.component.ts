@@ -8,14 +8,26 @@ import {
   input,
   signal,
   untracked,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, forkJoin, map, type Observable } from 'rxjs';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { finalize, forkJoin, type Observable } from 'rxjs';
 import { ToastService, extractErrorMessage } from '@reddoc/core';
 import type { PermisosListaDict } from '@erp/i18n';
-import type { PermisoCatalogo, PermisoFila } from '../../sections/grupos/grupo.model';
+import {
+  TIPOS_PERMISO,
+  type PermisoCatalogo,
+  type PermisoFila,
+  type TipoPermiso,
+} from '../../sections/grupos/grupo.model';
 import { SeguridadGruposService } from '../../sections/grupos/grupos.service';
-import { agruparPermisos, esErrorDeValidacion } from '../../sections/grupos/grupos.utils';
+import {
+  agruparPermisos,
+  esErrorDeValidacion,
+  normalizarBusqueda,
+} from '../../sections/grupos/grupos.utils';
 import type { PermisosFuente } from './permisos-fuente';
 
 /**
@@ -24,21 +36,32 @@ import type { PermisosFuente } from './permisos-fuente';
  * (`gen_seguridad_usuario_permiso`): el host pasa la `fuente` (el recurso) y
  * los `textos`.
  *
- * Lista el catálogo **entero** (`gen_seguridad_permiso`: informes, tarjetas,
- * utilidades y procesos), agrupado por app y tipo, con un sí/no por permiso.
- * El catálogo es finito y sembrado, así que no hace falta un picker: cada
- * permiso ya está a un clic.
+ * Mismo estándar que las demás pestañas de Seguridad (modelos, grupos): muestra
+ * **solo lo que tiene**, agrupado por app y tipo, con la papelera en cada fila;
+ * el catálogo (`gen_seguridad_permiso`) se elige en un modal con buscador,
+ * filtro por tipo y por app y «Agregar» / «Agregado» por fila.
  *
- * Dar = `POST` (o `PATCH permitir: true` si la fila ya existía en `false`,
- * como puede venir sembrada); quitar = `DELETE`. Un `false` no quita nada
- * (los permisos se suman), así que borrar la fila deja los datos más limpios
- * que guardarla en `false`.
+ * Los dos filtros del modal son controles distintos porque son ejes distintos:
+ * el tipo es un set fijo de cuatro (segmentado, con su cantidad) y va primero
+ * porque es lo que más separa; la app crece con el catálogo (pills). El tipo
+ * se ve siempre, aun con uno solo; las apps, si hay más de una. Las apps se acotan al tipo elegido
+ * para que la combinación nunca dé una lista vacía.
+ *
+ * Agregar = `POST` (o `PATCH permitir: true` si la fila ya existía en `false`,
+ * como puede venir sembrada); quitar = `DELETE`. Un `false` no quita nada (los
+ * permisos se suman), así que borrar la fila deja los datos más limpios que
+ * guardarla en `false`.
+ *
+ * El catálogo se pide junto con las filas: las filas solo traen el id del
+ * permiso y el nombre sale de ahí. Es finito y sembrado, así que el modal usa
+ * el mismo.
  *
  * `soloLectura` (soporte): la lista se ve pero no se toca.
  */
 @Component({
   selector: 'app-permisos-lista',
   standalone: true,
+  imports: [ButtonModule, DialogModule],
   templateUrl: './permisos-lista.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -56,20 +79,55 @@ export class PermisosListaComponent {
   /** Filas del dueño por id de permiso. */
   private readonly asignaciones = signal<ReadonlyMap<number, PermisoFila>>(new Map());
   protected readonly isLoading = signal(true);
-  /** Ids de permiso con una petición en vuelo. */
+  /** Ids de permiso con una petición en vuelo (al agregar o al quitar). */
   private readonly pendientes = signal<ReadonlySet<number>>(new Set());
 
-  protected readonly bandas = computed(() => agruparPermisos(this.catalogo()));
-
-  protected readonly permitidos = computed(
-    () => this.catalogo().filter((p) => this.asignaciones().get(p.id)?.permitir === true).length,
+  /** Lo que tiene, en el orden del catálogo. */
+  private readonly permitidos = computed(() =>
+    this.catalogo().filter((p) => this.asignaciones().get(p.id)?.permitir === true),
   );
 
-  protected readonly countLabel = computed(() =>
-    this.textos()
-      .count.replace('{n}', String(this.permitidos()))
-      .replace('{total}', String(this.catalogo().length)),
+  protected readonly bandas = computed(() => agruparPermisos(this.permitidos()));
+
+  protected readonly hayPermitidos = computed(() => this.permitidos().length > 0);
+
+  protected readonly countLabel = computed(() => {
+    const count = this.textos().count;
+    const n = this.permitidos().length;
+    return (n === 1 ? count.one : count.other).replace('{n}', String(n));
+  });
+
+  // ── Picker ────────────────────────────────────────────────────────────────
+
+  protected readonly pickerAbierto = signal(false);
+  protected readonly busqueda = signal('');
+  protected readonly appActiva = signal<string | null>(null);
+  protected readonly tipoActivo = signal<TipoPermiso | null>(null);
+
+  /** Tipos que tiene el catálogo, en el orden de siempre y con su cantidad. */
+  protected readonly tiposCatalogo = computed(() =>
+    TIPOS_PERMISO.map((tipo) => ({
+      tipo,
+      n: this.catalogo().filter((p) => p.tipo === tipo).length,
+    })).filter((t) => t.n > 0),
   );
+
+  /** Lo del tipo elegido: de ahí salen las apps y las opciones. */
+  private readonly delTipo = computed(() => {
+    const tipo = this.tipoActivo();
+    return tipo ? this.catalogo().filter((p) => p.tipo === tipo) : this.catalogo();
+  });
+
+  protected readonly appsCatalogo = computed(() => [...new Set(this.delTipo().map((p) => p.app))]);
+
+  protected readonly opciones = computed<readonly PermisoCatalogo[]>(() => {
+    const termino = normalizarBusqueda(this.busqueda().trim());
+    const app = this.appActiva();
+    return this.delTipo().filter(
+      (p) =>
+        (!app || p.app === app) && (!termino || normalizarBusqueda(p.nombre).includes(termino)),
+    );
+  });
 
   constructor() {
     effect(() => {
@@ -78,82 +136,93 @@ export class PermisosListaComponent {
     });
   }
 
-  protected permitido(permiso: PermisoCatalogo): boolean {
-    return this.asignaciones().get(permiso.id)?.permitir === true;
+  protected tipoLabel(tipo: PermisoCatalogo['tipo']): string {
+    return this.textos().tipos[tipo];
   }
 
   protected estaPendiente(permiso: PermisoCatalogo): boolean {
     return this.pendientes().has(permiso.id);
   }
 
-  protected toggle(permiso: PermisoCatalogo): void {
-    if (this.soloLectura() || this.estaPendiente(permiso)) return;
-    const dict = this.textos().toasts;
+  protected quitarLabel(permiso: PermisoCatalogo): string {
+    return this.textos().quitarPermiso.replace('{permiso}', permiso.nombre);
+  }
+
+  protected quitar(permiso: PermisoCatalogo): void {
     const fila = this.asignaciones().get(permiso.id);
-    const dar = fila?.permitir !== true;
-
-    // Optimista: se pinta el destino y, si falla, vuelve a la fila que había.
-    this.ponerFila(
-      permiso.id,
-      dar ? { ...(fila ?? filaProvisional(permiso)), permitir: true } : null,
-    );
-    this.marcarPendiente(permiso.id, true);
-
-    this.operacion(permiso, fila, dar)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.marcarPendiente(permiso.id, false)),
-      )
-      .subscribe({
-        next: (guardada) => this.ponerFila(permiso.id, guardada),
-        error: (err: unknown) => {
-          this.ponerFila(permiso.id, fila ?? null);
-          this.toast.error(dict.error.title, extractErrorMessage(err, dict.error.desc));
-        },
-      });
+    if (this.soloLectura() || !fila || this.estaPendiente(permiso)) return;
+    const dict = this.textos().toasts;
+    this.ejecutar(permiso, this.fuente().quitar(fila.id), () => {
+      this.ponerFila(permiso.id, null);
+      this.toast.success(
+        dict.quitado.title,
+        dict.quitado.desc.replace('{permiso}', permiso.nombre),
+      );
+    });
   }
 
-  protected tipoLabel(tipo: PermisoCatalogo['tipo']): string {
-    return this.textos().tipos[tipo];
+  // ── Picker ────────────────────────────────────────────────────────────────
+
+  protected abrirPicker(): void {
+    this.busqueda.set('');
+    this.appActiva.set(null);
+    this.tipoActivo.set(null);
+    this.pickerAbierto.set(true);
   }
 
-  protected celdaTitulo(permiso: PermisoCatalogo): string {
-    const dict = this.textos();
-    return (this.permitido(permiso) ? dict.quitarHint : dict.darHint).replace(
-      '{permiso}',
-      permiso.nombre,
-    );
+  protected onBusquedaInput(event: Event): void {
+    this.busqueda.set((event.target as HTMLInputElement).value);
   }
 
-  /**
-   * La fila-botón. Guardando: espera y apagada; solo lectura: se ve tal cual
-   * (es información, no un control en pausa) y sin hover.
-   */
-  protected filaClass(): string {
+  protected seleccionarApp(app: string | null): void {
+    this.appActiva.set(app);
+  }
+
+  /** Si la app elegida no tiene nada de ese tipo, vuelve a todas. */
+  protected seleccionarTipo(tipo: TipoPermiso | null): void {
+    this.tipoActivo.set(tipo);
+    const app = this.appActiva();
+    if (app && !this.appsCatalogo().includes(app)) this.appActiva.set(null);
+  }
+
+  protected segmentoClass(activo: boolean): string {
     const base =
-      'group flex w-full items-center gap-3 px-3.5 py-2 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-[rgba(20,48,73,0.02)] ';
-    return this.soloLectura()
-      ? base + 'disabled:cursor-default'
-      : base + 'disabled:cursor-wait disabled:opacity-60';
+      'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md px-3 py-1 text-[0.78rem] font-medium whitespace-nowrap transition-colors ';
+    return activo
+      ? base + 'bg-[rgba(20,48,73,0.08)] text-brand-navy'
+      : base + 'text-brand-muted hover:bg-[rgba(20,48,73,0.04)] hover:text-brand-text';
   }
 
-  /**
-   * La misma celda redonda de la matriz de modelos: sí/no con la tinta navy. El
-   * botón es la fila entera, así que el check se insinúa con el hover de la fila.
-   */
-  protected celdaClass(dado: boolean): string {
+  protected yaAgregado(permiso: PermisoCatalogo): boolean {
+    return this.asignaciones().get(permiso.id)?.permitir === true;
+  }
+
+  protected agregar(permiso: PermisoCatalogo): void {
+    if (this.soloLectura() || this.yaAgregado(permiso) || this.estaPendiente(permiso)) return;
+    const dict = this.textos().toasts;
+    // Una fila sembrada en `false` se reactiva; si no hay fila, se crea.
+    const fila = this.asignaciones().get(permiso.id);
+    const peticion = fila ? this.fuente().actualizar(fila.id, true) : this.fuente().dar(permiso.id);
+    this.ejecutar(permiso, peticion, (guardada) => {
+      this.ponerFila(permiso.id, guardada);
+      this.toast.success(
+        dict.agregado.title,
+        dict.agregado.desc.replace('{permiso}', permiso.nombre),
+      );
+    });
+  }
+
+  protected pillClass(activa: boolean): string {
     const base =
-      'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ';
-    if (dado) return base + 'border-brand-navy bg-brand-navy text-white';
-    return this.soloLectura()
-      ? base + 'border-[rgba(20,48,73,0.15)] bg-transparent text-transparent'
-      : base +
-          'border-[rgba(20,48,73,0.2)] bg-transparent text-transparent group-hover:border-[rgba(20,48,73,0.45)] group-hover:bg-[rgba(20,48,73,0.04)] group-hover:text-[rgba(20,48,73,0.35)]';
+      'rounded-full border px-3 py-1 text-[0.78rem] font-medium transition-colors first-letter:uppercase ';
+    return activa
+      ? base + 'border-transparent bg-brand-navy text-white'
+      : base + 'border-[rgba(20,48,73,0.12)] text-brand-muted hover:bg-[rgba(20,48,73,0.04)]';
   }
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** Catálogo y filas del grupo en paralelo: la lista no se pinta a medias. */
+  /** Catálogo y filas del dueño en paralelo: la lista no se pinta a medias. */
   private cargar(fuente: PermisosFuente): void {
     this.isLoading.set(true);
     forkJoin({
@@ -172,6 +241,7 @@ export class PermisosListaComponent {
         error: (err: unknown) => {
           this.catalogo.set([]);
           this.asignaciones.set(new Map());
+          // El resto de status ya lo avisó el interceptor.
           if (!esErrorDeValidacion(err)) return;
           const dict = this.textos().toasts.loadError;
           this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
@@ -179,19 +249,26 @@ export class PermisosListaComponent {
       });
   }
 
-  /** La petición que corresponde; emite la fila que queda (o `null` si se borró). */
-  private operacion(
+  /**
+   * Corre la escritura bloqueando el permiso hasta que responda. Las escrituras
+   * van con `errorToast: false` (ver `PermisosFuente`): acá se avisa todo status.
+   */
+  private ejecutar<T>(
     permiso: PermisoCatalogo,
-    fila: PermisoFila | undefined,
-    dar: boolean,
-  ): Observable<PermisoFila | null> {
-    const fuente = this.fuente();
-    if (!dar) {
-      // `dar === false` implica que la fila existe con `permitir: true`.
-      return fuente.quitar((fila as PermisoFila).id).pipe(map(() => null));
-    }
-    if (fila) return fuente.actualizar(fila.id, true);
-    return fuente.dar(permiso.id);
+    peticion: Observable<T>,
+    alGuardar: (respuesta: T) => void,
+  ): void {
+    const dict = this.textos().toasts.error;
+    this.marcar(this.pendientes, permiso.id, true);
+    peticion
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.marcar(this.pendientes, permiso.id, false)),
+      )
+      .subscribe({
+        next: alGuardar,
+        error: (err: unknown) => this.toast.error(dict.title, extractErrorMessage(err, dict.desc)),
+      });
   }
 
   private ponerFila(permisoId: number, fila: PermisoFila | null): void {
@@ -203,17 +280,12 @@ export class PermisosListaComponent {
     });
   }
 
-  private marcarPendiente(permisoId: number, activo: boolean): void {
-    this.pendientes.update((actual) => {
+  private marcar(conjunto: WritableSignal<ReadonlySet<number>>, id: number, activo: boolean): void {
+    conjunto.update((actual) => {
       const nuevo = new Set(actual);
-      if (activo) nuevo.add(permisoId);
-      else nuevo.delete(permisoId);
+      if (activo) nuevo.add(id);
+      else nuevo.delete(id);
       return nuevo;
     });
   }
-}
-
-/** Fila que se pinta mientras viaja el alta; el `id` real llega con la respuesta. */
-function filaProvisional(permiso: PermisoCatalogo): PermisoFila {
-  return { id: -permiso.id, permiso: permiso.id, permitir: true };
 }

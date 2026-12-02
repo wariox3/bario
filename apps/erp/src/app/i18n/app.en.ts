@@ -4454,7 +4454,7 @@ export const en: AppDict = {
       resumen: {
         subtotal: 'Subtotal',
         descuento: 'Discount',
-        lineas: 'Total lines',
+        conteo: { linea: 'line', lineas: 'lines', unidad: 'unit', unidades: 'units' },
         totalImpuestos: 'Total taxes',
         total: 'Total',
       },
@@ -7519,6 +7519,10 @@ export const en: AppDict = {
     },
   },
   inicio: {
+    sinTarjetas: {
+      title: 'You have no cards on this home page',
+      desc: 'Keep working from the menu. If you need these figures, ask a company administrator for access.',
+    },
     periodo: { aria: 'Period', mes: 'This month', trimestre: 'This quarter', anio: 'This year' },
     resultadoResumen: {
       titulo: 'Income and expenses',
@@ -7743,17 +7747,34 @@ export const en: AppDict = {
           },
         },
         permisos: {
-          count: 'Allows {n} of {total}',
+          count: { one: '1 permission', other: '{n} permissions' },
           tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
-          darHint: 'Allow {permiso}',
-          quitarHint: 'Stop allowing {permiso}',
-          hint: 'Tap a permission to grant or remove it; it saves right away.',
+          agregar: 'Add permission',
+          quitarPermiso: 'Remove {permiso} from the group',
+          hint: 'Use the trash icon on a row to remove the permission.',
           soloLectura: 'Read only.',
           empty: {
-            title: 'No permissions to assign yet',
-            desc: 'Reports, cards, utilities and processes show up here once available.',
+            title: 'The group has no permissions yet',
+            desc: 'Add the reports, cards, utilities and processes the group allows.',
+          },
+          dialog: {
+            title: 'Add permission',
+            subtitle: 'Pick the report, card, utility or process to add to the group.',
+            search: 'Search permission...',
+            todos: 'All',
+            tipoAria: 'Permission type',
+            todas: 'All',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No permissions match the search.',
+            sinCatalogo: {
+              title: 'No permissions to assign yet',
+              desc: 'Reports, cards, utilities and processes show up here once available.',
+            },
           },
           toasts: {
+            agregado: { title: 'Permission added', desc: '{permiso} is now in the group.' },
+            quitado: { title: 'Permission removed', desc: '{permiso} is no longer in the group.' },
             error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
             loadError: {
               title: 'Could not load the permissions',
@@ -7888,17 +7909,34 @@ export const en: AppDict = {
           },
         },
         permisos: {
-          count: 'Has {n} of {total}',
+          count: { one: '1 own permission', other: '{n} own permissions' },
           tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
-          darHint: 'Allow {permiso}',
-          quitarHint: 'Stop allowing {permiso}',
-          hint: 'What they have here adds to what their groups give them. Tap a permission to grant or remove it; it saves right away.',
+          agregar: 'Add permission',
+          quitarPermiso: 'Remove {permiso} from the person',
+          hint: 'What they have here adds to what their groups give them.',
           soloLectura: 'The permissions of a support user cannot be changed.',
           empty: {
-            title: 'No permissions to assign yet',
-            desc: 'Reports, cards, utilities and processes show up here once available.',
+            title: 'No permissions of their own',
+            desc: 'What they can see comes from their groups. Add a permission when they need something specific.',
+          },
+          dialog: {
+            title: 'Add permission',
+            subtitle: 'Pick the report, card, utility or process to add to the person.',
+            search: 'Search permission...',
+            todos: 'All',
+            tipoAria: 'Permission type',
+            todas: 'All',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No permissions match the search.',
+            sinCatalogo: {
+              title: 'No permissions to assign yet',
+              desc: 'Reports, cards, utilities and processes show up here once available.',
+            },
           },
           toasts: {
+            agregado: { title: 'Permission added', desc: '{permiso} is now on the person.' },
+            quitado: { title: 'Permission removed', desc: '{permiso} is no longer on the person.' },
             error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
             loadError: {
               title: 'Could not load the permissions',

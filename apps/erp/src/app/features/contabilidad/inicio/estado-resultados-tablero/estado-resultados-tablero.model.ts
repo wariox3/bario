@@ -42,7 +42,7 @@ export interface EstadoResultadosComparativo {
 }
 
 /**
- * Respuesta de `GET contabilidad/tablero/estado-resultados/`: el estado de
+ * Respuesta de `GET contabilidad/tarjeta/estado-resultados/`: el estado de
  * resultados del rango sobre `con_movimiento`, sin asientos de cierre.
  */
 export interface EstadoResultadosTablero {

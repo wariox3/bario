@@ -32,6 +32,20 @@ export function lineasDesdeCabecera(read: DocumentoTotalesRead): number | null {
 }
 
 /**
+ * Unidades del documento según la cabecera (`cantidad_total`): la suma de
+ * `cantidad` de las líneas de ítem, como la calcula el backend. `null` si no la
+ * trae: entonces se suman las líneas cargadas (`sumarCantidades`).
+ */
+export function cantidadDesdeCabecera(read: DocumentoTotalesRead): number | null {
+  return read.cantidad_total == null ? null : (toFiniteNumber(read.cantidad_total) ?? null);
+}
+
+/** Suma de `cantidad` de unas líneas de ítem; una cantidad vacía cuenta 0. */
+export function sumarCantidades(lineas: readonly { readonly cantidad: number | null }[]): number {
+  return lineas.reduce((acc, linea) => acc + (linea.cantidad ?? 0), 0);
+}
+
+/**
  * Resumen de las líneas de **ítem** de un documento guardado, con los acumulados
  * del backend: no necesita tener las líneas cargadas. `null` si la cabecera no
  * trae el desglose por impuesto (solo lo trae `documento/<id>/detalle/`);

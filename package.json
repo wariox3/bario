@@ -1,6 +1,6 @@
 {
   "name": "@reddoc-monorepo/source",
-  "version": "0.1.39",
+  "version": "0.1.40",
   "license": "MIT",
   "scripts": {
     "prepare": "husky",

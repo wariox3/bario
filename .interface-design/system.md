@@ -995,6 +995,10 @@ max-[576px]:[&_.p-tablist-tab-list]:px-4">`: los tabs alinean con el gutter de l
   `hayLineas`, y la página los lee por referencia de plantilla —`<app-…-detalles #detallesTabla>`
   y `@if (detallesTabla.hayLineas()) { <app-…-resumen [resumen]="detallesTabla.resumen()" /> }`—.
   Con dos tablas (factura de compra: ítems y cuentas) se muestra el de la pestaña activa.
+  - **Pie de conteo arriba de la caja** (2026-12-02): líneas y unidades no son plata, así que no
+    van como filas de monto. Un solo renglón `0.7rem` muted —«**2** líneas · **140** unidades», el
+    número en `font-medium text-brand-text`— separado de la cuenta por un filete
+    `border-dashed 0.12`. Singular con 1; si falta un dato va el otro solo, sin el `·`.
 - **Tab único también:** un documento con una sola tabla lleva igual su tab (`Detalles`,
   `Líneas`, `Activos`). Todos los documentos se leen igual y sumar Pagos o Más información después
   no cambia el esqueleto. La etiqueta reusa la clave i18n que titulaba la card eliminada.

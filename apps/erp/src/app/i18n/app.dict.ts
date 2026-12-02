@@ -104,15 +104,31 @@ export interface ModelosMatrizDict {
  * grupo y el usuario, cada uno con su bloque.
  */
 export interface PermisosListaDict {
-  count: string;
+  count: { one: string; other: string };
   tipos: { I: string; T: string; U: string; P: string };
-  darHint: string;
-  quitarHint: string;
+  agregar: string;
+  quitarPermiso: string;
   hint: string;
   /** Pie en solo lectura (soporte). */
   soloLectura: string;
   empty: { title: string; desc: string };
+  dialog: {
+    title: string;
+    subtitle: string;
+    search: string;
+    /** Opción del segmentado de tipo que no filtra. */
+    todos: string;
+    tipoAria: string;
+    todas: string;
+    agregar: string;
+    agregado: string;
+    noResults: string;
+    /** El backend aún no sembró el catálogo. */
+    sinCatalogo: { title: string; desc: string };
+  };
   toasts: {
+    agregado: { title: string; desc: string };
+    quitado: { title: string; desc: string };
     error: { title: string; desc: string };
     loadError: { title: string; desc: string };
   };
@@ -3466,7 +3482,8 @@ export interface AppDict
       resumen: {
         subtotal: string;
         descuento: string;
-        lineas: string;
+        /** Pie de conteo del resumen («2 líneas · 140 unidades»). */
+        conteo: { linea: string; lineas: string; unidad: string; unidades: string };
         totalImpuestos: string;
         total: string;
       };
@@ -5782,9 +5799,11 @@ export interface AppDict
   };
   /** Copy de los inicios (landing) de cada módulo. */
   inicio: {
+    /** Aviso del inicio cuando el usuario no tiene el permiso de ninguna de sus tarjetas. */
+    sinTarjetas: { title: string; desc: string };
     /** Selector del período de las gráficas (mes o año en curso). */
     periodo: { aria: string; mes: string; trimestre: string; anio: string };
-    /** Ingresos contra egresos del resumen del negocio (`tablero/resultado/`). */
+    /** Ingresos contra egresos del resumen del negocio (`general/tarjeta/resumen-negocio/`). */
     resultadoResumen: {
       titulo: string;
       desc: string;
@@ -5819,11 +5838,11 @@ export interface AppDict
       vencido: string;
       error: { title: string; desc: string };
     };
-    /** Aviso del inicio de Contabilidad (`tablero/pendiente-contabilizar/`); `{n}` es la cantidad. */
+    /** Aviso del inicio de Contabilidad (`contabilidad/tarjeta/pendiente-contabilizar/`); `{n}` es la cantidad. */
     pendienteContabilizar: { uno: string; varios: string; verDetalle: string };
     /** Inconsistencias guardadas del mes en curso, bajo la cascada (`inconsistencia/lista/`). */
     inconsistencias: { titulo: string; una: string; varias: string; verUtilidad: string };
-    /** Estado de resultados en cascada del inicio de Contabilidad (`tablero/estado-resultados/`). */
+    /** Estado de resultados en cascada del inicio de Contabilidad (`contabilidad/tarjeta/estado-resultados/`). */
     estadoResultados: {
       titulo: string;
       desc: string;

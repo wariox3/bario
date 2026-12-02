@@ -27,6 +27,7 @@ import {
   ToastService,
   precioListaDeContacto,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
   type ResumenDocumento,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -254,6 +255,12 @@ export class FacturaVentaRecurrenteFormComponent implements OnInit, CanComponent
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
 
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(() => this.detallesTable()?.totalCantidad() ?? null);
+
   ngOnInit(): void {
     const id = this.id();
     if (!id) return;
@@ -390,6 +397,7 @@ export class FacturaVentaRecurrenteFormComponent implements OnInit, CanComponent
   private applyCabecera(read: FacturaVentaRecurrenteRead): void {
     this.form.patchValue(facturaVentaRecurrenteToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
     // El campo no se pinta: si el documento vino sin fecha, se repone hoy para
     // que el PATCH no mande `null` a un campo que el backend espera con valor.
     if (!this.form.controls.fecha.value) {

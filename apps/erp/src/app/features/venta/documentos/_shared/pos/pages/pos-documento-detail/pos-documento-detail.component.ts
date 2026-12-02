@@ -14,6 +14,8 @@ import {
   lineasDesdeCabecera,
   LIST_PAGE_SIZE,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   type DocumentoEstados,
   type ResumenDocumento,
   comercialDetalleToFormValue,
@@ -147,6 +149,14 @@ export class PosDocumentoDetailComponent implements OnInit {
   protected readonly cargandoItems = signal(false);
   /** Resumen con los acumulados del backend (`resumenDesdeCabecera`). */
   private readonly resumenCabecera = signal<ResumenDocumento | null>(null);
+
+  /** Unidades según la cabecera (`cantidadDesdeCabecera`). */
+  private readonly cantidadCabecera = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la del backend o, sin ella, la suma de las líneas. */
+  protected readonly totalCantidad = computed(
+    () => this.cantidadCabecera() ?? sumarCantidades(this.lines()),
+  );
   /** Número de líneas según la cabecera (`lineasDesdeCabecera`). */
   private readonly lineasCabecera = signal<number | null>(null);
   /**
@@ -311,6 +321,7 @@ export class PosDocumentoDetailComponent implements OnInit {
             },
           });
           this.resumenCabecera.set(resumenDesdeCabecera(read));
+          this.cantidadCabecera.set(cantidadDesdeCabecera(read));
           this.lineasCabecera.set(lineasDesdeCabecera(read));
           this.pagina.set(0);
           this.totalItems.set(lineas.count);

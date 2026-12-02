@@ -32,6 +32,7 @@ import {
   ToastService,
   precioListaDeContacto,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
   type ResumenDocumento,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -219,6 +220,12 @@ export class RemisionFormComponent implements OnInit, CanComponentDeactivate {
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
 
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(() => this.detallesTable()?.totalCantidad() ?? null);
+
   constructor() {
     // Al elegir cliente, sugiere su asesor asignado (en edición no aplica:
     // la cabecera se puebla con `emitEvent: false`).
@@ -372,6 +379,7 @@ export class RemisionFormComponent implements OnInit, CanComponentDeactivate {
   private applyCabecera(read: RemisionRead): void {
     this.form.patchValue(remisionToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
   }
 
   private notifyLoadError(): void {

@@ -4535,7 +4535,7 @@ export const es: AppDict = {
       resumen: {
         subtotal: 'Subtotal',
         descuento: 'Descuento',
-        lineas: 'Total líneas',
+        conteo: { linea: 'línea', lineas: 'líneas', unidad: 'unidad', unidades: 'unidades' },
         totalImpuestos: 'Total impuestos',
         total: 'Total',
       },
@@ -7623,6 +7623,10 @@ export const es: AppDict = {
     },
   },
   inicio: {
+    sinTarjetas: {
+      title: 'No tienes tarjetas en este inicio',
+      desc: 'Sigue trabajando desde el menú. Si necesitas ver estas cifras, pídele el permiso a un administrador de la empresa.',
+    },
     periodo: {
       aria: 'Período',
       mes: 'Mes actual',
@@ -7861,17 +7865,34 @@ export const es: AppDict = {
           },
         },
         permisos: {
-          count: 'Permite {n} de {total}',
+          count: { one: '1 permiso', other: '{n} permisos' },
           tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
-          darHint: 'Permitir {permiso}',
-          quitarHint: 'Dejar de permitir {permiso}',
-          hint: 'Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          agregar: 'Agregar permiso',
+          quitarPermiso: 'Quitar {permiso} del grupo',
+          hint: 'Toca la papelera de una fila para quitar el permiso.',
           soloLectura: 'Solo lectura.',
           empty: {
-            title: 'Aún no hay permisos para asignar',
-            desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+            title: 'El grupo aún no tiene permisos',
+            desc: 'Agrega los informes, tarjetas, utilidades y procesos que el grupo permite.',
+          },
+          dialog: {
+            title: 'Agregar permiso',
+            subtitle: 'Elige el informe, tarjeta, utilidad o proceso que sumas al grupo.',
+            search: 'Buscar permiso...',
+            todos: 'Todos',
+            tipoAria: 'Tipo de permiso',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay permisos que coincidan con la búsqueda.',
+            sinCatalogo: {
+              title: 'Aún no hay permisos para asignar',
+              desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+            },
           },
           toasts: {
+            agregado: { title: 'Permiso agregado', desc: '{permiso} quedó en el grupo.' },
+            quitado: { title: 'Permiso quitado', desc: '{permiso} ya no está en el grupo.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
@@ -8029,17 +8050,34 @@ export const es: AppDict = {
           },
         },
         permisos: {
-          count: 'Tiene {n} de {total}',
+          count: { one: '1 permiso propio', other: '{n} permisos propios' },
           tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
-          darHint: 'Permitir {permiso}',
-          quitarHint: 'Dejar de permitir {permiso}',
-          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          agregar: 'Agregar permiso',
+          quitarPermiso: 'Quitar {permiso} de la persona',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           empty: {
-            title: 'Aún no hay permisos para asignar',
-            desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+            title: 'Sin permisos propios',
+            desc: 'Lo que puede ver le llega por sus grupos. Agrega un permiso cuando necesite algo puntual.',
+          },
+          dialog: {
+            title: 'Agregar permiso',
+            subtitle: 'Elige el informe, tarjeta, utilidad o proceso que sumas a la persona.',
+            search: 'Buscar permiso...',
+            todos: 'Todos',
+            tipoAria: 'Tipo de permiso',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay permisos que coincidan con la búsqueda.',
+            sinCatalogo: {
+              title: 'Aún no hay permisos para asignar',
+              desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+            },
           },
           toasts: {
+            agregado: { title: 'Permiso agregado', desc: '{permiso} quedó en la persona.' },
+            quitado: { title: 'Permiso quitado', desc: '{permiso} ya no está en la persona.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',

@@ -3,7 +3,7 @@ import type { Observable } from 'rxjs';
 import { BaseHttpService } from '@reddoc/core';
 import type { EstadoResultadosTablero } from './estado-resultados-tablero.model';
 
-export const ESTADO_RESULTADOS_ENDPOINT = '/contabilidad/tablero/estado-resultados/';
+export const ESTADO_RESULTADOS_ENDPOINT = '/contabilidad/tarjeta/estado-resultados/';
 
 /** Estado de resultados de un rango de fechas, con el mismo rango del año anterior. */
 @Injectable({ providedIn: 'root' })

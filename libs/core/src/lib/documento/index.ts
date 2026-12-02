@@ -12,6 +12,8 @@ export type {
 export { impuestosAgrupadosToResumen } from './documento-impuestos';
 export {
   lineasDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   cuentasDesdeCabecera,
   resumenDesdeCabecera,
 } from './documento-resumen';
