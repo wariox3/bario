@@ -7519,6 +7519,10 @@ export const en: AppDict = {
     },
   },
   inicio: {
+    sinTarjetas: {
+      title: 'You have no cards on this home page',
+      desc: 'Keep working from the menu. If you need these figures, ask a company administrator for access.',
+    },
     periodo: { aria: 'Period', mes: 'This month', trimestre: 'This quarter', anio: 'This year' },
     resultadoResumen: {
       titulo: 'Income and expenses',

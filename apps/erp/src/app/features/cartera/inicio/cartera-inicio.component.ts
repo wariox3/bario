@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { InicioSinTarjetasComponent } from '@erp/core/components/inicio-sin-tarjetas/inicio-sin-tarjetas.component';
+import { PermisosUsuarioService, TARJETA } from '@erp/core/permissions';
 import { CarteraResumenComponent } from '@erp/features/documentos/cartera-resumen/cartera-resumen.component';
 
 /**
@@ -8,14 +10,24 @@ import { CarteraResumenComponent } from '@erp/features/documentos/cartera-resume
 @Component({
   selector: 'app-cartera-inicio',
   standalone: true,
-  imports: [CarteraResumenComponent],
+  imports: [InicioSinTarjetasComponent, CarteraResumenComponent],
   // Grilla de cuatro columnas: la ficha ocupa una y deja lugar a lo que se sume.
   template: `
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <app-cartera-resumen tipo="cobrar" />
+      @switch (verTarjeta()) {
+        @case (true) {
+          <app-cartera-resumen tipo="cobrar" />
+        }
+        @case (false) {
+          <app-inicio-sin-tarjetas />
+        }
+      }
     </div>
   `,
   // Mismo ancho acotado que el inicio de Venta: no es una tabla, se lee en columna.
   host: { class: 'mx-auto flex w-full max-w-[1200px] flex-col' },
 })
-export class CarteraInicioComponent {}
+export class CarteraInicioComponent {
+  /** Sin el permiso de la tarjeta no se pide: el backend respondería 403. */
+  protected readonly verTarjeta = inject(PermisosUsuarioService).puedeVerTarjeta(TARJETA.cartera);
+}

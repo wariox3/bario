@@ -3,6 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { I18nService } from '@reddoc/core';
+import { InicioSinTarjetasComponent } from '@erp/core/components/inicio-sin-tarjetas/inicio-sin-tarjetas.component';
+import { PermisosUsuarioService, TARJETA } from '@erp/core/permissions';
 import { InicioInvitacionComponent } from '@erp/core/components/inicio-invitacion/inicio-invitacion.component';
 import { ParametroService } from '@erp/core/services/parametro.service';
 import type { AppDict } from '@erp/i18n';
@@ -43,6 +45,7 @@ type AccionEnVuelo = 'cargar' | 'descartar' | null;
     ButtonModule,
     CarteraResumenComponent,
     InicioInvitacionComponent,
+    InicioSinTarjetasComponent,
     PlantillaCargadaDialogComponent,
     ResultadoResumenComponent,
   ],
@@ -77,6 +80,14 @@ export class GeneralInicioComponent {
 
   protected readonly enVuelo = signal<AccionEnVuelo>(null);
 
+  /**
+   * Las tres fichas salen de la misma tarjeta, `resumen_negocio`: sin su
+   * permiso no se pide nada y en su lugar va el aviso.
+   */
+  protected readonly verResumen = inject(PermisosUsuarioService).puedeVerTarjeta(
+    TARJETA.resumenNegocio,
+  );
+
   /** Período de la gráfica de resultado; arranca en el mes, lo que se mira a diario. */
   protected readonly periodo = signal<ResumenPeriodo>('mes');
   protected readonly estadoNegocio = signal<ResultadoResumenEstado>('cargando');
@@ -92,6 +103,7 @@ export class GeneralInicioComponent {
   constructor() {
     effect((onCleanup) => {
       const periodo = this.periodo();
+      if (!this.verResumen()) return;
       this.estadoNegocio.set('cargando');
       const sub = this.resumenNegocio.obtener(periodo).subscribe({
         next: (res) => {

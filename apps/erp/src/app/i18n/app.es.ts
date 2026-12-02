@@ -7623,6 +7623,10 @@ export const es: AppDict = {
     },
   },
   inicio: {
+    sinTarjetas: {
+      title: 'No tienes tarjetas en este inicio',
+      desc: 'Sigue trabajando desde el menú. Si necesitas ver estas cifras, pídele el permiso a un administrador de la empresa.',
+    },
     periodo: {
       aria: 'Período',
       mes: 'Mes actual',

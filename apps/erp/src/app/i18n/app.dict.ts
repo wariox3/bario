@@ -5782,6 +5782,8 @@ export interface AppDict
   };
   /** Copy de los inicios (landing) de cada módulo. */
   inicio: {
+    /** Aviso del inicio cuando el usuario no tiene el permiso de ninguna de sus tarjetas. */
+    sinTarjetas: { title: string; desc: string };
     /** Selector del período de las gráficas (mes o año en curso). */
     periodo: { aria: string; mes: string; trimestre: string; anio: string };
     /** Ingresos contra egresos del resumen del negocio (`general/tarjeta/resumen-negocio/`). */
