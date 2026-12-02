@@ -4,17 +4,23 @@ import { BaseHttpService } from '@reddoc/core';
 import type { CarteraTipo } from '@erp/core/module-config';
 import type { CarteraResumen } from './cartera-resumen.model';
 
-/** Endpoint de las cifras del tablero de cartera. */
-export const CARTERA_RESUMEN_ENDPOINT = '/general/tablero/cartera/';
+/**
+ * Tarjeta de cada cartera: cuentas por cobrar en Cartera y por pagar en
+ * Tesorería. Misma respuesta en las dos; cada una exige su permiso de tarjeta.
+ */
+export const CARTERA_RESUMEN_ENDPOINT = {
+  cobrar: '/cartera/tarjeta/resumen/',
+  pagar: '/tesoreria/tarjeta/resumen/',
+} as const satisfies Record<CarteraTipo, string>;
 
 /**
- * Cifras del tablero de cuentas por cobrar (`cobrar`, inicio de Cartera) o por
- * pagar (`pagar`, inicio de Tesorería). Mismos documentos que los informes de
+ * Cifras de las cuentas por cobrar (`cobrar`, inicio de Cartera) o por pagar
+ * (`pagar`, inicio de Tesorería). Mismos documentos que los informes de
  * pendientes.
  */
 @Injectable({ providedIn: 'root' })
 export class CarteraResumenService extends BaseHttpService {
   obtener(tipo: CarteraTipo): Observable<CarteraResumen> {
-    return this.get<CarteraResumen>(CARTERA_RESUMEN_ENDPOINT, { tipo });
+    return this.get<CarteraResumen>(CARTERA_RESUMEN_ENDPOINT[tipo]);
   }
 }

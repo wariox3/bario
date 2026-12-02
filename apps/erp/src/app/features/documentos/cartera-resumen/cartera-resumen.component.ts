@@ -20,7 +20,13 @@ const INFORME_POR_TIPO = {
   pagar: ['tesoreria', 'informes', 'cuenta-pagar'],
 } as const satisfies Record<CarteraTipo, readonly string[]>;
 
-type Estado = 'cargando' | 'listo' | 'error';
+export type CarteraResumenEstado = 'cargando' | 'listo' | 'error';
+
+/** Cifras que trae quien ya las pidió: el inicio de General, en su resumen del negocio. */
+export interface CarteraResumenDatos {
+  readonly estado: CarteraResumenEstado;
+  readonly resumen: CarteraResumen | null;
+}
 
 /**
  * Ficha de saldo de una cartera, compacta: el pendiente total a la fecha de
@@ -28,7 +34,10 @@ type Estado = 'cargando' | 'listo' | 'error';
  * se pinta en rojo solo si hay algo vencido), con el enlace al informe de
  * pendientes. Se piensa para ocupar una columna de una grilla de inicio.
  *
- * La comparten el inicio de Cartera (`cobrar`) y el de Tesorería (`pagar`).
+ * La comparten el inicio de Cartera (`cobrar`) y el de Tesorería (`pagar`),
+ * que la dejan pedir su tarjeta, y el de General, que le pasa `datos` sacados
+ * de `general/tarjeta/resumen-negocio/`: así no exige el permiso de las
+ * tarjetas de Cartera y Tesorería.
  */
 @Component({
   selector: 'app-cartera-resumen',
@@ -45,8 +54,17 @@ export class CarteraResumenComponent {
 
   readonly tipo = input<CarteraTipo>('cobrar');
 
-  protected readonly estado = signal<Estado>('cargando');
-  protected readonly resumen = signal<CarteraResumen | null>(null);
+  /** Si llega, la ficha no pide nada y pinta esto. */
+  readonly datos = input<CarteraResumenDatos | undefined>(undefined);
+
+  private readonly estadoPropio = signal<CarteraResumenEstado>('cargando');
+  private readonly resumenPropio = signal<CarteraResumen | null>(null);
+
+  protected readonly estado = computed(() => this.datos()?.estado ?? this.estadoPropio());
+  protected readonly resumen = computed(() => {
+    const datos = this.datos();
+    return datos ? datos.resumen : this.resumenPropio();
+  });
 
   protected readonly formatMoney = formatCop;
 
@@ -69,13 +87,14 @@ export class CarteraResumenComponent {
     // Recarga si cambia la cartera; en la práctica cada inicio la fija una vez.
     effect((onCleanup) => {
       const tipo = this.tipo();
-      this.estado.set('cargando');
+      if (this.datos()) return;
+      this.estadoPropio.set('cargando');
       const sub = this.service.obtener(tipo).subscribe({
         next: (res) => {
-          this.resumen.set(res);
-          this.estado.set('listo');
+          this.resumenPropio.set(res);
+          this.estadoPropio.set('listo');
         },
-        error: () => this.estado.set('error'),
+        error: () => this.estadoPropio.set('error'),
       });
       onCleanup(() => sub.unsubscribe());
     });

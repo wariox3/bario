@@ -11,7 +11,7 @@ import {
 } from './estado-resultados-tablero.component';
 import type { EstadoResultadosTablero, FilaCascada } from './estado-resultados-tablero.model';
 
-const URL = '/api/contabilidad/tablero/estado-resultados/';
+const URL = '/api/contabilidad/tarjeta/estado-resultados/';
 
 function respuesta(valores: readonly number[]): EstadoResultadosTablero {
   const tipos: FilaCascada['tipo'][] = [

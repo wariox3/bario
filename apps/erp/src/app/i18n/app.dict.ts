@@ -5784,7 +5784,7 @@ export interface AppDict
   inicio: {
     /** Selector del período de las gráficas (mes o año en curso). */
     periodo: { aria: string; mes: string; trimestre: string; anio: string };
-    /** Ingresos contra egresos del resumen del negocio (`tablero/resultado/`). */
+    /** Ingresos contra egresos del resumen del negocio (`general/tarjeta/resumen-negocio/`). */
     resultadoResumen: {
       titulo: string;
       desc: string;
@@ -5819,11 +5819,11 @@ export interface AppDict
       vencido: string;
       error: { title: string; desc: string };
     };
-    /** Aviso del inicio de Contabilidad (`tablero/pendiente-contabilizar/`); `{n}` es la cantidad. */
+    /** Aviso del inicio de Contabilidad (`contabilidad/tarjeta/pendiente-contabilizar/`); `{n}` es la cantidad. */
     pendienteContabilizar: { uno: string; varios: string; verDetalle: string };
     /** Inconsistencias guardadas del mes en curso, bajo la cascada (`inconsistencia/lista/`). */
     inconsistencias: { titulo: string; una: string; varias: string; verUtilidad: string };
-    /** Estado de resultados en cascada del inicio de Contabilidad (`tablero/estado-resultados/`). */
+    /** Estado de resultados en cascada del inicio de Contabilidad (`contabilidad/tarjeta/estado-resultados/`). */
     estadoResultados: {
       titulo: string;
       desc: string;

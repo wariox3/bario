@@ -6,9 +6,13 @@ import type { ResumenPeriodo } from '@erp/features/documentos/resumen-periodo/re
  */
 export interface ResultadoResumenPunto {
   readonly fecha: string;
-  /** Subtotal neto de las ventas: los documentos de `tablero/venta/`. */
+  /** Subtotal neto de las ventas: los documentos de `venta/tarjeta/resumen/`. */
   readonly ingreso: string;
-  /** Subtotal neto de las compras: los documentos de `tablero/compra/`. */
+  /**
+   * Subtotal neto de las compras (`compra/tarjeta/resumen/`) más el gasto de
+   * personal: nómina, prestaciones, liquidaciones y la parte de la empresa en
+   * la seguridad social.
+   */
   readonly egreso: string;
 }
 
@@ -20,10 +24,9 @@ export interface ResultadoResumenTotales {
 }
 
 /**
- * Respuesta de `GET general/tablero/resultado/?periodo=`: ingresos
- * contra egresos del período en curso, **antes de impuestos** (el IVA no es
- * ingreso ni gasto). El schema no tipa la respuesta: la forma sigue a la de
- * `tablero/venta/` con los campos que declara su descripción.
+ * Ingresos contra egresos del período en curso, **antes de impuestos** (el IVA
+ * no es ingreso ni gasto): la parte de resultado de
+ * `GET general/tarjeta/resumen-negocio/?periodo=` (ver `ResumenNegocio`).
  */
 export interface ResultadoResumen {
   readonly periodo: ResumenPeriodo;

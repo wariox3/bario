@@ -3,9 +3,9 @@ import {
   Component,
   computed,
   DOCUMENT,
-  effect,
   inject,
-  signal,
+  input,
+  model,
 } from '@angular/core';
 import { ChartModule } from 'primeng/chart';
 import type { ChartData, ChartOptions } from 'chart.js';
@@ -24,9 +24,8 @@ import {
   type ResumenPeriodo,
 } from '@erp/features/documentos/resumen-periodo/resumen-periodo';
 import type { ResultadoResumen } from './resultado-resumen.model';
-import { ResultadoResumenService } from './resultado-resumen.service';
 
-type Estado = 'cargando' | 'listo' | 'error';
+export type ResultadoResumenEstado = 'cargando' | 'listo' | 'error';
 
 /**
  * Ingresos contra egresos del período, para el resumen del negocio de General.
@@ -36,6 +35,10 @@ type Estado = 'cargando' | 'listo' | 'error';
  * de las dos barras. Mismo corte en hoy y mismos ejes que `comercial-resumen`
  * (`resumen-periodo`); como el sky ya es el egreso, el punto en curso se marca
  * solo en su rótulo.
+ *
+ * No pide nada: el inicio de General trae el resumen del negocio entero
+ * (`general/tarjeta/resumen-negocio/`) y le pasa el resultado; el período sube
+ * por `periodo` para que el inicio vuelva a pedir.
  *
  * El host es `display: contents` para que la card caiga directo en la grilla
  * del inicio y ocupe todo su ancho.
@@ -49,15 +52,15 @@ type Estado = 'cargando' | 'listo' | 'error';
   host: { class: 'contents' },
 })
 export class ResultadoResumenComponent {
-  private readonly service = inject(ResultadoResumenService);
   private readonly i18n = inject<I18nService<AppDict>>(I18nService);
   protected readonly t = this.i18n.t;
 
   /** Arranca en el mes: es lo que se mira a diario. */
-  protected readonly periodo = signal<ResumenPeriodo>('mes');
+  readonly periodo = model<ResumenPeriodo>('mes');
 
-  protected readonly estado = signal<Estado>('cargando');
-  protected readonly resumen = signal<ResultadoResumen | null>(null);
+  /** Con un error del período en curso llega `null`: lo de otro período mentiría. */
+  readonly resumen = input.required<ResultadoResumen | null>();
+  readonly estado = input.required<ResultadoResumenEstado>();
 
   protected readonly formatMoney = formatCop;
 
@@ -164,23 +167,4 @@ export class ResultadoResumenComponent {
       scales: ejesPeriodo(this.paleta, this.tramos(), locale),
     };
   });
-
-  constructor() {
-    effect((onCleanup) => {
-      const periodo = this.periodo();
-      this.estado.set('cargando');
-      const sub = this.service.obtener(periodo).subscribe({
-        next: (res) => {
-          this.resumen.set(res);
-          this.estado.set('listo');
-        },
-        // Lo pintado es de otro período: mostrarlo bajo el selector nuevo mentiría.
-        error: () => {
-          this.resumen.set(null);
-          this.estado.set('error');
-        },
-      });
-      onCleanup(() => sub.unsubscribe());
-    });
-  }
 }
