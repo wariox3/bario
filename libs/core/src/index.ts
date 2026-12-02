@@ -112,7 +112,7 @@ export {
   partirCelular,
 } from './lib/celular';
 export { formatCiudad } from './lib/utils/ciudad.utils';
-export { formatCop, toFiniteNumber } from './lib/utils/currency.utils';
+export { formatCantidad, formatCop, toFiniteNumber } from './lib/utils/currency.utils';
 export {
   iniciarObservabilidad,
   provideObservabilidad,
@@ -150,6 +150,8 @@ export {
   resumenDesdeCabecera,
   cuentasDesdeCabecera,
   lineasDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   lineBruto,
   lineDescuento,
   lineBase,

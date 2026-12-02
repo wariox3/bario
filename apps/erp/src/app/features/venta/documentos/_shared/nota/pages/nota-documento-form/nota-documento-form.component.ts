@@ -44,6 +44,8 @@ import {
   type ResumenDocumento,
   lineasDesdeCabecera,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
 } from '@reddoc/core';
@@ -395,6 +397,14 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
    * guardadas, leídos de la cabecera en edición; `null` en alta.
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
+
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(
+    () => this.detallesTable()?.totalCantidad() ?? sumarCantidades(this.lines()),
+  );
   protected readonly lineasBase = signal<number | null>(null);
 
   /** Líneas guardadas en camino cuando la tabla no pagina y las trae todas. */
@@ -648,6 +658,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   private applyCabecera(read: NotaVentaRead): void {
     this.form.patchValue(notaVentaToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
     this.lineasBase.set(lineasDesdeCabecera(read));
     this.syncReferenciaState();
   }

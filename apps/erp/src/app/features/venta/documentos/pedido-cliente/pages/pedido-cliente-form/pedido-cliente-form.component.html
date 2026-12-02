@@ -135,6 +135,7 @@
             [precioListaId]="precioListaId()"
             [paginada]="true"
             [resumenBase]="resumenBase()"
+            [cantidadBase]="cantidadBase()"
           />
         </p-tabpanel>
       </p-tabpanels>
@@ -143,7 +144,10 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (detallesTabla.hayLineas()) {
-    <app-comercial-documento-resumen [resumen]="detallesTabla.resumen()" />
+    <app-comercial-documento-resumen
+      [resumen]="detallesTabla.resumen()"
+      [cantidad]="totalCantidad()"
+    />
   }
 </form>
 

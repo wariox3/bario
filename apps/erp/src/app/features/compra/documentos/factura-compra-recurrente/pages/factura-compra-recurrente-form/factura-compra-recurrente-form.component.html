@@ -202,6 +202,7 @@
             [almacenPorDefecto]="form.controls.almacen.value"
             [paginada]="true"
             [resumenBase]="resumenBase()"
+            [cantidadBase]="cantidadBase()"
           />
         </p-tabpanel>
 
@@ -222,7 +223,11 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (hayLineas()) {
-    <app-comercial-documento-resumen [resumen]="resumen()" [cuentas]="resumenCuentas()" />
+    <app-comercial-documento-resumen
+      [resumen]="resumen()"
+      [cuentas]="resumenCuentas()"
+      [cantidad]="totalCantidad()"
+    />
   }
 </form>
 

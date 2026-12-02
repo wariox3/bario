@@ -32,6 +32,7 @@ import {
   TenantService,
   ToastService,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
   type ResumenDocumento,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
@@ -201,6 +202,12 @@ export class NotaDebitoCompraFormComponent implements OnInit, CanComponentDeacti
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
 
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(() => this.detallesTable()?.totalCantidad() ?? null);
+
   ngOnInit(): void {
     const id = this.id();
     if (!id) return;
@@ -338,6 +345,7 @@ export class NotaDebitoCompraFormComponent implements OnInit, CanComponentDeacti
   private applyCabecera(read: NotaDebitoCompraRead): void {
     this.form.patchValue(notaDebitoCompraToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
     this.syncReferenciaState();
   }
 

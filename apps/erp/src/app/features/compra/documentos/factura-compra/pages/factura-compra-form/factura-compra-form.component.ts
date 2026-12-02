@@ -30,6 +30,7 @@ import {
   TenantService,
   ToastService,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
   type ResumenDocumento,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -306,6 +307,12 @@ export class FacturaCompraFormComponent implements OnInit, CanComponentDeactivat
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
 
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(() => this.detallesTable()?.totalCantidad() ?? null);
+
   /**
    * Estado del vencimiento (días del plazo, fecha que dicta y desvío), para que
    * `<app-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
@@ -521,6 +528,7 @@ export class FacturaCompraFormComponent implements OnInit, CanComponentDeactivat
     const value = facturaCompraToFormValue(read);
     this.form.patchValue(value, { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
     // Las cuentas que agregue el usuario en edición nacen con el contacto y el
     // centro de costo del documento, igual que en alta.
     this.contactoCabecera.set(value.contacto ?? null);

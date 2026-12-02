@@ -281,6 +281,7 @@
             [almacenPorDefecto]="form.controls.almacen.value"
             [paginada]="paginada()"
             [resumenBase]="resumenBase()"
+            [cantidadBase]="cantidadBase()"
             [lineasBase]="lineasBase()"
             [cargando]="cargandoLineas()"
           />
@@ -304,6 +305,7 @@
     <app-comercial-documento-resumen
       [resumen]="resumen()"
       [lineas]="totalLineas()"
+      [cantidad]="totalCantidad()"
       [pagos]="conPagos() && pagos.length > 0 ? pagosResumen() : null"
     />
   }

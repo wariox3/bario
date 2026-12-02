@@ -26,6 +26,7 @@ import {
   TenantService,
   ToastService,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
   type ResumenDocumento,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -320,6 +321,12 @@ export class FacturaCompraRecurrenteFormComponent implements OnInit, CanComponen
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
 
+  /** Unidades guardadas según la cabecera (`cantidadDesdeCabecera`), para la tabla paginada. */
+  protected readonly cantidadBase = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la cuenta la tabla, con lo que se edita. */
+  protected readonly totalCantidad = computed(() => this.detallesTable()?.totalCantidad() ?? null);
+
   ngOnInit(): void {
     const id = this.id();
     if (!id) return;
@@ -488,6 +495,7 @@ export class FacturaCompraRecurrenteFormComponent implements OnInit, CanComponen
     const value = facturaCompraRecurrenteToFormValue(read);
     this.form.patchValue(value, { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
+    this.cantidadBase.set(cantidadDesdeCabecera(read));
     // Las cuentas que agregue el usuario en edición nacen con el contacto y el
     // centro de costo de la plantilla, igual que en alta.
     this.contactoCabecera.set(value.contacto ?? null);

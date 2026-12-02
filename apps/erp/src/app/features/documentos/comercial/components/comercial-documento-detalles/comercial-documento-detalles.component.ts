@@ -49,6 +49,7 @@ import {
   calcularResumen,
   formatCop,
   LIST_PAGE_SIZE,
+  sumarCantidades,
   toFiniteNumber,
   type ParamValue,
   type ResumenDocumento,
@@ -119,10 +120,12 @@ import { aiuLineaToFormValue, type AiuLinea } from '../../aiu';
 /** Cómo estaba guardada una línea: lo que se le resta a lo guardado si cambia. */
 interface LineaOriginal {
   readonly calculo: LineaCalculo;
+  readonly cantidad: number | null;
 }
 
 function lineaOriginal(leida: ComercialDetalleRead): LineaOriginal {
-  return { calculo: toLineaCalculo(comercialDetalleToFormValue(leida)) };
+  const valor = comercialDetalleToFormValue(leida);
+  return { calculo: toLineaCalculo(valor), cantidad: valor.cantidad };
 }
 
 /** Toast con que cierra un agregado de líneas (importar desde documento, AIU). */
@@ -342,6 +345,12 @@ export class ComercialDocumentoDetallesComponent {
    */
   readonly lineasBase = input<number | null>(null);
 
+  /**
+   * Unidades guardadas, según la cabecera (`cantidadDesdeCabecera`). Como
+   * `resumenBase`, solo se usa con `paginada`.
+   */
+  readonly cantidadBase = input<number | null>(null);
+
   protected readonly pageSize = LIST_PAGE_SIZE;
 
   /** Página visible, 0-based como `p-paginator`. */
@@ -361,6 +370,9 @@ export class ComercialDocumentoDetallesComponent {
 
   /** Líneas guardadas vigentes: igual que `baseGuardada`, para «Total líneas». */
   private readonly lineasGuardadas = linkedSignal(() => this.lineasBase());
+
+  /** Unidades guardadas vigentes: igual que `baseGuardada`, para «Total cantidad». */
+  private readonly cantidadGuardada = linkedSignal(() => this.cantidadBase());
 
   /**
    * Cómo está guardada cada línea persistida que pasó por la tabla, por id: lo
@@ -501,6 +513,18 @@ export class ComercialDocumentoDetallesComponent {
     const base = this.lineasGuardadas();
     if (!this.paginada() || base == null) return actuales.length;
     return base + actuales.length - originales.length;
+  });
+
+  /**
+   * Unidades del documento (fila «Total cantidad» del resumen): suma de `cantidad`
+   * de las líneas. Paginada y con `cantidadBase`, las guardadas más lo que cambió,
+   * igual que `conteoLineas`.
+   */
+  readonly totalCantidad = computed(() => {
+    const { actuales, originales } = this.comparables();
+    const base = this.cantidadGuardada();
+    if (!this.paginada() || base == null) return sumarCantidades(actuales);
+    return base + sumarCantidades(actuales) - sumarCantidades(originales);
   });
 
   /**
@@ -759,6 +783,10 @@ export class ComercialDocumentoDetallesComponent {
     const lineas = this.lineasGuardadas();
     if (lineas != null) {
       this.lineasGuardadas.set(lineas + (guardada ? 1 : 0) - (original ? 1 : 0));
+    }
+    const cantidad = this.cantidadGuardada();
+    if (cantidad != null) {
+      this.cantidadGuardada.set(cantidad + (guardada?.cantidad ?? 0) - (original?.cantidad ?? 0));
     }
   }
 

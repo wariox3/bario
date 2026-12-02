@@ -198,7 +198,11 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (hayLineas()) {
-    <app-comercial-documento-resumen [resumen]="resumen()" [cuentas]="resumenCuentas()" />
+    <app-comercial-documento-resumen
+      [resumen]="resumen()"
+      [cuentas]="resumenCuentas()"
+      [cantidad]="totalCantidad()"
+    />
   }
 }
 

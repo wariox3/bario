@@ -1,5 +1,7 @@
 import {
   lineasDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   cuentasDesdeCabecera,
   resumenDesdeCabecera,
 } from './documento-resumen';
@@ -133,5 +135,21 @@ describe('lineasDesdeCabecera', () => {
 
   it('sin el campo devuelve null: no se puede paginar sin perder el conteo', () => {
     expect(lineasDesdeCabecera(factura154)).toBeNull();
+  });
+});
+
+describe('cantidadDesdeCabecera', () => {
+  it('lee las unidades del documento', () => {
+    expect(cantidadDesdeCabecera({ ...factura154, cantidad_total: '300.500000' })).toBe(300.5);
+  });
+
+  it('sin el campo devuelve null para que se sumen las líneas', () => {
+    expect(cantidadDesdeCabecera(factura154)).toBeNull();
+  });
+});
+
+describe('sumarCantidades', () => {
+  it('suma las cantidades y cuenta 0 la vacía', () => {
+    expect(sumarCantidades([{ cantidad: 100 }, { cantidad: 200 }, { cantidad: null }])).toBe(300);
   });
 });

@@ -42,3 +42,22 @@ export function formatCop(value: unknown, locale = 'es-CO'): string {
   if (n === null) return '';
   return copFormatter(locale).format(n);
 }
+
+/** Cache de los formateadores de cantidad por locale. */
+const cantidadFormatters = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Formatea una cantidad (unidades, no plata) con separador de miles y hasta dos
+ * decimales, los mismos que admite la línea (`300`, `1.250,5`). Un valor no
+ * numérico produce `''`.
+ */
+export function formatCantidad(value: unknown, locale = 'es-CO'): string {
+  const n = toFiniteNumber(value);
+  if (n === null) return '';
+  let formatter = cantidadFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+    cantidadFormatters.set(locale, formatter);
+  }
+  return formatter.format(n);
+}

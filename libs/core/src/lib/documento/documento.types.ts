@@ -49,6 +49,12 @@ export interface DocumentoTotalesRead {
    * documentos que muestran «Total líneas» no paginan sus líneas.
    */
   readonly cantidad_detalles?: string | null;
+  /**
+   * Unidades del documento: suma de `cantidad` de las líneas de ítem (`tipo_registro
+   * = 'I'`), sin cuentas. Decimal como string. Llegó el 2026-12-02 (fila «Total
+   * cantidad» del resumen); sin ella se suman las líneas cargadas.
+   */
+  readonly cantidad_total?: string | null;
   /** Solo en `documento/<id>/detalle/` (`cabeceraConImpuestos`). */
   readonly documento_impuestos?: readonly DocumentoImpuestoAgrupadoRead[];
 }

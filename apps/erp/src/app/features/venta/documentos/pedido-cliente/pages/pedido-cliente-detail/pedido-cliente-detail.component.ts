@@ -13,6 +13,8 @@ import {
   calcularResumen,
   LIST_PAGE_SIZE,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   fromIsoDate,
   type DocumentoEstados,
   type ResumenDocumento,
@@ -112,6 +114,14 @@ export class PedidoClienteDetailComponent implements OnInit {
    * el desglose por impuesto: se suman las líneas.
    */
   private readonly resumenCabecera = signal<ResumenDocumento | null>(null);
+
+  /** Unidades según la cabecera (`cantidadDesdeCabecera`). */
+  private readonly cantidadCabecera = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la del backend o, sin ella, la suma de las líneas. */
+  protected readonly totalCantidad = computed(
+    () => this.cantidadCabecera() ?? sumarCantidades(this.lines()),
+  );
   protected readonly isLoading = signal(true);
   protected readonly notFound = signal(false);
 
@@ -238,6 +248,7 @@ export class PedidoClienteDetailComponent implements OnInit {
             },
           });
           this.resumenCabecera.set(resumenDesdeCabecera(read));
+          this.cantidadCabecera.set(cantidadDesdeCabecera(read));
           this.pagina.set(0);
           this.totalItems.set(lineas.count);
           this.lines.set(lineas.results.map((line) => comercialDetalleToFormValue(line)));

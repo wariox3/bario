@@ -3483,6 +3483,7 @@ export interface AppDict
         subtotal: string;
         descuento: string;
         lineas: string;
+        cantidad: string;
         totalImpuestos: string;
         total: string;
       };

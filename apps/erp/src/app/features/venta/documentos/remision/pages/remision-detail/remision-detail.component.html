@@ -161,6 +161,6 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (totalItems() > 0) {
-    <app-comercial-documento-resumen [resumen]="resumen()" />
+    <app-comercial-documento-resumen [resumen]="resumen()" [cantidad]="totalCantidad()" />
   }
 }

@@ -13,6 +13,12 @@
           <span class="tabular-nums text-brand-text">{{ lineas() }}</span>
         </div>
       }
+      @if ((cantidad() ?? 0) > 0) {
+        <div class="flex items-baseline justify-between gap-2 text-[0.74rem]">
+          <span class="text-brand-muted">{{ r.cantidad }}</span>
+          <span class="tabular-nums text-brand-text">{{ formatCantidad(cantidad()) }}</span>
+        </div>
+      }
       @if (cuentas(); as cu) {
         @if (cu.creditos > 0) {
           <div class="flex items-baseline justify-between gap-2 text-[0.74rem]">

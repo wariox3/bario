@@ -24,6 +24,8 @@ import {
   calcularResumen,
   LIST_PAGE_SIZE,
   resumenDesdeCabecera,
+  cantidadDesdeCabecera,
+  sumarCantidades,
   cuentasDesdeCabecera,
   type CuentasCabecera,
   type ResumenDocumento,
@@ -157,6 +159,14 @@ export class FacturaCompraDetailComponent implements OnInit {
    * `null` si la cabecera no trae el desglose por impuesto: se suman las líneas.
    */
   private readonly resumenCabecera = signal<ResumenDocumento | null>(null);
+
+  /** Unidades según la cabecera (`cantidadDesdeCabecera`). */
+  private readonly cantidadCabecera = signal<number | null>(null);
+
+  /** Fila «Total cantidad» del resumen: la del backend o, sin ella, la suma de las líneas. */
+  protected readonly totalCantidad = computed(
+    () => this.cantidadCabecera() ?? sumarCantidades(this.lines()),
+  );
   /** Débitos y créditos según la cabecera; `null` si no los trae: se suman las cuentas. */
   private readonly cuentasCabecera = signal<CuentasCabecera | null>(null);
   protected readonly isLoading = signal(true);
@@ -331,6 +341,7 @@ export class FacturaCompraDetailComponent implements OnInit {
           const read = cabecera as FacturaCompraRead;
           const fc = facturaCompraToFormValue(read);
           this.resumenCabecera.set(resumenDesdeCabecera(read));
+          this.cantidadCabecera.set(cantidadDesdeCabecera(read));
           this.cuentasCabecera.set(cuentasDesdeCabecera(read));
           this.cabecera.set({
             numero: read.numero ?? null,
