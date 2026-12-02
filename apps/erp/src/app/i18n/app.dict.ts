@@ -104,15 +104,31 @@ export interface ModelosMatrizDict {
  * grupo y el usuario, cada uno con su bloque.
  */
 export interface PermisosListaDict {
-  count: string;
+  count: { one: string; other: string };
   tipos: { I: string; T: string; U: string; P: string };
-  darHint: string;
-  quitarHint: string;
+  agregar: string;
+  quitarPermiso: string;
   hint: string;
   /** Pie en solo lectura (soporte). */
   soloLectura: string;
   empty: { title: string; desc: string };
+  dialog: {
+    title: string;
+    subtitle: string;
+    search: string;
+    /** Opción del segmentado de tipo que no filtra. */
+    todos: string;
+    tipoAria: string;
+    todas: string;
+    agregar: string;
+    agregado: string;
+    noResults: string;
+    /** El backend aún no sembró el catálogo. */
+    sinCatalogo: { title: string; desc: string };
+  };
   toasts: {
+    agregado: { title: string; desc: string };
+    quitado: { title: string; desc: string };
     error: { title: string; desc: string };
     loadError: { title: string; desc: string };
   };
