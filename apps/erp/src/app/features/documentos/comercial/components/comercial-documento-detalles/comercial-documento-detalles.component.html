@@ -303,12 +303,24 @@
             </td>
           </tr>
         } @empty {
+          @if (!mostrarCargando()) {
+            <tr>
+              <td
+                [attr.colspan]="columnCount()"
+                class="px-5 py-8 text-center text-sm text-brand-muted"
+              >
+                <i class="pi pi-inbox mr-2"></i>{{ t().entities.comercialDetalle.empty }}
+              </td>
+            </tr>
+          }
+        }
+        @if (mostrarCargando()) {
           <tr>
             <td
               [attr.colspan]="columnCount()"
               class="px-5 py-8 text-center text-sm text-brand-muted"
             >
-              <i class="pi pi-inbox mr-2"></i>{{ t().entities.comercialDetalle.empty }}
+              <i class="pi pi-spin pi-spinner mr-2"></i>{{ t().entities.comercialDetalle.cargando }}
             </td>
           </tr>
         }

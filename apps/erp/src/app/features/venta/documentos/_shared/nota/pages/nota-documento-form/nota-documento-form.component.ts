@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, finalize, forkJoin, of } from 'rxjs';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -35,7 +35,6 @@ import {
   ToastService,
   comercialDetalleToFormValue,
   toLineaCalculo,
-  totalCantidad,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
   precioListaDeContacto,
@@ -43,7 +42,7 @@ import {
   type PagoRead,
   DocumentoPagoService,
   type ResumenDocumento,
-  cantidadDesdeCabecera,
+  lineasDesdeCabecera,
   resumenDesdeCabecera,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
@@ -302,9 +301,9 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   /** Total del documento: contra él se validan y se prellenan los pagos. */
   protected readonly totalGeneral = computed(() => this.resumen().total);
 
-  /** Suma de cantidades de las líneas (fila «Total cantidad» del resumen). */
-  protected readonly cantidadTotal = computed(
-    () => this.detallesTable()?.cantidadTotal() ?? totalCantidad(this.lines()),
+  /** Número de líneas del documento (fila «Total líneas» del resumen). */
+  protected readonly totalLineas = computed(
+    () => this.detallesTable()?.conteoLineas() ?? this.lines().length,
   );
 
   /** Espejo reactivo de los pagos para el resumen y la validación del guardado. */
@@ -392,19 +391,22 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   }
 
   /**
-   * Resumen y suma de cantidades que calculó el backend con todas las líneas
+   * Resumen y número de líneas que calculó el backend con todas las líneas
    * guardadas, leídos de la cabecera en edición; `null` en alta.
    */
   protected readonly resumenBase = signal<ResumenDocumento | null>(null);
-  protected readonly cantidadBase = signal<number | null>(null);
+  protected readonly lineasBase = signal<number | null>(null);
+
+  /** Líneas guardadas en camino cuando la tabla no pagina y las trae todas. */
+  protected readonly cargandoLineas = signal(false);
 
   /**
-   * La tabla pagina sus líneas solo si la cabecera trae el resumen y la suma de
-   * cantidades (`cantidad_detalles`, para «Total cantidad»). Si faltara alguno
+   * La tabla pagina sus líneas solo si la cabecera trae el resumen y el número
+   * de líneas (`cantidad_detalles`, para «Total líneas»). Si faltara alguno
    * se traen todas las líneas, como antes.
    */
   protected readonly paginada = computed(
-    () => this.resumenBase() !== null && this.cantidadBase() !== null,
+    () => this.resumenBase() !== null && this.lineasBase() !== null,
   );
 
   ngOnInit(): void {
@@ -597,13 +599,17 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
    * aportó el resolver). Paginada, las líneas las trae la tabla.
    */
   private loadLineas(id: number): void {
+    this.cargandoLineas.set(!this.paginada());
     forkJoin({
       lineas: this.paginada()
         ? of(null)
         : this.detalleService.listarPorDocumento<ComercialDetalleRead>(id),
       pagos: this.listarPagos(id),
     })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.cargandoLineas.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: ({ lineas, pagos }) => {
           if (lineas) this.populateLineas(lineas);
@@ -615,9 +621,13 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
 
   /** Todas las líneas, para cuando la tabla no pagina (ver `paginada`). */
   private loadTodasLasLineas(id: number): void {
+    this.cargandoLineas.set(true);
     this.detalleService
       .listarPorDocumento<ComercialDetalleRead>(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.cargandoLineas.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (lineas) => this.populateLineas(lineas),
         error: () => this.notifyLoadError(),
@@ -638,7 +648,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
   private applyCabecera(read: NotaVentaRead): void {
     this.form.patchValue(notaVentaToFormValue(read), { emitEvent: false });
     this.resumenBase.set(resumenDesdeCabecera(read));
-    this.cantidadBase.set(cantidadDesdeCabecera(read));
+    this.lineasBase.set(lineasDesdeCabecera(read));
     this.syncReferenciaState();
   }
 

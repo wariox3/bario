@@ -502,48 +502,48 @@ describe('ComercialDocumentoDetallesComponent — guardado diferido', () => {
       expect(component.resumen().total).toBe(3200);
     });
 
-    it('la cantidad total parte de la cabecera y se mueve con lo que cambia', () => {
+    it('el total de líneas parte de la cabecera y cuenta altas y bajas', () => {
       montarPaginada();
-      fixture.componentRef.setInput('cantidadBase', 30);
+      fixture.componentRef.setInput('lineasBase', 30);
       responderPagina(1, pagina(1, 25));
-      expect(component.cantidadTotal()).toBe(30);
+      expect(component.conteoLineas()).toBe(30);
 
+      // Editar no mueve el conteo; quitar resta y agregar suma.
       filas()[0].controls.cantidad.markAsDirty();
       filas()[0].controls.cantidad.setValue(2.5);
       quitar(filas()[1]);
       component.detalles().push(nueva());
-      expect(component.cantidadTotal()).toBe(31.5);
+      component.detalles().push(nueva());
+      expect(component.conteoLineas()).toBe(31);
 
-      // La editada sale de la vista y su cantidad sigue contando.
+      // La editada sale de la vista y sigue contando una sola vez.
       irA(1);
       responderPagina(2, pagina(26, 30));
-      expect(component.cantidadTotal()).toBe(31.5);
+      expect(component.conteoLineas()).toBe(31);
     });
 
-    it('un guardado a medias no desfasa la cantidad total', () => {
+    it('un guardado a medias no desfasa el total de líneas', () => {
       montarPaginada();
-      fixture.componentRef.setInput('cantidadBase', 30);
+      fixture.componentRef.setInput('lineasBase', 30);
       responderPagina(1, pagina(1, 25));
       const [a, b] = filas();
-      for (const fila of [a, b]) {
-        fila.controls.cantidad.markAsDirty();
-        fila.controls.cantidad.setValue(4);
-      }
-      expect(component.cantidadTotal()).toBe(36);
+      quitar(a);
+      quitar(b);
+      expect(component.conteoLineas()).toBe(28);
 
       component.saveAll().subscribe({ error: () => undefined });
-      http.expectOne({ method: 'PATCH', url: `${URL}1/` }).flush(leidaDe(1, { cantidad: 4 }));
+      http.expectOne({ method: 'DELETE', url: `${URL}1/` }).flush(null);
       http
-        .expectOne({ method: 'PATCH', url: `${URL}2/` })
+        .expectOne({ method: 'DELETE', url: `${URL}2/` })
         .flush(null, { status: 500, statusText: 'Error' });
 
-      expect(component.cantidadTotal()).toBe(36);
+      expect(component.conteoLineas()).toBe(28);
     });
 
-    it('sin cantidad de la cabecera suma las filas', () => {
+    it('sin el conteo de la cabecera cuenta las filas', () => {
       montarPaginada();
       responderPagina(1, pagina(1, 25));
-      expect(component.cantidadTotal()).toBe(25);
+      expect(component.conteoLineas()).toBe(25);
     });
 
     it('reemplazar las líneas lee todas las páginas para darlas de baja', () => {

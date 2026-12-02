@@ -24,10 +24,6 @@ export const SEGURIDAD_USUARIOS_SEARCH_PARAM = 'search';
  */
 export const SEGURIDAD_USUARIOS_EXPORT_URL = '/seguridad/usuario-cliente/excel/';
 
-/** Orden fijo de columnas de la matriz: las cuatro acciones estándar de Django. */
-export const ACCIONES_PERMISO = ['view', 'add', 'change', 'delete'] as const;
-export type AccionColumna = (typeof ACCIONES_PERMISO)[number];
-
 export const SEGURIDAD_USUARIOS_COLUMNS: readonly ColumnDef[] = [
   {
     field: 'usuario_nombre_corto',

@@ -11,7 +11,7 @@ export { rutaSinTenant } from './ruta-sin-tenant';
 export { ContenedorService } from './contenedor/contenedor.service';
 export {
   MODULE_ACCESS_PREFIX,
-  GRUPO_ACCESO,
+  APLICACION_ACCESO,
   readModuleAccessFlags,
   administraContenedor,
   accesoFlag,
@@ -39,12 +39,15 @@ export type {
   InvitacionRecibida,
   InvitacionesRecibidasResponse,
   SendInviteRequest,
+  Aplicacion,
   GrupoSeguridad,
   PermisoCatalogoFiltros,
   PermisoSeguridad,
+  UsuarioClienteAplicacion,
   UsuarioClienteGrupo,
   UsuarioClientePermiso,
   ContenedoresResponse,
   CreateContenedorRequest,
   UserSearchResult,
 } from './contenedor/contenedor.model';
+export { aplicacionesDeInvitacion } from './contenedor/contenedor.model';

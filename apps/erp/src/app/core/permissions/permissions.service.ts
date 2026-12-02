@@ -24,7 +24,7 @@ const GRANTS_COMPLETOS = false;
  * Responde tres preguntas ortogonales, que conviene no mezclar:
  *
  *  1. **¿A qué módulos entra?** — `enabledModuleIds` / `canAccessModule`.
- *     Sale de los grupos de la membresía (ver `GRUPO_ACCESO` en `@reddoc/core`).
+ *     Sale de las aplicaciones de la membresía (ver `APLICACION_ACCESO` en `@reddoc/core`).
  *  2. **¿Qué puede hacer este usuario?** — `can` / `canResolve`, sobre los
  *     modelos del backend (`ModelPermissionsService`).
  *  3. **¿Administra el contenedor?** — `isContenedorAdministrador`, de las
@@ -42,7 +42,7 @@ export class PermissionsService {
   /**
    * Módulos habilitados para el usuario en el contenedor activo.
    *
-   * `readModuleAccessFlags` traduce los grupos de la membresía a flags `acceso_*`
+   * `readModuleAccessFlags` traduce las aplicaciones de la membresía a flags `acceso_*`
    * y cada descriptor declara cuál le corresponde. Un módulo sin `accessFlag`
    * (General) está siempre disponible: es la base, no se contrata aparte.
    *

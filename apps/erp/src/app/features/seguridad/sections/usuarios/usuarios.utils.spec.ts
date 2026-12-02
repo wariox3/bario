@@ -10,6 +10,7 @@ const MIEMBRO: ContenedorMember = {
   propietario: false,
   administrador: false,
   soporte: false,
+  aplicaciones: [],
   grupos: [],
 };
 

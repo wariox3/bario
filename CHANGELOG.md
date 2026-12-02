@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.39](https://github.com/wariox3/bario/compare/v0.1.38...v0.1.39) (2026-12-02)
+
+### Features
+
+- **contenedores:** invitar con aplicaciones en lugar de grupos ([447bec5](https://github.com/wariox3/bario/commit/447bec5a4b3e46e909580625a3fca9d8422d1c55))
+- **documentos:** «Cargando líneas…» mientras llegan las líneas del documento ([7d2598a](https://github.com/wariox3/bario/commit/7d2598a3116e533540ac47e339ea7806baf83c2f))
+- **permisos:** los módulos del menú salen de las aplicaciones ([83054c1](https://github.com/wariox3/bario/commit/83054c16aa093f60c8dc3e793d81328d4fea64e9))
+- **seguridad:** aplicaciones y grupos del usuario en su ficha ([e1966a6](https://github.com/wariox3/bario/commit/e1966a6bd8227c04d3bb375dd30e571b5b9fbda5))
+- **seguridad:** grupos de seguridad con sus modelos y permisos ([78ff92f](https://github.com/wariox3/bario/commit/78ff92ff02e7907c992902cb0a10b2c87a46b118))
+- **seguridad:** modelos propios del usuario con la matriz compartida ([583e585](https://github.com/wariox3/bario/commit/583e58525637b3e518325e0b3d1fb51d0cf3f469))
+- **seguridad:** permisos propios del usuario con la lista compartida ([d1c36b4](https://github.com/wariox3/bario/commit/d1c36b4cfaebd63ce8d8451975ba029decf9e0c6))
+
+### Bug Fixes
+
+- **documentos:** «Total líneas» en lugar de «Total cantidad» en venta, notas y POS ([04037f9](https://github.com/wariox3/bario/commit/04037f92efcf8781fca1210c95e14f7b9fb6a301))
+
 ## [0.1.38](https://github.com/wariox3/bario/compare/v0.1.37...v0.1.38) (2026-12-01)
 
 ### Features

@@ -228,6 +228,7 @@
       <p-tabpanels>
         <p-tabpanel value="detalles">
           <app-comercial-documento-lineas-table
+            [cargando]="cargandoItems()"
             [lines]="lines()"
             [linkable]="true"
             [almacenEnabled]="true"
@@ -258,7 +259,7 @@
   @if (totalItems() > 0 || pagos().length > 0) {
     <app-comercial-documento-resumen
       [resumen]="resumen()"
-      [cantidad]="cantidadTotal()"
+      [lineas]="totalLineas()"
       [pagos]="pagos().length > 0 ? pagosResumen() : null"
     />
   }

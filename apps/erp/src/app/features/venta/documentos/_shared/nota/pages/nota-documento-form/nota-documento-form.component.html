@@ -281,7 +281,8 @@
             [almacenPorDefecto]="form.controls.almacen.value"
             [paginada]="paginada()"
             [resumenBase]="resumenBase()"
-            [cantidadBase]="cantidadBase()"
+            [lineasBase]="lineasBase()"
+            [cargando]="cargandoLineas()"
           />
         </p-tabpanel>
 
@@ -302,7 +303,7 @@
   @if (lines().length > 0 || pagos.length > 0) {
     <app-comercial-documento-resumen
       [resumen]="resumen()"
-      [cantidad]="cantidadTotal()"
+      [lineas]="totalLineas()"
       [pagos]="conPagos() && pagos.length > 0 ? pagosResumen() : null"
     />
   }

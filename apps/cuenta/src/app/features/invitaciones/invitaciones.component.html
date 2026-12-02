@@ -91,13 +91,13 @@
               </span>
             </div>
 
-            <!-- Grupos con los que entra al aceptar -->
-            @if (inv.grupos_nombres.length) {
+            <!-- Aplicaciones con las que entra al aceptar -->
+            @if (aplicacionesLabel(inv); as nombres) {
               <span
                 class="max-w-[12rem] shrink-0 truncate rounded-full border border-slate-200 bg-slate-50 px-2 py-[0.1rem] text-[0.65rem] font-semibold leading-none text-slate-700"
-                [title]="gruposLabel(inv)"
+                [title]="nombres"
               >
-                {{ gruposLabel(inv) }}
+                {{ nombres }}
               </span>
             }
 

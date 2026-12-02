@@ -1,0 +1,49 @@
+@let a = t().seguridad.usuarios.detalle.aplicaciones;
+
+<!-- Fila más de la card: mismo micro-label que los campos de arriba. -->
+<div class="flex flex-col gap-2">
+  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+    <span class="text-[0.72rem] font-medium tracking-[0.06em] text-brand-muted uppercase">
+      {{ a.label }}
+    </span>
+    @if (!isLoading() && catalogo().length > 0) {
+      <span class="text-[0.72rem] text-brand-muted tabular-nums">{{ contador() }}</span>
+    }
+    @if (soloLectura()) {
+      <span class="text-[0.72rem] text-brand-muted">· {{ a.soloLectura }}</span>
+    } @else if (administra()) {
+      <span class="text-[0.72rem] text-brand-muted">· {{ a.administra }}</span>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <span class="flex h-7 items-center text-brand-muted">
+      <i class="pi pi-spin pi-spinner text-[0.8rem]" aria-hidden="true"></i>
+    </span>
+  } @else if (catalogo().length === 0) {
+    <span class="text-[0.85rem] text-brand-muted">{{ a.empty }}</span>
+  } @else {
+    <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+      @for (aplicacion of catalogo(); track aplicacion.id) {
+        @let dado = tiene(aplicacion);
+        <li>
+          <button
+            type="button"
+            [class]="fichaClass(dado)"
+            [disabled]="soloLectura() || estaPendiente(aplicacion)"
+            [attr.aria-pressed]="dado"
+            [title]="soloLectura() ? '' : filaTitulo(aplicacion)"
+            (click)="toggle(aplicacion)"
+          >
+            @if (estaPendiente(aplicacion)) {
+              <i class="pi pi-spin pi-spinner text-[0.7rem]" aria-hidden="true"></i>
+            } @else {
+              <i [class]="icono(aplicacion.nombre)" class="text-[0.7rem]" aria-hidden="true"></i>
+            }
+            {{ aplicacion.nombre }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

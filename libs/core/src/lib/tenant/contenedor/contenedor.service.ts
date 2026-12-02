@@ -9,6 +9,7 @@ import {
 import type { PaginatedResponse } from '../../models/pagination.model';
 import { fetchAllPages } from '../../data-list/data/fetch-all-pages';
 import {
+  Aplicacion,
   Contenedor,
   ContenedorDetalle,
   ContenedorEstadoResponse,
@@ -24,6 +25,7 @@ import {
   SendInviteRequest,
   TransferirContenedorRequest,
   UserSearchResult,
+  UsuarioClienteAplicacion,
   UsuarioClienteGrupo,
   UsuarioClientePermiso,
 } from './contenedor.model';
@@ -193,6 +195,16 @@ export class ContenedorService extends BaseHttpService {
   }
 
   /**
+   * Catálogo de aplicaciones (módulos) para invitar: global, del schema
+   * público, sin `X-Tenant`.
+   */
+  getAplicaciones(): Observable<readonly Aplicacion[]> {
+    return fetchAllPages((page) =>
+      this.get<PaginatedResponse<Aplicacion>>('/contenedor/aplicacion/', { page }),
+    );
+  }
+
+  /**
    * Grupos de seguridad disponibles para asignar en la invitación.
    *
    * Los grupos son verticales del schema público: globales, no dependen del
@@ -224,6 +236,38 @@ export class ContenedorService extends BaseHttpService {
     if (filtros.search) params['search'] = filtros.search;
     if (filtros.page) params['page'] = filtros.page;
     return this.get<PaginatedResponse<PermisoSeguridad>>('/seguridad/permiso/', params);
+  }
+
+  /**
+   * Aplicaciones de una membresía (`usuario_cliente_id` = `id` de
+   * `lista-usuario`). Schema público: sin `X-Tenant`. Se recorren todas las páginas.
+   */
+  getMemberAplicaciones(usuarioClienteId: number): Observable<readonly UsuarioClienteAplicacion[]> {
+    return fetchAllPages((page) =>
+      this.get<PaginatedResponse<UsuarioClienteAplicacion>>(
+        '/seguridad/usuario-cliente-aplicacion/',
+        { usuario_cliente_id: usuarioClienteId, page },
+      ),
+    );
+  }
+
+  /** Da una aplicación a la membresía; devuelve la fila (su `id` sirve para quitarla). */
+  addMemberAplicacion(
+    usuarioClienteId: number,
+    aplicacionId: number,
+    opts?: RequestOptions,
+  ): Observable<UsuarioClienteAplicacion> {
+    return this.post<UsuarioClienteAplicacion>(
+      '/seguridad/usuario-cliente-aplicacion/',
+      { usuario_cliente: usuarioClienteId, aplicacion: aplicacionId },
+      undefined,
+      opts,
+    );
+  }
+
+  /** Quita una aplicación borrando su fila. */
+  removeMemberAplicacion(asignacionId: number, opts?: RequestOptions): Observable<unknown> {
+    return this.delete(`/seguridad/usuario-cliente-aplicacion/${asignacionId}/`, opts);
   }
 
   /**

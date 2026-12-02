@@ -1,4 +1,4 @@
-export interface GruposSeguridadDict {
+export interface AplicacionesSelectorDict {
   label: string;
   /** Atajo del encabezado, según lo que haga el click. */
   todos: string;
@@ -8,6 +8,6 @@ export interface GruposSeguridadDict {
   empty: string;
 }
 
-export interface GruposSeguridadTranslationsHost {
-  gruposSeguridad: GruposSeguridadDict;
+export interface AplicacionesSelectorTranslationsHost {
+  aplicacionesSelector: AplicacionesSelectorDict;
 }

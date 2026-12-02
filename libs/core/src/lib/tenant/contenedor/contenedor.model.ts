@@ -7,7 +7,7 @@ import type { PaginatedResponse } from '../../models/pagination.model';
  * La relación con la empresa sale de tres banderas: `propietario`,
  * `administrador` (todo lo del propietario salvo eliminar y transferir) y
  * `soporte` (staff que entró a ayudar). Ninguna = miembro. Los módulos salen de
- * `grupos`.
+ * `aplicaciones`.
  */
 export interface ContenedorMember {
   readonly id: number;
@@ -18,7 +18,9 @@ export interface ContenedorMember {
   readonly propietario: boolean;
   readonly administrador: boolean;
   readonly soporte: boolean;
-  /** Ids de los grupos de la membresía (ver `GRUPO_ACCESO`). */
+  /** Ids de las aplicaciones de la membresía: los módulos (ver `APLICACION_ACCESO`). */
+  readonly aplicaciones: readonly number[];
+  /** Ids de los grupos de permisos de la membresía. Ya no deciden el menú. */
   readonly grupos: readonly number[];
 }
 
@@ -32,7 +34,8 @@ export type ContenedorInvitacionEstado = 'P' | 'A' | 'R';
  * recibe (`pendiente-usuario/`).
  *
  * `usuario*` es **quien invita**; del invitado solo llega su id
- * (`usuario_invitado`). `grupos_nombres` es con qué entrará al aceptar.
+ * (`usuario_invitado`). `aplicaciones_nombres` es con qué entrará al aceptar
+ * (ver `aplicacionesDeInvitacion`).
  */
 export interface ContenedorInvitacion {
   readonly id: number;
@@ -42,6 +45,13 @@ export interface ContenedorInvitacion {
   readonly usuario_nombre_corto: string;
   readonly usuario_email: string;
   readonly usuario_invitado: number;
+  /** Aplicaciones (`CtnAplicacion`) con las que entrará al aceptar. */
+  readonly aplicaciones: readonly number[];
+  readonly aplicaciones_nombres: readonly string[];
+  /**
+   * Solo en invitaciones pendientes de antes de las aplicaciones: el backend las
+   * acepta con los mismos ids. Las nuevas los traen vacíos.
+   */
   readonly grupos: readonly number[];
   readonly grupos_nombres: readonly string[];
   readonly estado: ContenedorInvitacionEstado;
@@ -73,13 +83,32 @@ export type InvitacionesRecibidasResponse = PaginatedResponse<InvitacionRecibida
  * `CtnInvitacionCrearRequest`).
  *
  * Además de a quién se invita, la invitación lleva **con qué entra**: sus
- * grupos de seguridad. Los accesos por módulo ya no viajan acá.
+ * aplicaciones (los módulos que verá). Al aceptar, el backend también le copia
+ * los modelos iniciales de esas aplicaciones en el contenedor.
  */
 export interface SendInviteRequest {
   cliente_id: number;
   usuario_id: number;
-  /** Grupos de seguridad a los que pertenecerá el invitado al aceptar. */
-  grupo_ids?: readonly number[];
+  /** Aplicaciones (`CtnAplicacion`) con las que entrará el invitado al aceptar. */
+  aplicacion_ids?: readonly number[];
+}
+
+/**
+ * Aplicación (módulo) del producto, de `/contenedor/aplicacion/` (`{ id, nombre }`).
+ * Catálogo global del schema público; los ids son los de `APLICACION_ACCESO`.
+ */
+export interface Aplicacion {
+  readonly id: number;
+  readonly nombre: string;
+}
+
+/**
+ * Nombres de las aplicaciones con las que entrará el invitado. Una invitación
+ * pendiente de antes de las aplicaciones solo trae `grupos_nombres` (mismos ids,
+ * y el backend la acepta con ellos), así que se cae a esos.
+ */
+export function aplicacionesDeInvitacion(inv: ContenedorInvitacion): readonly string[] {
+  return inv.aplicaciones_nombres?.length ? inv.aplicaciones_nombres : (inv.grupos_nombres ?? []);
 }
 
 /** Grupo de seguridad de `/seguridad/grupo/` (`{ id, nombre }`). */
@@ -117,6 +146,19 @@ export interface PermisoCatalogoFiltros {
   readonly search?: string;
   /** Página 1-based; sin ella el backend responde la primera (de a `LIST_PAGE_SIZE`). */
   readonly page?: number;
+}
+
+/**
+ * Fila de `/seguridad/usuario-cliente-aplicacion/`: una aplicación (módulo) de
+ * una membresía. Decide qué ve en el menú y de qué recibe pendientes; no da
+ * permisos. No hay PUT: la fila es solo el par (membresía, aplicación).
+ */
+export interface UsuarioClienteAplicacion {
+  readonly id: number;
+  /** `id` de la membresía (`usuario-cliente`). */
+  readonly usuario_cliente: number;
+  readonly aplicacion: number;
+  readonly aplicacion_nombre: string | null;
 }
 
 /**
@@ -255,7 +297,9 @@ export interface Contenedor extends ContenedorAccesoFlags {
    * de la empresa. Opcional: un despliegue que no lo mande se lee como `false`.
    */
   soporte?: boolean;
-  /** Grupos de la membresía: deciden a qué módulos entra (ver `GRUPO_ACCESO`). */
+  /** Aplicaciones de la membresía: deciden a qué módulos entra (ver `APLICACION_ACCESO`). */
+  readonly aplicaciones: readonly number[];
+  /** Grupos de permisos de la membresía. Ya no deciden el menú. */
   readonly grupos: readonly number[];
 }
 
@@ -284,7 +328,9 @@ export interface MembresiaContenedor {
   /** Ausente se lee como `false`. */
   readonly administrador?: boolean;
   readonly soporte: boolean;
-  /** Ids de los grupos de la membresía. */
+  /** Ids de las aplicaciones de la membresía: los módulos. */
+  readonly aplicaciones: readonly number[];
+  /** Ids de los grupos de permisos de la membresía. Ya no deciden el menú. */
   readonly grupos: readonly number[];
   readonly cliente_nombre?: string | null;
   readonly cliente_imagen_thumbnail?: string | null;

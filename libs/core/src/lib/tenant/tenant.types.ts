@@ -14,7 +14,7 @@ export const LAST_TENANT_KEY = 'reddoc-last-tenant';
  *    `/seguridad/usuario-cliente/usuario/` (ver `membresiaToAccess`), que no trae
  *    `activo` y todavía no trae el nombre ni la imagen.
  *
- * `grupos` es obligatorio porque las dos fuentes lo mandan y decide a qué
+ * `aplicaciones` es obligatorio porque las dos fuentes lo mandan y decide a qué
  * módulos entra el usuario (ver `readModuleAccessFlags`): una fila sin él
  * abriría todo en silencio.
  */
@@ -22,8 +22,8 @@ export interface ContenedorAccess {
   readonly schema_name: string;
   readonly cliente_id: number;
   readonly propietario: boolean;
-  /** Grupos de la membresía; deciden los módulos (ver `GRUPO_ACCESO`). */
-  readonly grupos: readonly number[];
+  /** Aplicaciones de la membresía; deciden los módulos (ver `APLICACION_ACCESO`). */
+  readonly aplicaciones: readonly number[];
   /** Administra la empresa como el propietario, salvo eliminarla o transferirla. */
   readonly administrador?: boolean;
   readonly soporte?: boolean;

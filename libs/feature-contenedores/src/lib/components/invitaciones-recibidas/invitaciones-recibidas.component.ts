@@ -7,6 +7,7 @@ import {
   ContenedorService,
   I18nService,
   InvitacionRecibida,
+  aplicacionesDeInvitacion,
   ToastService,
   extractErrorMessage,
   formatRecencia,
@@ -123,8 +124,9 @@ export class InvitacionesRecibidasComponent {
     return Number.isNaN(fecha.getTime()) ? '' : formatRecencia(fecha, Date.now());
   }
 
-  protected grupos(inv: InvitacionRecibida): string {
-    return inv.grupos_nombres.join(', ');
+  /** Aplicaciones con las que entrará al aceptar. */
+  protected aplicaciones(inv: InvitacionRecibida): string {
+    return aplicacionesDeInvitacion(inv).join(', ');
   }
 
   aceptar(inv: InvitacionRecibida): void {

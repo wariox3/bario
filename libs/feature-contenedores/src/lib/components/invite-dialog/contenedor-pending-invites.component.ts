@@ -3,6 +3,7 @@ import { Component, DestroyRef, effect, inject, input, output, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContenedorService, getInitials, I18nService, ToastService } from '@reddoc/core';
 import {
+  aplicacionesDeInvitacion,
   formatFechaCorta,
   Contenedor,
   ContenedorInvitacionEstado,
@@ -45,10 +46,10 @@ export class ContenedorPendingInvitesComponent {
     return source ? getInitials(source) : '';
   }
 
-  /** Grupos con los que entrará el invitado, y la fecha. */
+  /** Aplicaciones con las que entrará el invitado, y la fecha. */
   meta(invite: ContenedorInvitacionPendiente): string {
     const fecha = formatFechaCorta(invite.fecha, '');
-    return [invite.grupos_nombres.join(', '), fecha].filter(Boolean).join(' · ');
+    return [aplicacionesDeInvitacion(invite).join(', '), fecha].filter(Boolean).join(' · ');
   }
 
   estadoLabel(estado: ContenedorInvitacionEstado): string {

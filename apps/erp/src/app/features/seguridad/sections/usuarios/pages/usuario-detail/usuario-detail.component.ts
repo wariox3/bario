@@ -14,7 +14,7 @@ import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TabsModule } from 'primeng/tabs';
-import { catchError, finalize, forkJoin, of } from 'rxjs';
+import { finalize } from 'rxjs';
 import {
   AUTH_SERVICE,
   I18nService,
@@ -22,13 +22,13 @@ import {
   ToastService,
   extractErrorMessage,
   getInitials,
-  type UsuarioClienteGrupo,
-  type UsuarioClientePermiso,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import type { AppDict } from '@erp/i18n';
 import { UsuarioGruposPanelComponent } from '../../components/usuario-grupos-panel/usuario-grupos-panel.component';
+import { UsuarioModelosPanelComponent } from '../../components/usuario-modelos-panel/usuario-modelos-panel.component';
 import { UsuarioPermisosPanelComponent } from '../../components/usuario-permisos-panel/usuario-permisos-panel.component';
+import { UsuarioAplicacionesStripComponent } from '../../components/usuario-aplicaciones-strip/usuario-aplicaciones-strip.component';
 import { SEGURIDAD_USUARIOS_PATH } from '../../usuarios.constants';
 import { SeguridadUsuariosService } from '../../usuarios.service';
 import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
@@ -40,12 +40,16 @@ import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
  * busca el `id` de la URL. Cuesta lo mismo que ya cuesta la lista y evita
  * inventar un endpoint; el día que exista, solo cambia `load()`.
  *
- * La información del miembro va en su propia card; debajo, la card de acceso
- * con pestañas "Grupos" y "Permisos" alimentadas por
- * `/seguridad/usuario-cliente-grupo/` y `/seguridad/usuario-cliente-permiso/`,
- * ambos filtrados por la membresía (`usuario_cliente_id` = el `id` de la URL).
+ * La información del miembro va en su propia card, con sus **aplicaciones**
+ * (los módulos que ve en el menú y de los que recibe pendientes,
+ * `/seguridad/usuario-cliente-aplicacion/`, por membresía: el `id` de la URL).
+ * Debajo, la card de acceso con la seguridad **de la empresa** (schema del
+ * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Modelos", "Permisos" y "Grupos".
  * Misma receta de deep-link `?tab=` que Configuración usa con `?seccion=`.
  */
+/** Pestañas de la card de acceso, en orden. */
+const TABS: readonly string[] = ['modelos', 'permisos', 'grupos'];
+
 @Component({
   selector: 'app-usuario-detail',
   standalone: true,
@@ -54,7 +58,9 @@ import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
     ConfirmDialogModule,
     TabsModule,
     BreadcrumbComponent,
+    UsuarioAplicacionesStripComponent,
     UsuarioGruposPanelComponent,
+    UsuarioModelosPanelComponent,
     UsuarioPermisosPanelComponent,
   ],
   templateUrl: './usuario-detail.component.html',
@@ -78,21 +84,18 @@ export class UsuarioDetailComponent {
   /** `id` de la membresía (`usuario-cliente`), no del usuario. */
   readonly id = input.required<string>();
 
-  /** Pestaña activa (query-param `?tab=`); por defecto "grupos". */
+  /** Pestaña activa (query-param `?tab=`); por defecto la primera. */
   readonly tab = input<string>();
-  protected readonly activeTab = computed(() => this.tab() || 'grupos');
+  protected readonly activeTab = computed(() => {
+    const tab = this.tab();
+    return tab && TABS.includes(tab) ? tab : TABS[0];
+  });
 
   protected readonly usuario = signal<UsuarioFila | null>(null);
   /** Mientras viaja el cambio de administrador. */
   protected readonly cambiandoAdmin = signal(false);
   protected readonly isLoading = signal(false);
   protected readonly notFound = signal(false);
-
-  /** Grupos de la membresía (`usuario-cliente-grupo`). */
-  protected readonly grupos = signal<readonly UsuarioClienteGrupo[]>([]);
-  /** Permisos personalizados de la membresía (`usuario-cliente-permiso`). */
-  protected readonly permisos = signal<readonly UsuarioClientePermiso[]>([]);
-  protected readonly isLoadingPermiso = signal(false);
 
   /**
    * El propietario no se gestiona: los caminos de la lista están podados, pero
@@ -210,10 +213,6 @@ export class UsuarioDetailComponent {
           const member = members.find((m) => m.id === membershipId);
           this.usuario.set(member ?? null);
           this.notFound.set(!member);
-          // Al propietario no se le piden permisos: no se va a mostrar nada.
-          if (member && !member.propietario) {
-            this.loadPermisos(member.id);
-          }
         },
         error: () => {
           this.usuario.set(null);
@@ -221,27 +220,6 @@ export class UsuarioDetailComponent {
           const toasts = this.t().seguridad.usuarios.toasts.loadError;
           this.toast.error(toasts.title, toasts.desc);
         },
-      });
-  }
-
-  /**
-   * Grupos y permisos de la membresía. Si alguno falla, su pestaña muestra el
-   * empty state (sin toast: el detalle ya cargó y esto es información
-   * secundaria); el otro se pinta igual.
-   */
-  private loadPermisos(usuarioClienteId: number): void {
-    this.isLoadingPermiso.set(true);
-    forkJoin({
-      grupos: this.service.getGruposMiembro(usuarioClienteId).pipe(catchError(() => of([]))),
-      permisos: this.service.getPermisosMiembro(usuarioClienteId).pipe(catchError(() => of([]))),
-    })
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isLoadingPermiso.set(false)),
-      )
-      .subscribe(({ grupos, permisos }) => {
-        this.grupos.set(grupos);
-        this.permisos.set(permisos);
       });
   }
 }

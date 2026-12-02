@@ -70,7 +70,6 @@ import {
   lineNeto,
   tasasDelItem,
   toLineaCalculo,
-  totalCantidad,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
   LoteService,
@@ -120,17 +119,10 @@ import { aiuLineaToFormValue, type AiuLinea } from '../../aiu';
 /** Cómo estaba guardada una línea: lo que se le resta a lo guardado si cambia. */
 interface LineaOriginal {
   readonly calculo: LineaCalculo;
-  readonly cantidad: number;
 }
 
 function lineaOriginal(leida: ComercialDetalleRead): LineaOriginal {
-  const value = comercialDetalleToFormValue(leida);
-  return { calculo: toLineaCalculo(value), cantidad: value.cantidad ?? 0 };
-}
-
-/** Las cantidades admiten decimales: sumar y restar en coma flotante deja colas. */
-function redondearCantidad(valor: number): number {
-  return Math.round(valor * 1e6) / 1e6;
+  return { calculo: toLineaCalculo(comercialDetalleToFormValue(leida)) };
 }
 
 /** Toast con que cierra un agregado de líneas (importar desde documento, AIU). */
@@ -345,10 +337,10 @@ export class ComercialDocumentoDetallesComponent {
   readonly resumenBase = input<ResumenDocumento | null>(null);
 
   /**
-   * Suma de cantidades de las líneas guardadas, según la cabecera
-   * (`cantidadDesdeCabecera`). Como `resumenBase`, solo se usa con `paginada`.
+   * Número de líneas guardadas, según la cabecera (`lineasDesdeCabecera`). Como
+   * `resumenBase`, solo se usa con `paginada`.
    */
-  readonly cantidadBase = input<number | null>(null);
+  readonly lineasBase = input<number | null>(null);
 
   protected readonly pageSize = LIST_PAGE_SIZE;
 
@@ -367,12 +359,12 @@ export class ComercialDocumentoDetallesComponent {
    */
   private readonly baseGuardada = linkedSignal(() => this.resumenBase());
 
-  /** Cantidad guardada vigente: igual que `baseGuardada`, para «Total cantidad». */
-  private readonly cantidadGuardada = linkedSignal(() => this.cantidadBase());
+  /** Líneas guardadas vigentes: igual que `baseGuardada`, para «Total líneas». */
+  private readonly lineasGuardadas = linkedSignal(() => this.lineasBase());
 
   /**
    * Cómo está guardada cada línea persistida que pasó por la tabla, por id: lo
-   * que hay que restarle a `baseGuardada` y `cantidadGuardada` cuando la línea
+   * que hay que restarle a `baseGuardada` y `lineasGuardadas` cuando la línea
    * cambia o se quita. Se anota al leer cada página y se actualiza con lo que
    * confirma el guardado. Va en un `Map` plano: cambia siempre junto con `lines`
    * o las bases, que son los que disparan el resumen.
@@ -389,6 +381,15 @@ export class ComercialDocumentoDetallesComponent {
    * contrato de la línea.
    */
   readonly detalleEnabled = input<boolean>(true);
+
+  /**
+   * El padre está trayendo las líneas guardadas (la tabla no pagina y las pide
+   * todas): en vez del estado vacío se ve «Cargando líneas…».
+   */
+  readonly cargando = input<boolean>(false);
+
+  /** Aviso de carga: las líneas del padre o la página que pide la tabla. */
+  protected readonly mostrarCargando = computed(() => this.cargando() || this.cargandoPagina());
 
   /**
    * Columnas de la tabla, para el `colspan` del estado vacío: 10 fijas más las
@@ -491,15 +492,15 @@ export class ComercialDocumentoDetallesComponent {
   });
 
   /**
-   * Suma de cantidades del documento (fila «Total cantidad» del resumen). Paginada
-   * y con `cantidadBase`, la guardada más lo que cambió, como `resumen`.
+   * Número de líneas del documento (fila «Total líneas» del resumen). Paginada y
+   * con `lineasBase`, las guardadas más las nuevas y menos las quitadas: cada
+   * línea guardada que se ve o se editó tiene su original y se compensa.
    */
-  readonly cantidadTotal = computed(() => {
+  readonly conteoLineas = computed(() => {
     const { actuales, originales } = this.comparables();
-    const base = this.cantidadGuardada();
-    if (!this.paginada() || base == null) return totalCantidad(actuales);
-    const antes = originales.reduce((acc, original) => acc + original.cantidad, 0);
-    return redondearCantidad(base + totalCantidad(actuales) - antes);
+    const base = this.lineasGuardadas();
+    if (!this.paginada() || base == null) return actuales.length;
+    return base + actuales.length - originales.length;
   });
 
   /**
@@ -755,11 +756,9 @@ export class ComercialDocumentoDetallesComponent {
         aplicarDeltas(base, guardada ? [guardada.calculo] : [], original ? [original.calculo] : []),
       );
     }
-    const cantidad = this.cantidadGuardada();
-    if (cantidad != null) {
-      this.cantidadGuardada.set(
-        redondearCantidad(cantidad + (guardada?.cantidad ?? 0) - (original?.cantidad ?? 0)),
-      );
+    const lineas = this.lineasGuardadas();
+    if (lineas != null) {
+      this.lineasGuardadas.set(lineas + (guardada ? 1 : 0) - (original ? 1 : 0));
     }
   }
 

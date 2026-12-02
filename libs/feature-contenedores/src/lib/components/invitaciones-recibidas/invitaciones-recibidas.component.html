@@ -62,11 +62,14 @@
                             · {{ cuando }}
                           }
                         </span>
-                        @if (inv.grupos_nombres.length) {
-                          <span class="flex min-w-0 items-center gap-1" [title]="grupos(inv)">
+                        @if (aplicaciones(inv); as nombres) {
+                          <span class="flex min-w-0 items-center gap-1" [title]="nombres">
                             <span aria-hidden="true">·</span>
-                            <i class="pi pi-users text-[0.68rem] opacity-70" aria-hidden="true"></i>
-                            <span class="truncate">{{ grupos(inv) }}</span>
+                            <i
+                              class="pi pi-th-large text-[0.68rem] opacity-70"
+                              aria-hidden="true"
+                            ></i>
+                            <span class="truncate">{{ nombres }}</span>
                           </span>
                         }
                       </span>

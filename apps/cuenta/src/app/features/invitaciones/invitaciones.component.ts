@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import {
   ContenedorService,
   InvitacionRecibida,
+  aplicacionesDeInvitacion,
   ToastService,
   extractErrorMessage,
   getInitials,
@@ -38,8 +39,9 @@ export class InvitacionesComponent implements OnInit {
     return getInitials(inv.cliente_nombre ?? '');
   }
 
-  gruposLabel(inv: InvitacionRecibida): string {
-    return inv.grupos_nombres.join(', ');
+  /** Aplicaciones con las que entra al aceptar. */
+  aplicacionesLabel(inv: InvitacionRecibida): string {
+    return aplicacionesDeInvitacion(inv).join(', ');
   }
 
   inviterLabel(inv: InvitacionRecibida): string {

@@ -25,18 +25,18 @@ import {
   ContenedorService,
   extractErrorMessage,
   getInitials,
-  GrupoSeguridad,
   I18nService,
+  type Aplicacion,
   ToastService,
   UserSearchResult,
 } from '@reddoc/core';
-import { GruposSeguridadComponent } from '@reddoc/ui';
+import { AplicacionesSelectorComponent } from '@reddoc/ui';
 import type { ContenedoresTranslationsHost } from '../../i18n';
 
 @Component({
   selector: 'lib-contenedor-invite-form',
   standalone: true,
-  imports: [FormsModule, ButtonModule, AutoCompleteModule, GruposSeguridadComponent],
+  imports: [FormsModule, ButtonModule, AutoCompleteModule, AplicacionesSelectorComponent],
   templateUrl: './contenedor-invite-form.component.html',
 })
 export class ContenedorInviteFormComponent {
@@ -62,10 +62,10 @@ export class ContenedorInviteFormComponent {
   readonly isSearching = signal(false);
   readonly isSending = signal(false);
 
-  readonly grupos = signal<readonly GrupoSeguridad[]>([]);
-  /** Grupos con los que entra la persona. Arranca vacío: se asigna lo que se marque. */
-  readonly selectedGrupoIds = signal<readonly number[]>([]);
-  readonly isLoadingGrupos = signal(false);
+  readonly aplicaciones = signal<readonly Aplicacion[]>([]);
+  /** Aplicaciones con las que entra la persona. Arranca vacío: se asigna lo que se marque. */
+  readonly selectedAplicacionIds = signal<readonly number[]>([]);
+  readonly isLoadingAplicaciones = signal(false);
 
   /** Términos tecleados; la última consulta gana. */
   private readonly search$ = new Subject<string>();
@@ -88,25 +88,26 @@ export class ContenedorInviteFormComponent {
         this.isSearching.set(false);
       });
 
-    // Los grupos son verticales del schema público (globales): se cargan una
+    // Las aplicaciones son un catálogo global del schema público: se cargan una
     // sola vez. Al cambiar de contenedor se descarta lo elegido.
     effect(() => {
       this.contenedor();
-      this.selectedGrupoIds.set([]);
+      this.selectedAplicacionIds.set([]);
     });
 
-    this.isLoadingGrupos.set(true);
+    // Si falla, el interceptor ya avisó: la grilla queda vacía y se puede invitar sin aplicaciones.
+    this.isLoadingAplicaciones.set(true);
     this.contenedorService
-      .getGrupos()
+      .getAplicaciones()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (grupos) => {
-          this.grupos.set(grupos);
-          this.isLoadingGrupos.set(false);
+        next: (aplicaciones) => {
+          this.aplicaciones.set(aplicaciones);
+          this.isLoadingAplicaciones.set(false);
         },
         error: () => {
-          this.grupos.set([]);
-          this.isLoadingGrupos.set(false);
+          this.aplicaciones.set([]);
+          this.isLoadingAplicaciones.set(false);
         },
       });
   }
@@ -133,12 +134,12 @@ export class ContenedorInviteFormComponent {
     if (!c || !user || this.isSending()) return;
 
     this.isSending.set(true);
-    const grupoIds = this.selectedGrupoIds();
+    const aplicacionIds = this.selectedAplicacionIds();
     this.contenedorService
       .sendInvitation({
         cliente_id: c.cliente_id,
         usuario_id: user.id,
-        ...(grupoIds.length > 0 ? { grupo_ids: grupoIds } : {}),
+        ...(aplicacionIds.length > 0 ? { aplicacion_ids: aplicacionIds } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -148,7 +149,7 @@ export class ContenedorInviteFormComponent {
           this.toastService.success(toasts.title, toasts.desc);
           this.autocompleteValue.set('');
           this.userSuggestions.set([]);
-          this.selectedGrupoIds.set([]);
+          this.selectedAplicacionIds.set([]);
           this.autocomplete().clear();
           this.invited.emit();
         },

@@ -1,6 +1,6 @@
 import { contenedoresEs } from '@reddoc/feature-contenedores/i18n';
 import {
-  gruposSeguridadEs,
+  aplicacionesSelectorEs,
   appSwitcherEs,
   authEs,
   phoneInputEs,
@@ -16,7 +16,7 @@ export const es: AppDict = {
   phoneInput: phoneInputEs,
   saludo: saludoEs,
   contenedores: contenedoresEs,
-  gruposSeguridad: gruposSeguridadEs,
+  aplicacionesSelector: aplicacionesSelectorEs,
   common: {
     comingSoon: 'Próximamente disponible.',
     masInformacion: { title: 'Más información', hint: 'opcional' },
@@ -4446,6 +4446,7 @@ export const es: AppDict = {
       title: 'Detalles',
       hint: 'Productos y servicios del documento',
       empty: 'Aún no hay líneas. Agrega la primera para empezar',
+      cargando: 'Cargando líneas…',
       addLine: 'Agregar línea',
       removeLine: 'Eliminar línea',
       pendingSuffix: 'sin guardar',
@@ -4534,7 +4535,7 @@ export const es: AppDict = {
       resumen: {
         subtotal: 'Subtotal',
         descuento: 'Descuento',
-        cantidad: 'Total cantidad',
+        lineas: 'Total líneas',
         totalImpuestos: 'Total impuestos',
         total: 'Total',
       },
@@ -7780,7 +7781,109 @@ export const es: AppDict = {
   },
   seguridad: {
     title: 'Seguridad',
-    menu: { usuarios: 'Usuarios' },
+    menu: { usuarios: 'Usuarios', grupos: 'Grupos' },
+    grupos: {
+      searchPlaceholder: 'Buscar por nombre...',
+      columns: { id: 'Id', nombre: 'Nombre' },
+      confirms: {
+        delete: 'Se eliminará el grupo con sus modelos y permisos. ¿Deseas continuar?',
+      },
+      form: {
+        createTitle: 'Nuevo grupo',
+        editTitle: 'Editar grupo',
+        createSubtitle: 'Ponle un nombre; lo que permite lo defines en su ficha.',
+        editSubtitle: 'Cambia el nombre del grupo.',
+        fields: { nombre: 'Nombre' },
+        validation: { required: 'Este campo es obligatorio.' },
+        toasts: {
+          createSuccess: { title: 'Grupo creado', desc: 'Ahora define qué permite.' },
+          editSuccess: { title: 'Grupo actualizado', desc: 'Los cambios quedaron guardados.' },
+          createError: { title: 'No se pudo crear el grupo', desc: 'Revisa los datos.' },
+          editError: { title: 'No se pudo guardar el grupo', desc: 'Revisa los datos.' },
+        },
+      },
+      detalle: {
+        eyebrow: 'Grupo',
+        desc: 'Los permisos se suman: un usuario tiene todo lo que le dan sus grupos y sus permisos propios.',
+        notFound: {
+          title: 'Grupo no encontrado',
+          desc: 'Puede que se haya eliminado o que el enlace no sea correcto.',
+        },
+        tabs: { modelo: 'Modelo', permiso: 'Permiso' },
+        modelos: {
+          count: {
+            zero: 'Sin modelos',
+            one: '1 modelo',
+            other: '{n} modelos',
+          },
+          agregar: 'Agregar modelo',
+          modeloHeader: 'Modelo',
+          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
+          darHint: 'Permitir {accion} en {modelo}',
+          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          fila: {
+            darHint: 'Permitir las 4 acciones en {modelo}',
+            quitarHint: 'Quitar las 4 acciones de {modelo}',
+          },
+          quitar: 'Quitar',
+          quitarModelo: 'Quitar {modelo} del grupo',
+          hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          soloLectura: 'Solo lectura.',
+          empty: {
+            title: 'El grupo aún no tiene modelos',
+            desc: 'Agrega los modelos sobre los que el grupo permite leer, crear, editar o eliminar.',
+          },
+          dialog: {
+            title: 'Agregar modelo',
+            subtitle: 'Elige el modelo que sumas al grupo.',
+            search: 'Buscar modelo...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en el grupo con leer.' },
+            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en el grupo.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los modelos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
+        permisos: {
+          count: 'Permite {n} de {total}',
+          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          darHint: 'Permitir {permiso}',
+          quitarHint: 'Dejar de permitir {permiso}',
+          hint: 'Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          soloLectura: 'Solo lectura.',
+          empty: {
+            title: 'Aún no hay permisos para asignar',
+            desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+          },
+          toasts: {
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los permisos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+          },
+        },
+      },
+    },
     usuarios: {
       searchPlaceholder: 'Buscar por nombre o correo...',
       columns: {
@@ -7817,10 +7920,10 @@ export const es: AppDict = {
       },
       detalle: {
         eyebrow: 'Usuario del contenedor',
-        tabs: { grupos: 'Grupos', permisos: 'Permisos' },
+        tabs: { modelos: 'Modelos', permisos: 'Permisos', grupos: 'Grupos' },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
         accesoHint:
-          'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos a los que entra esta persona salen de sus grupos.',
+          'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos que ve esta persona salen de sus aplicaciones.',
         notFound: {
           title: 'Usuario no encontrado',
           desc: 'Puede que le hayan quitado el acceso a esta empresa.',
@@ -7856,62 +7959,129 @@ export const es: AppDict = {
           title: 'El propietario no se gestiona desde aquí',
           desc: 'La cuenta propietaria tiene control total de la empresa; sus grupos y permisos no se administran.',
         },
-        grupos: {
-          count: {
-            zero: 'Todavía no accede a ningún módulo.',
-            one: 'Accede a 1 de {total} módulos',
-            other: 'Accede a {n} de {total} módulos',
-          },
-          completos: '{n} con acceso completo',
-          niveles: { ninguno: 'Sin acceso', menu: 'Solo menú', completo: 'Completo' },
-          nivelesHint: {
-            ninguno: 'No ve el módulo.',
-            menu: 'Ve el módulo y sus pendientes; lo que puede hacer sale de sus permisos personalizados.',
-            completo: 'Tiene todos los permisos del grupo.',
-          },
-          emptyCatalog: 'No hay grupos disponibles.',
-          hint: 'Solo menú muestra el módulo sin darle permisos: lo que puede hacer ahí lo defines en la pestaña Permisos. Completo le da todos los permisos del grupo.',
+        aplicaciones: {
+          label: 'Aplicaciones',
+          contador: '{n} de {total}',
+          darHint: 'Darle {aplicacion}',
+          quitarHint: 'Quitarle {aplicacion}',
+          empty: 'No hay aplicaciones disponibles.',
+          administra: 've todas porque administra la empresa',
+          soloLectura: 'las de soporte no se modifican',
           toasts: {
-            changed: { title: 'Acceso actualizado', desc: '{grupo}: {nivel}.' },
+            error: {
+              title: 'No se pudo cambiar la aplicación',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar las aplicaciones',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+          },
+        },
+        modelos: {
+          count: {
+            zero: 'Sin modelos propios',
+            one: '1 modelo propio',
+            other: '{n} modelos propios',
+          },
+          agregar: 'Agregar modelo',
+          modeloHeader: 'Modelo',
+          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
+          darHint: 'Permitir {accion} en {modelo}',
+          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          fila: {
+            darHint: 'Permitir las 4 acciones en {modelo}',
+            quitarHint: 'Quitar las 4 acciones de {modelo}',
+          },
+          quitar: 'Quitar',
+          quitarModelo: 'Quitar {modelo} de la persona',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          empty: {
+            title: 'Sin modelos propios',
+            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un modelo cuando necesite algo puntual.',
+          },
+          dialog: {
+            title: 'Agregar modelo',
+            subtitle: 'Elige el modelo que sumas a la persona.',
+            search: 'Buscar modelo...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en la persona con leer.' },
+            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en la persona.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los modelos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
           },
         },
         permisos: {
-          agregar: 'Agregar permisos',
+          count: 'Tiene {n} de {total}',
+          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          darHint: 'Permitir {permiso}',
+          quitarHint: 'Dejar de permitir {permiso}',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca un permiso para darlo o quitarlo; se guarda al instante.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           empty: {
-            title: 'Sin permisos directos',
-            desc: 'Todo lo que puede hacer le llega por sus grupos. Agrega permisos puntuales cuando necesite algo extra.',
+            title: 'Aún no hay permisos para asignar',
+            desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
           },
-          dialog: {
-            title: 'Agregar permisos',
-            subtitle: 'Toca una casilla, o el contador de la fila para dar todo el modelo',
-          },
-          quitarHint: 'Quitar {permiso}',
-          agregarHint: 'Asignar {permiso}',
-          fila: {
-            darHint: 'Dar las {total} acciones de {modelo}',
-            quitarHint: 'Quitar las {total} acciones de {modelo}',
-          },
-          search: 'Buscar permiso o modelo',
-          todas: 'Todas',
-          modeloHeader: 'Modelo',
-          acciones: { view: 'Ver', add: 'Agregar', change: 'Cambiar', delete: 'Eliminar' },
-          count: {
-            zero: 'Sin permisos directos',
-            one: 'Tiene 1 permiso directo',
-            other: 'Tiene {n} permisos directos',
-          },
-          noResults: 'Ningún permiso coincide con la búsqueda.',
-          hint: 'Los permisos directos se suman a los que hereda de sus grupos.',
           toasts: {
-            added: { title: 'Permiso asignado', desc: 'La persona ahora tiene "{permiso}".' },
-            removed: { title: 'Permiso quitado', desc: 'La persona ya no tiene "{permiso}".' },
-            filaAdded: {
-              title: 'Permisos asignados',
-              desc: 'La persona ahora tiene {n} acciones sobre {modelo}.',
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
-            filaRemoved: {
-              title: 'Permisos quitados',
-              desc: 'La persona ya no tiene {n} acciones sobre {modelo}.',
+            loadError: {
+              title: 'No se pudieron cargar los permisos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+          },
+        },
+        grupos: {
+          count: { one: 'Pertenece a 1 grupo', other: 'Pertenece a {n} grupos' },
+          agregar: 'Agregar grupos',
+          quitar: 'Quitar de {grupo}',
+          verGrupo: 'Ver el grupo {grupo}',
+          empty: {
+            title: 'Todavía no pertenece a ningún grupo',
+            desc: 'Agrégalo a los grupos de la empresa y tendrá lo que cada uno permite.',
+          },
+          hint: 'Lo que permite cada grupo se suma a los modelos y permisos propios de la persona.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          dialog: {
+            title: 'Agregar grupos',
+            subtitle: 'Lo que permite cada grupo se suma a lo propio de la persona',
+            search: 'Buscar grupo',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'Ningún grupo coincide con la búsqueda.',
+            sinGrupos: {
+              title: 'La empresa no tiene grupos',
+              desc: 'Arma los grupos en Seguridad → Grupos y vuelve para asignarlos.',
+              crear: 'Crear grupo',
+            },
+          },
+          toasts: {
+            error: {
+              title: 'No se pudo cambiar el grupo',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los grupos',
+              desc: 'Intenta de nuevo en unos segundos.',
             },
           },
         },

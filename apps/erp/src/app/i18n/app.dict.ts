@@ -1,6 +1,6 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
 import type {
-  GruposSeguridadTranslationsHost,
+  AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
   AuthTranslationsHost,
   PhoneInputTranslationsHost,
@@ -61,6 +61,63 @@ export interface AporteDetalleCampos {
   total: string;
 }
 
+/**
+ * Textos de la matriz de modelos de Seguridad (`app-modelos-matriz`). La usan el
+ * grupo y el usuario; cada uno trae su bloque porque hablan de «el grupo» o de
+ * «la persona».
+ */
+export interface ModelosMatrizDict {
+  count: { zero: string; one: string; other: string };
+  agregar: string;
+  modeloHeader: string;
+  acciones: { leer: string; crear: string; editar: string; eliminar: string };
+  darHint: string;
+  quitarHint: string;
+  fila: { darHint: string; quitarHint: string };
+  quitar: string;
+  quitarModelo: string;
+  hint: string;
+  /** Pie en solo lectura (soporte). */
+  soloLectura: string;
+  empty: { title: string; desc: string };
+  dialog: {
+    title: string;
+    subtitle: string;
+    search: string;
+    todas: string;
+    agregar: string;
+    agregado: string;
+    noResults: string;
+    hint: string;
+  };
+  toasts: {
+    agregado: { title: string; desc: string };
+    quitado: { title: string; desc: string };
+    error: { title: string; desc: string };
+    loadError: { title: string; desc: string };
+    catalogoError: { title: string; desc: string };
+  };
+}
+
+/**
+ * Textos de la lista de permisos de Seguridad (`app-permisos-lista`). La usan el
+ * grupo y el usuario, cada uno con su bloque.
+ */
+export interface PermisosListaDict {
+  count: string;
+  tipos: { I: string; T: string; U: string; P: string };
+  darHint: string;
+  quitarHint: string;
+  hint: string;
+  /** Pie en solo lectura (soporte). */
+  soloLectura: string;
+  empty: { title: string; desc: string };
+  toasts: {
+    error: { title: string; desc: string };
+    loadError: { title: string; desc: string };
+  };
+}
+
 export interface AppDict
   extends
     AuthTranslationsHost,
@@ -69,7 +126,7 @@ export interface AppDict
     PhoneInputTranslationsHost,
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
-    GruposSeguridadTranslationsHost {
+    AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
     /** Colapsable de los documentos con los campos opcionales que menos se tocan. */
@@ -3342,6 +3399,7 @@ export interface AppDict
       title: string;
       hint: string;
       empty: string;
+      cargando: string;
       addLine: string;
       removeLine: string;
       pendingSuffix: string;
@@ -3408,7 +3466,7 @@ export interface AppDict
       resumen: {
         subtotal: string;
         descuento: string;
-        cantidad: string;
+        lineas: string;
         totalImpuestos: string;
         total: string;
       };
@@ -5843,7 +5901,34 @@ export interface AppDict
   };
   seguridad: {
     title: string;
-    menu: { usuarios: string };
+    menu: { usuarios: string; grupos: string };
+    grupos: {
+      searchPlaceholder: string;
+      columns: { id: string; nombre: string };
+      confirms: { delete: string };
+      form: {
+        createTitle: string;
+        editTitle: string;
+        createSubtitle: string;
+        editSubtitle: string;
+        fields: { nombre: string };
+        validation: { required: string };
+        toasts: {
+          createSuccess: { title: string; desc: string };
+          editSuccess: { title: string; desc: string };
+          createError: { title: string; desc: string };
+          editError: { title: string; desc: string };
+        };
+      };
+      detalle: {
+        eyebrow: string;
+        desc: string;
+        notFound: { title: string; desc: string };
+        tabs: { modelo: string; permiso: string };
+        modelos: ModelosMatrizDict;
+        permisos: PermisosListaDict;
+      };
+    };
     usuarios: {
       searchPlaceholder: string;
       columns: {
@@ -5871,7 +5956,7 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { grupos: string; permisos: string };
+        tabs: { modelos: string; permisos: string; grupos: string };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };
@@ -5897,35 +5982,45 @@ export interface AppDict
             error: { title: string; desc: string };
           };
         };
-        grupos: {
-          count: { zero: string; one: string; other: string };
-          completos: string;
-          niveles: { ninguno: string; menu: string; completo: string };
-          nivelesHint: { ninguno: string; menu: string; completo: string };
-          emptyCatalog: string;
-          hint: string;
-          toasts: { changed: { title: string; desc: string } };
-        };
-        permisos: {
-          agregar: string;
-          empty: { title: string; desc: string };
-          dialog: { title: string; subtitle: string };
+        aplicaciones: {
+          label: string;
+          /** «{n} de {total}», junto a la etiqueta. */
+          contador: string;
+          darHint: string;
           quitarHint: string;
-          agregarHint: string;
-          /** Contador n/4 de la fila: dar o quitar todas las acciones del modelo. */
-          fila: { darHint: string; quitarHint: string };
-          search: string;
-          todas: string;
-          modeloHeader: string;
-          acciones: { view: string; add: string; change: string; delete: string };
-          count: { zero: string; one: string; other: string };
-          noResults: string;
-          hint: string;
+          empty: string;
+          /** Propietario o administrador: ve todas sin importar las marcadas. */
+          administra: string;
+          soloLectura: string;
           toasts: {
-            added: { title: string; desc: string };
-            removed: { title: string; desc: string };
-            filaAdded: { title: string; desc: string };
-            filaRemoved: { title: string; desc: string };
+            error: { title: string; desc: string };
+            loadError: { title: string; desc: string };
+          };
+        };
+        modelos: ModelosMatrizDict;
+        permisos: PermisosListaDict;
+        grupos: {
+          count: { one: string; other: string };
+          agregar: string;
+          quitar: string;
+          /** El nombre de la fila lleva a la ficha del grupo. */
+          verGrupo: string;
+          empty: { title: string; desc: string };
+          hint: string;
+          soloLectura: string;
+          dialog: {
+            title: string;
+            subtitle: string;
+            search: string;
+            agregar: string;
+            agregado: string;
+            noResults: string;
+            /** La empresa no tiene grupos todavía. */
+            sinGrupos: { title: string; desc: string; crear: string };
+          };
+          toasts: {
+            error: { title: string; desc: string };
+            loadError: { title: string; desc: string };
           };
         };
       };

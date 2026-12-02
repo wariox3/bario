@@ -68,6 +68,12 @@ export class ComercialDocumentoLineasTableComponent {
   readonly detalleEnabled = input<boolean>(true);
 
   /**
+   * Las líneas vienen en camino: en vez del estado vacío se ve «Cargando
+   * líneas…», y con líneas ya pintadas el aviso va al final de la tabla.
+   */
+  readonly cargando = input<boolean>(false);
+
+  /**
    * Id del **detalle base** a consultar en el modal de afectación: la propia línea
    * (clic en #) o su `documento_detalle_afectado` (clic en REF).
    */

@@ -44,8 +44,9 @@ export interface DocumentoTotalesRead {
   readonly debito?: string | null;
   readonly credito?: string | null;
   /**
-   * Suma de `cantidad` de las líneas de ítem. Llegó el 2026-10-22: sin ella, los
-   * documentos que muestran «Total cantidad» no paginan sus líneas.
+   * Número de líneas del documento, ítems y cuentas (`Count('id')`), aunque el
+   * backend la serialice como decimal. Llegó el 2026-10-22: sin ella, los
+   * documentos que muestran «Total líneas» no paginan sus líneas.
    */
   readonly cantidad_detalles?: string | null;
   /** Solo en `documento/<id>/detalle/` (`cabeceraConImpuestos`). */

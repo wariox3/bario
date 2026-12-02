@@ -2,8 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import { I18nService, formatCop, type ResumenDocumento, type ResumenPagos } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 
-const CANTIDAD_FORMAT = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
-
 /** Débitos y créditos de las cuentas contables que acompañan a los ítems. */
 export interface ResumenCuentasDocumento {
   readonly debitos: number;
@@ -11,7 +9,7 @@ export interface ResumenCuentasDocumento {
 }
 
 /**
- * Aside de **resumen** de un documento comercial: total cantidad (si se declara),
+ * Aside de **resumen** de un documento comercial: total de líneas (si se declara),
  * subtotal, descuento (si aplica), desglose por impuesto, total de impuestos y
  * total. Con `cuentas` suma los débitos y créditos de las líneas contables (el
  * `total` que llega ya los incluye). Con `pagos` suma lo recibido y el saldo
@@ -29,8 +27,8 @@ export class ComercialDocumentoResumenComponent {
 
   readonly resumen = input.required<ResumenDocumento>();
 
-  /** Suma de cantidades de las líneas. `null` (default) oculta la fila. */
-  readonly cantidad = input<number | null>(null);
+  /** Número de líneas del documento. `null` (default) oculta la fila. */
+  readonly lineas = input<number | null>(null);
 
   /**
    * Débitos y créditos de las cuentas contables del documento. `null` (default)
@@ -55,8 +53,4 @@ export class ComercialDocumentoResumenComponent {
   );
 
   protected readonly formatMoney = formatCop;
-
-  protected formatCantidad(value: number): string {
-    return CANTIDAD_FORMAT.format(value);
-  }
 }

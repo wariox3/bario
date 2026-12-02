@@ -29,5 +29,11 @@ export const SEGURIDAD_MODULE: ErpModuleDescriptor = {
       iconClass: 'pi pi-users',
       path: 'usuarios',
     },
+    {
+      kind: 'item',
+      labelKey: 'seguridad.menu.grupos',
+      iconClass: 'pi pi-sitemap',
+      path: 'grupos',
+    },
   ],
 };

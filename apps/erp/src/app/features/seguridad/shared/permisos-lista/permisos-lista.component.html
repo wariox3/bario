@@ -1,0 +1,80 @@
+@let p = textos();
+
+<div class="flex flex-col gap-4">
+  @if (isLoading()) {
+    <div class="flex items-center justify-center py-10 text-brand-muted">
+      <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+    </div>
+  } @else if (catalogo().length === 0) {
+    <!-- El catálogo llega sembrado por el backend; vacío = aún no hay nada que permitir. -->
+    <div
+      class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-[rgba(20,48,73,0.2)] px-6 py-10 text-center"
+    >
+      <i class="pi pi-key text-xl text-brand-muted opacity-60" aria-hidden="true"></i>
+      <p class="m-0 text-[0.9rem] font-bold text-brand-text">{{ p.empty.title }}</p>
+      <p class="m-0 max-w-80 text-[0.78rem] leading-relaxed text-brand-muted">
+        {{ p.empty.desc }}
+      </p>
+    </div>
+  } @else {
+    <span class="text-[0.78rem] text-brand-muted tabular-nums">{{ countLabel() }}</span>
+
+    <div class="flex max-h-[32rem] flex-col gap-5 overflow-auto">
+      @for (banda of bandas(); track banda.app) {
+        <section class="flex flex-col gap-2">
+          <!-- Banda de app: el mismo micro-label que la matriz de modelos. -->
+          <h3
+            class="m-0 border-b border-[rgba(20,48,73,0.1)] pb-1.5 text-[0.65rem] font-semibold tracking-[0.08em] text-brand-muted uppercase"
+          >
+            {{ banda.app }}
+          </h3>
+
+          @for (bloque of banda.tipos; track bloque.tipo) {
+            <div class="flex flex-col gap-1">
+              <span class="pt-1 text-[0.7rem] font-semibold text-brand-muted">
+                {{ tipoLabel(bloque.tipo) }}
+              </span>
+              <ul
+                class="m-0 list-none divide-y divide-[rgba(19,38,60,0.06)] rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+              >
+                @for (permiso of bloque.permisos; track permiso.id) {
+                  @let dado = permitido(permiso);
+                  <li>
+                    <!-- La fila entera es el toggle: más fácil de acertar que la celda sola. -->
+                    <button
+                      type="button"
+                      [class]="filaClass()"
+                      [disabled]="soloLectura() || estaPendiente(permiso)"
+                      [attr.aria-pressed]="dado"
+                      [title]="soloLectura() ? '' : celdaTitulo(permiso)"
+                      (click)="toggle(permiso)"
+                    >
+                      <span
+                        class="min-w-0 flex-1 truncate text-[0.85rem]"
+                        [class.text-brand-text]="dado"
+                        [class.text-brand-muted]="!dado"
+                      >
+                        {{ permiso.nombre }}
+                      </span>
+                      <span [class]="celdaClass(dado)" aria-hidden="true">
+                        @if (estaPendiente(permiso)) {
+                          <i class="pi pi-spin pi-spinner text-[0.55rem]"></i>
+                        } @else {
+                          <i class="pi pi-check text-[0.55rem]"></i>
+                        }
+                      </span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  }
+
+  <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
+    {{ soloLectura() ? p.soloLectura : p.hint }}
+  </p>
+</div>

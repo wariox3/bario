@@ -1,6 +1,6 @@
 import { contenedoresEn } from '@reddoc/feature-contenedores/i18n';
 import {
-  gruposSeguridadEn,
+  aplicacionesSelectorEn,
   appSwitcherEn,
   authEn,
   phoneInputEn,
@@ -16,7 +16,7 @@ export const en: AppDict = {
   phoneInput: phoneInputEn,
   saludo: saludoEn,
   contenedores: contenedoresEn,
-  gruposSeguridad: gruposSeguridadEn,
+  aplicacionesSelector: aplicacionesSelectorEn,
   common: {
     comingSoon: 'Coming soon.',
     masInformacion: { title: 'More information', hint: 'optional' },
@@ -4368,6 +4368,7 @@ export const en: AppDict = {
       title: 'Lines',
       hint: 'Products and services of the document',
       empty: 'No lines yet. Add the first one to start',
+      cargando: 'Loading lines…',
       addLine: 'Add line',
       removeLine: 'Remove line',
       pendingSuffix: 'unsaved',
@@ -4453,7 +4454,7 @@ export const en: AppDict = {
       resumen: {
         subtotal: 'Subtotal',
         descuento: 'Discount',
-        cantidad: 'Total quantity',
+        lineas: 'Total lines',
         totalImpuestos: 'Total taxes',
         total: 'Total',
       },
@@ -7665,7 +7666,103 @@ export const en: AppDict = {
   },
   seguridad: {
     title: 'Security',
-    menu: { usuarios: 'Users' },
+    menu: { usuarios: 'Users', grupos: 'Groups' },
+    grupos: {
+      searchPlaceholder: 'Search by name...',
+      columns: { id: 'Id', nombre: 'Name' },
+      confirms: {
+        delete: 'The group will be deleted along with its models and permissions. Continue?',
+      },
+      form: {
+        createTitle: 'New group',
+        editTitle: 'Edit group',
+        createSubtitle: 'Give it a name; you define what it allows on its page.',
+        editSubtitle: 'Change the group name.',
+        fields: { nombre: 'Name' },
+        validation: { required: 'This field is required.' },
+        toasts: {
+          createSuccess: { title: 'Group created', desc: 'Now define what it allows.' },
+          editSuccess: { title: 'Group updated', desc: 'Your changes were saved.' },
+          createError: { title: 'Could not create the group', desc: 'Check the data.' },
+          editError: { title: 'Could not save the group', desc: 'Check the data.' },
+        },
+      },
+      detalle: {
+        eyebrow: 'Group',
+        desc: 'Permissions add up: a user gets everything their groups and own permissions grant.',
+        notFound: {
+          title: 'Group not found',
+          desc: 'It may have been deleted or the link may be wrong.',
+        },
+        tabs: { modelo: 'Model', permiso: 'Permission' },
+        modelos: {
+          count: {
+            zero: 'No models',
+            one: '1 model',
+            other: '{n} models',
+          },
+          agregar: 'Add model',
+          modeloHeader: 'Model',
+          acciones: { leer: 'Read', crear: 'Create', editar: 'Edit', eliminar: 'Delete' },
+          darHint: 'Allow {accion} on {modelo}',
+          quitarHint: 'Stop allowing {accion} on {modelo}',
+          fila: {
+            darHint: 'Allow all 4 actions on {modelo}',
+            quitarHint: 'Remove all 4 actions from {modelo}',
+          },
+          quitar: 'Remove',
+          quitarModelo: 'Remove {modelo} from the group',
+          hint: 'Tap a cell, or the row counter to grant or remove all 4 actions.',
+          soloLectura: 'Read only.',
+          empty: {
+            title: 'This group has no models yet',
+            desc: 'Add the models the group allows to read, create, edit or delete.',
+          },
+          dialog: {
+            title: 'Add model',
+            subtitle: 'Pick the model to add to the group.',
+            search: 'Search model...',
+            todas: 'All',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No models match the search.',
+            hint: 'It starts with read only; grant the other actions in the table.',
+          },
+          toasts: {
+            agregado: { title: 'Model added', desc: '{modelo} was added with read.' },
+            quitado: { title: 'Model removed', desc: '{modelo} is no longer in the group.' },
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the models',
+              desc: 'Try again in a few seconds.',
+            },
+            catalogoError: {
+              title: 'Could not load the catalog',
+              desc: 'Close and reopen to try again.',
+            },
+          },
+        },
+        permisos: {
+          count: 'Allows {n} of {total}',
+          tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
+          darHint: 'Allow {permiso}',
+          quitarHint: 'Stop allowing {permiso}',
+          hint: 'Tap a permission to grant or remove it; it saves right away.',
+          soloLectura: 'Read only.',
+          empty: {
+            title: 'No permissions to assign yet',
+            desc: 'Reports, cards, utilities and processes show up here once available.',
+          },
+          toasts: {
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the permissions',
+              desc: 'Try again in a few seconds.',
+            },
+          },
+        },
+      },
+    },
     usuarios: {
       searchPlaceholder: 'Search by name or email...',
       columns: {
@@ -7702,7 +7799,7 @@ export const en: AppDict = {
       },
       detalle: {
         eyebrow: 'Container user',
-        tabs: { grupos: 'Groups', permisos: 'Permissions' },
+        tabs: { modelos: 'Models', permisos: 'Permissions', grupos: 'Groups' },
         administrador: {
           title: 'Admin',
           desc: 'Manages the company like the owner: opens every module, invites and manages users. Cannot delete or transfer it.',
@@ -7728,68 +7825,119 @@ export const en: AppDict = {
           title: 'The owner is not managed from here',
           desc: 'The owner account has full control of the company; their groups and permissions are not administered.',
         },
-        grupos: {
-          count: {
-            zero: 'No access to any module yet.',
-            one: 'Has access to 1 of {total} modules',
-            other: 'Has access to {n} of {total} modules',
-          },
-          completos: '{n} with full access',
-          niveles: { ninguno: 'No access', menu: 'Menu only', completo: 'Full' },
-          nivelesHint: {
-            ninguno: 'Does not see the module.',
-            menu: 'Sees the module and its pending items; what they can do comes from their custom permissions.',
-            completo: 'Has every permission of the group.',
-          },
-          emptyCatalog: 'No groups available.',
-          hint: 'Menu only shows the module without granting permissions: define what they can do there in the Permissions tab. Full grants every permission of the group.',
+        aplicaciones: {
+          label: 'Applications',
+          contador: '{n} of {total}',
+          darHint: 'Give {aplicacion}',
+          quitarHint: 'Remove {aplicacion}',
+          empty: 'No applications available.',
+          administra: 'sees all of them because they manage the company',
+          soloLectura: 'support ones cannot be changed',
           toasts: {
-            changed: { title: 'Access updated', desc: '{grupo}: {nivel}.' },
+            error: {
+              title: 'Could not change the application',
+              desc: 'Try again in a few seconds.',
+            },
+            loadError: {
+              title: 'Could not load the applications',
+              desc: 'Try again in a few seconds.',
+            },
+          },
+        },
+        modelos: {
+          count: { zero: 'No own models', one: '1 own model', other: '{n} own models' },
+          agregar: 'Add model',
+          modeloHeader: 'Model',
+          acciones: { leer: 'Read', crear: 'Create', editar: 'Edit', eliminar: 'Delete' },
+          darHint: 'Allow {accion} on {modelo}',
+          quitarHint: 'Stop allowing {accion} on {modelo}',
+          fila: {
+            darHint: 'Allow all 4 actions on {modelo}',
+            quitarHint: 'Remove all 4 actions from {modelo}',
+          },
+          quitar: 'Remove',
+          quitarModelo: 'Remove {modelo} from the person',
+          hint: 'What they have here adds to what their groups give them. Tap a cell, or the row counter to grant or remove all 4 actions.',
+          soloLectura: 'The permissions of a support user cannot be changed.',
+          empty: {
+            title: 'No own models',
+            desc: 'What they can do comes from their groups. Add a model when they need something specific.',
+          },
+          dialog: {
+            title: 'Add model',
+            subtitle: 'Pick the model to add to the person.',
+            search: 'Search model...',
+            todas: 'All',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No models match the search.',
+            hint: 'It starts with read only; grant the other actions in the table.',
+          },
+          toasts: {
+            agregado: { title: 'Model added', desc: '{modelo} was added with read.' },
+            quitado: { title: 'Model removed', desc: '{modelo} is no longer on the person.' },
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the models',
+              desc: 'Try again in a few seconds.',
+            },
+            catalogoError: {
+              title: 'Could not load the catalog',
+              desc: 'Close and reopen to try again.',
+            },
           },
         },
         permisos: {
-          agregar: 'Add permissions',
+          count: 'Has {n} of {total}',
+          tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
+          darHint: 'Allow {permiso}',
+          quitarHint: 'Stop allowing {permiso}',
+          hint: 'What they have here adds to what their groups give them. Tap a permission to grant or remove it; it saves right away.',
+          soloLectura: 'The permissions of a support user cannot be changed.',
           empty: {
-            title: 'No direct permissions',
-            desc: 'Everything they can do comes from their groups. Add specific permissions when they need something extra.',
+            title: 'No permissions to assign yet',
+            desc: 'Reports, cards, utilities and processes show up here once available.',
           },
-          dialog: {
-            title: 'Add permissions',
-            subtitle: 'Click a cell, or the row counter to grant the whole model',
-          },
-          quitarHint: 'Remove {permiso}',
-          agregarHint: 'Assign {permiso}',
-          fila: {
-            darHint: 'Grant all {total} actions on {modelo}',
-            quitarHint: 'Remove all {total} actions on {modelo}',
-          },
-          search: 'Search permission or model',
-          todas: 'All',
-          modeloHeader: 'Model',
-          acciones: { view: 'View', add: 'Add', change: 'Change', delete: 'Delete' },
-          count: {
-            zero: 'No direct permissions',
-            one: 'Has 1 direct permission',
-            other: 'Has {n} direct permissions',
-          },
-          noResults: 'No permission matches your search.',
-          hint: 'Direct permissions add to the ones inherited from their groups.',
           toasts: {
-            added: { title: 'Permission assigned', desc: 'The person now has "{permiso}".' },
-            removed: { title: 'Permission removed', desc: 'The person no longer has "{permiso}".' },
-            filaAdded: {
-              title: 'Permissions assigned',
-              desc: 'The person now has {n} actions on {modelo}.',
+            error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
+            loadError: {
+              title: 'Could not load the permissions',
+              desc: 'Try again in a few seconds.',
             },
-            filaRemoved: {
-              title: 'Permissions removed',
-              desc: 'The person no longer has {n} actions on {modelo}.',
+          },
+        },
+        grupos: {
+          count: { one: 'In 1 group', other: 'In {n} groups' },
+          agregar: 'Add groups',
+          quitar: 'Remove from {grupo}',
+          verGrupo: 'Open the {grupo} group',
+          empty: {
+            title: 'Not in any group yet',
+            desc: 'Add them to the company groups and they get what each one allows.',
+          },
+          hint: 'What each group allows adds to the person’s own models and permissions.',
+          soloLectura: 'The permissions of a support user cannot be changed.',
+          dialog: {
+            title: 'Add groups',
+            subtitle: 'What each group allows adds to the person’s own',
+            search: 'Search group',
+            agregar: 'Add',
+            agregado: 'Added',
+            noResults: 'No group matches your search.',
+            sinGrupos: {
+              title: 'The company has no groups',
+              desc: 'Build the groups in Security → Groups and come back to assign them.',
+              crear: 'Create group',
             },
+          },
+          toasts: {
+            error: { title: 'Could not change the group', desc: 'Try again in a few seconds.' },
+            loadError: { title: 'Could not load the groups', desc: 'Try again in a few seconds.' },
           },
         },
         fields: { usuarioId: 'User ID', rol: 'Role' },
         accesoHint:
-          'The owner and admins manage the company; everyone else only operates it. The modules this person can open come from their groups.',
+          'The owner and admins manage the company; everyone else only operates it. The modules this person sees come from their applications.',
         notFound: {
           title: 'User not found',
           desc: 'Their access to this company may have been removed.',

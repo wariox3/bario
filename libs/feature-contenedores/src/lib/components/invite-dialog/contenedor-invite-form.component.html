@@ -49,11 +49,11 @@
     }
   </div>
 
-  <lib-grupos-seguridad
-    [grupos]="grupos()"
-    [loading]="isLoadingGrupos()"
-    [(selected)]="selectedGrupoIds"
-    inputIdPrefix="invite-grupo"
+  <lib-aplicaciones-selector
+    [aplicaciones]="aplicaciones()"
+    [loading]="isLoadingAplicaciones()"
+    [(selected)]="selectedAplicacionIds"
+    inputIdPrefix="invite-aplicacion"
   />
 
   <div class="flex justify-end">
