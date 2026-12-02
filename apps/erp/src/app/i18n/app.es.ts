@@ -4535,8 +4535,7 @@ export const es: AppDict = {
       resumen: {
         subtotal: 'Subtotal',
         descuento: 'Descuento',
-        lineas: 'Total líneas',
-        cantidad: 'Total cantidad',
+        conteo: { linea: 'línea', lineas: 'líneas', unidad: 'unidad', unidades: 'unidades' },
         totalImpuestos: 'Total impuestos',
         total: 'Total',
       },

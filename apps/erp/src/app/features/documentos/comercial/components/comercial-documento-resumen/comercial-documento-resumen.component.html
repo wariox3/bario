@@ -7,16 +7,28 @@
     class="w-72 rounded-lg border border-[rgba(20,48,73,0.1)] bg-brand-surface px-4 py-3 shadow-sm"
   >
     <div class="flex flex-col gap-1.5">
-      @if ((lineas() ?? 0) > 0) {
-        <div class="flex items-baseline justify-between gap-2 text-[0.74rem]">
-          <span class="text-brand-muted">{{ r.lineas }}</span>
-          <span class="tabular-nums text-brand-text">{{ lineas() }}</span>
-        </div>
-      }
-      @if ((cantidad() ?? 0) > 0) {
-        <div class="flex items-baseline justify-between gap-2 text-[0.74rem]">
-          <span class="text-brand-muted">{{ r.cantidad }}</span>
-          <span class="tabular-nums text-brand-text">{{ formatCantidad(cantidad()) }}</span>
+      <!-- Pie de conteo: datos de las líneas, no de la plata; va aparte de la cuenta -->
+      @if (mostrarLineas() || mostrarCantidad()) {
+        <div
+          class="mb-1 flex items-baseline gap-1.5 border-b border-dashed border-[rgba(20,48,73,0.12)] pb-2 text-[0.7rem] text-brand-muted"
+        >
+          @if (mostrarLineas()) {
+            <span>
+              <span class="font-medium tabular-nums text-brand-text">{{ lineas() }}</span>
+              {{ lineas() === 1 ? r.conteo.linea : r.conteo.lineas }}
+            </span>
+          }
+          @if (mostrarLineas() && mostrarCantidad()) {
+            <span aria-hidden="true" class="text-[rgba(20,48,73,0.3)]">·</span>
+          }
+          @if (mostrarCantidad()) {
+            <span>
+              <span class="font-medium tabular-nums text-brand-text">{{
+                formatCantidad(cantidad())
+              }}</span>
+              {{ cantidad() === 1 ? r.conteo.unidad : r.conteo.unidades }}
+            </span>
+          }
         </div>
       }
       @if (cuentas(); as cu) {

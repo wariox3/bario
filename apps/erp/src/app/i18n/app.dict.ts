@@ -3482,8 +3482,8 @@ export interface AppDict
       resumen: {
         subtotal: string;
         descuento: string;
-        lineas: string;
-        cantidad: string;
+        /** Pie de conteo del resumen («2 líneas · 140 unidades»). */
+        conteo: { linea: string; lineas: string; unidad: string; unidades: string };
         totalImpuestos: string;
         total: string;
       };
