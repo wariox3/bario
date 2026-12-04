@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { TabsModule } from 'primeng/tabs';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import {
   I18nService,
@@ -26,8 +25,6 @@ import {
   ADJUNTO_ACTION_DESCARGAR,
   ADJUNTO_COLUMNS,
   ADJUNTO_ROW_ACTIONS,
-  EVENTO_COLUMNS,
-  EVENTO_ROW_ACTIONS,
 } from '../../documento-recibido.constants';
 import {
   toDocumentoRecibidoRow,
@@ -43,6 +40,10 @@ import {
   type RecepcionAdjuntoRow,
 } from '../../recepcion-adjunto.model';
 import { RecepcionAdjuntoService } from '../../recepcion-adjunto.service';
+import {
+  EventosRadianLineaComponent,
+  type EventoRadianAccion,
+} from '../../components/eventos-radian-linea/eventos-radian-linea.component';
 
 /** Pill de la verificación DIAN en la barra de título: color e ícono por estado. */
 const VERIFICACION_PILL: Record<
@@ -79,13 +80,13 @@ type Carga = DocumentoRecibidoRow | null | undefined;
  * la fecha de emisión en la URL y el servicio lo busca en la bandeja. Sin esos
  * dos datos (un enlace recortado) la ficha cae a "no encontrado".
  *
- * Bajo la cabecera, dos tabs: **Eventos RADIAN** (los que la empresa
- * registró en la DIAN sobre el documento) y **Adjuntos**.
+ * Bajo la cabecera, una card por bloque: **Eventos RADIAN** (los que la
+ * empresa registró en la DIAN sobre el documento) y, al final, **Adjuntos**.
  */
 @Component({
   selector: 'app-documento-recibido-detail',
   standalone: true,
-  imports: [ButtonModule, TabsModule, BreadcrumbComponent, DataTableComponent],
+  imports: [ButtonModule, BreadcrumbComponent, DataTableComponent, EventosRadianLineaComponent],
   templateUrl: './documento-recibido-detail.component.html',
   styleUrl: './documento-recibido-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -151,9 +152,6 @@ export class DocumentoRecibidoDetailComponent {
   protected readonly adjuntos = computed(() => this.adjuntosCarga()?.results ?? []);
   protected readonly adjuntosTotal = computed(() => this.adjuntosCarga()?.count ?? 0);
   protected readonly adjuntosLoading = computed(() => this.adjuntosCarga() === undefined);
-
-  protected readonly eventoColumns = EVENTO_COLUMNS;
-  protected readonly eventoRowActions = EVENTO_ROW_ACTIONS;
 
   /**
    * Eventos RADIAN del documento, en orden de registro. Un documento junta
@@ -232,8 +230,8 @@ export class DocumentoRecibidoDetailComponent {
   }
 
   // TODO: XML y Respuesta, cuando se confirme de dónde sale cada archivo.
-  protected onEventoAction(event: RowActionInvokedEvent): void {
-    console.log('[recepcion/evento] acción', event.actionId, event.row);
+  protected onEventoAction(event: EventoRadianAccion): void {
+    console.log('[recepcion/evento] acción', event.actionId, event.evento);
   }
 
   protected onBack(): void {

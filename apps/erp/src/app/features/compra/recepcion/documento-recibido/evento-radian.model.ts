@@ -50,7 +50,8 @@ export interface EventoRadian {
   /** `HH:mm:ss`. */
   readonly hora: string;
   /** Quien recibe el bien o servicio (032); vacíos en los demás eventos. */
-  readonly persona_tipo_identificacion: string | null;
+  /** Código DIAN del tipo de identificación (`13` cédula). */
+  readonly persona_tipo_identificacion: number | null;
   readonly persona_numero_identificacion: string;
   readonly persona_nombres: string;
   readonly persona_apellidos: string;

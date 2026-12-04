@@ -5337,6 +5337,20 @@ export interface AppDict
         estados: Record<'pendiente' | 'registrado' | 'rechazado' | 'error', string>;
         acciones: { xml: string; respuesta: string };
         empty: { title: string; sub: string };
+        linea: {
+          etapas: string;
+          sinRegistrar: string;
+          verDetalle: string;
+          ocultarDetalle: string;
+          copiar: string;
+          copiado: string;
+          intentos: string;
+          ambiente: string;
+          ambientes: Record<'1' | '2', string>;
+          enviado: string;
+          sinEnviar: string;
+          respuestaDian: string;
+        };
       };
       empty: { title: string; sub: string };
       carga: {
