@@ -5311,6 +5311,9 @@ export interface AppDict
         recibido: string;
         cue: string;
         verDian: string;
+        idRededoc: string;
+        copiar: string;
+        copiado: string;
         valorBruto: string;
         notFound: { title: string; desc: string };
         tabs: { adjuntos: string; eventos: string };

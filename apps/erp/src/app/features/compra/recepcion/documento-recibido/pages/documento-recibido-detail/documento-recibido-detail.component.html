@@ -108,7 +108,23 @@
         <dt class="documento-recibido-detail__label">{{ d.columns.total }}</dt>
         <dd class="documento-recibido-detail__value tabular-nums">{{ v.total }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-4">
+      <!-- Identificadores: el id de RedEDoc (para soporte) y el CUE, en la misma fila -->
+      <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-1">
+        <dt class="documento-recibido-detail__label">{{ d.detalle.idRededoc }}</dt>
+        <dd class="documento-recibido-detail__value flex items-start gap-1.5">
+          <span class="break-all tabular-nums">{{ v.doc.id }}</span>
+          <button
+            type="button"
+            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text"
+            [attr.aria-label]="idCopiado() ? d.detalle.copiado : d.detalle.copiar"
+            [attr.title]="idCopiado() ? d.detalle.copiado : d.detalle.copiar"
+            (click)="copiarId(v.doc.id)"
+          >
+            <i class="text-[0.7rem]" [class]="idCopiado() ? 'pi pi-check' : 'pi pi-copy'"></i>
+          </button>
+        </dd>
+      </div>
+      <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-3">
         <dt class="documento-recibido-detail__label">{{ d.detalle.cue }}</dt>
         <dd class="documento-recibido-detail__value break-all">
           {{ v.doc.cufe_cude }}

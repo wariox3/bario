@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -60,6 +68,9 @@ const VERIFICACION_PILL: Record<
   pendiente: { clase: 'bg-[rgba(20,48,73,0.06)] text-brand-muted', icono: 'pi pi-clock' },
 };
 
+/** Cuánto dura el check de «copiado». */
+const COPIADO_MS = 1500;
+
 /** Lo mínimo que se lee de una página del backend. */
 interface Pagina<T> {
   readonly count: number;
@@ -98,6 +109,7 @@ export class DocumentoRecibidoDetailComponent {
   private readonly tenant = inject(TenantService);
   private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
 
   /** Route param y query params (`withComponentInputBinding`). */
@@ -218,6 +230,25 @@ export class DocumentoRecibidoDetailComponent {
       { label: this.carga()?.numero ?? d.detalle.title },
     ];
   });
+
+  /** El id recién copiado muestra el check un momento. */
+  protected readonly idCopiado = signal(false);
+  private idCopiadoTimer?: ReturnType<typeof setTimeout>;
+
+  protected copiarId(id: string): void {
+    const clipboard = this.document.defaultView?.navigator.clipboard;
+    if (!clipboard) return;
+    // Si el navegador niega el portapapeles no hay nada que avisar: el id sigue
+    // a la vista para copiarlo a mano.
+    clipboard.writeText(id).then(
+      () => {
+        this.idCopiado.set(true);
+        clearTimeout(this.idCopiadoTimer);
+        this.idCopiadoTimer = setTimeout(() => this.idCopiado.set(false), COPIADO_MS);
+      },
+      () => undefined,
+    );
+  }
 
   protected onAdjuntosPage(event: PageChangeEvent): void {
     this.adjuntosPage.set(event.page);

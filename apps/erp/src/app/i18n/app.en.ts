@@ -6741,6 +6741,9 @@ export const en: AppDict = {
         recibido: 'Received in RedEDoc',
         cue: 'CUE',
         verDian: 'View at DIAN',
+        idRededoc: 'RedEDoc id',
+        copiar: 'Copy',
+        copiado: 'Copied',
         valorBruto: 'Gross value',
         notFound: {
           title: 'Document not found',

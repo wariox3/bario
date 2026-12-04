@@ -6839,6 +6839,9 @@ export const es: AppDict = {
         recibido: 'Recibido en RedEDoc',
         cue: 'CUE',
         verDian: 'Ver en la DIAN',
+        idRededoc: 'Id en RedEDoc',
+        copiar: 'Copiar',
+        copiado: 'Copiado',
         valorBruto: 'Valor bruto',
         notFound: {
           title: 'Documento no encontrado',
