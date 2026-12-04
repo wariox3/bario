@@ -1,7 +1,6 @@
 import type { ColumnDef } from '@reddoc/core';
 import type { RowAction } from '@reddoc/feature-base';
 import type { DocumentoRecibidoTipo, EstadoRecepcionFiltro } from './documento-recibido.model';
-import type { EventoRadian } from './evento-radian.model';
 
 const I18N = 'entities.documentoRecibido';
 
@@ -57,72 +56,11 @@ export const ADJUNTO_COLUMNS: readonly ColumnDef[] = [
   },
 ];
 
-// ── Eventos RADIAN (tab de la ficha) ────────────────────────────────────────
+// ── Eventos RADIAN (card de la ficha) ───────────────────────────────────────
 
-const I18N_EVENTO = `${I18N}.eventos`;
-
+/** Archivos de un evento RADIAN (ocultos hasta que el backend los sirva). */
 export const EVENTO_ACTION_XML = 'xml';
 export const EVENTO_ACTION_RESPUESTA = 'respuesta';
-
-/** XML y respuesta, solo en los eventos que los tienen. */
-export const EVENTO_ROW_ACTIONS: readonly RowAction[] = [
-  {
-    id: EVENTO_ACTION_XML,
-    labelKey: `${I18N_EVENTO}.acciones.xml`,
-    iconClass: 'pi pi-code',
-    visibleFor: (row) => (row as EventoRadian).tiene_xml,
-  },
-  {
-    id: EVENTO_ACTION_RESPUESTA,
-    labelKey: `${I18N_EVENTO}.acciones.respuesta`,
-    iconClass: 'pi pi-file',
-    visibleFor: (row) => (row as EventoRadian).tiene_respuesta,
-  },
-];
-
-export const EVENTO_COLUMNS: readonly ColumnDef[] = [
-  { field: 'numero', headerKey: `${I18N_EVENTO}.columns.numero`, type: 'text', width: '100px' },
-  {
-    field: 'codigo',
-    headerKey: `${I18N_EVENTO}.columns.evento`,
-    type: 'enum',
-    enumKeyPrefix: `${I18N_EVENTO}.codigos`,
-    width: '190px',
-  },
-  {
-    field: 'estado',
-    headerKey: `${I18N_EVENTO}.columns.estado`,
-    type: 'enum',
-    enumKeyPrefix: `${I18N_EVENTO}.estados`,
-    width: '120px',
-  },
-  { field: 'persona_nombre', headerKey: `${I18N_EVENTO}.columns.personaRecibe`, type: 'text' },
-  {
-    field: 'concepto_reclamo',
-    headerKey: `${I18N_EVENTO}.columns.conceptoReclamo`,
-    type: 'enum',
-    enumKeyPrefix: `${I18N_EVENTO}.conceptos`,
-  },
-  {
-    field: 'respuesta_descripcion',
-    headerKey: `${I18N_EVENTO}.columns.respuestaDian`,
-    type: 'text',
-  },
-  {
-    field: 'intentos',
-    headerKey: `${I18N_EVENTO}.columns.intentos`,
-    type: 'number',
-    width: '90px',
-    align: 'right',
-  },
-  {
-    field: 'enviado_texto',
-    headerKey: `${I18N_EVENTO}.columns.enviado`,
-    type: 'text',
-    width: '150px',
-  },
-  { field: 'cude', headerKey: `${I18N_EVENTO}.columns.cude`, type: 'text' },
-];
 
 /** Lo que acepta la carga a mano: el ZIP que manda el proveedor o su XML. */
 export const CARGA_ACCEPT = '.zip,.xml';

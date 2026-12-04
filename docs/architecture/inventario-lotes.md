@@ -46,8 +46,8 @@ cosméticos).
    - `maneja_lote` en el modelo, el formulario, la ficha, la lista y el filtro del ítem.
    - El POS conserva el flag al editar.
    - Informe «Existencia lote» con Excel y la acción de fila «Corregir fechas».
-   - El checkbox del formulario está oculto tras `MANEJA_LOTE_EN_FORMULARIO`
-     (`apps/erp/.../masters/item/item.constants.ts`) hasta que existan las fases 2, 3 y 5.
+   - El checkbox del formulario depende de `MANEJA_LOTE_EN_FORMULARIO`
+     (`apps/erp/.../masters/item/item.constants.ts`), encendido desde la 0.1.38.
 2. **Hecho — entradas**:
    - `libs/core/documento/lote`: tipos (`LoteLinea`, `ModoLotes`) y reglas puras
      (`estadoLotes`, `lotesConCantidad`, `lotesDelPayload`).
@@ -97,9 +97,15 @@ cosméticos).
      factura ni dejarla a medio cobrar.
    - La caja no ofrece elegir el lote a mano: siempre sale el que vence antes.
 
-**Para liberar el checkbox** del formulario del ítem (`MANEJA_LOTE_EN_FORMULARIO`) falta la
-fase 0: probar contra staging el ciclo completo de entrada, venta, remisión → factura, traslado,
-devolución, cobro POS y desaprobar/anular.
+**Checkbox liberado:** `MANEJA_LOTE_EN_FORMULARIO` está en `true` desde `8f054f8a` (0.1.38), así
+que cualquier usuario puede marcar un ítem con lote. La fase 0 queda como verificación del ciclo
+completo (entrada, venta, remisión → factura, traslado, devolución, cobro POS y
+desaprobar/anular).
+
+Huecos conocidos con el checkbox ya visible (son del backend): la importación de líneas por
+Excel y las facturas recurrentes crean líneas sin lotes, y el documento no aprueba hasta que se
+digiten a mano. Se pidió al backend sumar Lote, Fecha vence y Fecha fabricación a la plantilla
+de importación (2026-12-02).
 
 ## Dudas abiertas con backend
 

@@ -8,12 +8,11 @@ export const ITEMS_FILTERS_STORAGE_KEY = 'items:filters:v1';
 /**
  * Pinta el checkbox «Maneja lote» en el formulario del ítem.
  *
- * Apagado a propósito: un ítem con lote no aprueba ningún documento que lo mueva
- * si la línea no lleva sus lotes, y hoy ni las líneas del ERP ni el POS los
- * capturan. Se prende cuando entradas y salidas los capturen (fases 2 y 3 de
- * `docs/architecture/inventario-lotes.md`). Con el checkbox oculto el control
- * sigue en el formulario: conserva el valor que trae el ítem y el error del
- * backend sobre `maneja_lote` se sigue mostrando.
+ * Encendido desde la 0.1.38, cuando las líneas del ERP (entradas, salidas y
+ * devoluciones) y el POS ya capturan lotes (`docs/architecture/inventario-lotes.md`).
+ * Apagarlo oculta el checkbox, pero el control sigue en el formulario: conserva el
+ * valor que trae el ítem y el error del backend sobre `maneja_lote` se sigue
+ * mostrando. Sirve de interruptor si hiciera falta retirar lotes de la vista.
  */
 export const MANEJA_LOTE_EN_FORMULARIO = true;
 

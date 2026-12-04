@@ -108,7 +108,23 @@
         <dt class="documento-recibido-detail__label">{{ d.columns.total }}</dt>
         <dd class="documento-recibido-detail__value tabular-nums">{{ v.total }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-4">
+      <!-- Identificadores: el id de RedEDoc (para soporte) y el CUE, en la misma fila -->
+      <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-1">
+        <dt class="documento-recibido-detail__label">{{ d.detalle.idRededoc }}</dt>
+        <dd class="documento-recibido-detail__value flex items-start gap-1.5">
+          <span class="break-all tabular-nums">{{ v.doc.id }}</span>
+          <button
+            type="button"
+            class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text"
+            [attr.aria-label]="idCopiado() ? d.detalle.copiado : d.detalle.copiar"
+            [attr.title]="idCopiado() ? d.detalle.copiado : d.detalle.copiar"
+            (click)="copiarId(v.doc.id)"
+          >
+            <i class="text-[0.7rem]" [class]="idCopiado() ? 'pi pi-check' : 'pi pi-copy'"></i>
+          </button>
+        </dd>
+      </div>
+      <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-3">
         <dt class="documento-recibido-detail__label">{{ d.detalle.cue }}</dt>
         <dd class="documento-recibido-detail__value break-all">
           {{ v.doc.cufe_cude }}
@@ -126,67 +142,67 @@
     </dl>
   </section>
 
-  <!-- Eventos RADIAN y adjuntos: card propia; las tabs son su cabecera -->
+  <!-- ── Eventos RADIAN ───────────────────────────────────────────────────────── -->
   <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">
-    <p-tabs
-      class="[&_.p-tablist-tab-list]:px-5 [&_.p-tabpanels]:p-0 max-[576px]:[&_.p-tablist-tab-list]:px-4"
-      value="eventos"
+    <div
+      class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[rgba(20,48,73,0.08)] px-5 py-3.5"
     >
-      <p-tablist>
-        <p-tab value="eventos">
-          {{ d.detalle.tabs.eventos }}
-          @if (eventosTotal() > 0) {
-            <span
-              class="ml-2 inline-block rounded-md bg-[rgba(20,48,73,0.06)] px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums text-brand-text"
-            >
-              {{ eventosTotal() }}
-            </span>
-          }
-        </p-tab>
-        <p-tab value="adjuntos">
-          {{ d.detalle.tabs.adjuntos }}
-          @if (adjuntosTotal() > 0) {
-            <span
-              class="ml-2 inline-block rounded-md bg-[rgba(20,48,73,0.06)] px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums text-brand-text"
-            >
-              {{ adjuntosTotal() }}
-            </span>
-          }
-        </p-tab>
-      </p-tablist>
+      <span
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+      >
+        <i class="pi pi-history text-[1rem]"></i>
+      </span>
+      <h2 class="m-0 text-[0.9rem] font-bold tracking-tight text-brand-text">
+        {{ d.detalle.tabs.eventos }}
+      </h2>
+      @if (eventosTotal() > 0) {
+        <span
+          class="ml-auto inline-block rounded-md bg-[rgba(20,48,73,0.06)] px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums text-brand-text"
+        >
+          {{ eventosTotal() }}
+        </span>
+      }
+    </div>
+    <app-eventos-radian-linea
+      [eventos]="eventos()"
+      [loading]="eventosLoading()"
+      (accion)="onEventoAction($event)"
+    />
+  </section>
 
-      <p-tabpanels>
-        <p-tabpanel value="eventos">
-          <lib-data-table
-            [columns]="eventoColumns"
-            [items]="eventos()"
-            [loading]="eventosLoading()"
-            [totalCount]="eventos().length"
-            [pageSize]="eventos().length || 1"
-            [currentPage]="0"
-            [rowActions]="eventoRowActions"
-            emptyTitleKey="entities.documentoRecibido.eventos.empty.title"
-            emptySubKey="entities.documentoRecibido.eventos.empty.sub"
-            (rowActionInvoked)="onEventoAction($event)"
-          />
-        </p-tabpanel>
-
-        <p-tabpanel value="adjuntos">
-          <lib-data-table
-            [columns]="adjuntoColumns"
-            [items]="adjuntos()"
-            [loading]="adjuntosLoading()"
-            [totalCount]="adjuntosTotal()"
-            [pageSize]="adjuntosPageSize"
-            [currentPage]="adjuntosPage()"
-            [rowActions]="adjuntoRowActions"
-            emptyTitleKey="entities.documentoRecibido.adjuntos.empty.title"
-            emptySubKey="entities.documentoRecibido.adjuntos.empty.sub"
-            (pageChange)="onAdjuntosPage($event)"
-            (rowActionInvoked)="onAdjuntoAction($event)"
-          />
-        </p-tabpanel>
-      </p-tabpanels>
-    </p-tabs>
+  <!-- ── Adjuntos ─────────────────────────────────────────────────────────────── -->
+  <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">
+    <div
+      class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[rgba(20,48,73,0.08)] px-5 py-3.5"
+    >
+      <span
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+      >
+        <i class="pi pi-paperclip text-[1rem]"></i>
+      </span>
+      <h2 class="m-0 text-[0.9rem] font-bold tracking-tight text-brand-text">
+        {{ d.detalle.tabs.adjuntos }}
+      </h2>
+      @if (adjuntosTotal() > 0) {
+        <span
+          class="ml-auto inline-block rounded-md bg-[rgba(20,48,73,0.06)] px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums text-brand-text"
+        >
+          {{ adjuntosTotal() }}
+        </span>
+      }
+    </div>
+    <lib-data-table
+      [columns]="adjuntoColumns"
+      [items]="adjuntos()"
+      [loading]="adjuntosLoading()"
+      [totalCount]="adjuntosTotal()"
+      [pageSize]="adjuntosPageSize"
+      [currentPage]="adjuntosPage()"
+      [rowActions]="adjuntoRowActions"
+      emptyTitleKey="entities.documentoRecibido.adjuntos.empty.title"
+      emptySubKey="entities.documentoRecibido.adjuntos.empty.sub"
+      (pageChange)="onAdjuntosPage($event)"
+      (rowActionInvoked)="onAdjuntoAction($event)"
+    />
   </section>
 }

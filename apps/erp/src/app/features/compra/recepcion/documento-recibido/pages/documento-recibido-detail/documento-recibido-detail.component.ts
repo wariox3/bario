@@ -1,8 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { TabsModule } from 'primeng/tabs';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import {
   I18nService,
@@ -26,8 +33,6 @@ import {
   ADJUNTO_ACTION_DESCARGAR,
   ADJUNTO_COLUMNS,
   ADJUNTO_ROW_ACTIONS,
-  EVENTO_COLUMNS,
-  EVENTO_ROW_ACTIONS,
 } from '../../documento-recibido.constants';
 import {
   toDocumentoRecibidoRow,
@@ -43,6 +48,10 @@ import {
   type RecepcionAdjuntoRow,
 } from '../../recepcion-adjunto.model';
 import { RecepcionAdjuntoService } from '../../recepcion-adjunto.service';
+import {
+  EventosRadianLineaComponent,
+  type EventoRadianAccion,
+} from '../../components/eventos-radian-linea/eventos-radian-linea.component';
 
 /** Pill de la verificación DIAN en la barra de título: color e ícono por estado. */
 const VERIFICACION_PILL: Record<
@@ -58,6 +67,9 @@ const VERIFICACION_PILL: Record<
   },
   pendiente: { clase: 'bg-[rgba(20,48,73,0.06)] text-brand-muted', icono: 'pi pi-clock' },
 };
+
+/** Cuánto dura el check de «copiado». */
+const COPIADO_MS = 1500;
 
 /** Lo mínimo que se lee de una página del backend. */
 interface Pagina<T> {
@@ -79,13 +91,13 @@ type Carga = DocumentoRecibidoRow | null | undefined;
  * la fecha de emisión en la URL y el servicio lo busca en la bandeja. Sin esos
  * dos datos (un enlace recortado) la ficha cae a "no encontrado".
  *
- * Bajo la cabecera, dos tabs: **Eventos RADIAN** (los que la empresa
- * registró en la DIAN sobre el documento) y **Adjuntos**.
+ * Bajo la cabecera, una card por bloque: **Eventos RADIAN** (los que la
+ * empresa registró en la DIAN sobre el documento) y, al final, **Adjuntos**.
  */
 @Component({
   selector: 'app-documento-recibido-detail',
   standalone: true,
-  imports: [ButtonModule, TabsModule, BreadcrumbComponent, DataTableComponent],
+  imports: [ButtonModule, BreadcrumbComponent, DataTableComponent, EventosRadianLineaComponent],
   templateUrl: './documento-recibido-detail.component.html',
   styleUrl: './documento-recibido-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,6 +109,7 @@ export class DocumentoRecibidoDetailComponent {
   private readonly tenant = inject(TenantService);
   private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
 
   /** Route param y query params (`withComponentInputBinding`). */
@@ -151,9 +164,6 @@ export class DocumentoRecibidoDetailComponent {
   protected readonly adjuntos = computed(() => this.adjuntosCarga()?.results ?? []);
   protected readonly adjuntosTotal = computed(() => this.adjuntosCarga()?.count ?? 0);
   protected readonly adjuntosLoading = computed(() => this.adjuntosCarga() === undefined);
-
-  protected readonly eventoColumns = EVENTO_COLUMNS;
-  protected readonly eventoRowActions = EVENTO_ROW_ACTIONS;
 
   /**
    * Eventos RADIAN del documento, en orden de registro. Un documento junta
@@ -221,6 +231,25 @@ export class DocumentoRecibidoDetailComponent {
     ];
   });
 
+  /** El id recién copiado muestra el check un momento. */
+  protected readonly idCopiado = signal(false);
+  private idCopiadoTimer?: ReturnType<typeof setTimeout>;
+
+  protected copiarId(id: string): void {
+    const clipboard = this.document.defaultView?.navigator.clipboard;
+    if (!clipboard) return;
+    // Si el navegador niega el portapapeles no hay nada que avisar: el id sigue
+    // a la vista para copiarlo a mano.
+    clipboard.writeText(id).then(
+      () => {
+        this.idCopiado.set(true);
+        clearTimeout(this.idCopiadoTimer);
+        this.idCopiadoTimer = setTimeout(() => this.idCopiado.set(false), COPIADO_MS);
+      },
+      () => undefined,
+    );
+  }
+
   protected onAdjuntosPage(event: PageChangeEvent): void {
     this.adjuntosPage.set(event.page);
   }
@@ -232,8 +261,8 @@ export class DocumentoRecibidoDetailComponent {
   }
 
   // TODO: XML y Respuesta, cuando se confirme de dónde sale cada archivo.
-  protected onEventoAction(event: RowActionInvokedEvent): void {
-    console.log('[recepcion/evento] acción', event.actionId, event.row);
+  protected onEventoAction(event: EventoRadianAccion): void {
+    console.log('[recepcion/evento] acción', event.actionId, event.evento);
   }
 
   protected onBack(): void {

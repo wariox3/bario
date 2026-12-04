@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.41](https://github.com/wariox3/bario/compare/v0.1.40...v0.1.41) (2026-12-04)
+
+### Features
+
+- **recepcion:** la ficha del documento recibido muestra su id ([217f681](https://github.com/wariox3/bario/commit/217f68174b47865119d622a1ae5da89bb4a6d56b))
+- **recepcion:** los eventos RADIAN se leen como línea de tiempo ([6c3f816](https://github.com/wariox3/bario/commit/6c3f816153f7df6246ff21c6765e625392ae6b14))
+
+### Bug Fixes
+
+- **observabilidad:** una caída del backend abre un solo issue por status ([310f3b6](https://github.com/wariox3/bario/commit/310f3b62388441b67f6fd68417e21eb06077125d))
+
+### Documentation
+
+- **lotes:** el checkbox «Maneja lote» ya está liberado ([bce3b11](https://github.com/wariox3/bario/commit/bce3b111f8a2d2ff47d2ebea43261a7ea169ff30))
+
 ## [0.1.40](https://github.com/wariox3/bario/compare/v0.1.39...v0.1.40) (2026-12-02)
 
 ### Features

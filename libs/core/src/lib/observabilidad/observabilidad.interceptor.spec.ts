@@ -3,7 +3,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import * as Sentry from '@sentry/angular';
 import { observabilidadInterceptor } from './observabilidad.interceptor';
-import { RespuestaServidorError } from './observabilidad.errors';
+import { BackendNoDisponibleError, RespuestaServidorError } from './observabilidad.errors';
 
 jest.mock('@sentry/angular', () => ({ captureException: jest.fn() }));
 
@@ -54,12 +54,26 @@ describe('observabilidadInterceptor', () => {
   });
 
   it('dos documentos distintos caen en el mismo issue', () => {
-    responder('/api/documento/1/', 502);
-    responder('/api/documento/2/', 502);
+    responder('/api/documento/1/', 500);
+    responder('/api/documento/2/', 500);
 
     const [, primero] = captureException.mock.calls[0];
     const [, segundo] = captureException.mock.calls[1];
     expect(primero.fingerprint).toEqual(segundo.fingerprint);
+  });
+
+  it.each([502, 503, 504])('agrupa un %s por status, sin importar el endpoint', (status) => {
+    responder('/api/general/sede/seleccionar/', status);
+    responder('/api/documento/7/', status);
+
+    const [error, primero] = captureException.mock.calls[0];
+    const [, segundo] = captureException.mock.calls[1];
+    expect(error).toBeInstanceOf(BackendNoDisponibleError);
+    expect(error.message).toBe(`El backend no respondió (${status})`);
+    expect(primero.fingerprint).toEqual(['backend-no-disponible', String(status)]);
+    expect(segundo.fingerprint).toEqual(primero.fingerprint);
+    expect(primero.tags['http.route']).toBe('/api/general/sede/seleccionar/');
+    expect(segundo.tags['http.route']).toBe('/api/documento/:id/');
   });
 
   it('normaliza también los uuid', () => {

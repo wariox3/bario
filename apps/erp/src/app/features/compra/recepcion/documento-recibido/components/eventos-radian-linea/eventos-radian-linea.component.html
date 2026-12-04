@@ -1,0 +1,211 @@
+@let e = t().entities.documentoRecibido.eventos;
+
+@if (loading()) {
+  <div class="flex items-center justify-center py-14 text-brand-muted">
+    <i class="pi pi-spin pi-spinner text-lg"></i>
+  </div>
+} @else if (filas().length === 0) {
+  <div class="flex flex-col items-center px-6 py-14 text-center">
+    <i class="pi pi-inbox mb-3 text-2xl text-brand-muted opacity-50"></i>
+    <p class="m-0 text-[0.9rem] font-bold text-brand-text">{{ e.empty.title }}</p>
+    <p class="m-0 mt-1 max-w-[300px] text-[0.8rem] leading-relaxed text-brand-muted">
+      {{ e.empty.sub }}
+    </p>
+  </div>
+} @else {
+  <!-- ── Etapas: hasta dónde llegó la factura frente a la DIAN ─────────────── -->
+  <ol
+    class="m-0 flex list-none items-center gap-3 border-b border-[rgba(20,48,73,0.08)] px-5 py-4 max-[576px]:flex-col max-[576px]:items-start max-[576px]:px-4"
+    [attr.aria-label]="e.linea.etapas"
+  >
+    @for (etapa of etapas(); track etapa.codigo; let ultima = $last) {
+      <li class="flex items-center gap-2.5" [class.flex-1]="!ultima">
+        <span
+          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.65rem]"
+          [class]="etapa.tono.punto"
+        >
+          @if (etapa.tono.icono) {
+            <i [class]="etapa.tono.icono" class="text-[0.65rem]"></i>
+          }
+        </span>
+        <span class="flex flex-col leading-tight">
+          <span
+            class="text-[0.8rem] font-semibold"
+            [class.text-brand-text]="etapa.estado !== 'vacia'"
+            [class.text-brand-muted]="etapa.estado === 'vacia'"
+          >
+            {{ e.codigos[etapa.codigo] }}
+          </span>
+          <span class="text-[0.7rem] tabular-nums text-brand-muted">
+            {{ etapa.codigo }} ·
+            {{ etapa.estado === 'vacia' ? e.linea.sinRegistrar : e.estados[etapa.estado] }}
+          </span>
+        </span>
+        @if (!ultima) {
+          <span
+            class="ml-1 h-px min-w-6 flex-1 bg-[rgba(20,48,73,0.12)] max-[576px]:hidden"
+            aria-hidden="true"
+          ></span>
+        }
+      </li>
+    }
+  </ol>
+
+  <!-- ── Un renglón por evento, en orden de registro ───────────────────────── -->
+  <!-- Alto acotado: con muchos reintentos la lista hace scroll y las etapas quedan fijas -->
+  <ol class="m-0 max-h-[26rem] list-none overflow-y-auto overscroll-contain p-0">
+    @for (fila of filas(); track fila.evento.id; let ultima = $last) {
+      @let ev = fila.evento;
+      <li class="relative flex gap-3 px-5 py-3.5 max-[576px]:px-4">
+        <!-- Riel: punto del estado y la línea hacia el siguiente evento -->
+        <span class="relative flex w-3 shrink-0 justify-center pt-[0.35rem]" aria-hidden="true">
+          <span
+            class="h-2.5 w-2.5 rounded-full ring-4 ring-brand-surface"
+            [class]="fila.tono.punto"
+          ></span>
+          @if (!ultima) {
+            <span
+              class="absolute top-[1.1rem] -bottom-[2.1rem] w-px bg-[rgba(20,48,73,0.12)]"
+            ></span>
+          }
+        </span>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-1">
+          <!-- Línea 1: qué evento, cómo quedó, cuándo salió y sus archivos -->
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span class="text-[0.85rem] font-semibold text-brand-text">
+              {{ e.codigos[ev.codigo] }}
+            </span>
+            <span class="text-[0.75rem] tabular-nums text-brand-muted">
+              {{ ev.codigo }} · {{ ev.numero }}
+            </span>
+            <span
+              class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.7rem] font-semibold"
+              [class]="fila.tono.pill"
+            >
+              <i class="text-[0.62rem]" [class]="fila.tono.icono"></i>
+              {{ e.estados[ev.estado] }}
+            </span>
+
+            <span class="ml-auto flex items-center gap-1">
+              <span class="mr-1.5 text-[0.75rem] tabular-nums text-brand-muted">
+                {{ ev.enviado_texto || e.linea.sinEnviar }}
+              </span>
+              @if (descargasDisponibles && ev.tiene_xml) {
+                <button
+                  type="button"
+                  class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[0.75rem] font-medium text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text"
+                  (click)="emitir(actionXml, ev)"
+                >
+                  <i class="pi pi-code text-[0.7rem]"></i>{{ e.acciones.xml }}
+                </button>
+              }
+              @if (descargasDisponibles && ev.tiene_respuesta) {
+                <button
+                  type="button"
+                  class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[0.75rem] font-medium text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text"
+                  (click)="emitir(actionRespuesta, ev)"
+                >
+                  <i class="pi pi-file text-[0.7rem]"></i>{{ e.acciones.respuesta }}
+                </button>
+              }
+            </span>
+          </div>
+
+          <!-- Línea 2: quién recibe y, en un reclamo, por qué -->
+          @if (fila.persona || ev.concepto_reclamo) {
+            <p class="m-0 text-[0.78rem] text-brand-muted">
+              @if (ev.concepto_reclamo; as concepto) {
+                <span class="font-medium text-brand-text">{{ e.conceptos[concepto] }}</span>
+                @if (fila.persona) {
+                  ·
+                }
+              }
+              {{ fila.persona }}
+            </p>
+          }
+
+          <!-- Lo que dijo la DIAN, solo cuando no tomó el evento -->
+          @if (fila.motivo; as motivo) {
+            <p
+              class="m-0 mt-1 flex items-start gap-2 rounded-lg px-3 py-2 text-[0.78rem] leading-snug"
+              [class.bg-red-50]="ev.estado === 'rechazado'"
+              [class.text-red-700]="ev.estado === 'rechazado'"
+              [class.bg-amber-50]="ev.estado === 'error'"
+              [class.text-amber-800]="ev.estado === 'error'"
+            >
+              <i class="pi pi-exclamation-circle mt-[0.15rem] text-[0.75rem]"></i>
+              <span>
+                @if (ev.respuesta_codigo) {
+                  <span class="font-semibold tabular-nums">{{ ev.respuesta_codigo }}</span> ·
+                }
+                {{ motivo }}
+              </span>
+            </p>
+          }
+
+          <!-- Detalle plegado: CUDE, intentos, ambiente -->
+          <button
+            type="button"
+            class="mt-0.5 inline-flex w-fit items-center gap-1.5 text-[0.72rem] font-medium text-brand-muted transition-colors hover:text-brand-text"
+            [attr.aria-expanded]="fila.abierto"
+            [attr.aria-controls]="'evento-' + ev.id"
+            (click)="toggle(ev.id)"
+          >
+            <i
+              class="pi pi-chevron-right text-[0.6rem] transition-transform"
+              [class.rotate-90]="fila.abierto"
+            ></i>
+            {{ fila.abierto ? e.linea.ocultarDetalle : e.linea.verDetalle }}
+          </button>
+
+          @if (fila.abierto) {
+            <dl
+              [id]="'evento-' + ev.id"
+              class="m-0 mt-1 grid grid-cols-1 gap-x-6 gap-y-2.5 rounded-lg border border-[rgba(20,48,73,0.08)] px-4 py-3 sm:grid-cols-3"
+            >
+              <div class="flex flex-col gap-0.5 sm:col-span-3">
+                <dt class="text-[0.7rem] font-medium text-brand-muted">{{ e.columns.cude }}</dt>
+                <dd class="m-0 flex items-start gap-2 text-[0.78rem] text-brand-text">
+                  <span class="break-all tabular-nums">{{ ev.cude }}</span>
+                  <button
+                    type="button"
+                    class="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text"
+                    (click)="copiarCude(ev)"
+                  >
+                    <i
+                      class="text-[0.65rem]"
+                      [class]="copiado() === ev.id ? 'pi pi-check' : 'pi pi-copy'"
+                    ></i>
+                    {{ copiado() === ev.id ? e.linea.copiado : e.linea.copiar }}
+                  </button>
+                </dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-[0.7rem] font-medium text-brand-muted">
+                  {{ e.linea.respuestaDian }}
+                </dt>
+                <dd class="m-0 text-[0.78rem] text-brand-text">
+                  @if (ev.respuesta_codigo) {
+                    <span class="font-semibold tabular-nums">{{ ev.respuesta_codigo }}</span> ·
+                  }
+                  {{ ev.respuesta_descripcion }}
+                </dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-[0.7rem] font-medium text-brand-muted">{{ e.linea.intentos }}</dt>
+                <dd class="m-0 text-[0.78rem] tabular-nums text-brand-text">{{ ev.intentos }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-[0.7rem] font-medium text-brand-muted">{{ e.linea.ambiente }}</dt>
+                <dd class="m-0 text-[0.78rem] text-brand-text">
+                  {{ ev.ambiente === 1 ? e.linea.ambientes['1'] : e.linea.ambientes['2'] }}
+                </dd>
+              </div>
+            </dl>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+}
