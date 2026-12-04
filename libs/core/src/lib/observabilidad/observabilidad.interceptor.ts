@@ -2,7 +2,10 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import * as Sentry from '@sentry/angular';
 import { catchError, throwError } from 'rxjs';
 import { normalizeHttpError } from '../utils/error-normalizer';
-import { RespuestaServidorError } from './observabilidad.errors';
+import { BackendNoDisponibleError, RespuestaServidorError } from './observabilidad.errors';
+
+/** Status del proxy cuando el backend no está: se agrupan en un issue por status. */
+const BACKEND_NO_DISPONIBLE: ReadonlySet<number> = new Set([502, 503, 504]);
 
 /**
  * Reporta a Sentry las respuestas 5xx del backend. Va **último** en
@@ -28,11 +31,20 @@ function reportarRespuestaServidor(metodo: string, url: string, error: HttpError
   const ruta = normalizarRuta(url);
   const requestId = normalizeHttpError(error).requestId;
 
-  Sentry.captureException(new RespuestaServidorError(metodo, ruta, error.status), {
-    // Un issue por endpoint y status, no uno por id de documento.
-    fingerprint: ['respuesta-servidor', metodo, ruta, String(error.status)],
+  const noDisponible = BACKEND_NO_DISPONIBLE.has(error.status);
+  const excepcion = noDisponible
+    ? new BackendNoDisponibleError(metodo, ruta, error.status)
+    : new RespuestaServidorError(metodo, ruta, error.status);
+
+  Sentry.captureException(excepcion, {
+    // Caída del backend: un issue por status, no uno por endpoint.
+    // Resto de 5xx: un issue por endpoint y status, no uno por id de documento.
+    fingerprint: noDisponible
+      ? ['backend-no-disponible', String(error.status)]
+      : ['respuesta-servidor', metodo, ruta, String(error.status)],
     tags: {
       'http.method': metodo,
+      'http.route': ruta,
       'http.status': String(error.status),
       // El mismo id que registra el backend: cruza este evento con su Sentry.
       request_id: requestId ?? undefined,
