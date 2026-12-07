@@ -1,6 +1,7 @@
 import {
   calcularResumen,
   recomputeImpuestosLinea,
+  redondearMoneda,
   tasasDelItem,
   toLineaCalculo,
   type ErpSelectOption,
@@ -72,6 +73,11 @@ function recalcular(linea: LineaCarrito): LineaCarrito {
  * Línea nueva para un producto del catálogo, con los impuestos de venta del
  * ítem ya calculados. `precioLista` es el de la lista del cliente, si cotiza el
  * ítem; si no, manda el precio propio.
+ *
+ * El precio se lleva a centavos: es lo que viaja al backend (`toFixed(2)` en el
+ * payload), y la caja tiene que calcular con ese mismo precio. El del ítem se
+ * guarda con 6 decimales (2.000 / 1,19 = 1680.672269); calcular con él daba
+ * 8.000,00 en la caja y 7.999,99 en el documento guardado.
  */
 export function lineaDesdeProducto(
   producto: ProductoCatalogo,
@@ -80,7 +86,8 @@ export function lineaDesdeProducto(
   almacen: ErpSelectOption | null,
 ): LineaCarrito {
   const tasas = tasasDelItem(item, 'venta');
-  const precio = precioLista ?? producto.precio;
+  const precioBase = redondearMoneda(producto.precio);
+  const precio = precioLista === null ? precioBase : redondearMoneda(precioLista);
   const etiqueta = [producto.codigo, producto.nombre].filter(Boolean).join(' - ');
   return recalcular({
     id: null,
@@ -106,7 +113,7 @@ export function lineaDesdeProducto(
     codigo: producto.codigo,
     imagenUrl: producto.imagenUrl,
     disponible: producto.disponible,
-    precioBase: producto.precio,
+    precioBase,
     precioEditado: false,
   });
 }

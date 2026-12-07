@@ -1,5 +1,6 @@
 import {
   posDocumentoToPayload,
+  redondearMoneda,
   type ErpSelectOption,
   type PagoPayload,
   type PosDocumentoPayload,
@@ -57,4 +58,22 @@ export function pagosToPayload(documentoId: number, pagos: readonly PagoCobro[])
     cuenta_banco: p.cuentaBanco.id,
     pago: p.monto.toFixed(2),
   }));
+}
+
+/** Lo que suman los pagos del cobro, en centavos. */
+export function totalPagos(pagos: readonly PagoCobro[]): number {
+  return redondearMoneda(pagos.reduce((acc, p) => acc + p.monto, 0));
+}
+
+/**
+ * Los pagos ajustados al total con que quedó guardado el documento. Los montos
+ * salen del total del carrito; si el backend calculó otro, la diferencia va al
+ * último pago: el backend no aprueba un documento con pagos por encima de su
+ * total, y por debajo lo dejaría con saldo pendiente.
+ */
+export function ajustarPagos(pagos: readonly PagoCobro[], total: number): readonly PagoCobro[] {
+  const diferencia = redondearMoneda(total - totalPagos(pagos));
+  if (diferencia === 0 || pagos.length === 0) return pagos;
+  const ultimo = pagos[pagos.length - 1];
+  return [...pagos.slice(0, -1), { ...ultimo, monto: redondearMoneda(ultimo.monto + diferencia) }];
 }

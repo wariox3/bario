@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.43](https://github.com/wariox3/bario/compare/v0.1.42...v0.1.43) (2026-12-07)
+
+### Bug Fixes
+
+- **pos:** la caja calcula con el precio a centavos y paga el total guardado ([3d138be](https://github.com/wariox3/bario/commit/3d138bede84a6cfe0718993cbe0843c6a5d1d5c5))
+
 ## [0.1.42](https://github.com/wariox3/bario/compare/v0.1.41...v0.1.42) (2026-12-07)
 
 ### Features

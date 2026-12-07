@@ -4,10 +4,17 @@ import {
   BaseHttpService,
   FileDownloadService,
   type FileDownloadOptions,
+  toFiniteNumber,
   type PosDocumentoPayload,
 } from '@reddoc/core';
 
 const DOCUMENTO = '/general/documento/';
+
+/** El documento tal como quedó en el backend: su total y si ya está aprobado. */
+export interface DocumentoGuardado {
+  readonly total: number;
+  readonly aprobado: boolean;
+}
 
 /**
  * Las operaciones del documento POS que hace la caja: crearlo con sus líneas,
@@ -29,11 +36,19 @@ export class VentaPosService extends BaseHttpService {
     return this.post<unknown>(`${DOCUMENTO}aprobar/`, { id }).pipe(map(() => undefined));
   }
 
+  /**
+   * Lee el documento guardado. El total es el que calculó el backend: contra ese
+   * se paga y se aprueba, no contra el que mostró el carrito.
+   */
+  leer(id: number): Observable<DocumentoGuardado> {
+    return this.get<{ readonly total: string | null; readonly estado_aprobado: boolean }>(
+      `${DOCUMENTO}${id}/`,
+    ).pipe(map((d) => ({ total: toFiniteNumber(d.total) ?? 0, aprobado: d.estado_aprobado })));
+  }
+
   /** Lee si el documento ya quedó aprobado (para retomar un cobro sin aprobarlo dos veces). */
   estaAprobado(id: number): Observable<boolean> {
-    return this.get<{ readonly estado_aprobado: boolean }>(`${DOCUMENTO}${id}/`).pipe(
-      map((d) => d.estado_aprobado),
-    );
+    return this.leer(id).pipe(map((d) => d.aprobado));
   }
 
   /** Borra un documento sin aprobar (el de un cobro que se descarta). */

@@ -68,6 +68,16 @@ describe('lineaDesdeProducto', () => {
     expect(linea.cantidad).toBe(1);
   });
 
+  it('calcula con el precio a centavos, el mismo que se guarda en el documento', () => {
+    // Un final de $2.000 con IVA 19% guardado con 6 decimales: con el precio
+    // completo la caja daba 8.000,00 y el backend (que recibe 1680.67) 7.999,99.
+    const linea = lineaDesdeProducto(producto({ precio: 1680.672269 }), item, null, null);
+    expect(linea.precio).toBe(1680.67);
+    expect(linea.precioBase).toBe(1680.67);
+    const carrito = conCantidad(agregarLinea(crearCarrito('Venta 1', null), linea), 1, 4);
+    expect(resumenCarrito(carrito).total).toBe(7999.99);
+  });
+
   it('el precio de la lista del cliente pisa el propio, que queda como base', () => {
     const linea = conLinea({}, 800).lineas[0];
     expect(linea.precio).toBe(800);

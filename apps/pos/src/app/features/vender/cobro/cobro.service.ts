@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import * as Sentry from '@sentry/angular';
 import {
   type Observable,
   forkJoin,
@@ -14,8 +15,15 @@ import {
 } from 'rxjs';
 import { DocumentoPagoService, LoteService, startOfToday, type LoteOpcion } from '@reddoc/core';
 import { CatalogosCobroService } from './catalogos-cobro.service';
-import { pagosToPayload, solicitudToPayload } from './cobro.mapper';
-import { CobroError, type EventoCobro, type FaseCobro, type SolicitudCobro } from './cobro.model';
+import { ajustarPagos, pagosToPayload, solicitudToPayload, totalPagos } from './cobro.mapper';
+import {
+  CobroError,
+  TotalDescuadradoError,
+  type EventoCobro,
+  type FaseCobro,
+  type PagoCobro,
+  type SolicitudCobro,
+} from './cobro.model';
 import { VentaPosService } from '../../../core/documento/venta-pos.service';
 import { asignarLotesFefo, pideLotes } from './lotes-cobro';
 
@@ -27,6 +35,10 @@ import { asignarLotesFefo, pideLotes } from './lotes-cobro';
  * la venta quede marcada y el siguiente intento **retome** en vez de crear otra
  * factura. Al retomar se verifica lo que ya quedó hecho en el backend: no se
  * registra un pago que ya está ni se aprueba un documento ya aprobado.
+ *
+ * Los pagos se registran por el total con que el backend **guardó** el
+ * documento, no por el del carrito: si los dos difirieran (un centavo por
+ * redondeo), pagar el del carrito dejaba el documento sin poder aprobarse.
  */
 @Injectable({ providedIn: 'root' })
 export class CobroService {
@@ -39,6 +51,7 @@ export class CobroService {
     const retomado = solicitud.venta.cobro;
     let documentoId: number | null = retomado?.documentoId ?? null;
     let pagado = retomado?.pagado ?? false;
+    let totalDocumento: number | null = null;
     let fase: FaseCobro = 'preparando';
 
     const paso = (
@@ -80,7 +93,13 @@ export class CobroService {
         switchMap((hay) =>
           hay
             ? of(null)
-            : forkJoin(pagosToPayload(id, solicitud.pagos).map((p) => this.pagos.crear(p))),
+            : this.ventas.leer(id).pipe(
+                switchMap(({ total }) => {
+                  totalDocumento = total;
+                  const pagos = this.pagosContra(id, solicitud.pagos, total);
+                  return forkJoin(pagosToPayload(id, pagos).map((p) => this.pagos.crear(p)));
+                }),
+              ),
         ),
         tap(() => (pagado = true)),
       );
@@ -95,7 +114,9 @@ export class CobroService {
       );
     });
 
-    const listo = defer(() => of<EventoCobro>({ tipo: 'listo', documentoId: idDocumento() }));
+    const listo = defer(() =>
+      of<EventoCobro>({ tipo: 'listo', documentoId: idDocumento(), total: totalDocumento }),
+    );
 
     return concat(crear, pagar, aprobar, listo).pipe(
       catchError((causa: unknown) =>
@@ -104,6 +125,23 @@ export class CobroService {
         ),
       ),
     );
+  }
+
+  /**
+   * Los pagos del cobro ajustados al total del documento guardado. Si no
+   * coinciden con lo que sumaba el carrito, se reporta: es un descuadre de
+   * cálculo entre front y backend que no debería pasar.
+   */
+  private pagosContra(
+    documentoId: number,
+    pagos: readonly PagoCobro[],
+    total: number,
+  ): readonly PagoCobro[] {
+    const totalCarrito = totalPagos(pagos);
+    if (totalCarrito !== total) {
+      Sentry.captureException(new TotalDescuadradoError(documentoId, totalCarrito, total));
+    }
+    return ajustarPagos(pagos, total);
   }
 
   /**

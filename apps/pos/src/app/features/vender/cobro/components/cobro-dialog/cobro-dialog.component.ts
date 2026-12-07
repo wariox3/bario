@@ -487,7 +487,6 @@ export class CobroDialogComponent {
     const efectivo = solicitud.medio.id === 'efectivo';
     // Fuera del efectivo se paga el total exacto: no hay recibido de más ni cambio.
     const recibido = efectivo ? this.recibido() : total;
-    const vuelto = efectivo ? this.cambioEfectivo() : 0;
     const medio = solicitud.medio.id;
     this.error.set(null);
     // Se recuerda al empezar, no al terminar: si el cobro queda a medias, al
@@ -508,12 +507,15 @@ export class CobroDialogComponent {
             return;
           }
           this.fase.set(null);
+          // Se pagó el total del documento guardado; si difiere del carrito, el
+          // comprobante y el cambio salen de ese.
+          const cobrado = evento.total ?? total;
           this.ventaCobrada.set({
             documentoId: evento.documentoId,
             medio,
-            total,
-            recibido,
-            cambio: vuelto,
+            total: cobrado,
+            recibido: efectivo ? recibido : cobrado,
+            cambio: efectivo ? cambio(recibido, cobrado) : 0,
           });
           this.carritos.cerrarCobrada(uuid);
           this.vista.set('exito');
