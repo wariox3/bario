@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.42](https://github.com/wariox3/bario/compare/v0.1.41...v0.1.42) (2026-12-07)
+
+### Features
+
+- **contrato:** el listado muestra la identificación y deja filtrar por ella ([6310586](https://github.com/wariox3/bario/commit/6310586d61505368c997d117b87502f04e9e3891))
+- **recepcion:** los eventos RADIAN avisan cómo quedaron y los en error se reenvían ([f0b29a3](https://github.com/wariox3/bario/commit/f0b29a32d5fcfe10090e570f25f2cef9c71309b2))
+
+### Bug Fixes
+
+- **documentos:** el error de una línea dice cuál es y el detalle se limita a 150 ([68289ac](https://github.com/wariox3/bario/commit/68289ac639ed732d486d79d898cc3ccc0b77f2f2))
+
 ## [0.1.41](https://github.com/wariox3/bario/compare/v0.1.40...v0.1.41) (2026-12-04)
 
 ### Features

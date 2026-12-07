@@ -218,6 +218,13 @@
         </div>
       }
 
+      @if (enviando()) {
+        <!-- RedEDoc espera a la DIAN en la misma petición: puede tardar -->
+        <p class="m-0 flex items-center gap-2 text-[0.78rem] text-brand-muted" role="status">
+          <i class="pi pi-spin pi-spinner text-[0.75rem]"></i>{{ r.esperando }}
+        </p>
+      }
+
       <!-- Dentro del form: un submit fuera de él (en el footer del diálogo) no envía nada -->
       <div class="flex justify-end gap-2 pt-1">
         <p-button

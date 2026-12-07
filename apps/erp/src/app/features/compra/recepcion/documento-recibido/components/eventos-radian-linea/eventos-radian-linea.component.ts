@@ -10,7 +10,11 @@ import {
 } from '@angular/core';
 import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { EVENTO_ACTION_RESPUESTA, EVENTO_ACTION_XML } from '../../documento-recibido.constants';
+import {
+  EVENTO_ACTION_REENVIAR,
+  EVENTO_ACTION_RESPUESTA,
+  EVENTO_ACTION_XML,
+} from '../../documento-recibido.constants';
 import type {
   EventoRadianCodigo,
   EventoRadianEstado,
@@ -83,7 +87,8 @@ export interface EventoRadianAccion {
  * Eventos RADIAN de un documento recibido como línea de tiempo: arriba, las
  * etapas (acuse → recibo → aceptación, o reclamo), hechas si alguno de sus
  * eventos quedó registrado; abajo, un renglón por evento en orden de registro. El motivo de un
- * rechazo queda a la vista; el CUDE, los intentos y el ambiente, plegados.
+ * rechazo queda a la vista; el CUDE, los intentos y el ambiente, plegados. Un
+ * evento en `error` (la DIAN no respondió) ofrece reenviarlo.
  */
 @Component({
   selector: 'app-eventos-radian-linea',
@@ -97,6 +102,8 @@ export class EventosRadianLineaComponent {
 
   readonly eventos = input.required<readonly EventoRadianRow[]>();
   readonly loading = input(false);
+  /** Id del evento que se está reenviando: su botón gira y los demás esperan. */
+  readonly reenviando = input<string | null>(null);
   readonly accion = output<EventoRadianAccion>();
 
   /**
@@ -106,6 +113,7 @@ export class EventosRadianLineaComponent {
   protected readonly descargasDisponibles = false;
   protected readonly actionXml = EVENTO_ACTION_XML;
   protected readonly actionRespuesta = EVENTO_ACTION_RESPUESTA;
+  protected readonly actionReenviar = EVENTO_ACTION_REENVIAR;
 
   /** Ids de los eventos con el detalle abierto. */
   private readonly abiertos = signal<ReadonlySet<string>>(new Set());

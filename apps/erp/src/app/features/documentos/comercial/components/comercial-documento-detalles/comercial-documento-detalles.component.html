@@ -282,6 +282,8 @@
                   pInputText
                   formControlName="detalle"
                   class="w-full"
+                  [attr.maxlength]="detalleMax"
+                  [invalid]="row.controls.detalle.invalid && row.controls.detalle.touched"
                   [placeholder]="t().entities.comercialDetalle.detallePlaceholder"
                 />
               </td>

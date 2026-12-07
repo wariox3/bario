@@ -142,6 +142,7 @@ export type {
 export {
   DOCUMENT_TYPE_ID,
   DOCUMENTO_CLASE_ID,
+  DOCUMENTO_DETALLE_DETALLE_MAX,
   ENTITY_DATA_GATEWAY,
   HttpEntityDataGateway,
   DocumentoDetalleService,

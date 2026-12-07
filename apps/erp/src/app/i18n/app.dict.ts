@@ -1943,6 +1943,7 @@ export interface AppDict
       import: { title: string; subtitle: string };
       utilidades: { action: string };
       columns: {
+        identificacion: string;
         empleado: string;
         contratoTipo: string;
         fechaDesde: string;
@@ -5281,8 +5282,14 @@ export interface AppDict
         cierreAviso: string;
         validacion: { requerido: string; maximo: string };
         enviar: string;
+        /** Mientras RedEDoc espera la respuesta de la DIAN. */
+        esperando: string;
         errorGenerico: string;
         exito: { title: string; desc: string; descConPersona: string };
+        /** `desc` solo si la DIAN no mandó motivo. */
+        rechazado: { title: string; desc: string };
+        sinRespuesta: { title: string; desc: string };
+        pendiente: { title: string; desc: string };
         personaNoGuardada: { title: string; desc: string };
       };
       filtros: {
@@ -5338,7 +5345,16 @@ export interface AppDict
         conceptos: Record<'01' | '02' | '03' | '04', string>;
         codigos: Record<'030' | '031' | '032' | '033', string>;
         estados: Record<'pendiente' | 'registrado' | 'rechazado' | 'error', string>;
-        acciones: { xml: string; respuesta: string };
+        acciones: { xml: string; respuesta: string; reenviar: string; reenviando: string };
+        /** Avisos de reenviar un evento en error. */
+        reenviar: {
+          registrado: { title: string; desc: string };
+          /** `desc` solo si la DIAN no mandó motivo. */
+          rechazado: { title: string; desc: string };
+          sigueError: { title: string; desc: string };
+          pendiente: { title: string; desc: string };
+          fallo: { title: string; desc: string };
+        };
         empty: { title: string; sub: string };
         linea: {
           etapas: string;

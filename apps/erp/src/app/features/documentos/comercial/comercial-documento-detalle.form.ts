@@ -5,6 +5,7 @@ import {
   type ComercialDetalleFormRawValue,
   lotesConCantidad,
   recomputeImpuestosLinea,
+  DOCUMENTO_DETALLE_DETALLE_MAX,
 } from '@reddoc/core';
 
 /** `FormGroup` tipado de una línea de detalle comercial. */
@@ -75,7 +76,10 @@ export function createComercialDetalleGroup(
       value?.impuestos_disponibles ?? [],
       { nonNullable: true },
     ),
-    detalle: new FormControl<string | null>(value?.detalle ?? null),
+    detalle: new FormControl<string | null>(
+      value?.detalle ?? null,
+      Validators.maxLength(DOCUMENTO_DETALLE_DETALLE_MAX),
+    ),
     almacen: new FormControl<ErpSelectOption | null>(value?.almacen ?? almacenPorDefecto ?? null),
     centro_costo: new FormControl<ErpSelectOption | null>(
       value?.centro_costo ?? centroCostoPorDefecto ?? null,

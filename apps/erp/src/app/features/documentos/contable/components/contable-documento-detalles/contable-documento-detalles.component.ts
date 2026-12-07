@@ -28,6 +28,7 @@ import {
   SELECT_ENDPOINTS,
   ToastService,
   catalogoCompartido,
+  DOCUMENTO_DETALLE_DETALLE_MAX,
 } from '@reddoc/core';
 import {
   DocumentoDetalleService,
@@ -122,6 +123,8 @@ export class ContableDocumentoDetallesComponent {
   private readonly injector = inject(Injector);
 
   protected readonly t = this.i18n.t;
+  /** Largo que acepta el backend para el detalle de la línea. */
+  protected readonly detalleMax = DOCUMENTO_DETALLE_DETALLE_MAX;
 
   /** Selects de cuenta de la tabla, en el orden de las filas. */
   private readonly cuentaSelects = viewChildren(ErpCuentaSelectComponent);

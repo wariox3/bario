@@ -60,6 +60,11 @@ export function esTipoCotizanteAprendiz(id: number | null | undefined): boolean 
 export const CONTRATO_LIST_PATH = ['humano', 'contratos'] as const;
 
 export const CONTRATOS_COLUMNS: readonly ColumnDef[] = [
+  {
+    field: 'contacto_numero_identificacion',
+    headerKey: 'entities.contrato.columns.identificacion',
+    type: 'text',
+  },
   { field: 'contacto_nombre_corto', headerKey: 'entities.contrato.columns.empleado', type: 'text' },
   {
     field: 'contrato_tipo_nombre',
@@ -88,6 +93,11 @@ export const CONTRATOS_FILTER_FIELDS: readonly FilterField[] = [
   {
     name: 'contacto__nombre_corto',
     displayNameKey: 'entities.contrato.columns.empleado',
+    type: 'string',
+  },
+  {
+    name: 'contacto__numero_identificacion',
+    displayNameKey: 'entities.contrato.columns.identificacion',
     type: 'string',
   },
   { name: 'fecha_desde', displayNameKey: 'entities.contrato.columns.fechaDesde', type: 'date' },
