@@ -30,7 +30,15 @@ export type FaseCobro = 'preparando' | 'guardando' | 'pagando' | 'aprobando';
 
 export type EventoCobro =
   | { readonly tipo: 'fase'; readonly fase: FaseCobro }
-  | { readonly tipo: 'listo'; readonly documentoId: number };
+  | {
+      readonly tipo: 'listo';
+      readonly documentoId: number;
+      /**
+       * El total con que quedó guardado el documento, contra el que se pagó.
+       * `null` si el cobro retomado ya traía el pago y no hizo falta leerlo.
+       */
+      readonly total: number | null;
+    };
 
 /**
  * Falla de un paso del cobro. Lleva la fase y, si el documento ya se creó, su
@@ -53,5 +61,25 @@ export class CatalogoCobroError extends Error {
   constructor(readonly falta: 'plazoContado') {
     super(`Falta en el catálogo del tenant: ${falta}`);
     this.name = 'CatalogoCobroError';
+  }
+}
+
+/**
+ * El backend guardó el documento con otro total que el del carrito. El cobro
+ * sigue (los pagos se ajustan a su total), pero se reporta: front y backend
+ * calculan igual, así que una diferencia es un error de cálculo por corregir.
+ */
+export class TotalDescuadradoError extends Error {
+  override readonly name = 'TotalDescuadradoError';
+
+  constructor(
+    readonly documentoId: number,
+    readonly totalCarrito: number,
+    readonly totalDocumento: number,
+  ) {
+    super(
+      `El documento ${documentoId} quedó con total ${totalDocumento} y el carrito ` +
+        `cobraba ${totalCarrito}`,
+    );
   }
 }

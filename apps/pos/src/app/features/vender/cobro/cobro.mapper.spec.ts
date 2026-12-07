@@ -1,7 +1,7 @@
 import { DOCUMENT_TYPE_ID } from '@reddoc/core';
 import type { Carrito, LineaCarrito } from '../carrito/carrito.model';
 import { MEDIOS_PAGO_POS } from './medios-pago';
-import { pagosToPayload, solicitudToPayload } from './cobro.mapper';
+import { ajustarPagos, pagosToPayload, solicitudToPayload } from './cobro.mapper';
 import type { SolicitudCobro } from './cobro.model';
 
 const linea: LineaCarrito = {
@@ -104,6 +104,34 @@ describe('pagosToPayload', () => {
   it('registra cada pago contra el documento con dos decimales', () => {
     expect(pagosToPayload(55, solicitud.pagos)).toEqual([
       { documento: 55, cuenta_banco: 9, pago: '2380.00' },
+    ]);
+  });
+});
+
+describe('ajustarPagos', () => {
+  const caja = { id: 9, nombre: 'Caja' };
+  const banco = { id: 4, nombre: 'Banco' };
+
+  it('deja los pagos como están si suman el total', () => {
+    const pagos = [{ cuentaBanco: caja, monto: 8000 }];
+    expect(ajustarPagos(pagos, 8000)).toBe(pagos);
+  });
+
+  it('lleva la diferencia al último pago, hacia abajo o hacia arriba', () => {
+    expect(ajustarPagos([{ cuentaBanco: caja, monto: 8000 }], 7999.99)).toEqual([
+      { cuentaBanco: caja, monto: 7999.99 },
+    ]);
+    expect(
+      ajustarPagos(
+        [
+          { cuentaBanco: caja, monto: 5000 },
+          { cuentaBanco: banco, monto: 3000 },
+        ],
+        8000.01,
+      ),
+    ).toEqual([
+      { cuentaBanco: caja, monto: 5000 },
+      { cuentaBanco: banco, monto: 3000.01 },
     ]);
   });
 });

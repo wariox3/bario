@@ -1,14 +1,23 @@
 import { TestBed } from '@angular/core/testing';
+import * as Sentry from '@sentry/angular';
 import { lastValueFrom, of, throwError, toArray } from 'rxjs';
 import { DOCUMENT_TYPE_ID, DocumentoPagoService, LoteService, type PagoRead } from '@reddoc/core';
 import type { LineaCarrito } from '../carrito/carrito.model';
 import { LotesInsuficientesError } from './lotes-cobro';
 import type { Carrito } from '../carrito/carrito.model';
 import { CatalogosCobroService } from './catalogos-cobro.service';
-import { CobroError, type EventoCobro, type SolicitudCobro } from './cobro.model';
+import {
+  CobroError,
+  TotalDescuadradoError,
+  type EventoCobro,
+  type SolicitudCobro,
+} from './cobro.model';
 import { CobroService } from './cobro.service';
 import { MEDIOS_PAGO_POS } from './medios-pago';
 import { VentaPosService } from '../../../core/documento/venta-pos.service';
+
+jest.mock('@sentry/angular', () => ({ captureException: jest.fn() }));
+const capturar = Sentry.captureException as jest.Mock;
 
 const venta: Carrito = {
   uuid: 'u1',
@@ -35,6 +44,7 @@ function preparar() {
     crear: jest.fn().mockReturnValue(of(55)),
     aprobar: jest.fn().mockReturnValue(of(undefined)),
     estaAprobado: jest.fn().mockReturnValue(of(false)),
+    leer: jest.fn().mockReturnValue(of({ total: 1000, aprobado: false })),
   };
   const pagos = {
     crear: jest.fn().mockReturnValue(of({})),
@@ -71,7 +81,7 @@ describe('CobroService', () => {
       { tipo: 'fase', fase: 'guardando' },
       { tipo: 'fase', fase: 'pagando' },
       { tipo: 'fase', fase: 'aprobando' },
-      { tipo: 'listo', documentoId: 55 },
+      { tipo: 'listo', documentoId: 55, total: 1000 },
     ]);
     expect(pagos.crear).toHaveBeenCalledWith({ documento: 55, cuenta_banco: 9, pago: '1000.00' });
     expect(ventas.aprobar).toHaveBeenCalledWith(55);
@@ -104,7 +114,7 @@ describe('CobroService', () => {
     expect(ventas.crear).not.toHaveBeenCalled();
     expect(pagos.crear).not.toHaveBeenCalled();
     expect(ventas.aprobar).toHaveBeenCalledWith(77);
-    expect(resultado.at(-1)).toEqual({ tipo: 'listo', documentoId: 77 });
+    expect(resultado.at(-1)).toEqual({ tipo: 'listo', documentoId: 77, total: null });
   });
 
   it('al retomar no aprueba un documento que ya quedó aprobado', async () => {
@@ -112,6 +122,35 @@ describe('CobroService', () => {
     ventas.estaAprobado.mockReturnValue(of(true));
     await eventos(servicio.cobrar(solicitud({ cobro: { documentoId: 77, pagado: true } })));
     expect(ventas.aprobar).not.toHaveBeenCalled();
+  });
+
+  describe('total del documento guardado', () => {
+    beforeEach(() => capturar.mockClear());
+
+    it('si coincide con el carrito, paga lo mismo y no reporta nada', async () => {
+      const { servicio, pagos } = preparar();
+      await eventos(servicio.cobrar(solicitud()));
+      expect(pagos.crear).toHaveBeenCalledWith({ documento: 55, cuenta_banco: 9, pago: '1000.00' });
+      expect(capturar).not.toHaveBeenCalled();
+    });
+
+    // El caso del documento 98: el carrito cobraba 8.000,00 y el backend guardó
+    // 7.999,99; pagar el del carrito dejaba la factura sin poder aprobarse.
+    it('si el backend guardó otro, paga ese total y reporta el descuadre', async () => {
+      const { servicio, ventas, pagos } = preparar();
+      ventas.leer.mockReturnValue(of({ total: 999.99, aprobado: false }));
+      const resultado = await eventos(servicio.cobrar(solicitud()));
+      expect(pagos.crear).toHaveBeenCalledWith({ documento: 55, cuenta_banco: 9, pago: '999.99' });
+      expect(capturar).toHaveBeenCalledWith(expect.any(TotalDescuadradoError));
+      expect(resultado.at(-1)).toEqual({ tipo: 'listo', documentoId: 55, total: 999.99 });
+    });
+
+    it('al retomar con el pago ya registrado no lee el total ni paga otra vez', async () => {
+      const { servicio, ventas, pagos } = preparar();
+      await eventos(servicio.cobrar(solicitud({ cobro: { documentoId: 77, pagado: true } })));
+      expect(ventas.leer).not.toHaveBeenCalled();
+      expect(pagos.crear).not.toHaveBeenCalled();
+    });
   });
 
   describe('lotes', () => {

@@ -99,7 +99,7 @@ function preparar(
       void solicitud;
       return of<EventoCobro>(
         { tipo: 'fase', fase: 'guardando' },
-        { tipo: 'listo', documentoId: 55 },
+        { tipo: 'listo', documentoId: 55, total: null },
       );
     }),
   };
