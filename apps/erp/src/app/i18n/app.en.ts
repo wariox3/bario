@@ -2524,6 +2524,7 @@ export const en: AppDict = {
       },
       utilidades: { action: 'Utilities' },
       columns: {
+        identificacion: 'ID number',
         empleado: 'Employee',
         contratoTipo: 'Contract type',
         fechaDesde: 'Start date',

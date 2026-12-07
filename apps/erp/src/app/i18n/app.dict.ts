@@ -1943,6 +1943,7 @@ export interface AppDict
       import: { title: string; subtitle: string };
       utilidades: { action: string };
       columns: {
+        identificacion: string;
         empleado: string;
         contratoTipo: string;
         fechaDesde: string;

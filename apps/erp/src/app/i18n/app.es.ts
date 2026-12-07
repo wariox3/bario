@@ -2590,6 +2590,7 @@ export const es: AppDict = {
       },
       utilidades: { action: 'Utilidades' },
       columns: {
+        identificacion: 'Identificación',
         empleado: 'Empleado',
         contratoTipo: 'Tipo contrato',
         fechaDesde: 'Fecha desde',
