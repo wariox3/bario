@@ -6768,12 +6768,24 @@ export const es: AppDict = {
           'Aceptar y reclamar se excluyen: después de este evento la factura ya no admite el otro.',
         validacion: { requerido: 'Este campo es obligatorio', maximo: 'Es demasiado largo' },
         enviar: 'Enviar a la DIAN',
+        esperando: 'Esperando la respuesta de la DIAN. Puede tardar hasta 20 segundos.',
         errorGenerico: 'No se pudo registrar el evento. Intenta de nuevo.',
         exito: {
+          title: 'Evento registrado',
+          desc: 'La DIAN registró el evento.',
+          descConPersona: 'La DIAN registró el evento y la persona configurada quedó actualizada.',
+        },
+        rechazado: {
+          title: 'La DIAN rechazó el evento',
+          desc: 'El motivo se ve en la ficha del documento.',
+        },
+        sinRespuesta: {
+          title: 'La DIAN no respondió',
+          desc: 'El evento quedó en error. Puedes reenviarlo desde la ficha del documento.',
+        },
+        pendiente: {
           title: 'Evento enviado',
-          desc: 'La DIAN lo procesa en unos segundos; su estado se ve en la ficha del documento.',
-          descConPersona:
-            'La DIAN lo procesa en unos segundos y la persona configurada quedó actualizada.',
+          desc: 'La DIAN todavía no responde; su estado se ve en la ficha del documento.',
         },
         personaNoGuardada: {
           title: 'No se actualizó la persona configurada',
@@ -6888,7 +6900,28 @@ export const es: AppDict = {
           rechazado: 'Rechazado',
           error: 'Error',
         },
-        acciones: { xml: 'XML', respuesta: 'Respuesta' },
+        acciones: {
+          xml: 'XML',
+          respuesta: 'Respuesta',
+          reenviar: 'Reenviar',
+          reenviando: 'Reenviando…',
+        },
+        reenviar: {
+          registrado: { title: 'Evento registrado', desc: 'La DIAN registró el evento.' },
+          rechazado: {
+            title: 'La DIAN rechazó el evento',
+            desc: 'El motivo se ve en el evento.',
+          },
+          sigueError: {
+            title: 'La DIAN sigue sin responder',
+            desc: 'El evento sigue en error. Intenta de nuevo en unos minutos.',
+          },
+          pendiente: {
+            title: 'Evento reenviado',
+            desc: 'La DIAN todavía no responde; recarga la ficha en unos segundos.',
+          },
+          fallo: { title: 'No se pudo reenviar el evento', desc: 'Intenta de nuevo.' },
+        },
         linea: {
           etapas: 'Etapas RADIAN',
           sinRegistrar: 'Sin registrar',

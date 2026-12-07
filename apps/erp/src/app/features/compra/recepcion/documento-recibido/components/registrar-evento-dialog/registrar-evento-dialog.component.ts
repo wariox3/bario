@@ -55,7 +55,8 @@ type Sugerencia = 'cargando' | 'configurada' | 'ninguna';
 
 /**
  * Qué pasó con la persona configurada al registrar el evento: no se pidió
- * actualizarla, se actualizó, o el evento salió pero guardarla falló.
+ * actualizarla (o la DIAN rechazó el evento y no se guarda una persona que
+ * pudo ser el motivo), se actualizó, o el evento salió pero guardarla falló.
  */
 export type PersonaGuardada = 'no' | 'si' | 'fallo';
 
@@ -90,8 +91,9 @@ function mismaPersona(a: RecepcionPersona, b: RecepcionPersona): boolean {
  *
  * Los controles que no aplican al código quedan deshabilitados, así no validan
  * ni viajan. El 400 del backend (orden, plazos…) se queda en la ventana para
- * corregir y reintentar. Al registrar, cierra y emite el evento, que nace
- * `pendiente`: RedEDoc lo envía a la DIAN en segundo plano.
+ * corregir y reintentar. RedEDoc envía el evento a la DIAN en la misma petición
+ * (hasta unos 20 s): al volver, cierra y emite el evento ya resuelto
+ * (`registrado`, `rechazado` o `error`); quien lo escucha avisa según su estado.
  */
 @Component({
   selector: 'app-registrar-evento-dialog',
@@ -260,8 +262,9 @@ export class RegistrarEventoDialogComponent {
       .registrarEvento(payload)
       .pipe(
         // El evento ya salió: guardar la persona no lo deshace, solo se avisa si falla.
+        // Si la DIAN lo rechazó no se guarda: el motivo puede ser justo la persona.
         switchMap((evento) =>
-          guardar
+          guardar && evento.estado !== 'rechazado'
             ? this.configuracion
                 .actualizar({ com_recepcion_recibe: guardar }, { errorToast: false })
                 .pipe(

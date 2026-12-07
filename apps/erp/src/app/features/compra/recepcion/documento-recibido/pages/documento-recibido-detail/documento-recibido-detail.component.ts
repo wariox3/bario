@@ -14,6 +14,7 @@ import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import {
   I18nService,
   TenantService,
+  ToastService,
   formatCop,
   formatFechaCorta,
   formatFechaLarga,
@@ -28,11 +29,13 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
+import { parseRedEDocError } from '@erp/features/asistente-electronico/rededoc-error';
 import type { AppDict } from '@erp/i18n';
 import {
   ADJUNTO_ACTION_DESCARGAR,
   ADJUNTO_COLUMNS,
   ADJUNTO_ROW_ACTIONS,
+  EVENTO_ACTION_REENVIAR,
 } from '../../documento-recibido.constants';
 import {
   toDocumentoRecibidoRow,
@@ -40,7 +43,11 @@ import {
   type VerificacionEstado,
 } from '../../documento-recibido.model';
 import { DocumentoRecibidoService } from '../../documento-recibido.service';
-import { toEventoRadianRow, type EventoRadianRow } from '../../evento-radian.model';
+import {
+  toEventoRadianRow,
+  type EventoRadian,
+  type EventoRadianRow,
+} from '../../evento-radian.model';
 import { EventoRadianService } from '../../evento-radian.service';
 import {
   ADJUNTO_PAGE_SIZE,
@@ -109,6 +116,7 @@ export class DocumentoRecibidoDetailComponent {
   private readonly tenant = inject(TenantService);
   private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
 
@@ -165,13 +173,18 @@ export class DocumentoRecibidoDetailComponent {
   protected readonly adjuntosTotal = computed(() => this.adjuntosCarga()?.count ?? 0);
   protected readonly adjuntosLoading = computed(() => this.adjuntosCarga() === undefined);
 
+  /** Sube para volver a pedir los eventos (tras reenviar uno). */
+  private readonly eventosRecarga = signal(0);
+  /** Id del evento que se está reenviando a la DIAN. */
+  protected readonly reenviando = signal<string | null>(null);
+
   /**
    * Eventos RADIAN del documento, en orden de registro. Un documento junta
    * pocos (uno por código y sus reintentos): con el máximo de 100 no se pagina.
    */
   private readonly eventosCarga = toSignal(
-    toObservable(this.id).pipe(
-      switchMap((documento) =>
+    toObservable(computed(() => ({ documento: this.id(), recarga: this.eventosRecarga() }))).pipe(
+      switchMap(({ documento }) =>
         this.eventoService.listar({ documento, ordering: 'creado_en', page_size: 100 }).pipe(
           map((res): Pagina<EventoRadianRow> | undefined => ({
             count: res.count,
@@ -262,7 +275,54 @@ export class DocumentoRecibidoDetailComponent {
 
   // TODO: XML y Respuesta, cuando se confirme de dónde sale cada archivo.
   protected onEventoAction(event: EventoRadianAccion): void {
+    if (event.actionId === EVENTO_ACTION_REENVIAR) {
+      this.reenviar(event.evento);
+      return;
+    }
     console.log('[recepcion/evento] acción', event.actionId, event.evento);
+  }
+
+  /**
+   * Reenvía a la DIAN un evento en `error` y espera su respuesta (hasta unos
+   * 20 s). Avisa cómo quedó y recarga los eventos: si la DIAN lo registró, la
+   * etapa se marca hecha. La petición va sin toast del interceptor, así que
+   * aquí se avisa cualquier status.
+   */
+  private reenviar(evento: EventoRadianRow): void {
+    if (this.reenviando()) return;
+    const r = this.t().entities.documentoRecibido.eventos.reenviar;
+    this.reenviando.set(evento.id);
+    this.service.reenviarEvento(evento.id).subscribe({
+      next: (quedo) => {
+        this.reenviando.set(null);
+        this.avisarReenvio(quedo);
+        this.eventosRecarga.update((n) => n + 1);
+      },
+      error: (err: unknown) => {
+        this.reenviando.set(null);
+        this.toast.error(r.fallo.title, parseRedEDocError(err, r.fallo.desc).mensajes.join(' '));
+        // Un 400 suele ser que el evento ya no está en error: la lista se pone al día.
+        this.eventosRecarga.update((n) => n + 1);
+      },
+    });
+  }
+
+  private avisarReenvio(evento: EventoRadian): void {
+    const r = this.t().entities.documentoRecibido.eventos.reenviar;
+    switch (evento.estado) {
+      case 'registrado':
+        this.toast.success(r.registrado.title, r.registrado.desc);
+        break;
+      case 'rechazado':
+        this.toast.error(r.rechazado.title, evento.respuesta_descripcion || r.rechazado.desc);
+        break;
+      case 'error':
+        this.toast.warn(r.sigueError.title, r.sigueError.desc);
+        break;
+      case 'pendiente':
+        this.toast.info(r.pendiente.title, r.pendiente.desc);
+        break;
+    }
   }
 
   protected onBack(): void {

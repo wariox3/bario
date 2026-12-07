@@ -49,12 +49,27 @@ export class DocumentoRecibidoService extends BaseHttpService {
   }
 
   /**
-   * Registra un evento RADIAN. Responde el evento `pendiente`: RedEDoc lo envía
-   * a la DIAN en segundo plano. Sin toast: el diálogo muestra el 400 (orden,
+   * Registra un evento RADIAN. RedEDoc lo envía a la DIAN en la misma petición
+   * (hasta unos 20 s) y responde 201 con el evento ya resuelto: `registrado`,
+   * `rechazado` (motivo en `respuesta_descripcion`) o `error` si la DIAN no
+   * respondió, que se reenvía con `reenviarEvento`. Un rechazo no es un error
+   * HTTP: hay que leer `estado`. Sin toast: el diálogo muestra el 400 (orden,
    * plazos, persona sin configurar…) junto al formulario.
    */
   registrarEvento(payload: RegistrarEventoPayload): Observable<EventoRadian> {
     return this.post<EventoRadian>(`${BASE}documento-evento/`, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Reenvía a la DIAN un evento en `error`, con el mismo XML y CUDE, en la misma
+   * petición. Responde el evento como quedó: si vuelve a fallar, sigue en
+   * `error`. 400 si el evento ya no está en `error`. Sin toast: la ficha avisa
+   * cualquier status.
+   */
+  reenviarEvento(id: string): Observable<EventoRadian> {
+    return this.post<EventoRadian>(`${BASE}evento-enviar/`, { id }, undefined, {
       errorToast: false,
     });
   }

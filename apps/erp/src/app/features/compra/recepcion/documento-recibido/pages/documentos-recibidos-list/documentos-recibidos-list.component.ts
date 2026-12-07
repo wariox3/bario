@@ -372,15 +372,30 @@ export class DocumentosRecibidosListComponent {
   }
 
   /**
-   * El evento nace pendiente: la DIAN lo procesa en segundo plano. Si además se
-   * pidió guardar la persona en la configuración, el aviso dice cómo terminó.
+   * El evento llega ya resuelto por la DIAN y el aviso dice cómo quedó: un
+   * rechazo responde 201 igual que un registro, así que se lee `estado`. Si
+   * además se pidió guardar la persona en la configuración, se dice cómo terminó.
    */
-  protected onEventoRegistrado({ personaGuardada }: EventoRegistrado): void {
+  protected onEventoRegistrado({ evento, personaGuardada }: EventoRegistrado): void {
     const r = this.t().entities.documentoRecibido.registrarEvento;
-    this.toast.success(
-      r.exito.title,
-      personaGuardada === 'si' ? r.exito.descConPersona : r.exito.desc,
-    );
+    switch (evento.estado) {
+      case 'registrado':
+        this.toast.success(
+          r.exito.title,
+          personaGuardada === 'si' ? r.exito.descConPersona : r.exito.desc,
+        );
+        break;
+      case 'rechazado':
+        this.toast.error(r.rechazado.title, evento.respuesta_descripcion || r.rechazado.desc);
+        break;
+      case 'error':
+        this.toast.warn(r.sinRespuesta.title, r.sinRespuesta.desc);
+        break;
+      case 'pendiente':
+        // Solo si RedEDoc volviera a encolarlo: el estado final se ve en la ficha.
+        this.toast.info(r.pendiente.title, r.pendiente.desc);
+        break;
+    }
     if (personaGuardada === 'fallo')
       this.toast.warn(r.personaNoGuardada.title, r.personaNoGuardada.desc);
     this.recargas.update((n) => n + 1);

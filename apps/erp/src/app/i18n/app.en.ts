@@ -6671,12 +6671,24 @@ export const en: AppDict = {
           'Accepting and claiming exclude each other: after this event the invoice no longer admits the other.',
         validacion: { requerido: 'This field is required', maximo: 'It is too long' },
         enviar: 'Send to DIAN',
+        esperando: 'Waiting for the DIAN response. It can take up to 20 seconds.',
         errorGenerico: 'The event could not be registered. Try again.',
         exito: {
+          title: 'Event registered',
+          desc: 'DIAN registered the event.',
+          descConPersona: 'DIAN registered the event and the configured person was updated.',
+        },
+        rechazado: {
+          title: 'DIAN rejected the event',
+          desc: 'The reason shows in the document details.',
+        },
+        sinRespuesta: {
+          title: 'DIAN did not respond',
+          desc: 'The event is in error. You can resend it from the document details.',
+        },
+        pendiente: {
           title: 'Event sent',
-          desc: 'DIAN processes it in a few seconds; its status shows in the document details.',
-          descConPersona:
-            'DIAN processes it in a few seconds and the configured person was updated.',
+          desc: 'DIAN has not responded yet; its status shows in the document details.',
         },
         personaNoGuardada: {
           title: 'The configured person was not updated',
@@ -6790,7 +6802,28 @@ export const en: AppDict = {
           rechazado: 'Rejected',
           error: 'Error',
         },
-        acciones: { xml: 'XML', respuesta: 'Response' },
+        acciones: {
+          xml: 'XML',
+          respuesta: 'Response',
+          reenviar: 'Resend',
+          reenviando: 'Resending…',
+        },
+        reenviar: {
+          registrado: { title: 'Event registered', desc: 'DIAN registered the event.' },
+          rechazado: {
+            title: 'DIAN rejected the event',
+            desc: 'The reason shows in the event.',
+          },
+          sigueError: {
+            title: 'DIAN still does not respond',
+            desc: 'The event is still in error. Try again in a few minutes.',
+          },
+          pendiente: {
+            title: 'Event resent',
+            desc: 'DIAN has not responded yet; reload the details in a few seconds.',
+          },
+          fallo: { title: 'The event could not be resent', desc: 'Try again.' },
+        },
         linea: {
           etapas: 'RADIAN stages',
           sinRegistrar: 'Not registered',

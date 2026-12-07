@@ -68,8 +68,9 @@ const EVENTOS_SIGUIENTES: Record<RadianEstado, readonly EventoRadianCodigo[]> = 
  * Supuesto: `estado_recepcion` en `true` es una recepción terminada (por ejemplo,
  * una factura de contado verificada), que tampoco admite más.
  *
- * Mismo hueco que `sinEventos`: mientras el evento anterior está pendiente,
- * `radian_estado` no se mueve y el mismo evento se vuelve a ofrecer.
+ * Mismo hueco que `sinEventos`: si el evento anterior quedó rechazado o en
+ * error, `radian_estado` no se mueve y el mismo evento se vuelve a ofrecer, que
+ * es justo lo que corresponde para reintentarlo.
  */
 function admiteEvento(doc: DocumentoRecibido, codigo: EventoRadianCodigo): boolean {
   return (
@@ -97,7 +98,7 @@ function accionEvento(
  * ¿El documento está libre de eventos RADIAN? Descartar y eliminar lo exigen.
  *
  * `radian_estado` solo cambia cuando la DIAN **registra** un evento: uno
- * pendiente o rechazado lo deja en `sin_eventos` y el backend igual responde
+ * rechazado o en error lo deja en `sin_eventos` y el backend igual responde
  * 400. Se usa mientras el documento no traiga un `tiene_eventos`.
  */
 function sinEventos(doc: DocumentoRecibido): boolean {

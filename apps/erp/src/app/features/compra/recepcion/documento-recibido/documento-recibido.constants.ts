@@ -61,6 +61,8 @@ export const ADJUNTO_COLUMNS: readonly ColumnDef[] = [
 /** Archivos de un evento RADIAN (ocultos hasta que el backend los sirva). */
 export const EVENTO_ACTION_XML = 'xml';
 export const EVENTO_ACTION_RESPUESTA = 'respuesta';
+/** Reenviar a la DIAN un evento que quedó en `error`. */
+export const EVENTO_ACTION_REENVIAR = 'reenviar';
 
 /** Lo que acepta la carga a mano: el ZIP que manda el proveedor o su XML. */
 export const CARGA_ACCEPT = '.zip,.xml';
