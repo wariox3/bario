@@ -80,7 +80,15 @@ function isSafeBodyString(value: string): boolean {
   return trimmed.length > 0 && trimmed.length <= 500 && !trimmed.startsWith('<');
 }
 
-/** Recolecta errores por campo de un mapa DRF, aplanando objetos anidados con punto. */
+/**
+ * Recolecta errores por campo de un mapa DRF, aplanando lo anidado con punto.
+ *
+ * Una lista de objetos es la de un serializer anidado con `many=True` (las líneas
+ * de un documento): DRF responde una entrada por fila, vacía en las que están
+ * bien, así que la posición es el índice de la fila y entra en la clave:
+ * `{"detalles": [{}, {"detalle": ["…"]}]}` → `detalles.1.detalle`. Es la ruta que
+ * entiende `FormGroup.get`, así que el error cae en el control de esa fila.
+ */
 function collectFieldErrors(
   body: Record<string, unknown>,
   target: Record<string, string[]>,
@@ -101,10 +109,36 @@ function collectFieldErrors(
       target[fullKey] = [single];
       continue;
     }
-    if (isPlainObject(value) && depth < 2) {
+    if (depth >= 2) continue;
+    if (isPlainObject(value)) {
       collectFieldErrors(value, target, fullKey, depth + 1);
+    } else if (Array.isArray(value)) {
+      value.forEach((fila, indice) => {
+        if (isPlainObject(fila))
+          collectFieldErrors(fila, target, `${fullKey}.${indice}`, depth + 1);
+      });
     }
   }
+}
+
+/**
+ * Mensaje legible de un error por campo que cae en una fila de una lista:
+ * `detalles.2.detalle` → `Línea 3 · detalle: mensaje`. La clave cruda no dice a
+ * la persona qué línea revisar. Devuelve `null` si la clave no tiene índice.
+ */
+export function describeRowFieldError(fieldKey: string, message: string): string | null {
+  const partes = fieldKey.split('.');
+  const primerIndice = partes.findIndex((parte) => /^\d+$/.test(parte));
+  if (primerIndice === -1) return null;
+  const ruta = partes
+    .slice(primerIndice)
+    .map((parte, i) => {
+      if (!/^\d+$/.test(parte)) return parte;
+      const numero = Number(parte) + 1;
+      return i === 0 ? `Línea ${numero}` : String(numero);
+    })
+    .join(' · ');
+  return `${ruta}: ${message}`;
 }
 
 /** Variante interna que además indica si el mensaje provino del body o de un default. */
@@ -188,6 +222,13 @@ export function normalizeInternal(err: HttpErrorResponse): InternalNormalizedErr
   // 6 — mapa de validación DRF { campo: [...], non_field_errors: [...] }.
   collectFieldErrors(body, fieldErrors);
 
+  // El `detail` que arma el backend para un error de fila pierde la posición
+  // (`detalles.detalle: …`): se cambia por uno que dice la línea.
+  const filaConError = primerErrorDeFila(fieldErrors);
+  if (filaConError && (message === null || message.endsWith(filaConError.original))) {
+    message = filaConError.legible;
+  }
+
   // Si aún no hay mensaje, derivarlo de los errores por campo.
   if (message === null) {
     const nonField = fieldErrors[NON_FIELD_KEY];
@@ -200,6 +241,17 @@ export function normalizeInternal(err: HttpErrorResponse): InternalNormalizedErr
   }
 
   return finalize();
+}
+
+function primerErrorDeFila(
+  fieldErrors: Record<string, string[]>,
+): { original: string; legible: string } | null {
+  for (const [clave, mensajes] of Object.entries(fieldErrors)) {
+    const original = mensajes[0];
+    const legible = original ? describeRowFieldError(clave, original) : null;
+    if (legible) return { original, legible };
+  }
+  return null;
 }
 
 /** Normaliza un error HTTP a la forma `NormalizedError`. */

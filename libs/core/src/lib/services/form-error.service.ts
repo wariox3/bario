@@ -10,6 +10,8 @@ import { applyServerErrors, ServerFieldMap } from '../utils/form-errors';
  *
  * - Errores de validación (400/422): los errores por campo se marcan inline en el
  *   `FormGroup`; lo que no se asocie a un campo (o un error general) va a un toast.
+ *   Un error de una fila de lista (línea de documento) se marca y además se avisa
+ *   con su número de línea, porque la fila puede estar fuera de vista.
  * - Errores no-validación (500, 403, etc.): no hace nada — ya los muestra el interceptor.
  */
 @Injectable({ providedIn: 'root' })
@@ -28,10 +30,11 @@ export class FormErrorService {
     const normalized = normalizeHttpError(err);
     if (normalized.kind !== 'validation') return;
 
-    const { unmatched, appliedToForm } = applyServerErrors(form, normalized, fieldMap);
-    if (appliedToForm && unmatched.length === 0) return;
+    const { unmatched, appliedToForm, rowMessages } = applyServerErrors(form, normalized, fieldMap);
+    const avisos = [...unmatched, ...rowMessages];
+    if (appliedToForm && avisos.length === 0) return;
 
-    const detail = unmatched.length > 0 ? unmatched.join(' ') : normalized.message;
+    const detail = avisos.length > 0 ? avisos.join(' ') : normalized.message;
     this.toast.error(errorTitle, detail);
   }
 }

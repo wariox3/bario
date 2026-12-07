@@ -85,3 +85,10 @@ export const DOCUMENTO_CLASE_ID = {
   /** Nómina, prima, cesantía, intereses de cesantía y liquidación. */
   NOMINA: 701,
 } as const;
+
+/**
+ * Largo máximo del `detalle` (texto libre) de una línea de documento: es el
+ * `max_length` de `GenDocumentoDetalle.detalle` en el backend. Lo comparten la
+ * línea comercial y la contable, que viajan al mismo modelo.
+ */
+export const DOCUMENTO_DETALLE_DETALLE_MAX = 150;

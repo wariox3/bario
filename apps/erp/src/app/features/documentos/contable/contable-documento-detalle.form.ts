@@ -6,7 +6,7 @@ import {
   type ValidationErrors,
   Validators,
 } from '@angular/forms';
-import type { ErpSelectOption } from '@reddoc/core';
+import { DOCUMENTO_DETALLE_DETALLE_MAX, type ErpSelectOption } from '@reddoc/core';
 import type {
   CuentaDetalleFormRawValue,
   NaturalezaCuenta,
@@ -113,7 +113,10 @@ export function createCuentaDetalleGroup(
     ),
     base: new FormControl<number | null>(value?.base ?? 0, baseExigidaValidator),
     numero: new FormControl<number | null>(value?.numero ?? null),
-    detalle: new FormControl<string | null>(value?.detalle ?? null, Validators.maxLength(200)),
+    detalle: new FormControl<string | null>(
+      value?.detalle ?? null,
+      Validators.maxLength(DOCUMENTO_DETALLE_DETALLE_MAX),
+    ),
     documento_afectado: new FormControl<number | null>(value?.documento_afectado ?? null),
     documento_afectado_numero: new FormControl<string | null>(
       value?.documento_afectado_numero ?? null,

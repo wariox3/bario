@@ -78,6 +78,7 @@ import {
   type LoteLinea,
   type LoteOpcion,
   type ModoLotes,
+  DOCUMENTO_DETALLE_DETALLE_MAX,
 } from '@reddoc/core';
 import {
   DocumentoDetalleService,
@@ -197,6 +198,8 @@ export class ComercialDocumentoDetallesComponent {
 
   protected readonly t = this.i18n.t;
   protected readonly formatMoney = formatCop;
+  /** Largo que acepta el backend para el detalle de la línea. */
+  protected readonly detalleMax = DOCUMENTO_DETALLE_DETALLE_MAX;
 
   /** FormArray de líneas, propiedad del form padre. */
   readonly detalles = input.required<FormArray<ComercialDetalleGroup>>();
