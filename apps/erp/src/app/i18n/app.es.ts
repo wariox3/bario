@@ -6791,11 +6791,58 @@ export const es: AppDict = {
           title: 'No se actualizó la persona configurada',
           desc: 'El evento se envió, pero la persona no se guardó. Puedes hacerlo en Configuración › Compra.',
         },
+        aceptacion: {
+          descripcion:
+            'Envía a la DIAN lo que falte del acuse de recibo, el recibo del bien o servicio y la aceptación expresa, en ese orden. Si uno no queda registrado, se detiene ahí.',
+          etapas: 'Eventos de la aceptación',
+          pasos: {
+            previo: 'Ya registrado',
+            porEnviar: 'Se enviará',
+            noEnviado: 'No se envió',
+            pendiente: 'Pendiente',
+            registrado: 'Registrado',
+            rechazado: 'Rechazado',
+            error: 'Sin respuesta de la DIAN',
+          },
+          enviar: 'Aceptar factura',
+          esperando: 'Enviando a la DIAN. Puede tardar hasta un minuto.',
+          errorGenerico: 'No se pudo aceptar la factura. Intenta de nuevo.',
+          exito: {
+            title: 'Factura aceptada',
+            desc: 'La DIAN registró los eventos de la aceptación.',
+            descConPersona:
+              'La DIAN registró los eventos de la aceptación y la persona configurada quedó actualizada.',
+          },
+          incompleta: {
+            title: 'La aceptación no se completó',
+            desc: 'Revisa el motivo y corrige lo necesario antes de intentar de nuevo.',
+            reenviar:
+              'La DIAN no respondió. Reenvía el evento desde la ficha del documento y luego vuelve a aceptar.',
+          },
+          sinRespuesta: {
+            title: 'La DIAN está tardando',
+            desc: 'Los eventos siguen su curso. Revisa la ficha del documento en unos minutos.',
+          },
+        },
+      },
+      accionFallo: {
+        title: 'No se pudo completar la acción',
+        desc: 'Intenta de nuevo.',
       },
       acciones: {
         acuse: { label: 'Acuse de recibo' },
         recibo: { label: 'Recibo del bien o servicio' },
         aceptar: { label: 'Aceptar factura' },
+        aceptarContado: {
+          label: 'Aceptar factura',
+          confirmar: {
+            header: 'Aceptar factura de contado',
+            message:
+              'La factura {numero} es de contado y no admite eventos RADIAN: se da por aceptada sin enviar nada a la DIAN.',
+          },
+          exito: { title: 'Factura aceptada', desc: 'La factura {numero} quedó aceptada.' },
+          fallo: 'No se pudo aceptar la factura',
+        },
         reclamar: { label: 'Reclamar' },
         descartar: {
           label: 'Descartar',
@@ -6805,6 +6852,7 @@ export const es: AppDict = {
               'El documento {numero} queda guardado, pero ya no admitirá eventos RADIAN ni el acuse automático.',
           },
           exito: { title: 'Documento descartado', desc: 'El documento {numero} quedó descartado.' },
+          fallo: 'No se pudo descartar el documento',
         },
         restaurar: {
           label: 'Restaurar',
@@ -6812,6 +6860,7 @@ export const es: AppDict = {
             title: 'Documento restaurado',
             desc: 'El documento {numero} ya no está descartado.',
           },
+          fallo: 'No se pudo restaurar el documento',
         },
         eliminar: {
           label: 'Eliminar',
@@ -6821,6 +6870,7 @@ export const es: AppDict = {
               'Se eliminarán el documento {numero} y sus archivos. Esta acción no se puede deshacer.',
           },
           exito: { title: 'Documento eliminado', desc: 'El documento {numero} se eliminó.' },
+          fallo: 'No se pudo eliminar el documento',
         },
       },
       filtros: {

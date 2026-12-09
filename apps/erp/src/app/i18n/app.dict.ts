@@ -5246,15 +5246,26 @@ export interface AppDict
       radianEstados: Record<'sin_eventos' | 'acuse' | 'recibo' | 'aceptada' | 'reclamada', string>;
       /** Acciones de `documento-recibido.acciones.ts`; `{numero}` = número del documento. */
       acciones: Record<
-        'acuse' | 'recibo' | 'aceptar' | 'reclamar' | 'descartar' | 'restaurar' | 'eliminar',
+        | 'acuse'
+        | 'recibo'
+        | 'aceptar'
+        | 'aceptarContado'
+        | 'reclamar'
+        | 'descartar'
+        | 'restaurar'
+        | 'eliminar',
         {
           label: string;
           /** Solo las acciones directas que piden confirmar. */
           confirmar?: { header: string; message: string };
           /** Solo las acciones directas; los eventos avisan desde `registrarEvento.exito`. */
           exito?: { title: string; desc: string };
+          /** Título del aviso si la acción directa falla; sin él, `accionFallo.title`. */
+          fallo?: string;
         }
       >;
+      /** Una acción directa falló; `desc` solo si el backend no da motivo. */
+      accionFallo: { title: string; desc: string };
       /** Diálogo de registrar evento RADIAN. */
       registrarEvento: {
         /** `{numero}` y `{proveedor}`. */
@@ -5291,6 +5302,31 @@ export interface AppDict
         sinRespuesta: { title: string; desc: string };
         pendiente: { title: string; desc: string };
         personaNoGuardada: { title: string; desc: string };
+        /** Modo «Aceptar factura»: la cadena 030 → 032 → 033 en una sola petición. */
+        aceptacion: {
+          descripcion: string;
+          /** Etiqueta accesible de la lista de etapas. */
+          etapas: string;
+          /** Cómo queda cada etapa, antes y después de enviar. */
+          pasos: Record<
+            | 'previo'
+            | 'porEnviar'
+            | 'noEnviado'
+            | 'pendiente'
+            | 'registrado'
+            | 'rechazado'
+            | 'error',
+            string
+          >;
+          enviar: string;
+          esperando: string;
+          errorGenerico: string;
+          exito: { title: string; desc: string; descConPersona: string };
+          /** La cadena se detuvo; `reenviar` si algún evento quedó en error. */
+          incompleta: { title: string; desc: string; reenviar: string };
+          /** La petición se cortó sin respuesta: los eventos siguen en RedEDoc. */
+          sinRespuesta: { title: string; desc: string };
+        };
       };
       filtros: {
         busqueda: string;

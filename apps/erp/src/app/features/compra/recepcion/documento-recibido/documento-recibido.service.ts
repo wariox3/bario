@@ -6,7 +6,12 @@ import type {
   DocumentoRecibidoPagina,
   DocumentoRecibidoQuery,
 } from './documento-recibido.model';
-import type { EventoRadian, RegistrarEventoPayload } from './evento-radian.model';
+import type {
+  AceptarFacturaPayload,
+  AceptarFacturaRespuesta,
+  EventoRadian,
+  RegistrarEventoPayload,
+} from './evento-radian.model';
 
 const BASE = '/general/electronico/recepcion/';
 
@@ -34,9 +39,15 @@ export class DocumentoRecibidoService extends BaseHttpService {
   /**
    * Marca el documento como descartado: queda intacto, pero ya no admite
    * eventos RADIAN (tampoco el acuse automático). Responde el documento.
+   *
+   * Las acciones directas (descartar, restaurar, eliminar, aceptar de contado)
+   * van sin toast: quien las ejecuta avisa cualquier status, incluido el 400
+   * con el motivo, que el interceptor no avisa.
    */
   descartar(id: string): Observable<DocumentoRecibido> {
-    return this.post<DocumentoRecibido>(`${BASE}documento-descartar/`, { id });
+    return this.post<DocumentoRecibido>(`${BASE}documento-descartar/`, { id }, undefined, {
+      errorToast: false,
+    });
   }
 
   /**
@@ -45,7 +56,35 @@ export class DocumentoRecibidoService extends BaseHttpService {
    * automático omitido no se pide solo. Responde el documento.
    */
   restaurar(id: string): Observable<DocumentoRecibido> {
-    return this.post<DocumentoRecibido>(`${BASE}documento-restaurar/`, { id });
+    return this.post<DocumentoRecibido>(`${BASE}documento-restaurar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Acepta una factura: RedEDoc envía lo que falte de 030 → 032 → 033, uno tras
+   * otro en la misma petición, y se detiene en el primero que no quede
+   * registrado. Puede tardar hasta un minuto (unos 20 s por evento). Responde
+   * 200 también si uno quedó rechazado o en error: hay que leer `completa` y el
+   * `estado` de cada evento. 400 si se detuvo sin enviar ninguno. Sin toast:
+   * el diálogo muestra cualquier status.
+   */
+  aceptar(payload: AceptarFacturaPayload): Observable<AceptarFacturaRespuesta> {
+    return this.post<AceptarFacturaRespuesta>(`${BASE}documento-aceptar/`, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Da por aceptada una factura de contado, que no admite eventos RADIAN: pone
+   * `estado_recepcion` en `true` sin enviar nada a la DIAN. 400 si no es de
+   * contado, si la DIAN no la confirmó como válida, si está descartada o si su
+   * recepción ya terminó. Responde el documento.
+   */
+  aceptarContado(id: string): Observable<DocumentoRecibido> {
+    return this.post<DocumentoRecibido>(`${BASE}documento-aceptar-contado/`, { id }, undefined, {
+      errorToast: false,
+    });
   }
 
   /**
@@ -76,7 +115,9 @@ export class DocumentoRecibidoService extends BaseHttpService {
 
   /** Elimina el documento y sus archivos; solo si no tiene eventos RADIAN. */
   eliminar(id: string): Observable<void> {
-    return this.post<void>(`${BASE}documento-eliminar/`, { id });
+    return this.post<void>(`${BASE}documento-eliminar/`, { id }, undefined, {
+      errorToast: false,
+    });
   }
 
   /**

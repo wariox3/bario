@@ -6,10 +6,13 @@ import {
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import type { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { Menu, MenuModule } from 'primeng/menu';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import {
   I18nService,
@@ -31,6 +34,14 @@ import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core
 import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
 import { parseRedEDocError } from '@erp/features/asistente-electronico/rededoc-error';
 import type { AppDict } from '@erp/i18n';
+import {
+  accionPrincipalRecepcion,
+  accionesSecundariasRecepcion,
+} from '../../documento-recibido.acciones';
+import {
+  RecepcionAccionesComponent,
+  type CambioRecepcion,
+} from '../../components/recepcion-acciones/recepcion-acciones.component';
 import {
   ADJUNTO_ACTION_DESCARGAR,
   ADJUNTO_COLUMNS,
@@ -91,8 +102,10 @@ const SIN_FILAS: Pagina<never> = { count: 0, results: [] };
 type Carga = DocumentoRecibidoRow | null | undefined;
 
 /**
- * Ficha de un documento recibido (Compra › Recepción › Documentos). Solo
- * lectura: el documento es del proveedor y RedEDoc lo guarda tal cual llegó.
+ * Ficha de un documento recibido (Compra › Recepción › Documentos). El
+ * documento es del proveedor y RedEDoc lo guarda tal cual llegó: lo que se hace
+ * aquí son las acciones de `documento-recibido.acciones.ts`. Aceptar la factura
+ * va como botón principal en el encabezado; las demás, en el menú «Acciones».
  *
  * El backend no tiene `GET` por id, así que la lista abre la ficha con el CUE y
  * la fecha de emisión en la URL y el servicio lo busca en la bandeja. Sin esos
@@ -104,7 +117,14 @@ type Carga = DocumentoRecibidoRow | null | undefined;
 @Component({
   selector: 'app-documento-recibido-detail',
   standalone: true,
-  imports: [ButtonModule, BreadcrumbComponent, DataTableComponent, EventosRadianLineaComponent],
+  imports: [
+    ButtonModule,
+    MenuModule,
+    BreadcrumbComponent,
+    DataTableComponent,
+    EventosRadianLineaComponent,
+    RecepcionAccionesComponent,
+  ],
   templateUrl: './documento-recibido-detail.component.html',
   styleUrl: './documento-recibido-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -125,26 +145,60 @@ export class DocumentoRecibidoDetailComponent {
   readonly cue = input<string>();
   readonly fecha = input<string>();
 
+  /** Sube para volver a pedir el documento (tras una acción que cambia su estado). */
+  private readonly documentoRecarga = signal(0);
+
   private readonly busqueda = computed(() => ({
     id: this.id(),
     cue: this.cue(),
     fecha: this.fecha(),
+    recarga: this.documentoRecarga(),
   }));
 
+  /**
+   * Al recargar tras una acción no se pasa por el estado de carga: la ficha
+   * queda a la vista y se actualiza cuando llega el documento.
+   */
   private readonly carga = toSignal(
     toObservable(this.busqueda).pipe(
-      switchMap(({ id, cue, fecha }) =>
-        cue && fecha
-          ? this.service.obtener(id, cue, fecha).pipe(
-              map((doc): Carga => (doc ? toDocumentoRecibidoRow(doc) : null)),
-              catchError(() => of(null)),
-              startWith(undefined),
-            )
-          : of(null),
-      ),
+      switchMap(({ id, cue, fecha, recarga }) => {
+        if (!cue || !fecha) return of(null);
+        const doc$ = this.service.obtener(id, cue, fecha).pipe(
+          map((doc): Carga => (doc ? toDocumentoRecibidoRow(doc) : null)),
+          catchError(() => of(null)),
+        );
+        return recarga > 0 ? doc$ : doc$.pipe(startWith(undefined));
+      }),
     ),
     { initialValue: undefined as Carga },
   );
+
+  /** Ejecuta las acciones: confirmación, diálogos y avisos. */
+  protected readonly acciones = viewChild.required(RecepcionAccionesComponent);
+  private readonly accionesMenu = viewChild<Menu>('accionesMenu');
+
+  /** Aceptar la factura (con eventos o de contado), si el documento lo admite. */
+  protected readonly accionPrincipal = computed(() => {
+    const doc = this.carga();
+    return doc ? (accionPrincipalRecepcion(doc) ?? null) : null;
+  });
+
+  /**
+   * Entradas del menú «Acciones». Un `computed` para que la referencia sea
+   * estable entre change detections; vacío, el botón no se muestra.
+   */
+  protected readonly accionesItems = computed<MenuItem[]>(() => {
+    const doc = this.carga();
+    if (!doc) return [];
+    const textos = this.t().entities.documentoRecibido.acciones;
+    return accionesSecundariasRecepcion(doc).map((accion) => ({
+      label: textos[accion.id].label,
+      icon: accion.iconClass,
+      // Mismo rojo que la acción destructiva del menú ⋮ de la lista (global en _overlays.scss).
+      styleClass: accion.severity === 'danger' ? 'lib-data-table__menu-item--danger' : undefined,
+      command: () => this.acciones().ejecutar(accion.id, doc),
+    }));
+  });
 
   protected readonly adjuntoColumns = ADJUNTO_COLUMNS;
   protected readonly adjuntoRowActions = ADJUNTO_ROW_ACTIONS;
@@ -243,6 +297,29 @@ export class DocumentoRecibidoDetailComponent {
       { label: this.carga()?.numero ?? d.detalle.title },
     ];
   });
+
+  protected ejecutarPrincipal(): void {
+    const doc = this.carga();
+    const accion = this.accionPrincipal();
+    if (doc && accion) this.acciones().ejecutar(accion.id, doc);
+  }
+
+  protected toggleAcciones(event: Event): void {
+    this.accionesMenu()?.toggle(event);
+  }
+
+  /**
+   * Tras una acción el documento pudo cambiar: se recargan el documento y sus
+   * eventos. Eliminado, ya no hay ficha que mostrar: se vuelve a la bandeja.
+   */
+  protected onCambio({ accion, exito }: CambioRecepcion): void {
+    if (accion === 'eliminar' && exito) {
+      this.onBack();
+      return;
+    }
+    this.documentoRecarga.update((n) => n + 1);
+    this.eventosRecarga.update((n) => n + 1);
+  }
 
   /** El id recién copiado muestra el check un momento. */
   protected readonly idCopiado = signal(false);

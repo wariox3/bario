@@ -6694,11 +6694,58 @@ export const en: AppDict = {
           title: 'The configured person was not updated',
           desc: 'The event was sent, but the person was not saved. You can do it in Settings › Purchasing.',
         },
+        aceptacion: {
+          descripcion:
+            'Sends DIAN whatever is missing of the acknowledgment, the goods or service receipt and the express acceptance, in that order. If one is not registered, it stops there.',
+          etapas: 'Acceptance events',
+          pasos: {
+            previo: 'Already registered',
+            porEnviar: 'Will be sent',
+            noEnviado: 'Not sent',
+            pendiente: 'Pending',
+            registrado: 'Registered',
+            rechazado: 'Rejected',
+            error: 'No response from DIAN',
+          },
+          enviar: 'Accept invoice',
+          esperando: 'Sending to DIAN. It can take up to a minute.',
+          errorGenerico: 'The invoice could not be accepted. Try again.',
+          exito: {
+            title: 'Invoice accepted',
+            desc: 'DIAN registered the acceptance events.',
+            descConPersona:
+              'DIAN registered the acceptance events and the configured person was updated.',
+          },
+          incompleta: {
+            title: 'The acceptance was not completed',
+            desc: 'Check the reason and fix what is needed before trying again.',
+            reenviar:
+              'DIAN did not respond. Resend the event from the document details and then accept again.',
+          },
+          sinRespuesta: {
+            title: 'DIAN is taking a while',
+            desc: 'The events are still in progress. Check the document details in a few minutes.',
+          },
+        },
+      },
+      accionFallo: {
+        title: 'The action could not be completed',
+        desc: 'Try again.',
       },
       acciones: {
         acuse: { label: 'Acknowledge receipt' },
         recibo: { label: 'Goods or service receipt' },
         aceptar: { label: 'Accept invoice' },
+        aceptarContado: {
+          label: 'Accept invoice',
+          confirmar: {
+            header: 'Accept cash invoice',
+            message:
+              'Invoice {numero} is a cash invoice and does not admit RADIAN events: it is marked as accepted without sending anything to DIAN.',
+          },
+          exito: { title: 'Invoice accepted', desc: 'Invoice {numero} was accepted.' },
+          fallo: 'The invoice could not be accepted',
+        },
         reclamar: { label: 'Claim' },
         descartar: {
           label: 'Discard',
@@ -6708,6 +6755,7 @@ export const en: AppDict = {
               'Document {numero} stays stored, but it will no longer accept RADIAN events or the automatic acknowledgment.',
           },
           exito: { title: 'Document discarded', desc: 'Document {numero} was discarded.' },
+          fallo: 'The document could not be discarded',
         },
         restaurar: {
           label: 'Restore',
@@ -6715,6 +6763,7 @@ export const en: AppDict = {
             title: 'Document restored',
             desc: 'Document {numero} is no longer discarded.',
           },
+          fallo: 'The document could not be restored',
         },
         eliminar: {
           label: 'Delete',
@@ -6723,6 +6772,7 @@ export const en: AppDict = {
             message: 'Document {numero} and its files will be deleted. This cannot be undone.',
           },
           exito: { title: 'Document deleted', desc: 'Document {numero} was deleted.' },
+          fallo: 'The document could not be deleted',
         },
       },
       filtros: {

@@ -110,6 +110,17 @@ export interface DocumentoRecibido {
   readonly creado_en: string;
 }
 
+/** Código DIAN de la forma de pago de contado. */
+const FORMA_PAGO_CONTADO = 1;
+
+/**
+ * ¿Es una factura de contado? No admite eventos RADIAN (la DIAN los rechaza,
+ * LGC62): se acepta con `documento-aceptar-contado/`, que no envía nada.
+ */
+export function esFacturaContado(doc: DocumentoRecibido): boolean {
+  return doc.documento_tipo === 'factura_venta' && doc.forma_pago === FORMA_PAGO_CONTADO;
+}
+
 /** Respuesta de `GET recepcion/documento/`: página más el rango aplicado. */
 export interface DocumentoRecibidoPagina {
   readonly count: number;

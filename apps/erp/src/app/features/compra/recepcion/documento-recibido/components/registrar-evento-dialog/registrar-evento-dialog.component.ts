@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -29,22 +30,79 @@ import {
   configuracionToCompraForm,
 } from '@erp/features/configuracion/configuracion.mapper';
 import { ConfiguracionService } from '@erp/features/configuracion/configuracion.service';
-import type { DocumentoRecibido } from '../../documento-recibido.model';
+import type { DocumentoRecibido, RadianEstado } from '../../documento-recibido.model';
 import { DocumentoRecibidoService } from '../../documento-recibido.service';
 import {
   CONCEPTOS_RECLAMO,
+  EVENTOS_ACEPTACION,
+  type AceptarFacturaRespuesta,
   type EventoRadian,
   type EventoRadianCodigo,
   type EventoRadianConcepto,
+  type EventoRadianEstado,
   type RecepcionPersona,
   type RegistrarEventoPayload,
 } from '../../evento-radian.model';
 
-/** Eventos que llevan persona que recibe, obligatoria. */
-const CON_PERSONA: readonly EventoRadianCodigo[] = ['030', '032'];
+/**
+ * Qué hace el diálogo: registrar un evento suelto, o `aceptar` la factura con
+ * la cadena 030 → 032 → 033 en una sola petición.
+ */
+export type OperacionRecepcion = EventoRadianCodigo | 'aceptar';
 
-/** Eventos que cierran el proceso: aceptar o reclamar, uno excluye al otro. */
-const CIERRAN: readonly EventoRadianCodigo[] = ['033', '031'];
+/** Operaciones que llevan persona que recibe, obligatoria. */
+const CON_PERSONA: readonly OperacionRecepcion[] = ['030', '032', 'aceptar'];
+
+/** Operaciones que cierran el proceso: aceptar o reclamar, uno excluye al otro. */
+const CIERRAN: readonly OperacionRecepcion[] = ['033', '031', 'aceptar'];
+
+/** Eventos de la cadena que ya quedaron registrados en cada etapa del documento. */
+const REGISTRADOS_ANTES: Record<RadianEstado, readonly EventoRadianCodigo[]> = {
+  sin_eventos: [],
+  acuse: ['030'],
+  recibo: ['030', '032'],
+  aceptada: ['030', '032', '033'],
+  reclamada: ['030', '032'],
+};
+
+/**
+ * Status con que la petición se corta sin que RedEDoc haya respondido (red,
+ * gateway, timeout de nginx): los eventos pueden seguir su curso allá.
+ */
+const SIN_RESPUESTA: ReadonlySet<number> = new Set([0, 502, 503, 504]);
+
+/**
+ * Cómo queda cada evento de la cadena en el diálogo de aceptación: ya estaba
+ * (`previo`), se va a enviar (`porEnviar`), cómo quedó al enviarlo, o no se
+ * envió porque la cadena se detuvo antes (`noEnviado`).
+ */
+export type PasoAceptacion = 'previo' | 'porEnviar' | 'noEnviado' | EventoRadianEstado;
+
+const PASO_TONO: Record<PasoAceptacion, { readonly punto: string; readonly icono: string }> = {
+  previo: { punto: 'bg-emerald-500 text-white', icono: 'pi pi-check' },
+  registrado: { punto: 'bg-emerald-500 text-white', icono: 'pi pi-check' },
+  rechazado: { punto: 'bg-red-500 text-white', icono: 'pi pi-times' },
+  error: { punto: 'bg-amber-500 text-white', icono: 'pi pi-exclamation-triangle' },
+  pendiente: { punto: 'bg-[rgba(20,48,73,0.12)] text-brand-muted', icono: 'pi pi-clock' },
+  porEnviar: {
+    punto: 'border border-dashed border-[rgba(20,48,73,0.3)] bg-transparent text-transparent',
+    icono: '',
+  },
+  noEnviado: { punto: 'bg-[rgba(20,48,73,0.08)] text-brand-muted', icono: 'pi pi-minus' },
+};
+
+/**
+ * Lo que emite el diálogo de aceptación al volver la petición: la respuesta de
+ * RedEDoc, o que se cortó sin respuesta (los eventos pueden seguir en curso).
+ * En los dos casos el documento pudo cambiar y hay que recargarlo.
+ */
+export type FacturaAceptada =
+  | {
+      readonly tipo: 'respuesta';
+      readonly respuesta: AceptarFacturaRespuesta;
+      readonly personaGuardada: PersonaGuardada;
+    }
+  | { readonly tipo: 'sinRespuesta' };
 
 /**
  * De dónde salió la persona del formulario: la sugerida por la configuración
@@ -78,8 +136,8 @@ function mismaPersona(a: RecepcionPersona, b: RecepcionPersona): boolean {
 }
 
 /**
- * Registra un evento RADIAN sobre un documento recibido. Un solo diálogo para
- * los cuatro códigos; el formulario cambia con el código:
+ * Registra un evento RADIAN sobre un documento recibido, o acepta la factura
+ * con la cadena completa. Un solo diálogo; el formulario cambia con la operación:
  *
  * - 030 / 032: quién recibe, obligatorio. Abre con la persona de Configuración ›
  *   Compra (`com_recepcion_recibe`) como sugerencia y se puede cambiar para este
@@ -88,6 +146,12 @@ function mismaPersona(a: RecepcionPersona, b: RecepcionPersona): boolean {
  *   un 400 puede deberse justo a un dato de la persona.
  * - 031: el concepto del reclamo, obligatorio.
  * - 033: nada que llenar; solo el aviso de que cierra el proceso.
+ * - `aceptar`: la persona (viaja en el 030 y el 032) y las tres etapas, con las
+ *   ya registradas marcadas, para que se vea qué va a salir. RedEDoc se detiene
+ *   en el primer evento que no quede registrado: si la cadena no se completa, el
+ *   diálogo no cierra y muestra cómo quedó cada evento y dónde se detuvo. Si la
+ *   petición se corta sin respuesta, los eventos siguen en RedEDoc: se avisa y
+ *   no se ofrece reintentar, que chocaría con los que están en curso.
  *
  * Los controles que no aplican al código quedan deshabilitados, así no validan
  * ni viajan. El 400 del backend (orden, plazos…) se queda en la ventana para
@@ -122,8 +186,9 @@ export class RegistrarEventoDialogComponent {
 
   readonly visible = model(false);
   readonly documento = input<DocumentoRecibido | null>(null);
-  readonly codigo = input<EventoRadianCodigo | null>(null);
+  readonly operacion = input<OperacionRecepcion | null>(null);
   readonly registrado = output<EventoRegistrado>();
+  readonly aceptada = output<FacturaAceptada>();
 
   protected readonly endpoints = SELECT_ENDPOINTS;
 
@@ -149,6 +214,10 @@ export class RegistrarEventoDialogComponent {
   /** Mensajes del último intento fallido. */
   protected readonly errores = signal<readonly string[]>([]);
   protected readonly sugerencia = signal<Sugerencia>('cargando');
+  /** Respuesta de una aceptación que no se completó: el diálogo la muestra. */
+  protected readonly resultado = signal<AceptarFacturaRespuesta | null>(null);
+  /** La aceptación se cortó sin respuesta de RedEDoc. */
+  protected readonly sinRespuesta = signal(false);
   /** La persona configurada, normalizada, para saber si el formulario la cambió. */
   private readonly configurada = signal<RecepcionPersona | null>(null);
 
@@ -173,19 +242,64 @@ export class RegistrarEventoDialogComponent {
   });
 
   protected readonly conPersona = computed(() => {
-    const codigo = this.codigo();
-    return codigo !== null && CON_PERSONA.includes(codigo);
+    const operacion = this.operacion();
+    return operacion !== null && CON_PERSONA.includes(operacion);
   });
-  protected readonly esReclamo = computed(() => this.codigo() === '031');
+  protected readonly esReclamo = computed(() => this.operacion() === '031');
+  protected readonly esAceptacion = computed(() => this.operacion() === 'aceptar');
   protected readonly cierra = computed(() => {
-    const codigo = this.codigo();
-    return codigo !== null && CIERRAN.includes(codigo);
+    const operacion = this.operacion();
+    return operacion !== null && CIERRAN.includes(operacion);
   });
+  /** Ya volvió la aceptación (incompleta o sin respuesta): solo queda cerrar. */
+  protected readonly terminado = computed(() => this.resultado() !== null || this.sinRespuesta());
 
   protected readonly titulo = computed(() => {
-    const codigo = this.codigo();
-    return codigo ? this.t().entities.documentoRecibido.eventos.codigos[codigo] : '';
+    const operacion = this.operacion();
+    if (!operacion) return '';
+    const d = this.t().entities.documentoRecibido;
+    return operacion === 'aceptar' ? d.acciones.aceptar.label : d.eventos.codigos[operacion];
   });
+
+  protected readonly descripcion = computed(() => {
+    const operacion = this.operacion();
+    if (!operacion) return '';
+    const r = this.t().entities.documentoRecibido.registrarEvento;
+    return operacion === 'aceptar' ? r.aceptacion.descripcion : r.descripciones[operacion];
+  });
+
+  /**
+   * Las tres etapas de la aceptación. Antes de enviar, las ya registradas (según
+   * `radian_estado`) y las que van a salir; al volver, cómo quedó cada evento
+   * enviado, con el motivo si la DIAN no lo tomó.
+   */
+  protected readonly pasos = computed(() => {
+    const doc = this.documento();
+    if (!doc || !this.esAceptacion()) return [];
+    const antes = REGISTRADOS_ANTES[doc.radian_estado];
+    const resultado = this.resultado();
+    const textos = this.t().entities.documentoRecibido.registrarEvento.aceptacion.pasos;
+    return EVENTOS_ACEPTACION.map((codigo) => {
+      const enviado = resultado?.eventos.find((evento) => evento.codigo === codigo);
+      const paso: PasoAceptacion = antes.includes(codigo)
+        ? 'previo'
+        : enviado
+          ? enviado.estado
+          : resultado
+            ? 'noEnviado'
+            : 'porEnviar';
+      const motivo =
+        enviado && (enviado.estado === 'rechazado' || enviado.estado === 'error')
+          ? enviado.respuesta_descripcion || ''
+          : '';
+      return { codigo, paso, texto: textos[paso], tono: PASO_TONO[paso], motivo };
+    });
+  });
+
+  /** Algún evento quedó en error (la DIAN no respondió): se reenvía desde la ficha. */
+  protected readonly hayError = computed(() =>
+    (this.resultado()?.eventos ?? []).some((evento) => evento.estado === 'error'),
+  );
 
   protected readonly subtitulo = computed(() => {
     const doc = this.documento();
@@ -241,8 +355,13 @@ export class RegistrarEventoDialogComponent {
   }
 
   protected enviar(): void {
+    const operacion = this.operacion();
+    if (operacion === 'aceptar') {
+      this.aceptar();
+      return;
+    }
     const doc = this.documento();
-    const codigo = this.codigo();
+    const codigo = operacion;
     if (!doc || !codigo || this.enviando()) return;
     if (this.form.invalid) return;
 
@@ -288,10 +407,64 @@ export class RegistrarEventoDialogComponent {
       });
   }
 
+  /**
+   * Acepta la factura con la cadena. Completa, cierra y emite; incompleta, emite
+   * (el documento cambió) y se queda mostrando cómo quedó cada evento. La
+   * persona se guarda en la configuración solo si la DIAN no rechazó ninguno.
+   */
+  private aceptar(): void {
+    const doc = this.documento();
+    if (!doc || this.enviando() || this.terminado()) return;
+    if (this.form.invalid) return;
+
+    const { persona, guardarPersona } = this.form.getRawValue();
+    const recibe = compraFormToRecepcionPersona(persona);
+    if (!recibe) return;
+    const guardar = guardarPersona && this.ofrecerGuardar() ? recibe : null;
+
+    this.enviando.set(true);
+    this.errores.set([]);
+    this.service
+      .aceptar({ id: doc.id, persona: recibe })
+      .pipe(
+        switchMap((respuesta) =>
+          guardar && !respuesta.eventos.some((evento) => evento.estado === 'rechazado')
+            ? this.configuracion
+                .actualizar({ com_recepcion_recibe: guardar }, { errorToast: false })
+                .pipe(
+                  map((): PersonaGuardada => 'si'),
+                  catchError(() => of<PersonaGuardada>('fallo')),
+                  map((personaGuardada) => ({ respuesta, personaGuardada })),
+                )
+            : of({ respuesta, personaGuardada: 'no' as const }),
+        ),
+      )
+      .subscribe({
+        next: ({ respuesta, personaGuardada }) => {
+          this.enviando.set(false);
+          this.aceptada.emit({ tipo: 'respuesta', respuesta, personaGuardada });
+          if (respuesta.completa) this.cerrar();
+          else this.resultado.set(respuesta);
+        },
+        error: (err: unknown) => {
+          this.enviando.set(false);
+          if (err instanceof HttpErrorResponse && SIN_RESPUESTA.has(err.status)) {
+            this.sinRespuesta.set(true);
+            this.aceptada.emit({ tipo: 'sinRespuesta' });
+            return;
+          }
+          const r = this.t().entities.documentoRecibido.registrarEvento;
+          this.errores.set(parseRedEDocError(err, r.aceptacion.errorGenerico).mensajes);
+        },
+      });
+  }
+
   /** Cierra y deja la ventana limpia para la próxima vez. */
   protected cerrar(): void {
     this.visible.set(false);
     this.errores.set([]);
+    this.resultado.set(null);
+    this.sinRespuesta.set(false);
     this.form.reset();
   }
 }
