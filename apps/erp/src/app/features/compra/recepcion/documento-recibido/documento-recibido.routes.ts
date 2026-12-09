@@ -4,7 +4,7 @@ import type { Route } from '@angular/router';
  * Rutas de **Documentos recibidos** (Compra › Recepción).
  *
  * URL: `/t/:tenantSlug/compra/recepcion/documentos`; la ficha, en
- * `detalle/:id?cue=&fecha=` (ver `DocumentoRecibidoService.obtener`).
+ * `detalle/:id` (ver `DocumentoRecibidoService.detalle`).
  */
 export const DOCUMENTO_RECIBIDO_ROUTES: Route[] = [
   {

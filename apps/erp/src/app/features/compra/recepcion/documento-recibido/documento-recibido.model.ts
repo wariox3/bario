@@ -1,3 +1,6 @@
+import type { EventoRadian } from './evento-radian.model';
+import type { RecepcionAdjunto } from './recepcion-adjunto.model';
+
 /**
  * Bandeja de recepción: los documentos que los proveedores mandan al buzón del
  * emisor en RedEDoc. El backend la expone en `/general/electronico/` y saca el
@@ -130,6 +133,21 @@ export interface DocumentoRecibidoPagina {
   readonly desde: string | null;
   readonly hasta: string | null;
   readonly results: readonly DocumentoRecibido[];
+}
+
+/**
+ * Respuesta de `GET recepcion/documento-detalle/?id=`: el documento con todo lo
+ * suyo, para la ficha. Solo metadatos: los archivos se bajan con
+ * `adjunto-descargar/`. El OpenAPI la declara como objeto genérico; la forma
+ * sale de la documentación del endpoint.
+ */
+export interface DocumentoRecibidoDetalle extends DocumentoRecibido {
+  /** Los RADIAN pedidos sobre el documento, en el orden en que se pidieron y en cualquier estado. */
+  readonly eventos: readonly EventoRadian[];
+  /** Sus archivos (`xml`, `xml_documento`, `pdf`), uno por rol como máximo. */
+  readonly adjuntos: readonly RecepcionAdjunto[];
+  /** Los demás archivos del correo del que vino (rol `otro`). */
+  readonly otros_adjuntos: readonly RecepcionAdjunto[];
 }
 
 /** Fila de la tabla: el documento más su NIT ya armado con el DV. */

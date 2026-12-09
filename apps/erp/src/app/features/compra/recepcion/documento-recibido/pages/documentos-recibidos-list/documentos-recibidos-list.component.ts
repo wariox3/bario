@@ -333,14 +333,10 @@ export class DocumentosRecibidosListComponent {
     this.currentPage.set(0);
   }
 
-  /** La ficha se abre con el CUE y la fecha: el backend no tiene `GET` por id. */
   protected onRowAction(event: RowActionInvokedEvent): void {
     const doc = event.row as DocumentoRecibidoRow;
     if (event.actionId === ROW_ACTION_DETALLE) {
-      void this.router.navigate(['detalle', doc.id], {
-        relativeTo: this.route,
-        queryParams: { cue: doc.cufe_cude, fecha: doc.fecha_emision },
-      });
+      void this.router.navigate(['detalle', doc.id], { relativeTo: this.route });
       return;
     }
     this.acciones().ejecutar(event.actionId, doc);

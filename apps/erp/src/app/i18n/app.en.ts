@@ -6810,7 +6810,11 @@ export const en: AppDict = {
         valorBruto: 'Gross value',
         notFound: {
           title: 'Document not found',
-          desc: 'Go back to the inbox and open it from there.',
+          desc: 'It may have been deleted or belong to another company.',
+        },
+        falloCarga: {
+          title: 'The document could not be loaded',
+          desc: 'Try again in a moment.',
         },
         tabs: { adjuntos: 'Attachments', eventos: 'RADIAN events' },
       },

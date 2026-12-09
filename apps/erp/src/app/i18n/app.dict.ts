@@ -5359,6 +5359,7 @@ export interface AppDict
         copiado: string;
         valorBruto: string;
         notFound: { title: string; desc: string };
+        falloCarga: { title: string; desc: string };
         tabs: { adjuntos: string; eventos: string };
       };
       adjuntos: {

@@ -64,6 +64,17 @@
       {{ d.detalle.notFound.desc }}
     </p>
   </div>
+} @else if (falloCarga(); as fallo) {
+  <!-- ── Falló la carga ──────────────────────────────────────────────────────── -->
+  <div
+    class="flex flex-col items-center rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface px-6 py-16 text-center"
+  >
+    <i class="pi pi-exclamation-triangle mb-3 text-2xl text-amber-600 opacity-70"></i>
+    <p class="m-0 text-[0.95rem] font-bold text-brand-text">{{ d.detalle.falloCarga.title }}</p>
+    <p class="m-0 mt-1 max-w-[320px] text-[0.8rem] leading-relaxed text-brand-muted">
+      {{ fallo }}
+    </p>
+  </div>
 } @else if (vista(); as v) {
   <!-- ── Información general ──────────────────────────────────────────────────── -->
   <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">
@@ -196,7 +207,6 @@
     </div>
     <app-eventos-radian-linea
       [eventos]="eventos()"
-      [loading]="eventosLoading()"
       [reenviando]="reenviando()"
       (accion)="onEventoAction($event)"
     />
@@ -226,14 +236,11 @@
     <lib-data-table
       [columns]="adjuntoColumns"
       [items]="adjuntos()"
-      [loading]="adjuntosLoading()"
       [totalCount]="adjuntosTotal()"
-      [pageSize]="adjuntosPageSize"
-      [currentPage]="adjuntosPage()"
+      [pageSize]="adjuntosPageSize()"
       [rowActions]="adjuntoRowActions"
       emptyTitleKey="entities.documentoRecibido.adjuntos.empty.title"
       emptySubKey="entities.documentoRecibido.adjuntos.empty.sub"
-      (pageChange)="onAdjuntosPage($event)"
       (rowActionInvoked)="onAdjuntoAction($event)"
     />
   </section>

@@ -6908,7 +6908,11 @@ export const es: AppDict = {
         valorBruto: 'Valor bruto',
         notFound: {
           title: 'Documento no encontrado',
-          desc: 'Vuelve a la bandeja y ábrelo desde allí.',
+          desc: 'Puede que se haya eliminado o que sea de otra empresa.',
+        },
+        falloCarga: {
+          title: 'No se pudo cargar el documento',
+          desc: 'Intenta de nuevo en un momento.',
         },
         tabs: { adjuntos: 'Adjuntos', eventos: 'Eventos RADIAN' },
       },
