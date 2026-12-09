@@ -103,16 +103,12 @@ interface FalloCarga {
  */
 type Carga = Detalle | FalloCarga | null | undefined;
 
-/**
- * Los adjuntos van en una sola tabla: los del documento (a lo sumo tres) y
- * después los demás archivos de su correo.
- */
 function toDetalle(detalle: DocumentoRecibidoDetalle): Detalle {
-  const { eventos, adjuntos, otros_adjuntos, ...doc } = detalle;
+  const { eventos, adjuntos, ...doc } = detalle;
   return {
     doc: toDocumentoRecibidoRow(doc),
     eventos: (eventos ?? []).map(toEventoRadianRow),
-    adjuntos: [...(adjuntos ?? []), ...(otros_adjuntos ?? [])].map(toRecepcionAdjuntoRow),
+    adjuntos: (adjuntos ?? []).map(toRecepcionAdjuntoRow),
   };
 }
 

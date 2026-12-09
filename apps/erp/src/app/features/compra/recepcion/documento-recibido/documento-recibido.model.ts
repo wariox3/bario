@@ -17,6 +17,9 @@ export type DocumentoRecibidoTipo = 'factura_venta' | 'nota_credito' | 'nota_deb
 /** Opciones del filtro de recepción; `todos` no manda `estado_recepcion`. */
 export type EstadoRecepcionFiltro = 'todos' | 'si' | 'no';
 
+/** Opciones del filtro «Registrado»; `todos` no manda `registro_compra`. */
+export type RegistroCompraFiltro = 'todos' | 'si' | 'no';
+
 /** Campos por los que ordena el backend; con `-` delante, descendente. */
 export type DocumentoRecibidoOrden =
   | 'fecha_emision'
@@ -46,6 +49,11 @@ export interface DocumentoRecibidoQuery {
   readonly correo?: number;
   /** Si ya se dio la recepción del documento; sin él, todos. */
   readonly estado_recepcion?: boolean;
+  /**
+   * Si el documento ya se registró como compra en el ERP; sin él, todos.
+   * Todavía no lo declara el backend: lo descarta y no filtra.
+   */
+  readonly registro_compra?: boolean;
   readonly ordering?: DocumentoRecibidoOrden;
 }
 
@@ -107,6 +115,8 @@ export interface DocumentoRecibido {
   readonly radian_estado: RadianEstado;
   readonly estado_recepcion: boolean;
   readonly estado_descartado: boolean;
+  /** Si ya se registró como compra en el ERP. */
+  readonly registro_compra: boolean;
   readonly tiene_xml_factura: boolean;
   readonly tiene_pdf: boolean;
   /** Cuándo llegó a RedEDoc (ISO con zona). */
@@ -144,10 +154,11 @@ export interface DocumentoRecibidoPagina {
 export interface DocumentoRecibidoDetalle extends DocumentoRecibido {
   /** Los RADIAN pedidos sobre el documento, en el orden en que se pidieron y en cualquier estado. */
   readonly eventos: readonly EventoRadian[];
-  /** Sus archivos (`xml`, `xml_documento`, `pdf`), uno por rol como máximo. */
+  /**
+   * En una sola lista, sus archivos (`xml`, `xml_documento`, `pdf`, uno por rol
+   * como máximo) y los demás del correo del que vino (rol `otro`).
+   */
   readonly adjuntos: readonly RecepcionAdjunto[];
-  /** Los demás archivos del correo del que vino (rol `otro`). */
-  readonly otros_adjuntos: readonly RecepcionAdjunto[];
 }
 
 /** Fila de la tabla: el documento más su NIT ya armado con el DV. */

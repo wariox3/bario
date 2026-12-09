@@ -6786,6 +6786,7 @@ export const en: AppDict = {
         filtrar: 'Filter',
         limpiar: 'Clear',
         estadoRecepcion: 'Receipt',
+        registroCompra: 'Registered',
         estadosRecepcion: { todos: 'All', si: 'Yes', no: 'No' },
       },
       detalle: {

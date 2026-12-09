@@ -1,6 +1,10 @@
 import type { ColumnDef } from '@reddoc/core';
 import type { RowAction } from '@reddoc/feature-base';
-import type { DocumentoRecibidoTipo, EstadoRecepcionFiltro } from './documento-recibido.model';
+import type {
+  DocumentoRecibidoTipo,
+  EstadoRecepcionFiltro,
+  RegistroCompraFiltro,
+} from './documento-recibido.model';
 
 const I18N = 'entities.documentoRecibido';
 
@@ -16,6 +20,9 @@ export const TIPOS: readonly DocumentoRecibidoTipo[] = [
 
 /** Opciones del filtro de recepción, en el orden en que se ofrecen. */
 export const ESTADOS_RECEPCION: readonly EstadoRecepcionFiltro[] = ['todos', 'si', 'no'];
+
+/** Opciones del filtro «Registrado», en el orden en que se ofrecen. */
+export const ESTADOS_REGISTRO_COMPRA: readonly RegistroCompraFiltro[] = ['todos', 'si', 'no'];
 
 /** Abre la ficha del documento. */
 export const ROW_ACTION_DETALLE = 'ver-detalle';

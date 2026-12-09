@@ -5339,6 +5339,7 @@ export interface AppDict
         filtrar: string;
         limpiar: string;
         estadoRecepcion: string;
+        registroCompra: string;
         estadosRecepcion: { todos: string; si: string; no: string };
       };
       detalle: {
