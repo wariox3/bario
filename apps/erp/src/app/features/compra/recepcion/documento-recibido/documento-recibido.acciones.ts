@@ -33,6 +33,10 @@ interface AccionBase {
   readonly id: AccionRecepcionId;
   readonly iconClass: string;
   readonly severity?: 'default' | 'danger';
+  /** En el menú ⋮, un divisor debajo (separa la acción principal del resto). */
+  readonly separadorDespues?: boolean;
+  /** Clave i18n del nombre en el menú de la lista, si no es `acciones.<id>.label`. */
+  readonly etiquetaLista?: (doc: DocumentoRecibido) => string;
   readonly habilitada: (doc: DocumentoRecibido) => boolean;
 }
 
@@ -112,6 +116,21 @@ function admiteAceptacion(doc: DocumentoRecibido): boolean {
   );
 }
 
+/** Desde dónde arranca la aceptación: define qué eventos le faltan por mandar. */
+export type EtapaAceptacion = 'sin_eventos' | 'acuse' | 'recibo';
+
+/**
+ * Qué le falta a la cadena según el último evento registrado, para que el
+ * nombre de la acción no prometa lo que ya está hecho: sin eventos manda los
+ * tres; con acuse, recibo y aceptación; con recibo, solo la aceptación.
+ * Aceptada o reclamada no admiten la cadena: caen al caso completo por si acaso.
+ */
+export function etapaAceptacion(doc: DocumentoRecibido): EtapaAceptacion {
+  return doc.radian_estado === 'acuse' || doc.radian_estado === 'recibo'
+    ? doc.radian_estado
+    : 'sin_eventos';
+}
+
 function accionEvento(
   id: AccionRecepcionId,
   codigo: EventoRadianCodigo,
@@ -137,13 +156,19 @@ function sinEventos(doc: DocumentoRecibido): boolean {
   return doc.radian_estado === 'sin_eventos';
 }
 
+/**
+ * Aceptar va primero y con un divisor debajo: es lo que se hace con casi todo
+ * lo que llega. El resto sigue el orden de los eventos.
+ */
 export const ACCIONES_RECEPCION: readonly AccionRecepcion[] = [
-  accionEvento('acuse', '030', 'pi pi-inbox'),
-  accionEvento('recibo', '032', 'pi pi-box'),
   {
     id: 'aceptar',
     tipo: 'aceptacion',
     iconClass: 'pi pi-check-circle',
+    separadorDespues: true,
+    // En la lista dice los eventos que va a mandar, igual que el título del diálogo.
+    etiquetaLista: (doc) =>
+      `entities.documentoRecibido.registrarEvento.aceptacion.titulo.${etapaAceptacion(doc)}`,
     habilitada: admiteAceptacion,
   },
   {
@@ -152,11 +177,18 @@ export const ACCIONES_RECEPCION: readonly AccionRecepcion[] = [
     id: 'aceptarContado',
     tipo: 'directa',
     iconClass: 'pi pi-check-circle',
+    separadorDespues: true,
     confirmar: true,
     // El backend además exige que la DIAN la haya confirmado como válida.
     habilitada: (doc) =>
       recepcionAbierta(doc) && esFacturaContado(doc) && doc.verificacion_estado === 'valido',
     ejecutar: (service, doc) => service.aceptarContado(doc.id),
+  },
+  accionEvento('acuse', '030', 'pi pi-inbox'),
+  {
+    ...accionEvento('recibo', '032', 'pi pi-box'),
+    // En la lista, corto; el diálogo conserva el nombre completo del evento.
+    etiquetaLista: () => `${I18N}.recibo.lista`,
   },
   accionEvento('reclamar', '031', 'pi pi-exclamation-circle'),
   {
@@ -213,7 +245,11 @@ export function accionesSecundariasRecepcion(doc: DocumentoRecibido): readonly A
 export const ACCIONES_RECEPCION_ROW: readonly RowAction[] = ACCIONES_RECEPCION.map((accion) => ({
   id: accion.id,
   labelKey: `${I18N}.${accion.id}.label`,
+  labelKeyFor: accion.etiquetaLista
+    ? (row: unknown) => accion.etiquetaLista?.(row as DocumentoRecibido) ?? ''
+    : undefined,
   iconClass: accion.iconClass,
   severity: accion.severity,
+  separatorAfter: accion.separadorDespues,
   visibleFor: (row: unknown) => accion.habilitada(row as DocumentoRecibido),
 }));

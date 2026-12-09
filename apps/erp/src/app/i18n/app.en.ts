@@ -6696,6 +6696,11 @@ export const en: AppDict = {
           desc: 'The event was sent, but the person was not saved. You can do it in Settings › Purchasing.',
         },
         aceptacion: {
+          titulo: {
+            sin_eventos: 'Acknowledgment, receipt and acceptance',
+            acuse: 'Receipt and acceptance',
+            recibo: 'Acceptance',
+          },
           descripcion:
             'Sends DIAN whatever is missing of the acknowledgment, the goods or service receipt and the express acceptance, in that order. If one is not registered, it stops there.',
           etapas: 'Acceptance events',
@@ -6708,7 +6713,7 @@ export const en: AppDict = {
             rechazado: 'Rejected',
             error: 'No response from DIAN',
           },
-          enviar: 'Accept invoice',
+          enviar: 'Accept',
           esperando: 'Sending to DIAN. It can take up to a minute.',
           errorGenerico: 'The invoice could not be accepted. Try again.',
           exito: {
@@ -6734,11 +6739,11 @@ export const en: AppDict = {
         desc: 'Try again.',
       },
       acciones: {
-        acuse: { label: 'Acknowledge receipt' },
-        recibo: { label: 'Goods or service receipt' },
-        aceptar: { label: 'Accept invoice' },
+        acuse: { label: 'Acknowledge only' },
+        recibo: { label: 'Goods or service receipt', lista: 'Receipt only' },
+        aceptar: { label: 'Accept' },
         aceptarContado: {
-          label: 'Accept invoice',
+          label: 'Accept',
           confirmar: {
             header: 'Accept cash invoice',
             message:

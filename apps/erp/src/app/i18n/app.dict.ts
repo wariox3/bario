@@ -5257,6 +5257,8 @@ export interface AppDict
         | 'eliminar',
         {
           label: string;
+          /** Nombre en el menú ⋮ de la lista, si difiere de `label`. */
+          lista?: string;
           /** Solo las acciones directas que piden confirmar. */
           confirmar?: { header: string; message: string };
           /** Solo las acciones directas; los eventos avisan desde `registrarEvento.exito`. */
@@ -5305,6 +5307,11 @@ export interface AppDict
         personaNoGuardada: { title: string; desc: string };
         /** Modo «Aceptar factura»: la cadena 030 → 032 → 033 en una sola petición. */
         aceptacion: {
+          /**
+           * Título del diálogo y nombre de la opción en la lista: los eventos que
+           * faltan, según desde dónde arranca (`etapaAceptacion`).
+           */
+          titulo: Record<'sin_eventos' | 'acuse' | 'recibo', string>;
           descripcion: string;
           /** Etiqueta accesible de la lista de etapas. */
           etapas: string;

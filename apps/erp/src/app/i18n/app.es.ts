@@ -6793,6 +6793,11 @@ export const es: AppDict = {
           desc: 'El evento se envió, pero la persona no se guardó. Puedes hacerlo en Configuración › Compra.',
         },
         aceptacion: {
+          titulo: {
+            sin_eventos: 'Acuse, recibo y aceptación',
+            acuse: 'Recibo y aceptación',
+            recibo: 'Aceptación',
+          },
           descripcion:
             'Envía a la DIAN lo que falte del acuse de recibo, el recibo del bien o servicio y la aceptación expresa, en ese orden. Si uno no queda registrado, se detiene ahí.',
           etapas: 'Eventos de la aceptación',
@@ -6805,7 +6810,7 @@ export const es: AppDict = {
             rechazado: 'Rechazado',
             error: 'Sin respuesta de la DIAN',
           },
-          enviar: 'Aceptar factura',
+          enviar: 'Aceptar',
           esperando: 'Enviando a la DIAN. Puede tardar hasta un minuto.',
           errorGenerico: 'No se pudo aceptar la factura. Intenta de nuevo.',
           exito: {
@@ -6831,11 +6836,11 @@ export const es: AppDict = {
         desc: 'Intenta de nuevo.',
       },
       acciones: {
-        acuse: { label: 'Acuse de recibo' },
-        recibo: { label: 'Recibo del bien o servicio' },
-        aceptar: { label: 'Aceptar factura' },
+        acuse: { label: 'Solo acuse' },
+        recibo: { label: 'Recibo del bien o servicio', lista: 'Solo recibo' },
+        aceptar: { label: 'Aceptar' },
         aceptarContado: {
-          label: 'Aceptar factura',
+          label: 'Aceptar',
           confirmar: {
             header: 'Aceptar factura de contado',
             message:

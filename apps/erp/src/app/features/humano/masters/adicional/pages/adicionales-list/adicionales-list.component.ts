@@ -32,6 +32,7 @@ import type { AppDict } from '@erp/i18n';
 import { AdicionalService } from '../../adicional.service';
 import type { Adicional } from '../../adicional.model';
 import {
+  ADICIONALES_BASE_FILTERS,
   ADICIONALES_COLUMNS,
   ADICIONALES_FILTER_FIELDS,
   ADICIONALES_FILTERS_STORAGE_KEY,
@@ -191,7 +192,7 @@ export class AdicionalesListComponent {
       .download('/humano/adicional/excel/', {
         method: 'POST',
         body: {
-          filtros: buildFiltros(this.activeFilters()),
+          filtros: buildFiltros([...ADICIONALES_BASE_FILTERS, ...this.activeFilters()]),
           ordenamientos: buildOrdenamientos(this.sort()),
         },
         fallbackFilename: 'adicionales.xlsx',
@@ -211,7 +212,11 @@ export class AdicionalesListComponent {
 
   private loadList(): void {
     const search = quickSearchCondition(ADICIONALES_QUICK_SEARCH_FIELD, this.searchValue());
-    const filters = search ? [...this.activeFilters(), search] : this.activeFilters();
+    const filters = [
+      ...ADICIONALES_BASE_FILTERS,
+      ...this.activeFilters(),
+      ...(search ? [search] : []),
+    ];
 
     const query: ListQuery = {
       filters,
