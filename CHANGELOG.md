@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.46](https://github.com/wariox3/bario/compare/v0.1.45...v0.1.46) (2026-12-09)
+
+### Bug Fixes
+
+- **humano:** el listado de adicionales trae solo los permanentes ([aac573f](https://github.com/wariox3/bario/commit/aac573f8c0d569ebbc91c7a38c48990c06e9ac3f))
+
 ## [0.1.45](https://github.com/wariox3/bario/compare/v0.1.44...v0.1.45) (2026-12-09)
 
 ### Features
