@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.45](https://github.com/wariox3/bario/compare/v0.1.44...v0.1.45) (2026-12-09)
+
+### Features
+
+- **recepcion:** el menú de la línea nombra lo que falta de la aceptación ([2b921c6](https://github.com/wariox3/bario/commit/2b921c6cb44dc8cd85e10bc2179d2500cee8b262))
+
 ## [0.1.44](https://github.com/wariox3/bario/compare/v0.1.43...v0.1.44) (2026-12-09)
 
 ### Features
