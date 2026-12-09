@@ -169,13 +169,6 @@
   />
 </lib-list-shell>
 
-<p-confirmDialog />
-
-<app-registrar-evento-dialog
-  [(visible)]="eventoVisible"
-  [documento]="eventoDocumento()"
-  [codigo]="eventoCodigo()"
-  (registrado)="onEventoRegistrado($event)"
-/>
+<app-recepcion-acciones (cambio)="onCambio()" />
 
 <app-cargar-documento-dialog [(visible)]="cargaVisible" (cargado)="onCargado()" />

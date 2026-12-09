@@ -1,4 +1,6 @@
 @let r = t().entities.documentoRecibido.registrarEvento;
+@let a = r.aceptacion;
+@let codigos = t().entities.documentoRecibido.eventos.codigos;
 @let p = r.persona;
 @let personaForm = form.controls.persona.controls;
 
@@ -18,7 +20,7 @@
     </div>
   </ng-template>
 
-  @if (visible() && codigo(); as cod) {
+  @if (visible() && operacion()) {
     <form
       [formGroup]="form"
       (ngSubmit)="enviar()"
@@ -26,11 +28,76 @@
       autocomplete="off"
       class="flex flex-col gap-4"
     >
-      <p class="m-0 text-[0.8rem] leading-relaxed text-brand-muted">
-        {{ r.descripciones[cod] }}
-      </p>
+      @if (!terminado()) {
+        <p class="m-0 text-[0.8rem] leading-relaxed text-brand-muted">
+          {{ descripcion() }}
+        </p>
+      }
 
-      @if (conPersona()) {
+      @if (esAceptacion()) {
+        <!-- Las tres etapas: qué ya estaba, qué va a salir y, al volver, cómo quedó cada una -->
+        <ol
+          class="m-0 flex list-none flex-col gap-2.5 rounded-lg border border-[rgba(20,48,73,0.1)] px-3 py-3"
+          [attr.aria-label]="a.etapas"
+        >
+          @for (paso of pasos(); track paso.codigo) {
+            <li class="flex items-start gap-2.5">
+              <span
+                class="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                [class]="paso.tono.punto"
+              >
+                @if (paso.tono.icono) {
+                  <i class="text-[0.6rem]" [class]="paso.tono.icono"></i>
+                }
+              </span>
+              <span class="flex min-w-0 flex-col gap-0.5 leading-tight">
+                <span class="text-[0.8rem] font-semibold text-brand-text">
+                  {{ codigos[paso.codigo] }}
+                </span>
+                <span class="text-[0.72rem] tabular-nums text-brand-muted">
+                  {{ paso.codigo }} · {{ paso.texto }}
+                </span>
+                @if (paso.motivo) {
+                  <span class="text-[0.72rem] leading-relaxed text-red-700">{{ paso.motivo }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (resultado(); as res) {
+        <!-- La cadena se detuvo: dónde y qué hacer -->
+        <div
+          class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5"
+          role="status"
+        >
+          <i class="pi pi-exclamation-triangle mt-0.5 text-[0.85rem] text-amber-700"></i>
+          <div class="flex flex-col gap-0.5 text-[0.78rem] leading-relaxed text-amber-800">
+            <span class="font-semibold">{{ a.incompleta.title }}</span>
+            @if (res.detalle) {
+              <span>{{ res.detalle }}</span>
+            }
+            <span>{{ hayError() ? a.incompleta.reenviar : a.incompleta.desc }}</span>
+          </div>
+        </div>
+      }
+
+      @if (sinRespuesta()) {
+        <!-- La petición se cortó: RedEDoc sigue con los eventos por su cuenta -->
+        <div
+          class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5"
+          role="status"
+        >
+          <i class="pi pi-clock mt-0.5 text-[0.85rem] text-amber-700"></i>
+          <div class="flex flex-col gap-0.5 text-[0.78rem] leading-relaxed text-amber-800">
+            <span class="font-semibold">{{ a.sinRespuesta.title }}</span>
+            <span>{{ a.sinRespuesta.desc }}</span>
+          </div>
+        </div>
+      }
+
+      @if (conPersona() && !terminado()) {
         <!-- Quién recibe: la de Configuración › Compra como sugerencia, editable aquí -->
         <div formGroupName="persona" class="flex flex-col gap-3">
           <div class="flex flex-col gap-0.5">
@@ -194,7 +261,7 @@
         </div>
       }
 
-      @if (cierra()) {
+      @if (cierra() && !terminado()) {
         <!-- Aceptar o reclamar cierra el proceso: se avisa antes de enviar -->
         <div
           class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5"
@@ -221,29 +288,39 @@
       @if (enviando()) {
         <!-- RedEDoc espera a la DIAN en la misma petición: puede tardar -->
         <p class="m-0 flex items-center gap-2 text-[0.78rem] text-brand-muted" role="status">
-          <i class="pi pi-spin pi-spinner text-[0.75rem]"></i>{{ r.esperando }}
+          <i class="pi pi-spin pi-spinner text-[0.75rem]"></i
+          >{{ esAceptacion() ? a.esperando : r.esperando }}
         </p>
       }
 
       <!-- Dentro del form: un submit fuera de él (en el footer del diálogo) no envía nada -->
       <div class="flex justify-end gap-2 pt-1">
-        <p-button
-          type="button"
-          [label]="t().common.actions.cancel"
-          severity="secondary"
-          [outlined]="true"
-          size="small"
-          [disabled]="enviando()"
-          (onClick)="cerrar()"
-        />
-        <p-button
-          type="submit"
-          [label]="r.enviar"
-          icon="pi pi-send"
-          size="small"
-          [loading]="enviando()"
-          [disabled]="enviando()"
-        />
+        @if (terminado()) {
+          <p-button
+            type="button"
+            [label]="t().common.actions.close"
+            size="small"
+            (onClick)="cerrar()"
+          />
+        } @else {
+          <p-button
+            type="button"
+            [label]="t().common.actions.cancel"
+            severity="secondary"
+            [text]="true"
+            size="small"
+            [disabled]="enviando()"
+            (onClick)="cerrar()"
+          />
+          <p-button
+            type="submit"
+            [label]="esAceptacion() ? a.enviar : r.enviar"
+            [icon]="esAceptacion() ? 'pi pi-check-circle' : 'pi pi-send'"
+            size="small"
+            [loading]="enviando()"
+            [disabled]="enviando()"
+          />
+        }
       </div>
     </form>
   }

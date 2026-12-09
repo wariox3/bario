@@ -13,7 +13,38 @@
     size="small"
     (onClick)="onBack()"
   />
+  @if (vista()) {
+    <div class="ml-auto flex items-center gap-2">
+      @if (accionesItems().length > 0) {
+        <p-button
+          type="button"
+          [label]="t().common.actions.actions"
+          icon="pi pi-chevron-down"
+          iconPos="right"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="!!acciones().ejecutando()"
+          (onClick)="toggleAcciones($event)"
+        />
+        <p-menu #accionesMenu [popup]="true" [model]="accionesItems()" appendTo="body" />
+      }
+      @if (accionPrincipal(); as principal) {
+        <p-button
+          type="button"
+          [label]="d.acciones[principal.id].label"
+          [icon]="principal.iconClass"
+          size="small"
+          [loading]="acciones().ejecutando() === principal.id"
+          [disabled]="!!acciones().ejecutando()"
+          (onClick)="ejecutarPrincipal()"
+        />
+      }
+    </div>
+  }
 </header>
+
+<app-recepcion-acciones (cambio)="onCambio($event)" />
 
 @if (isLoading()) {
   <!-- ── Estado de carga ─────────────────────────────────────────────────────── -->

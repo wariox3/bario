@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.44](https://github.com/wariox3/bario/compare/v0.1.43...v0.1.44) (2026-12-09)
+
+### Features
+
+- **recepcion:** aceptar una factura recibida en un solo paso ([f179f22](https://github.com/wariox3/bario/commit/f179f2207dde975c25b09e4ecc97293de324067a))
+
 ## [0.1.43](https://github.com/wariox3/bario/compare/v0.1.42...v0.1.43) (2026-12-07)
 
 ### Bug Fixes

@@ -100,6 +100,33 @@ export interface RegistrarEventoPayload {
   readonly concepto_reclamo?: EventoRadianConcepto;
 }
 
+/**
+ * Cuerpo de `POST recepcion/documento-aceptar/`: la misma persona viaja en el
+ * 030 y el 032. El backend la pide siempre, aunque esos dos ya estén registrados.
+ */
+export interface AceptarFacturaPayload {
+  /** UUID del documento recibido. */
+  readonly id: string;
+  readonly persona: RecepcionPersona;
+}
+
+/**
+ * Respuesta de `documento-aceptar/` (200 también si uno quedó rechazado o en
+ * error). El OpenAPI la declara como objeto genérico: la forma sale de la
+ * documentación del endpoint.
+ */
+export interface AceptarFacturaRespuesta {
+  /** Los tres eventos (030, 032 y 033) quedaron registrados. */
+  readonly completa: boolean;
+  /** Dónde se detuvo, si no se completó; vacío si se completó. */
+  readonly detalle: string;
+  /** Solo los enviados en esta llamada: se salta los ya registrados. */
+  readonly eventos: readonly EventoRadian[];
+}
+
+/** Lo que manda «Aceptar factura», en orden: se detiene en el primero que no quede registrado. */
+export const EVENTOS_ACEPTACION: readonly EventoRadianCodigo[] = ['030', '032', '033'];
+
 /** Conceptos del reclamo, en el orden en que se ofrecen. */
 export const CONCEPTOS_RECLAMO: readonly EventoRadianConcepto[] = ['01', '02', '03', '04'];
 

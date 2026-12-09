@@ -1,6 +1,10 @@
 import type { Observable } from 'rxjs';
 import type { RowAction } from '@reddoc/feature-base';
-import type { DocumentoRecibido, RadianEstado } from './documento-recibido.model';
+import {
+  esFacturaContado,
+  type DocumentoRecibido,
+  type RadianEstado,
+} from './documento-recibido.model';
 import type { DocumentoRecibidoService } from './documento-recibido.service';
 import type { EventoRadianCodigo } from './evento-radian.model';
 
@@ -11,6 +15,7 @@ export type AccionRecepcionId =
   | 'acuse'
   | 'recibo'
   | 'aceptar'
+  | 'aceptarContado'
   | 'reclamar'
   | 'descartar'
   | 'restaurar'
@@ -18,7 +23,7 @@ export type AccionRecepcionId =
 
 /**
  * Una acción sobre un documento recibido, declarada una sola vez: cuándo se
- * ofrece y qué hace. La lista (y mañana la ficha) la pintan desde aquí, así que
+ * ofrece y qué hace. La lista y la ficha la pintan desde aquí, así que
  * sumar un caso es sumar una entrada, no un `@if` por pantalla.
  *
  * `habilitada` solo esconde lo imposible: plazos, fechas y demás los valida el
@@ -48,7 +53,15 @@ export interface AccionEvento extends AccionBase {
   readonly codigo: EventoRadianCodigo;
 }
 
-export type AccionRecepcion = AccionDirecta | AccionEvento;
+/**
+ * Acepta la factura de una: abre el diálogo de aceptación, que manda lo que
+ * falte de 030 → 032 → 033 con una sola persona.
+ */
+export interface AccionAceptacion extends AccionBase {
+  readonly tipo: 'aceptacion';
+}
+
+export type AccionRecepcion = AccionDirecta | AccionEvento | AccionAceptacion;
 
 /**
  * Qué evento admite cada estado RADIAN: 030 → 032 → (033 o 031). Aceptar y
@@ -74,9 +87,28 @@ const EVENTOS_SIGUIENTES: Record<RadianEstado, readonly EventoRadianCodigo[]> = 
  */
 function admiteEvento(doc: DocumentoRecibido, codigo: EventoRadianCodigo): boolean {
   return (
-    !doc.estado_descartado &&
-    !doc.estado_recepcion &&
+    recepcionAbierta(doc) &&
+    !esFacturaContado(doc) &&
     EVENTOS_SIGUIENTES[doc.radian_estado].includes(codigo)
+  );
+}
+
+/** Ni descartado ni con la recepción terminada: todavía se puede actuar sobre él. */
+function recepcionAbierta(doc: DocumentoRecibido): boolean {
+  return !doc.estado_descartado && !doc.estado_recepcion;
+}
+
+/**
+ * ¿Se puede aceptar con la cadena? Mientras no esté aceptada ni reclamada: el
+ * backend se salta los eventos ya registrados, así que vale desde cualquier
+ * etapa intermedia. Una factura de contado no admite eventos.
+ */
+function admiteAceptacion(doc: DocumentoRecibido): boolean {
+  return (
+    recepcionAbierta(doc) &&
+    !esFacturaContado(doc) &&
+    doc.radian_estado !== 'aceptada' &&
+    doc.radian_estado !== 'reclamada'
   );
 }
 
@@ -108,7 +140,24 @@ function sinEventos(doc: DocumentoRecibido): boolean {
 export const ACCIONES_RECEPCION: readonly AccionRecepcion[] = [
   accionEvento('acuse', '030', 'pi pi-inbox'),
   accionEvento('recibo', '032', 'pi pi-box'),
-  accionEvento('aceptar', '033', 'pi pi-check-circle'),
+  {
+    id: 'aceptar',
+    tipo: 'aceptacion',
+    iconClass: 'pi pi-check-circle',
+    habilitada: admiteAceptacion,
+  },
+  {
+    // Misma etiqueta que `aceptar`: la persona no tiene por qué saber que una de
+    // contado se cierra sin eventos. Se excluyen entre sí por la forma de pago.
+    id: 'aceptarContado',
+    tipo: 'directa',
+    iconClass: 'pi pi-check-circle',
+    confirmar: true,
+    // El backend además exige que la DIAN la haya confirmado como válida.
+    habilitada: (doc) =>
+      recepcionAbierta(doc) && esFacturaContado(doc) && doc.verificacion_estado === 'valido',
+    ejecutar: (service, doc) => service.aceptarContado(doc.id),
+  },
   accionEvento('reclamar', '031', 'pi pi-exclamation-circle'),
   {
     id: 'descartar',
@@ -142,6 +191,22 @@ export const ACCIONES_RECEPCION: readonly AccionRecepcion[] = [
 
 export function buscarAccionRecepcion(id: string): AccionRecepcion | undefined {
   return ACCIONES_RECEPCION.find((accion) => accion.id === id);
+}
+
+/** Las dos formas de aceptar; a lo sumo una aplica a un documento. */
+const ACEPTAR: ReadonlySet<AccionRecepcionId> = new Set(['aceptar', 'aceptarContado']);
+
+/**
+ * La acción principal de la ficha: aceptar la factura (con eventos o de
+ * contado), si aplica. Las demás van al menú.
+ */
+export function accionPrincipalRecepcion(doc: DocumentoRecibido): AccionRecepcion | undefined {
+  return ACCIONES_RECEPCION.find((accion) => ACEPTAR.has(accion.id) && accion.habilitada(doc));
+}
+
+/** Las acciones habilitadas que no son la principal, en el orden del catálogo. */
+export function accionesSecundariasRecepcion(doc: DocumentoRecibido): readonly AccionRecepcion[] {
+  return ACCIONES_RECEPCION.filter((accion) => !ACEPTAR.has(accion.id) && accion.habilitada(doc));
 }
 
 /** Las acciones como acciones de fila de `<lib-data-table>` (van al menú ⋮). */

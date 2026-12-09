@@ -1,17 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DatePickerModule } from 'primeng/datepicker';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -38,16 +36,8 @@ import {
 import { MascaraFechaDirective } from '@reddoc/ui';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import {
-  ACCIONES_RECEPCION_ROW,
-  buscarAccionRecepcion,
-  type AccionDirecta,
-} from '../../documento-recibido.acciones';
-import {
-  RegistrarEventoDialogComponent,
-  type EventoRegistrado,
-} from '../../components/registrar-evento-dialog/registrar-evento-dialog.component';
-import type { EventoRadianCodigo } from '../../evento-radian.model';
+import { ACCIONES_RECEPCION_ROW } from '../../documento-recibido.acciones';
+import { RecepcionAccionesComponent } from '../../components/recepcion-acciones/recepcion-acciones.component';
 import { CargarDocumentoDialogComponent } from '../../components/cargar-documento-dialog/cargar-documento-dialog.component';
 import {
   COLUMNS,
@@ -59,7 +49,6 @@ import {
 } from '../../documento-recibido.constants';
 import {
   toDocumentoRecibidoRow,
-  type DocumentoRecibido,
   type DocumentoRecibidoOrden,
   type DocumentoRecibidoQuery,
   type DocumentoRecibidoRow,
@@ -111,7 +100,6 @@ interface FiltrosRecepcion {
   imports: [
     FormsModule,
     ButtonModule,
-    ConfirmDialogModule,
     DatePickerModule,
     IconFieldModule,
     InputIconModule,
@@ -121,9 +109,8 @@ interface FiltrosRecepcion {
     ListShellComponent,
     DataTableComponent,
     CargarDocumentoDialogComponent,
-    RegistrarEventoDialogComponent,
+    RecepcionAccionesComponent,
   ],
-  providers: [ConfirmationService],
   templateUrl: './documentos-recibidos-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -132,8 +119,6 @@ export class DocumentosRecibidosListComponent {
   private readonly tenant = inject(TenantService);
   private readonly toast = inject(ToastService);
   private readonly filterStorage = inject(FilterStorageService);
-  private readonly confirmation = inject(ConfirmationService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -178,10 +163,8 @@ export class DocumentosRecibidosListComponent {
 
   protected readonly cargaVisible = signal(false);
 
-  // ── Registrar evento RADIAN ───────────────────────────────────────────────
-  protected readonly eventoVisible = signal(false);
-  protected readonly eventoDocumento = signal<DocumentoRecibido | null>(null);
-  protected readonly eventoCodigo = signal<EventoRadianCodigo | null>(null);
+  /** Ejecuta las acciones de fila: confirmación, diálogos y avisos. */
+  private readonly acciones = viewChild.required(RecepcionAccionesComponent);
 
   protected readonly tipoOptions = computed(() => {
     const tipos = this.t().entities.documentoRecibido.tipos;
@@ -360,76 +343,12 @@ export class DocumentosRecibidosListComponent {
       });
       return;
     }
-    const accion = buscarAccionRecepcion(event.actionId);
-    if (!accion?.habilitada(doc)) return;
-    if (accion.tipo === 'evento') {
-      this.eventoDocumento.set(doc);
-      this.eventoCodigo.set(accion.codigo);
-      this.eventoVisible.set(true);
-      return;
-    }
-    this.solicitarAccion(accion, doc);
+    this.acciones().ejecutar(event.actionId, doc);
   }
 
-  /**
-   * El evento llega ya resuelto por la DIAN y el aviso dice cómo quedó: un
-   * rechazo responde 201 igual que un registro, así que se lee `estado`. Si
-   * además se pidió guardar la persona en la configuración, se dice cómo terminó.
-   */
-  protected onEventoRegistrado({ evento, personaGuardada }: EventoRegistrado): void {
-    const r = this.t().entities.documentoRecibido.registrarEvento;
-    switch (evento.estado) {
-      case 'registrado':
-        this.toast.success(
-          r.exito.title,
-          personaGuardada === 'si' ? r.exito.descConPersona : r.exito.desc,
-        );
-        break;
-      case 'rechazado':
-        this.toast.error(r.rechazado.title, evento.respuesta_descripcion || r.rechazado.desc);
-        break;
-      case 'error':
-        this.toast.warn(r.sinRespuesta.title, r.sinRespuesta.desc);
-        break;
-      case 'pendiente':
-        // Solo si RedEDoc volviera a encolarlo: el estado final se ve en la ficha.
-        this.toast.info(r.pendiente.title, r.pendiente.desc);
-        break;
-    }
-    if (personaGuardada === 'fallo')
-      this.toast.warn(r.personaNoGuardada.title, r.personaNoGuardada.desc);
+  /** Tras cualquier acción el documento pudo cambiar de estado. */
+  protected onCambio(): void {
     this.recargas.update((n) => n + 1);
-  }
-
-  /** Confirma (si la acción lo pide) y ejecuta. */
-  private solicitarAccion(accion: AccionDirecta, doc: DocumentoRecibido): void {
-    const textos = this.t().entities.documentoRecibido.acciones[accion.id];
-    if (!accion.confirmar || !textos.confirmar) {
-      this.ejecutarAccion(accion, doc);
-      return;
-    }
-    const confirmar = textos.confirmar;
-    this.confirmation.confirm({
-      header: confirmar.header,
-      message: confirmar.message.replace('{numero}', doc.numero),
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: textos.label,
-      rejectLabel: this.t().common.actions.cancel,
-      acceptButtonStyleClass: accion.severity === 'danger' ? 'p-button-danger' : undefined,
-      accept: () => this.ejecutarAccion(accion, doc),
-    });
-  }
-
-  /** Un 400 lo avisa el interceptor con el mensaje del backend. */
-  private ejecutarAccion(accion: AccionDirecta, doc: DocumentoRecibido): void {
-    accion
-      .ejecutar(this.service, doc)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const exito = this.t().entities.documentoRecibido.acciones[accion.id].exito;
-        if (exito) this.toast.success(exito.title, exito.desc.replace('{numero}', doc.numero));
-        this.recargas.update((n) => n + 1);
-      });
   }
 
   protected onCargado(): void {
