@@ -30,6 +30,16 @@ export interface RowAction {
    * concreta. Por defecto, todas las acciones se muestran para toda fila.
    */
   readonly visibleFor?: (row: unknown) => boolean;
+  /**
+   * Si `true`, el menú pinta un divisor debajo de la acción. Solo si la acción
+   * está visible y le sigue otra: nunca queda un divisor colgando al final.
+   */
+  readonly separatorAfter?: boolean;
+  /**
+   * Clave i18n del label según la fila, para acciones cuyo nombre depende del
+   * estado del registro. Sin ella, o si no aplica, se usa `labelKey`.
+   */
+  readonly labelKeyFor?: (row: unknown) => string;
 }
 
 /** Evento emitido cuando el usuario invoca una acción de fila. */

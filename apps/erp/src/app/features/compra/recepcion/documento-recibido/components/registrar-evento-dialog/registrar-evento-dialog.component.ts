@@ -43,6 +43,7 @@ import {
   type RecepcionPersona,
   type RegistrarEventoPayload,
 } from '../../evento-radian.model';
+import { etapaAceptacion } from '../../documento-recibido.acciones';
 
 /**
  * Qué hace el diálogo: registrar un evento suelto, o `aceptar` la factura con
@@ -254,11 +255,28 @@ export class RegistrarEventoDialogComponent {
   /** Ya volvió la aceptación (incompleta o sin respuesta): solo queda cerrar. */
   protected readonly terminado = computed(() => this.resultado() !== null || this.sinRespuesta());
 
+  /** El nombre de la acción que abrió el diálogo; la aceptación dice sus tres eventos. */
   protected readonly titulo = computed(() => {
     const operacion = this.operacion();
     if (!operacion) return '';
-    const d = this.t().entities.documentoRecibido;
-    return operacion === 'aceptar' ? d.acciones.aceptar.label : d.eventos.codigos[operacion];
+    const acciones = this.t().entities.documentoRecibido.acciones;
+    switch (operacion) {
+      case 'aceptar': {
+        // Dice los eventos que le faltan por mandar, como la opción del menú.
+        const doc = this.documento();
+        const titulos = this.t().entities.documentoRecibido.registrarEvento.aceptacion.titulo;
+        return titulos[doc ? etapaAceptacion(doc) : 'sin_eventos'];
+      }
+      case '030':
+        return acciones.acuse.label;
+      case '032':
+        return acciones.recibo.label;
+      case '031':
+        return acciones.reclamar.label;
+      case '033':
+        // La aceptación expresa suelta no tiene acción propia: sale con `aceptar`.
+        return this.t().entities.documentoRecibido.eventos.codigos['033'];
+    }
   });
 
   protected readonly descripcion = computed(() => {
