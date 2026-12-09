@@ -268,14 +268,18 @@ export class DataTableComponent {
    * de las acciones del menú y su predicado `visibleFor`.
    */
   private buildRowMenuItems(row: unknown): MenuItem[] {
-    return this.menuActions()
-      .filter((action) => this.isActionVisible(action, row))
-      .map((action) => ({
-        label: this.translate(action.labelKey),
+    const visibles = this.menuActions().filter((action) => this.isActionVisible(action, row));
+    return visibles.flatMap((action, i) => {
+      const item: MenuItem = {
+        label: this.translate(action.labelKeyFor?.(row) ?? action.labelKey),
         icon: action.iconClass,
         styleClass: action.severity === 'danger' ? 'lib-data-table__menu-item--danger' : undefined,
         command: () => this.rowActionInvoked.emit({ actionId: action.id, row }),
-      }));
+      };
+      return action.separatorAfter && i < visibles.length - 1
+        ? [item, { separator: true }]
+        : [item];
+    });
   }
 
   /**
