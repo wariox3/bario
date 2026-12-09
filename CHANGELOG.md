@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.47](https://github.com/wariox3/bario/compare/v0.1.46...v0.1.47) (2026-12-09)
+
+### Features
+
+- **recepcion:** columna REC en documentos recibidos ([d25f036](https://github.com/wariox3/bario/commit/d25f03665625fe0ea1c1d48c30e9ad5a3c314adf))
+- **recepcion:** eliminar un evento RADIAN rechazado desde la ficha ([9e7f98a](https://github.com/wariox3/bario/commit/9e7f98ab6478dd6c4437407993d8754446256572))
+- **recepcion:** filtro Registrado en documentos recibidos ([9222ecc](https://github.com/wariox3/bario/commit/9222eccb1bbf5f764b0a7c1e3531775ad4d95df0))
+- **recepcion:** la ficha del documento recibido carga todo en una petición ([58b6c45](https://github.com/wariox3/bario/commit/58b6c45a349c2b157124dd8169568f26059913ee))
+
 ## [0.1.46](https://github.com/wariox3/bario/compare/v0.1.45...v0.1.46) (2026-12-09)
 
 ### Bug Fixes
