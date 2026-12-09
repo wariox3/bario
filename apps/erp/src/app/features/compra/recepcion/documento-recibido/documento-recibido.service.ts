@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 import { BaseHttpService } from '@reddoc/core';
 import type {
   DocumentoRecibido,
+  DocumentoRecibidoDetalle,
   DocumentoRecibidoPagina,
   DocumentoRecibidoQuery,
 } from './documento-recibido.model';
@@ -26,13 +27,17 @@ export class DocumentoRecibidoService extends BaseHttpService {
   }
 
   /**
-   * Un documento de la bandeja. El backend no tiene `GET` por id: se busca por
-   * su CUE el día de emisión (el filtro de fechas es obligatorio en la práctica,
-   * sin él consulta el mes en curso) y se toma el que coincide en id.
+   * Un documento con sus eventos RADIAN y sus adjuntos, en una sola petición
+   * (lo que pinta la ficha). 404 si no existe o es de otra empresa. Sin toast:
+   * la ficha muestra el 404 como «no encontrado» y avisa los demás status.
    */
-  obtener(id: string, cue: string, fecha: string): Observable<DocumentoRecibido | null> {
-    return this.listar({ search: cue, desde: fecha, hasta: fecha, page_size: 100 }).pipe(
-      map((res) => res.results.find((doc) => doc.id === id) ?? null),
+  detalle(id: string): Observable<DocumentoRecibidoDetalle> {
+    return this.get<DocumentoRecibidoDetalle>(
+      `${BASE}documento-detalle/`,
+      { id },
+      {
+        errorToast: false,
+      },
     );
   }
 
@@ -109,6 +114,19 @@ export class DocumentoRecibidoService extends BaseHttpService {
    */
   reenviarEvento(id: string): Observable<EventoRadian> {
     return this.post<EventoRadian>(`${BASE}evento-enviar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Elimina un evento `rechazado` con su XML y la respuesta de la DIAN: no quedó
+   * en RADIAN y, mientras exista, el documento no se puede descartar ni
+   * eliminar. Su número no se vuelve a usar. 400 si no está rechazado; 502 si
+   * falló el almacenamiento (queda todo como estaba y basta con repetir). Sin
+   * toast: la ficha avisa cualquier status.
+   */
+  eliminarEvento(id: string): Observable<void> {
+    return this.post<void>(`${BASE}evento-eliminar/`, { id }, undefined, {
       errorToast: false,
     });
   }

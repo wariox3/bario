@@ -6722,6 +6722,7 @@ export const es: AppDict = {
         total: 'Total',
         formaPago: 'Forma de pago',
         radian: 'Estado RADIAN',
+        registroCompra: 'REC',
       },
       tipos: {
         factura_venta: 'Factura',
@@ -6889,6 +6890,7 @@ export const es: AppDict = {
         filtrar: 'Filtrar',
         limpiar: 'Limpiar',
         estadoRecepcion: 'Recepción',
+        registroCompra: 'Registrado',
         estadosRecepcion: { todos: 'Todos', si: 'Sí', no: 'No' },
       },
       detalle: {
@@ -6913,7 +6915,11 @@ export const es: AppDict = {
         valorBruto: 'Valor bruto',
         notFound: {
           title: 'Documento no encontrado',
-          desc: 'Vuelve a la bandeja y ábrelo desde allí.',
+          desc: 'Puede que se haya eliminado o que sea de otra empresa.',
+        },
+        falloCarga: {
+          title: 'No se pudo cargar el documento',
+          desc: 'Intenta de nuevo en un momento.',
         },
         tabs: { adjuntos: 'Adjuntos', eventos: 'Eventos RADIAN' },
       },
@@ -6960,6 +6966,17 @@ export const es: AppDict = {
           respuesta: 'Respuesta',
           reenviar: 'Reenviar',
           reenviando: 'Reenviando…',
+          eliminar: 'Eliminar',
+          eliminando: 'Eliminando…',
+        },
+        eliminar: {
+          confirmar: {
+            header: 'Eliminar evento rechazado',
+            message:
+              'Se eliminará el evento {evento} ({codigo} · {numero}) con su XML y la respuesta de la DIAN. Su número no se vuelve a usar. ¿Deseas continuar?',
+          },
+          exito: { title: 'Evento eliminado', desc: 'Se eliminó el evento {numero}.' },
+          fallo: { title: 'No se pudo eliminar el evento', desc: 'Intenta de nuevo.' },
         },
         reenviar: {
           registrado: { title: 'Evento registrado', desc: 'La DIAN registró el evento.' },

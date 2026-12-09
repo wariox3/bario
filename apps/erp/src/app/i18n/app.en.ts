@@ -6626,6 +6626,7 @@ export const en: AppDict = {
         total: 'Total',
         formaPago: 'Payment method',
         radian: 'RADIAN status',
+        registroCompra: 'REG',
       },
       tipos: {
         factura_venta: 'Invoice',
@@ -6791,6 +6792,7 @@ export const en: AppDict = {
         filtrar: 'Filter',
         limpiar: 'Clear',
         estadoRecepcion: 'Receipt',
+        registroCompra: 'Registered',
         estadosRecepcion: { todos: 'All', si: 'Yes', no: 'No' },
       },
       detalle: {
@@ -6815,7 +6817,11 @@ export const en: AppDict = {
         valorBruto: 'Gross value',
         notFound: {
           title: 'Document not found',
-          desc: 'Go back to the inbox and open it from there.',
+          desc: 'It may have been deleted or belong to another company.',
+        },
+        falloCarga: {
+          title: 'The document could not be loaded',
+          desc: 'Try again in a moment.',
         },
         tabs: { adjuntos: 'Attachments', eventos: 'RADIAN events' },
       },
@@ -6862,6 +6868,17 @@ export const en: AppDict = {
           respuesta: 'Response',
           reenviar: 'Resend',
           reenviando: 'Resending…',
+          eliminar: 'Delete',
+          eliminando: 'Deleting…',
+        },
+        eliminar: {
+          confirmar: {
+            header: 'Delete rejected event',
+            message:
+              'The event {evento} ({codigo} · {numero}) will be deleted with its XML and the DIAN response. Its number will not be reused. Do you want to continue?',
+          },
+          exito: { title: 'Event deleted', desc: 'Event {numero} was deleted.' },
+          fallo: { title: 'The event could not be deleted', desc: 'Try again.' },
         },
         reenviar: {
           registrado: { title: 'Event registered', desc: 'DIAN registered the event.' },

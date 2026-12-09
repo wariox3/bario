@@ -1,3 +1,6 @@
+import type { EventoRadian } from './evento-radian.model';
+import type { RecepcionAdjunto } from './recepcion-adjunto.model';
+
 /**
  * Bandeja de recepción: los documentos que los proveedores mandan al buzón del
  * emisor en RedEDoc. El backend la expone en `/general/electronico/` y saca el
@@ -13,6 +16,9 @@ export type DocumentoRecibidoTipo = 'factura_venta' | 'nota_credito' | 'nota_deb
 
 /** Opciones del filtro de recepción; `todos` no manda `estado_recepcion`. */
 export type EstadoRecepcionFiltro = 'todos' | 'si' | 'no';
+
+/** Opciones del filtro «Registrado»; `todos` no manda `registro_compra`. */
+export type RegistroCompraFiltro = 'todos' | 'si' | 'no';
 
 /** Campos por los que ordena el backend; con `-` delante, descendente. */
 export type DocumentoRecibidoOrden =
@@ -43,6 +49,11 @@ export interface DocumentoRecibidoQuery {
   readonly correo?: number;
   /** Si ya se dio la recepción del documento; sin él, todos. */
   readonly estado_recepcion?: boolean;
+  /**
+   * Si el documento ya se registró como compra en el ERP; sin él, todos.
+   * Todavía no lo declara el backend: lo descarta y no filtra.
+   */
+  readonly registro_compra?: boolean;
   readonly ordering?: DocumentoRecibidoOrden;
 }
 
@@ -104,6 +115,8 @@ export interface DocumentoRecibido {
   readonly radian_estado: RadianEstado;
   readonly estado_recepcion: boolean;
   readonly estado_descartado: boolean;
+  /** Si ya se registró como compra en el ERP. */
+  readonly registro_compra: boolean;
   readonly tiene_xml_factura: boolean;
   readonly tiene_pdf: boolean;
   /** Cuándo llegó a RedEDoc (ISO con zona). */
@@ -130,6 +143,22 @@ export interface DocumentoRecibidoPagina {
   readonly desde: string | null;
   readonly hasta: string | null;
   readonly results: readonly DocumentoRecibido[];
+}
+
+/**
+ * Respuesta de `GET recepcion/documento-detalle/?id=`: el documento con todo lo
+ * suyo, para la ficha. Solo metadatos: los archivos se bajan con
+ * `adjunto-descargar/`. El OpenAPI la declara como objeto genérico; la forma
+ * sale de la documentación del endpoint.
+ */
+export interface DocumentoRecibidoDetalle extends DocumentoRecibido {
+  /** Los RADIAN pedidos sobre el documento, en el orden en que se pidieron y en cualquier estado. */
+  readonly eventos: readonly EventoRadian[];
+  /**
+   * En una sola lista, sus archivos (`xml`, `xml_documento`, `pdf`, uno por rol
+   * como máximo) y los demás del correo del que vino (rol `otro`).
+   */
+  readonly adjuntos: readonly RecepcionAdjunto[];
 }
 
 /** Fila de la tabla: el documento más su NIT ya armado con el DV. */

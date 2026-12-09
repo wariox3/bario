@@ -8,12 +8,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { MenuItem } from 'primeng/api';
+import { ConfirmationService, type MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Menu, MenuModule } from 'primeng/menu';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { EMPTY, catchError, map, of, startWith, switchMap, type Observable } from 'rxjs';
 import {
   I18nService,
   TenantService,
@@ -27,7 +29,6 @@ import {
   BreadcrumbComponent,
   DataTableComponent,
   type BreadcrumbItem,
-  type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
@@ -46,10 +47,12 @@ import {
   ADJUNTO_ACTION_DESCARGAR,
   ADJUNTO_COLUMNS,
   ADJUNTO_ROW_ACTIONS,
+  EVENTO_ACTION_ELIMINAR,
   EVENTO_ACTION_REENVIAR,
 } from '../../documento-recibido.constants';
 import {
   toDocumentoRecibidoRow,
+  type DocumentoRecibidoDetalle,
   type DocumentoRecibidoRow,
   type VerificacionEstado,
 } from '../../documento-recibido.model';
@@ -59,12 +62,7 @@ import {
   type EventoRadian,
   type EventoRadianRow,
 } from '../../evento-radian.model';
-import { EventoRadianService } from '../../evento-radian.service';
-import {
-  ADJUNTO_PAGE_SIZE,
-  toRecepcionAdjuntoRow,
-  type RecepcionAdjuntoRow,
-} from '../../recepcion-adjunto.model';
+import { toRecepcionAdjuntoRow, type RecepcionAdjuntoRow } from '../../recepcion-adjunto.model';
 import { RecepcionAdjuntoService } from '../../recepcion-adjunto.service';
 import {
   EventosRadianLineaComponent,
@@ -89,17 +87,36 @@ const VERIFICACION_PILL: Record<
 /** Cuánto dura el check de «copiado». */
 const COPIADO_MS = 1500;
 
-/** Lo mínimo que se lee de una página del backend. */
-interface Pagina<T> {
-  readonly count: number;
-  readonly results: readonly T[];
+/** El detalle ya listo para pintar: el documento, sus eventos y sus adjuntos. */
+interface Detalle {
+  readonly doc: DocumentoRecibidoRow;
+  readonly eventos: readonly EventoRadianRow[];
+  readonly adjuntos: readonly RecepcionAdjuntoRow[];
 }
 
-/** Página vacía para cuando la consulta falla: la tab muestra su estado vacío. */
-const SIN_FILAS: Pagina<never> = { count: 0, results: [] };
+/** La carga falló por algo que no es un 404: el motivo, para mostrarlo en la ficha. */
+interface FalloCarga {
+  readonly fallo: string;
+}
 
-/** Estado de la carga: `undefined` mientras se consulta, `null` si no apareció. */
-type Carga = DocumentoRecibidoRow | null | undefined;
+/**
+ * Estado de la carga: `undefined` mientras se consulta, `null` si no existe
+ * (404) y `FalloCarga` si falló por otra cosa.
+ */
+type Carga = Detalle | FalloCarga | null | undefined;
+
+function toDetalle(detalle: DocumentoRecibidoDetalle): Detalle {
+  const { eventos, adjuntos, ...doc } = detalle;
+  return {
+    doc: toDocumentoRecibidoRow(doc),
+    eventos: (eventos ?? []).map(toEventoRadianRow),
+    adjuntos: (adjuntos ?? []).map(toRecepcionAdjuntoRow),
+  };
+}
+
+function esDetalle(carga: Carga): carga is Detalle {
+  return !!carga && 'doc' in carga;
+}
 
 /**
  * Ficha de un documento recibido (Compra › Recepción › Documentos). El
@@ -107,71 +124,69 @@ type Carga = DocumentoRecibidoRow | null | undefined;
  * aquí son las acciones de `documento-recibido.acciones.ts`. Aceptar la factura
  * va como botón principal en el encabezado; las demás, en el menú «Acciones».
  *
- * El backend no tiene `GET` por id, así que la lista abre la ficha con el CUE y
- * la fecha de emisión en la URL y el servicio lo busca en la bandeja. Sin esos
- * dos datos (un enlace recortado) la ficha cae a "no encontrado".
- *
- * Bajo la cabecera, una card por bloque: **Eventos RADIAN** (los que la
- * empresa registró en la DIAN sobre el documento) y, al final, **Adjuntos**.
+ * Todo sale de una sola petición, `documento-detalle/?id=`: el documento, sus
+ * eventos RADIAN y sus adjuntos. Bajo la cabecera, una card por bloque:
+ * **Eventos RADIAN** (los que la empresa registró en la DIAN sobre el
+ * documento) y, al final, **Adjuntos** (los del documento y los demás de su
+ * correo).
  */
 @Component({
   selector: 'app-documento-recibido-detail',
   standalone: true,
   imports: [
     ButtonModule,
+    ConfirmDialogModule,
     MenuModule,
     BreadcrumbComponent,
     DataTableComponent,
     EventosRadianLineaComponent,
     RecepcionAccionesComponent,
   ],
+  providers: [ConfirmationService],
   templateUrl: './documento-recibido-detail.component.html',
   styleUrl: './documento-recibido-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentoRecibidoDetailComponent {
   private readonly service = inject(DocumentoRecibidoService);
-  private readonly eventoService = inject(EventoRadianService);
   private readonly adjuntoService = inject(RecepcionAdjuntoService);
   private readonly tenant = inject(TenantService);
   private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
   private readonly document = inject(DOCUMENT);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
 
-  /** Route param y query params (`withComponentInputBinding`). */
+  /** Route param (`withComponentInputBinding`). */
   readonly id = input.required<string>();
-  readonly cue = input<string>();
-  readonly fecha = input<string>();
 
-  /** Sube para volver a pedir el documento (tras una acción que cambia su estado). */
-  private readonly documentoRecarga = signal(0);
-
-  private readonly busqueda = computed(() => ({
-    id: this.id(),
-    cue: this.cue(),
-    fecha: this.fecha(),
-    recarga: this.documentoRecarga(),
-  }));
+  /** Sube para volver a pedir el detalle (tras una acción o un reenvío). */
+  private readonly recarga = signal(0);
 
   /**
-   * Al recargar tras una acción no se pasa por el estado de carga: la ficha
-   * queda a la vista y se actualiza cuando llega el documento.
+   * El documento con sus eventos y adjuntos, en una sola petición. Al recargar
+   * tras una acción no se pasa por el estado de carga: la ficha queda a la
+   * vista y se actualiza cuando llega la respuesta.
    */
   private readonly carga = toSignal(
-    toObservable(this.busqueda).pipe(
-      switchMap(({ id, cue, fecha, recarga }) => {
-        if (!cue || !fecha) return of(null);
-        const doc$ = this.service.obtener(id, cue, fecha).pipe(
-          map((doc): Carga => (doc ? toDocumentoRecibidoRow(doc) : null)),
-          catchError(() => of(null)),
+    toObservable(computed(() => ({ id: this.id(), recarga: this.recarga() }))).pipe(
+      switchMap(({ id, recarga }) => {
+        const detalle$ = this.service.detalle(id).pipe(
+          map((detalle): Carga => toDetalle(detalle)),
+          catchError((err: unknown) => this.fallaCarga(err, recarga > 0)),
         );
-        return recarga > 0 ? doc$ : doc$.pipe(startWith(undefined));
+        return recarga > 0 ? detalle$ : detalle$.pipe(startWith(undefined));
       }),
     ),
     { initialValue: undefined as Carga },
   );
+
+  private readonly detalle = computed(() => {
+    const carga = this.carga();
+    return esDetalle(carga) ? carga : null;
+  });
+  private readonly documento = computed(() => this.detalle()?.doc ?? null);
 
   /** Ejecuta las acciones: confirmación, diálogos y avisos. */
   protected readonly acciones = viewChild.required(RecepcionAccionesComponent);
@@ -179,7 +194,7 @@ export class DocumentoRecibidoDetailComponent {
 
   /** Aceptar la factura (con eventos o de contado), si el documento lo admite. */
   protected readonly accionPrincipal = computed(() => {
-    const doc = this.carga();
+    const doc = this.documento();
     return doc ? (accionPrincipalRecepcion(doc) ?? null) : null;
   });
 
@@ -188,7 +203,7 @@ export class DocumentoRecibidoDetailComponent {
    * estable entre change detections; vacío, el botón no se muestra.
    */
   protected readonly accionesItems = computed<MenuItem[]>(() => {
-    const doc = this.carga();
+    const doc = this.documento();
     if (!doc) return [];
     const textos = this.t().entities.documentoRecibido.acciones;
     return accionesSecundariasRecepcion(doc).map((accion) => ({
@@ -203,63 +218,30 @@ export class DocumentoRecibidoDetailComponent {
   protected readonly adjuntoColumns = ADJUNTO_COLUMNS;
   protected readonly adjuntoRowActions = ADJUNTO_ROW_ACTIONS;
 
-  /** Página de adjuntos (base 0); el backend los da de a 10. */
-  protected readonly adjuntosPage = signal(0);
-  protected readonly adjuntosPageSize = ADJUNTO_PAGE_SIZE;
+  protected readonly adjuntos = computed(() => this.detalle()?.adjuntos ?? []);
+  protected readonly adjuntosTotal = computed(() => this.adjuntos().length);
+  /** Llegan todos de una vez: una sola página con todos. */
+  protected readonly adjuntosPageSize = computed(() => Math.max(this.adjuntosTotal(), 1));
 
-  /** Adjuntos de la página; `undefined` mientras se consultan. */
-  private readonly adjuntosCarga = toSignal(
-    toObservable(computed(() => ({ documento: this.id(), page: this.adjuntosPage() + 1 }))).pipe(
-      switchMap((query) =>
-        this.adjuntoService.listar(query).pipe(
-          map((res): Pagina<RecepcionAdjuntoRow> | undefined => ({
-            count: res.count,
-            results: res.results.map(toRecepcionAdjuntoRow),
-          })),
-          catchError(() => of(SIN_FILAS)),
-          startWith(undefined),
-        ),
-      ),
-    ),
-    { initialValue: undefined },
-  );
-  protected readonly adjuntos = computed(() => this.adjuntosCarga()?.results ?? []);
-  protected readonly adjuntosTotal = computed(() => this.adjuntosCarga()?.count ?? 0);
-  protected readonly adjuntosLoading = computed(() => this.adjuntosCarga() === undefined);
-
-  /** Sube para volver a pedir los eventos (tras reenviar uno). */
-  private readonly eventosRecarga = signal(0);
   /** Id del evento que se está reenviando a la DIAN. */
   protected readonly reenviando = signal<string | null>(null);
+  /** Id del evento que se está eliminando. */
+  protected readonly eliminando = signal<string | null>(null);
 
-  /**
-   * Eventos RADIAN del documento, en orden de registro. Un documento junta
-   * pocos (uno por código y sus reintentos): con el máximo de 100 no se pagina.
-   */
-  private readonly eventosCarga = toSignal(
-    toObservable(computed(() => ({ documento: this.id(), recarga: this.eventosRecarga() }))).pipe(
-      switchMap(({ documento }) =>
-        this.eventoService.listar({ documento, ordering: 'creado_en', page_size: 100 }).pipe(
-          map((res): Pagina<EventoRadianRow> | undefined => ({
-            count: res.count,
-            results: res.results.map(toEventoRadianRow),
-          })),
-          catchError(() => of(SIN_FILAS)),
-          startWith(undefined),
-        ),
-      ),
-    ),
-    { initialValue: undefined },
-  );
-  protected readonly eventos = computed(() => this.eventosCarga()?.results ?? []);
-  protected readonly eventosTotal = computed(() => this.eventosCarga()?.count ?? 0);
-  protected readonly eventosLoading = computed(() => this.eventosCarga() === undefined);
+  /** Eventos RADIAN del documento, en el orden en que se pidieron. */
+  protected readonly eventos = computed(() => this.detalle()?.eventos ?? []);
+  protected readonly eventosTotal = computed(() => this.eventos().length);
 
   protected readonly isLoading = computed(() => this.carga() === undefined);
   protected readonly notFound = computed(() => this.carga() === null);
+  /** Motivo de la carga fallida (no un 404); `null` si no falló. */
+  protected readonly falloCarga = computed(() => {
+    const carga = this.carga();
+    return carga && 'fallo' in carga ? carga.fallo : null;
+  });
 
   protected readonly vista = computed(() => {
-    const doc = this.carga();
+    const doc = this.documento();
     if (!doc) return null;
     const d = this.t().entities.documentoRecibido;
     return {
@@ -294,12 +276,12 @@ export class DocumentoRecibidoDetailComponent {
         label: d.name,
         routerLink: moduleBase ? [...moduleBase, 'recepcion', 'documentos'] : undefined,
       },
-      { label: this.carga()?.numero ?? d.detalle.title },
+      { label: this.documento()?.numero ?? d.detalle.title },
     ];
   });
 
   protected ejecutarPrincipal(): void {
-    const doc = this.carga();
+    const doc = this.documento();
     const accion = this.accionPrincipal();
     if (doc && accion) this.acciones().ejecutar(accion.id, doc);
   }
@@ -309,16 +291,29 @@ export class DocumentoRecibidoDetailComponent {
   }
 
   /**
-   * Tras una acción el documento pudo cambiar: se recargan el documento y sus
-   * eventos. Eliminado, ya no hay ficha que mostrar: se vuelve a la bandeja.
+   * Tras una acción el documento pudo cambiar: se vuelve a pedir el detalle.
+   * Eliminado, ya no hay ficha que mostrar: se vuelve a la bandeja.
    */
   protected onCambio({ accion, exito }: CambioRecepcion): void {
     if (accion === 'eliminar' && exito) {
       this.onBack();
       return;
     }
-    this.documentoRecarga.update((n) => n + 1);
-    this.eventosRecarga.update((n) => n + 1);
+    this.recarga.update((n) => n + 1);
+  }
+
+  /**
+   * Un 404 es «no encontrado». Otro status en la primera carga se muestra en
+   * la ficha; al recargar tras una acción va en un toast y queda a la vista lo
+   * que había.
+   */
+  private fallaCarga(err: unknown, recargando: boolean): Observable<Carga> {
+    if (err instanceof HttpErrorResponse && err.status === 404) return of(null);
+    const f = this.t().entities.documentoRecibido.detalle.falloCarga;
+    const motivo = parseRedEDocError(err, f.desc).mensajes.join(' ');
+    if (!recargando) return of({ fallo: motivo });
+    this.toast.error(f.title, motivo);
+    return EMPTY;
   }
 
   /** El id recién copiado muestra el check un momento. */
@@ -340,10 +335,6 @@ export class DocumentoRecibidoDetailComponent {
     );
   }
 
-  protected onAdjuntosPage(event: PageChangeEvent): void {
-    this.adjuntosPage.set(event.page);
-  }
-
   protected onAdjuntoAction(event: RowActionInvokedEvent): void {
     if (event.actionId !== ADJUNTO_ACTION_DESCARGAR) return;
     const adjunto = event.row as RecepcionAdjuntoRow;
@@ -356,6 +347,10 @@ export class DocumentoRecibidoDetailComponent {
       this.reenviar(event.evento);
       return;
     }
+    if (event.actionId === EVENTO_ACTION_ELIMINAR) {
+      this.confirmarEliminar(event.evento);
+      return;
+    }
     console.log('[recepcion/evento] acción', event.actionId, event.evento);
   }
 
@@ -366,20 +361,61 @@ export class DocumentoRecibidoDetailComponent {
    * aquí se avisa cualquier status.
    */
   private reenviar(evento: EventoRadianRow): void {
-    if (this.reenviando()) return;
+    if (this.reenviando() || this.eliminando()) return;
     const r = this.t().entities.documentoRecibido.eventos.reenviar;
     this.reenviando.set(evento.id);
     this.service.reenviarEvento(evento.id).subscribe({
       next: (quedo) => {
         this.reenviando.set(null);
         this.avisarReenvio(quedo);
-        this.eventosRecarga.update((n) => n + 1);
+        this.recarga.update((n) => n + 1);
       },
       error: (err: unknown) => {
         this.reenviando.set(null);
         this.toast.error(r.fallo.title, parseRedEDocError(err, r.fallo.desc).mensajes.join(' '));
         // Un 400 suele ser que el evento ya no está en error: la lista se pone al día.
-        this.eventosRecarga.update((n) => n + 1);
+        this.recarga.update((n) => n + 1);
+      },
+    });
+  }
+
+  /** Eliminar no se deshace: se confirma diciendo qué evento es. */
+  private confirmarEliminar(evento: EventoRadianRow): void {
+    const e = this.t().entities.documentoRecibido.eventos;
+    this.confirmation.confirm({
+      header: e.eliminar.confirmar.header,
+      message: e.eliminar.confirmar.message
+        .replace('{evento}', e.codigos[evento.codigo])
+        .replace('{codigo}', evento.codigo)
+        .replace('{numero}', evento.numero),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: e.acciones.eliminar,
+      rejectLabel: this.t().common.actions.cancel,
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.eliminar(evento),
+    });
+  }
+
+  /**
+   * Elimina un evento rechazado y recarga el detalle: desaparece de la línea.
+   * Tras un error también se recarga (un 400 o un 404 suelen ser que el evento
+   * ya cambió o ya no está). La petición va sin toast del interceptor, así que
+   * aquí se avisa cualquier status.
+   */
+  private eliminar(evento: EventoRadianRow): void {
+    if (this.eliminando() || this.reenviando()) return;
+    const r = this.t().entities.documentoRecibido.eventos.eliminar;
+    this.eliminando.set(evento.id);
+    this.service.eliminarEvento(evento.id).subscribe({
+      next: () => {
+        this.eliminando.set(null);
+        this.toast.success(r.exito.title, r.exito.desc.replace('{numero}', evento.numero));
+        this.recarga.update((n) => n + 1);
+      },
+      error: (err: unknown) => {
+        this.eliminando.set(null);
+        this.toast.error(r.fallo.title, parseRedEDocError(err, r.fallo.desc).mensajes.join(' '));
+        this.recarga.update((n) => n + 1);
       },
     });
   }

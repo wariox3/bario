@@ -43,6 +43,7 @@ import {
   COLUMNS,
   DOCUMENTOS_RECIBIDOS_FILTERS_STORAGE_KEY,
   ESTADOS_RECEPCION,
+  ESTADOS_REGISTRO_COMPRA,
   ROW_ACTIONS,
   ROW_ACTION_DETALLE,
   TIPOS,
@@ -54,6 +55,7 @@ import {
   type DocumentoRecibidoRow,
   type DocumentoRecibidoTipo,
   type EstadoRecepcionFiltro,
+  type RegistroCompraFiltro,
 } from '../../documento-recibido.model';
 import { DocumentoRecibidoService } from '../../documento-recibido.service';
 
@@ -66,6 +68,7 @@ const FILTROS_INICIALES: FiltrosRecepcion = {
   busqueda: '',
   tipo: null,
   estadoRecepcion: 'no',
+  registroCompra: 'todos',
   desde: null,
   hasta: null,
 };
@@ -75,6 +78,7 @@ interface FiltrosRecepcion {
   readonly busqueda: string;
   readonly tipo: DocumentoRecibidoTipo | null;
   readonly estadoRecepcion: EstadoRecepcionFiltro;
+  readonly registroCompra: RegistroCompraFiltro;
   readonly desde: Date | null;
   readonly hasta: Date | null;
 }
@@ -133,6 +137,7 @@ export class DocumentosRecibidosListComponent {
   protected readonly busquedaInput = signal(FILTROS_INICIALES.busqueda);
   protected readonly tipo = signal(FILTROS_INICIALES.tipo);
   protected readonly estadoRecepcion = signal(FILTROS_INICIALES.estadoRecepcion);
+  protected readonly registroCompra = signal(FILTROS_INICIALES.registroCompra);
   protected readonly desde = signal(FILTROS_INICIALES.desde);
   protected readonly hasta = signal(FILTROS_INICIALES.hasta);
   /** Lo que viaja al backend: la foto del borrador al pulsar Filtrar. */
@@ -144,6 +149,7 @@ export class DocumentosRecibidosListComponent {
       f.busqueda.trim() !== FILTROS_INICIALES.busqueda ||
       f.tipo !== FILTROS_INICIALES.tipo ||
       f.estadoRecepcion !== FILTROS_INICIALES.estadoRecepcion ||
+      f.registroCompra !== FILTROS_INICIALES.registroCompra ||
       f.desde !== FILTROS_INICIALES.desde ||
       f.hasta !== FILTROS_INICIALES.hasta
     );
@@ -176,6 +182,11 @@ export class DocumentosRecibidosListComponent {
     return ESTADOS_RECEPCION.map((value) => ({ value, label: estados[value] }));
   });
 
+  protected readonly registroCompraOptions = computed(() => {
+    const estados = this.t().entities.documentoRecibido.filtros.estadosRecepcion;
+    return ESTADOS_REGISTRO_COMPRA.map((value) => ({ value, label: estados[value] }));
+  });
+
   protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() => {
     const slug = this.tenant.currentSlug();
     return [
@@ -197,6 +208,7 @@ export class DocumentosRecibidosListComponent {
       search: f.busqueda.trim() || undefined,
       documento_tipo: f.tipo ?? undefined,
       estado_recepcion: f.estadoRecepcion === 'todos' ? undefined : f.estadoRecepcion === 'si',
+      registro_compra: f.registroCompra === 'todos' ? undefined : f.registroCompra === 'si',
       correo: this.correo() ?? undefined,
       desde: toIsoDate(f.desde) ?? undefined,
       hasta: toIsoDate(f.hasta) ?? undefined,
@@ -245,6 +257,10 @@ export class DocumentosRecibidosListComponent {
           if ((ESTADOS_RECEPCION as readonly string[]).includes(value))
             this.estadoRecepcion.set(value as EstadoRecepcionFiltro);
           break;
+        case 'registro_compra':
+          if ((ESTADOS_REGISTRO_COMPRA as readonly string[]).includes(value))
+            this.registroCompra.set(value as RegistroCompraFiltro);
+          break;
         case 'desde':
           this.desde.set(fromIsoDate(value));
           break;
@@ -265,6 +281,7 @@ export class DocumentosRecibidosListComponent {
     agregar('search', f.busqueda.trim());
     agregar('documento_tipo', f.tipo);
     agregar('estado_recepcion', f.estadoRecepcion);
+    agregar('registro_compra', f.registroCompra);
     agregar('desde', toIsoDate(f.desde));
     agregar('hasta', toIsoDate(f.hasta));
     this.filterStorage.write(DOCUMENTOS_RECIBIDOS_FILTERS_STORAGE_KEY, condiciones);
@@ -287,6 +304,7 @@ export class DocumentosRecibidosListComponent {
       busqueda: this.busquedaInput(),
       tipo: this.tipo(),
       estadoRecepcion: this.estadoRecepcion(),
+      registroCompra: this.registroCompra(),
       desde: this.desde(),
       hasta: this.hasta(),
     };
@@ -305,6 +323,7 @@ export class DocumentosRecibidosListComponent {
     this.busquedaInput.set(FILTROS_INICIALES.busqueda);
     this.tipo.set(FILTROS_INICIALES.tipo);
     this.estadoRecepcion.set(FILTROS_INICIALES.estadoRecepcion);
+    this.registroCompra.set(FILTROS_INICIALES.registroCompra);
     this.desde.set(FILTROS_INICIALES.desde);
     this.hasta.set(FILTROS_INICIALES.hasta);
     this.filterStorage.clear(DOCUMENTOS_RECIBIDOS_FILTERS_STORAGE_KEY);
@@ -333,14 +352,10 @@ export class DocumentosRecibidosListComponent {
     this.currentPage.set(0);
   }
 
-  /** La ficha se abre con el CUE y la fecha: el backend no tiene `GET` por id. */
   protected onRowAction(event: RowActionInvokedEvent): void {
     const doc = event.row as DocumentoRecibidoRow;
     if (event.actionId === ROW_ACTION_DETALLE) {
-      void this.router.navigate(['detalle', doc.id], {
-        relativeTo: this.route,
-        queryParams: { cue: doc.cufe_cude, fecha: doc.fecha_emision },
-      });
+      void this.router.navigate(['detalle', doc.id], { relativeTo: this.route });
       return;
     }
     this.acciones().ejecutar(event.actionId, doc);

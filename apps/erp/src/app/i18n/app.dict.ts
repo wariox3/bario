@@ -5241,6 +5241,7 @@ export interface AppDict
         total: string;
         formaPago: string;
         radian: string;
+        registroCompra: string;
       };
       tipos: Record<'factura_venta' | 'nota_credito' | 'nota_debito', string>;
       radianEstados: Record<'sin_eventos' | 'acuse' | 'recibo' | 'aceptada' | 'reclamada', string>;
@@ -5346,6 +5347,7 @@ export interface AppDict
         filtrar: string;
         limpiar: string;
         estadoRecepcion: string;
+        registroCompra: string;
         estadosRecepcion: { todos: string; si: string; no: string };
       };
       detalle: {
@@ -5366,6 +5368,7 @@ export interface AppDict
         copiado: string;
         valorBruto: string;
         notFound: { title: string; desc: string };
+        falloCarga: { title: string; desc: string };
         tabs: { adjuntos: string; eventos: string };
       };
       adjuntos: {
@@ -5388,7 +5391,21 @@ export interface AppDict
         conceptos: Record<'01' | '02' | '03' | '04', string>;
         codigos: Record<'030' | '031' | '032' | '033', string>;
         estados: Record<'pendiente' | 'registrado' | 'rechazado' | 'error', string>;
-        acciones: { xml: string; respuesta: string; reenviar: string; reenviando: string };
+        acciones: {
+          xml: string;
+          respuesta: string;
+          reenviar: string;
+          reenviando: string;
+          eliminar: string;
+          eliminando: string;
+        };
+        /** Eliminar un evento rechazado: confirmación y avisos. */
+        eliminar: {
+          /** `{evento}`, `{codigo}` y `{numero}` del evento. */
+          confirmar: { header: string; message: string };
+          exito: { title: string; desc: string };
+          fallo: { title: string; desc: string };
+        };
         /** Avisos de reenviar un evento en error. */
         reenviar: {
           registrado: { title: string; desc: string };
