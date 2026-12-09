@@ -1,4 +1,4 @@
-import type { ColumnDef, FilterField } from '@reddoc/core';
+import type { ColumnDef, FilterCondition, FilterField } from '@reddoc/core';
 import type { RowAction, ToolbarAction } from '@reddoc/feature-base';
 
 /**
@@ -6,6 +6,17 @@ import type { RowAction, ToolbarAction } from '@reddoc/feature-base';
  * (`contrato_nombre`, `concepto_nombre`, `valor`), que el `lista/` rechaza con 400.
  */
 export const ADICIONALES_FILTERS_STORAGE_KEY = 'adicionales:filters:v2';
+
+/**
+ * El listado solo muestra los adicionales **permanentes** (los del contrato, que
+ * se pagan en cada nómina). Los no permanentes pertenecen a una programación y se
+ * gestionan desde su pestaña. Espejo del `permanente: true` del legacy. Va antes
+ * de los filtros del usuario y nunca se pinta como píldora.
+ */
+export const ADICIONALES_BASE_FILTERS: readonly FilterCondition[] = [
+  { field: 'permanente', operator: 'eq', value: true },
+];
+
 export const ADICIONALES_QUICK_SEARCH_FIELD = 'contrato__contacto__nombre_corto';
 
 /** Segmentos de ruta del listado, relativos al tenant. */
