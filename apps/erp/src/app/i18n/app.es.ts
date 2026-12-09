@@ -6722,6 +6722,7 @@ export const es: AppDict = {
         total: 'Total',
         formaPago: 'Forma de pago',
         radian: 'Estado RADIAN',
+        registroCompra: 'REC',
       },
       tipos: {
         factura_venta: 'Factura',

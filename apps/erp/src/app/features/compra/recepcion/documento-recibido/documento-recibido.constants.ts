@@ -121,4 +121,11 @@ export const COLUMNS: readonly ColumnDef[] = [
     enumKeyPrefix: `${I18N}.radianEstados`,
     width: '190px',
   },
+  {
+    field: 'registro_compra',
+    headerKey: `${I18N}.columns.registroCompra`,
+    type: 'boolean',
+    width: '70px',
+    align: 'center',
+  },
 ];

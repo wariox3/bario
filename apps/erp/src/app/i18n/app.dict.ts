@@ -5241,6 +5241,7 @@ export interface AppDict
         total: string;
         formaPago: string;
         radian: string;
+        registroCompra: string;
       };
       tipos: Record<'factura_venta' | 'nota_credito' | 'nota_debito', string>;
       radianEstados: Record<'sin_eventos' | 'acuse' | 'recibo' | 'aceptada' | 'reclamada', string>;
