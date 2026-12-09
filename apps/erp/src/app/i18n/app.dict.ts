@@ -5384,7 +5384,21 @@ export interface AppDict
         conceptos: Record<'01' | '02' | '03' | '04', string>;
         codigos: Record<'030' | '031' | '032' | '033', string>;
         estados: Record<'pendiente' | 'registrado' | 'rechazado' | 'error', string>;
-        acciones: { xml: string; respuesta: string; reenviar: string; reenviando: string };
+        acciones: {
+          xml: string;
+          respuesta: string;
+          reenviar: string;
+          reenviando: string;
+          eliminar: string;
+          eliminando: string;
+        };
+        /** Eliminar un evento rechazado: confirmación y avisos. */
+        eliminar: {
+          /** `{evento}`, `{codigo}` y `{numero}` del evento. */
+          confirmar: { header: string; message: string };
+          exito: { title: string; desc: string };
+          fallo: { title: string; desc: string };
+        };
         /** Avisos de reenviar un evento en error. */
         reenviar: {
           registrado: { title: string; desc: string };

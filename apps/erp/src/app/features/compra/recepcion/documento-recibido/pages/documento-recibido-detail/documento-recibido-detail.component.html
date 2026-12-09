@@ -45,6 +45,7 @@
 </header>
 
 <app-recepcion-acciones (cambio)="onCambio($event)" />
+<p-confirmDialog />
 
 @if (isLoading()) {
   <!-- ── Estado de carga ─────────────────────────────────────────────────────── -->
@@ -208,6 +209,7 @@
     <app-eventos-radian-linea
       [eventos]="eventos()"
       [reenviando]="reenviando()"
+      [eliminando]="eliminando()"
       (accion)="onEventoAction($event)"
     />
   </section>

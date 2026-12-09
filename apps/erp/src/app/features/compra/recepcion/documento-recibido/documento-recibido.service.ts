@@ -118,6 +118,19 @@ export class DocumentoRecibidoService extends BaseHttpService {
     });
   }
 
+  /**
+   * Elimina un evento `rechazado` con su XML y la respuesta de la DIAN: no quedó
+   * en RADIAN y, mientras exista, el documento no se puede descartar ni
+   * eliminar. Su número no se vuelve a usar. 400 si no está rechazado; 502 si
+   * falló el almacenamiento (queda todo como estaba y basta con repetir). Sin
+   * toast: la ficha avisa cualquier status.
+   */
+  eliminarEvento(id: string): Observable<void> {
+    return this.post<void>(`${BASE}evento-eliminar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
   /** Elimina el documento y sus archivos; solo si no tiene eventos RADIAN. */
   eliminar(id: string): Observable<void> {
     return this.post<void>(`${BASE}documento-eliminar/`, { id }, undefined, {

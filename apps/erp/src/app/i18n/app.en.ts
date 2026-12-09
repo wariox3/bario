@@ -6863,6 +6863,17 @@ export const en: AppDict = {
           respuesta: 'Response',
           reenviar: 'Resend',
           reenviando: 'Resending…',
+          eliminar: 'Delete',
+          eliminando: 'Deleting…',
+        },
+        eliminar: {
+          confirmar: {
+            header: 'Delete rejected event',
+            message:
+              'The event {evento} ({codigo} · {numero}) will be deleted with its XML and the DIAN response. Its number will not be reused. Do you want to continue?',
+          },
+          exito: { title: 'Event deleted', desc: 'Event {numero} was deleted.' },
+          fallo: { title: 'The event could not be deleted', desc: 'Try again.' },
         },
         reenviar: {
           registrado: { title: 'Event registered', desc: 'DIAN registered the event.' },

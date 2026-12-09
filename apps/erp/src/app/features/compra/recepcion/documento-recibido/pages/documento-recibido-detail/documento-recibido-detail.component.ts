@@ -11,8 +11,9 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { MenuItem } from 'primeng/api';
+import { ConfirmationService, type MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Menu, MenuModule } from 'primeng/menu';
 import { EMPTY, catchError, map, of, startWith, switchMap, type Observable } from 'rxjs';
 import {
@@ -46,6 +47,7 @@ import {
   ADJUNTO_ACTION_DESCARGAR,
   ADJUNTO_COLUMNS,
   ADJUNTO_ROW_ACTIONS,
+  EVENTO_ACTION_ELIMINAR,
   EVENTO_ACTION_REENVIAR,
 } from '../../documento-recibido.constants';
 import {
@@ -133,12 +135,14 @@ function esDetalle(carga: Carga): carga is Detalle {
   standalone: true,
   imports: [
     ButtonModule,
+    ConfirmDialogModule,
     MenuModule,
     BreadcrumbComponent,
     DataTableComponent,
     EventosRadianLineaComponent,
     RecepcionAccionesComponent,
   ],
+  providers: [ConfirmationService],
   templateUrl: './documento-recibido-detail.component.html',
   styleUrl: './documento-recibido-detail.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -150,6 +154,7 @@ export class DocumentoRecibidoDetailComponent {
   private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly confirmation = inject(ConfirmationService);
   private readonly document = inject(DOCUMENT);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
 
@@ -220,6 +225,8 @@ export class DocumentoRecibidoDetailComponent {
 
   /** Id del evento que se está reenviando a la DIAN. */
   protected readonly reenviando = signal<string | null>(null);
+  /** Id del evento que se está eliminando. */
+  protected readonly eliminando = signal<string | null>(null);
 
   /** Eventos RADIAN del documento, en el orden en que se pidieron. */
   protected readonly eventos = computed(() => this.detalle()?.eventos ?? []);
@@ -340,6 +347,10 @@ export class DocumentoRecibidoDetailComponent {
       this.reenviar(event.evento);
       return;
     }
+    if (event.actionId === EVENTO_ACTION_ELIMINAR) {
+      this.confirmarEliminar(event.evento);
+      return;
+    }
     console.log('[recepcion/evento] acción', event.actionId, event.evento);
   }
 
@@ -350,7 +361,7 @@ export class DocumentoRecibidoDetailComponent {
    * aquí se avisa cualquier status.
    */
   private reenviar(evento: EventoRadianRow): void {
-    if (this.reenviando()) return;
+    if (this.reenviando() || this.eliminando()) return;
     const r = this.t().entities.documentoRecibido.eventos.reenviar;
     this.reenviando.set(evento.id);
     this.service.reenviarEvento(evento.id).subscribe({
@@ -363,6 +374,47 @@ export class DocumentoRecibidoDetailComponent {
         this.reenviando.set(null);
         this.toast.error(r.fallo.title, parseRedEDocError(err, r.fallo.desc).mensajes.join(' '));
         // Un 400 suele ser que el evento ya no está en error: la lista se pone al día.
+        this.recarga.update((n) => n + 1);
+      },
+    });
+  }
+
+  /** Eliminar no se deshace: se confirma diciendo qué evento es. */
+  private confirmarEliminar(evento: EventoRadianRow): void {
+    const e = this.t().entities.documentoRecibido.eventos;
+    this.confirmation.confirm({
+      header: e.eliminar.confirmar.header,
+      message: e.eliminar.confirmar.message
+        .replace('{evento}', e.codigos[evento.codigo])
+        .replace('{codigo}', evento.codigo)
+        .replace('{numero}', evento.numero),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: e.acciones.eliminar,
+      rejectLabel: this.t().common.actions.cancel,
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.eliminar(evento),
+    });
+  }
+
+  /**
+   * Elimina un evento rechazado y recarga el detalle: desaparece de la línea.
+   * Tras un error también se recarga (un 400 o un 404 suelen ser que el evento
+   * ya cambió o ya no está). La petición va sin toast del interceptor, así que
+   * aquí se avisa cualquier status.
+   */
+  private eliminar(evento: EventoRadianRow): void {
+    if (this.eliminando() || this.reenviando()) return;
+    const r = this.t().entities.documentoRecibido.eventos.eliminar;
+    this.eliminando.set(evento.id);
+    this.service.eliminarEvento(evento.id).subscribe({
+      next: () => {
+        this.eliminando.set(null);
+        this.toast.success(r.exito.title, r.exito.desc.replace('{numero}', evento.numero));
+        this.recarga.update((n) => n + 1);
+      },
+      error: (err: unknown) => {
+        this.eliminando.set(null);
+        this.toast.error(r.fallo.title, parseRedEDocError(err, r.fallo.desc).mensajes.join(' '));
         this.recarga.update((n) => n + 1);
       },
     });

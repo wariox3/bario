@@ -70,6 +70,8 @@ export const EVENTO_ACTION_XML = 'xml';
 export const EVENTO_ACTION_RESPUESTA = 'respuesta';
 /** Reenviar a la DIAN un evento que quedó en `error`. */
 export const EVENTO_ACTION_REENVIAR = 'reenviar';
+/** Eliminar un evento que la DIAN rechazó (no quedó en RADIAN). */
+export const EVENTO_ACTION_ELIMINAR = 'eliminar';
 
 /** Lo que acepta la carga a mano: el ZIP que manda el proveedor o su XML. */
 export const CARGA_ACCEPT = '.zip,.xml';
