@@ -54,12 +54,12 @@
             {{ labels.columns.cantidad }}
           </th>
           @if (modoLotes()) {
-            <th class="inventario-detalle-table__th w-32 text-left">{{ labels.columns.lotes }}</th>
+            <th class="inventario-detalle-table__th w-px text-left">{{ labels.columns.lotes }}</th>
           }
           <th class="inventario-detalle-table__th w-32 text-right">{{ labels.columns.costo }}</th>
           <th class="inventario-detalle-table__th w-32 text-right">{{ labels.columns.total }}</th>
-          <th class="inventario-detalle-table__th w-20 text-center">
-            {{ labels.columns.acciones }}
+          <th class="inventario-detalle-table__th w-8 text-center">
+            <span class="sr-only">{{ labels.columns.acciones }}</span>
           </th>
         </tr>
       </thead>
@@ -113,6 +113,7 @@
 
             <td class="inventario-detalle-table__td">
               <p-inputnumber
+                class="min-w-[4.5rem]"
                 formControlName="cantidad"
                 mode="decimal"
                 [min]="0"
@@ -135,6 +136,7 @@
 
             <td class="inventario-detalle-table__td">
               <p-inputnumber
+                class="min-w-[8.5rem]"
                 formControlName="precio"
                 mode="decimal"
                 [min]="0"
