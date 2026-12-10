@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ConfirmationService, type MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -39,6 +39,7 @@ import {
   accionPrincipalRecepcion,
   accionesSecundariasRecepcion,
 } from '../../documento-recibido.acciones';
+import { RegistrarCompraDialogComponent } from '../../components/registrar-compra-dialog/registrar-compra-dialog.component';
 import {
   RecepcionAccionesComponent,
   type CambioRecepcion,
@@ -51,6 +52,7 @@ import {
   EVENTO_ACTION_REENVIAR,
 } from '../../documento-recibido.constants';
 import {
+  puedeRegistrarCompra,
   toDocumentoRecibidoRow,
   type DocumentoRecibidoDetalle,
   type DocumentoRecibidoRow,
@@ -141,6 +143,8 @@ function esDetalle(carga: Carga): carga is Detalle {
     DataTableComponent,
     EventosRadianLineaComponent,
     RecepcionAccionesComponent,
+    RegistrarCompraDialogComponent,
+    RouterLink,
   ],
   providers: [ConfirmationService],
   templateUrl: './documento-recibido-detail.component.html',
@@ -187,6 +191,15 @@ export class DocumentoRecibidoDetailComponent {
     return esDetalle(carga) ? carga : null;
   });
   private readonly documento = computed(() => this.detalle()?.doc ?? null);
+  /** El documento cargado, para el modal de registrar compra. */
+  protected readonly documentoActual = this.documento;
+
+  /** Modal de registrar la factura como compra. */
+  protected readonly registrarCompraAbierto = signal(false);
+  protected readonly registrarCompraVisible = computed(() => {
+    const doc = this.documento();
+    return !!doc && puedeRegistrarCompra(doc);
+  });
 
   /** Ejecuta las acciones: confirmación, diálogos y avisos. */
   protected readonly acciones = viewChild.required(RecepcionAccionesComponent);
@@ -260,6 +273,7 @@ export class DocumentoRecibidoDetailComponent {
         ? `${formatFechaCorta(doc.creado_en, '')} ${toHora(new Date(doc.creado_en))}`
         : '',
       dianUrl: doc.cufe_cude ? `${DIAN_DOCUMENT_URL}${doc.cufe_cude}` : null,
+      compraLink: doc.registro_compra ? this.compraRuta(doc.referencia_externa) : null,
       valorBruto: formatCop(doc.valor_bruto),
       impuestos: formatCop(doc.total_impuestos),
       total: formatCop(doc.total_a_pagar),
@@ -436,6 +450,27 @@ export class DocumentoRecibidoDetailComponent {
         this.toast.info(r.pendiente.title, r.pendiente.desc);
         break;
     }
+  }
+
+  /**
+   * La compra quedó grabada: se cae en su ficha, para revisar lo que quedó (la
+   * regla de «al guardar se cae en la ficha»). Sin id en la respuesta, se queda
+   * aquí y se recarga: el documento ya figura como registrado.
+   */
+  protected onCompraRegistrada(compraId: number | null): void {
+    const ruta = compraId !== null ? this.compraRuta(String(compraId)) : null;
+    if (ruta) {
+      void this.router.navigate(ruta);
+      return;
+    }
+    this.recarga.update((n) => n + 1);
+  }
+
+  /** Ficha de la factura de compra; `referencia_externa` es su id. */
+  private compraRuta(id: string | null): readonly string[] | null {
+    const slug = this.tenant.currentSlug();
+    if (!slug || !id || !/^\d+$/.test(id)) return null;
+    return ['/t', slug, 'compra', 'factura-compra', 'detalle', id];
   }
 
   protected onBack(): void {

@@ -13,6 +13,7 @@ import type {
   EventoRadian,
   RegistrarEventoPayload,
 } from './evento-radian.model';
+import type { CompraCreada, CompraPreparada, CrearCompraPayload } from './recepcion-compra.model';
 
 const BASE = '/general/electronico/recepcion/';
 
@@ -127,6 +128,33 @@ export class DocumentoRecibidoService extends BaseHttpService {
    */
   eliminarEvento(id: string): Observable<void> {
     return this.post<void>(`${BASE}evento-eliminar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Propone la compra de una factura leyendo su XML; no graba nada. 400 si no
+   * es una factura, la DIAN no la validó, está descartada o ya se registró. Sin
+   * toast: el modal muestra cualquier status.
+   */
+  prepararCompra(id: string): Observable<CompraPreparada> {
+    return this.get<CompraPreparada>(
+      `${BASE}documento-preparar/`,
+      { id },
+      {
+        errorToast: false,
+      },
+    );
+  }
+
+  /**
+   * Graba la compra en borrador, amarrada a la factura; en la misma transacción
+   * marca al contacto como proveedor, aprende las equivalencias de las líneas y
+   * marca la factura en RedEDoc. Responde 201 con la compra. Sin toast: el modal
+   * muestra cualquier status.
+   */
+  crearCompra(payload: CrearCompraPayload): Observable<CompraCreada> {
+    return this.post<CompraCreada>(`${BASE}documento-compra-crear/`, payload, undefined, {
       errorToast: false,
     });
   }

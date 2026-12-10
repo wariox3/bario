@@ -116,6 +116,11 @@ export const VENTA_MODULE: ErpModuleDescriptor = {
               modelo: MODELO.general.item,
             },
             {
+              labelKey: 'entities.itemEquivalencia.name',
+              path: 'item-equivalencias',
+              modelo: MODELO.general.itemEquivalencia,
+            },
+            {
               labelKey: 'entities.almacen.name',
               path: 'almacenes',
             },

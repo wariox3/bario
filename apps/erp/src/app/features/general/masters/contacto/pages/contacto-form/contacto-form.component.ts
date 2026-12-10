@@ -234,6 +234,7 @@ export class ContactoFormComponent implements OnInit {
   constructor() {
     this.setupFormReactions();
     this.applyRolInicial();
+    this.applyPrefill();
     // Nombre accesible del modal y foco en el primer campo (ver `prepararFormModal`).
     if (this.isModal) {
       afterNextRender(() =>
@@ -373,6 +374,33 @@ export class ContactoFormComponent implements OnInit {
       proveedor: rol === 'proveedor',
       empleado: rol === 'empleado',
     });
+    this.isHydrating = false;
+  }
+
+  /**
+   * Precarga lo que el documento ya sabe del tercero (modal). El tipo de persona
+   * va antes que la identificación: cambiarlo la limpia.
+   */
+  private applyPrefill(): void {
+    const prefill = this.dialogData?.prefill;
+    if (!prefill) return;
+    const { controls } = this.form;
+    this.isHydrating = true;
+    if (prefill.tipo_persona != null) {
+      controls.tipo_persona.setValue({ id: prefill.tipo_persona, nombre: '' });
+    }
+    if (prefill.identificacion != null) {
+      controls.identificacion.setValue({ id: prefill.identificacion, nombre: '' });
+    }
+    if (prefill.numero_identificacion) {
+      controls.numero_identificacion.setValue(prefill.numero_identificacion);
+    }
+    if (prefill.nombre_corto && prefill.tipo_persona !== TIPO_PERSONA.NATURAL) {
+      controls.nombre_corto.setValue(prefill.nombre_corto);
+    }
+    if (prefill.direccion) controls.direccion.setValue(prefill.direccion);
+    if (prefill.correo) controls.correo.setValue(prefill.correo);
+    if (prefill.telefono) controls.telefono.setValue(prefill.telefono);
     this.isHydrating = false;
   }
 

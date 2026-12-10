@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.48](https://github.com/wariox3/bario/compare/v0.1.47...v0.1.48) (2026-12-10)
+
+### Features
+
+- **recepcion:** preparar compra y grabarla solo con la factura y el almacén ([737d382](https://github.com/wariox3/bario/commit/737d3824ee642f7c4c85474599fd97d4a29d8e53))
+- **recepcion:** registrar como compra una factura recibida ([ab51861](https://github.com/wariox3/bario/commit/ab518616cb440c408e787b326ee87a71e92ab9bd))
+- **venta:** master de equivalencias de ítems ([4ce6bdb](https://github.com/wariox3/bario/commit/4ce6bdb0bd49870049d27c8f19d7c351912bf483))
+
+### Bug Fixes
+
+- **documentos:** evitar que la columna de lotes aplaste precio y cantidad ([4b837b5](https://github.com/wariox3/bario/commit/4b837b5d34ebcb23ade36619b82fc227fe2568d3))
+
 ## [0.1.47](https://github.com/wariox3/bario/compare/v0.1.46...v0.1.47) (2026-12-09)
 
 ### Features

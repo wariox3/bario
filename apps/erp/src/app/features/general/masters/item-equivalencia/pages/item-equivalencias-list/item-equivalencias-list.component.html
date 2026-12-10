@@ -1,0 +1,60 @@
+<lib-list-shell [breadcrumb]="breadcrumbItems()" [title]="t().entities.itemEquivalencia.name">
+  <lib-data-toolbar
+    toolbar
+    [primaryAction]="acciones.primaryAction()"
+    [trailingActions]="acciones.trailingActions()"
+    [filtersEnabled]="true"
+    [activeFilters]="activeFilters()"
+    [filterFields]="filterFields"
+    [deleteSelectedEnabled]="hasSelection() && acciones.puedeEliminar()"
+    [deleteSelectedCount]="selectedRows().length"
+    (actionInvoked)="onToolbarAction($event)"
+    (filtersToggle)="openFilters()"
+    (filterEdit)="openFilters($event)"
+    (filterRemove)="removeFilter($event)"
+    (filtersClear)="clearFilters()"
+    (deleteSelected)="removeSelected()"
+  />
+
+  <lib-data-table
+    table
+    [columns]="columns"
+    [items]="items()"
+    [totalCount]="totalCount()"
+    [loading]="isLoading()"
+    [currentPage]="currentPage()"
+    [sort]="sort()"
+    selectionMode="multiple"
+    [selectedRows]="selectedRows()"
+    [rowActions]="acciones.rowActions()"
+    (pageChange)="onPageChange($event)"
+    (sortChange)="onSortChange($event)"
+    (selectionChange)="onSelectionChange($event)"
+    (rowActionInvoked)="onRowAction($event)"
+  />
+</lib-list-shell>
+
+<lib-data-filter-modal
+  [fields]="filterFields"
+  [value]="activeFilters()"
+  [visible]="filtersVisible()"
+  [focusRow]="filterFocusRow()"
+  (visibleChange)="filtersVisible.set($event)"
+  (apply)="onFiltersApply($event)"
+/>
+
+<app-import-dialog
+  [visible]="importar.visible()"
+  (visibleChange)="importar.setVisible($event)"
+  [title]="t().entities.itemEquivalencia.import.title"
+  [subtitle]="t().entities.itemEquivalencia.import.subtitle"
+  [importing]="importar.loading()"
+  [errors]="importar.errors()"
+  [errorSummary]="importar.errorSummary()"
+  [errorTotal]="importar.errorTotal()"
+  [masters]="importar.masters"
+  [exampleConfig]="exampleConfig"
+  (importRequested)="importar.submit($event)"
+/>
+
+<p-confirmDialog />

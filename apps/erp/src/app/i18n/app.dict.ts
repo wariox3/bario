@@ -1369,6 +1369,46 @@ export interface AppDict
         toasts: { loadError: { title: string; desc: string } };
       };
     };
+    itemEquivalencia: {
+      name: string;
+      import: { title: string; subtitle: string };
+      columns: {
+        id: string;
+        nit: string;
+        proveedor: string;
+        codigo: string;
+        descripcion: string;
+        itemCodigo: string;
+        item: string;
+      };
+      form: {
+        createTitle: string;
+        editTitle: string;
+        createSubtitle: string;
+        editSubtitle: string;
+        fields: {
+          proveedor: string;
+          proveedorPlaceholder: string;
+          codigo: string;
+          descripcion: string;
+          item: string;
+          itemPlaceholder: string;
+        };
+        validation: { required: string; maxlength: string };
+        toasts: {
+          createSuccess: { title: string; desc: string };
+          editSuccess: { title: string; desc: string };
+          createError: { title: string; desc: string };
+          editError: { title: string; desc: string };
+          loadError: { title: string; desc: string };
+        };
+      };
+      detail: {
+        sections: { general: string };
+        notFound: { title: string; desc: string };
+        toasts: { loadError: { title: string; desc: string } };
+      };
+    };
     sede: {
       name: string;
       searchPlaceholder: string;
@@ -5269,6 +5309,69 @@ export interface AppDict
       >;
       /** Una acción directa falló; `desc` solo si el backend no da motivo. */
       accionFallo: { title: string; desc: string };
+      /** Registrar una factura recibida como compra (modal). */
+      registrarCompra: {
+        titulo: string;
+        /** Botón de la ficha que abre el modal. */
+        preparar: string;
+        registrada: string;
+        descripcion: string;
+        nit: string;
+        proveedor: {
+          existe: string;
+          noExiste: string;
+          crear: string;
+          /** No existe pero el XML alcanza: el backend lo crea al registrar. */
+          seCreara: string;
+          seCrearaDetalle: string;
+          requerido: string;
+        };
+        soporte: string;
+        fecha: string;
+        vence: string;
+        almacen: string;
+        almacenPlaceholder: string;
+        /** Estado bajo el título; `{n}` y `{total}`. */
+        estado: {
+          proveedor: string;
+          sinProveedor: string;
+          proveedorNuevo: string;
+          items: string;
+          revisar: string;
+          revisarUno: string;
+        };
+        /** Resumen plegado de los avisos sin lugar propio; `{n}`. */
+        otrosAvisos: string;
+        columns: {
+          producto: string;
+          cantidad: string;
+          precio: string;
+          subtotal: string;
+          item: string;
+        };
+        itemPlaceholder: string;
+        crearItem: string;
+        /** `{id}` del ítem resuelto por equivalencia, mientras el backend no mande su nombre. */
+        itemPorId: string;
+        /** `{codigo}` del proveedor. */
+        sinEquivalencia: string;
+        recordara: string;
+        cuadre: {
+          subtotal: string;
+          descuento: string;
+          impuesto: string;
+          total: string;
+          factura: string;
+          cuadra: string;
+          /** `{valor}` de la diferencia. */
+          difiere: string;
+        };
+        registrar: string;
+        /** `{numero}` de la factura. */
+        exito: { title: string; desc: string };
+        fallo: string;
+        falloPreparar: string;
+      };
       /** Diálogo de registrar evento RADIAN. */
       registrarEvento: {
         /** `{numero}` y `{proveedor}`. */
