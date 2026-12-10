@@ -1739,6 +1739,63 @@ export const en: AppDict = {
         },
       },
     },
+    itemEquivalencia: {
+      name: 'Item equivalences',
+      import: {
+        title: 'Import item equivalences',
+        subtitle: 'Upload an Excel file with the supplier tax ID, its code and the matching item',
+      },
+      columns: {
+        id: 'ID',
+        nit: 'Supplier tax ID',
+        proveedor: 'Supplier',
+        codigo: 'Supplier code',
+        descripcion: 'Description',
+        itemCodigo: 'Item code',
+        item: 'Item',
+      },
+      form: {
+        createTitle: 'New equivalence',
+        editTitle: 'Edit equivalence',
+        createSubtitle: 'Choose the item that matches the code the supplier invoices with',
+        editSubtitle: 'Update the equivalence of the supplier code',
+        fields: {
+          proveedor: 'Supplier',
+          proveedorPlaceholder: 'Search a supplier…',
+          codigo: 'Supplier code',
+          descripcion: 'Description',
+          item: 'Item',
+          itemPlaceholder: 'Search an item…',
+        },
+        validation: {
+          required: 'This field is required',
+          maxlength: 'Exceeds the maximum length',
+        },
+        toasts: {
+          createSuccess: {
+            title: 'Equivalence created',
+            desc: 'The equivalence was created successfully',
+          },
+          editSuccess: {
+            title: 'Equivalence updated',
+            desc: 'Changes were saved successfully',
+          },
+          createError: { title: 'Create failed', desc: 'The equivalence could not be created' },
+          editError: { title: 'Save failed', desc: 'Changes could not be saved' },
+          loadError: { title: 'Load failed', desc: 'The equivalence could not be loaded' },
+        },
+      },
+      detail: {
+        sections: { general: 'General information' },
+        notFound: {
+          title: 'Equivalence not found',
+          desc: 'The equivalence you are looking for does not exist or was deleted.',
+        },
+        toasts: {
+          loadError: { title: 'Load failed', desc: 'The equivalence could not be loaded' },
+        },
+      },
+    },
     sede: {
       name: 'Branches',
       searchPlaceholder: 'Search by name…',
@@ -6642,6 +6699,7 @@ export const en: AppDict = {
       },
       registrarCompra: {
         titulo: 'Register purchase',
+        preparar: 'Prepare purchase',
         registrada: 'Purchase registered',
         descripcion:
           'The purchase is created as a draft with the invoice quantities, prices and taxes. Pick the item for each line if you know it: you can also complete it later in the purchase.',

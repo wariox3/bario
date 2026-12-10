@@ -50,6 +50,7 @@ export const MODELO = {
     metodoPago: 10026,
     sede: 10027,
     formaPago: 10028,
+    itemEquivalencia: 10036,
   },
   contabilidad: {
     comprobante: 20001,

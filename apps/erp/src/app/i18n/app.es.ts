@@ -1790,6 +1790,63 @@ export const es: AppDict = {
         },
       },
     },
+    itemEquivalencia: {
+      name: 'Equivalencias de ítems',
+      import: {
+        title: 'Importar equivalencias de ítems',
+        subtitle: 'Sube un Excel con el NIT del proveedor, su código y el ítem que le corresponde',
+      },
+      columns: {
+        id: 'ID',
+        nit: 'NIT proveedor',
+        proveedor: 'Proveedor',
+        codigo: 'Código proveedor',
+        descripcion: 'Descripción',
+        itemCodigo: 'Código ítem',
+        item: 'Ítem',
+      },
+      form: {
+        createTitle: 'Nueva equivalencia',
+        editTitle: 'Editar equivalencia',
+        createSubtitle: 'Indica qué ítem corresponde al código con que factura el proveedor',
+        editSubtitle: 'Modifica la equivalencia del código del proveedor',
+        fields: {
+          proveedor: 'Proveedor',
+          proveedorPlaceholder: 'Busca un proveedor…',
+          codigo: 'Código proveedor',
+          descripcion: 'Descripción',
+          item: 'Ítem',
+          itemPlaceholder: 'Busca un ítem…',
+        },
+        validation: {
+          required: 'Este campo es requerido',
+          maxlength: 'Supera la longitud máxima',
+        },
+        toasts: {
+          createSuccess: {
+            title: 'Equivalencia creada',
+            desc: 'La equivalencia se creó correctamente',
+          },
+          editSuccess: {
+            title: 'Equivalencia actualizada',
+            desc: 'Los cambios se guardaron correctamente',
+          },
+          createError: { title: 'Error al crear', desc: 'No se pudo crear la equivalencia' },
+          editError: { title: 'Error al guardar', desc: 'No se pudieron guardar los cambios' },
+          loadError: { title: 'Error al cargar', desc: 'No se pudo cargar la equivalencia' },
+        },
+      },
+      detail: {
+        sections: { general: 'Información general' },
+        notFound: {
+          title: 'Equivalencia no encontrada',
+          desc: 'La equivalencia que buscas no existe o fue eliminada.',
+        },
+        toasts: {
+          loadError: { title: 'Error al cargar', desc: 'No se pudo cargar la equivalencia' },
+        },
+      },
+    },
     sede: {
       name: 'Sedes',
       searchPlaceholder: 'Buscar por nombre…',
@@ -6738,6 +6795,7 @@ export const es: AppDict = {
       },
       registrarCompra: {
         titulo: 'Registrar compra',
+        preparar: 'Preparar compra',
         registrada: 'Compra registrada',
         descripcion:
           'Se crea la compra en borrador con las cantidades, precios e impuestos de la factura. Elige el ítem de cada línea si ya lo sabes: también puedes completarlo después en la compra.',

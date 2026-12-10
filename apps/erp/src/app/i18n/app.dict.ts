@@ -1369,6 +1369,46 @@ export interface AppDict
         toasts: { loadError: { title: string; desc: string } };
       };
     };
+    itemEquivalencia: {
+      name: string;
+      import: { title: string; subtitle: string };
+      columns: {
+        id: string;
+        nit: string;
+        proveedor: string;
+        codigo: string;
+        descripcion: string;
+        itemCodigo: string;
+        item: string;
+      };
+      form: {
+        createTitle: string;
+        editTitle: string;
+        createSubtitle: string;
+        editSubtitle: string;
+        fields: {
+          proveedor: string;
+          proveedorPlaceholder: string;
+          codigo: string;
+          descripcion: string;
+          item: string;
+          itemPlaceholder: string;
+        };
+        validation: { required: string; maxlength: string };
+        toasts: {
+          createSuccess: { title: string; desc: string };
+          editSuccess: { title: string; desc: string };
+          createError: { title: string; desc: string };
+          editError: { title: string; desc: string };
+          loadError: { title: string; desc: string };
+        };
+      };
+      detail: {
+        sections: { general: string };
+        notFound: { title: string; desc: string };
+        toasts: { loadError: { title: string; desc: string } };
+      };
+    };
     sede: {
       name: string;
       searchPlaceholder: string;
@@ -5272,6 +5312,8 @@ export interface AppDict
       /** Registrar una factura recibida como compra (modal). */
       registrarCompra: {
         titulo: string;
+        /** Botón de la ficha que abre el modal. */
+        preparar: string;
         registrada: string;
         descripcion: string;
         nit: string;
