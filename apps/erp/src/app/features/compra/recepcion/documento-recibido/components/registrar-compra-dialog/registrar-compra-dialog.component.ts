@@ -46,8 +46,8 @@ import {
   sinPrefijoDeLinea,
   type CompraAviso,
   type CompraPreparada,
-  type CompraPropuesta,
   type CompraPropuestaDetalle,
+  type CrearCompraPayload,
 } from '../../recepcion-compra.model';
 
 /**
@@ -398,7 +398,7 @@ export class RegistrarCompraDialogComponent {
     this.guardando.set(true);
     this.errorGuardar.set([]);
     this.service
-      .crearCompra({ id: doc.id, documento: this.propuestaCorregida(p.documento) })
+      .crearCompra(this.payload(doc.id))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (compra) => {
@@ -473,19 +473,9 @@ export class RegistrarCompraDialogComponent {
     return { id, nombre: etiqueta.replace('{id}', String(id)), precio: 0 };
   }
 
-  /** La propuesta con lo que eligió la persona: ítem por línea y almacén en todo. */
-  private propuestaCorregida(propuesta: CompraPropuesta): CompraPropuesta {
-    const almacen = this.almacen()?.id ?? propuesta.almacen;
-    const items = this.items();
-    return {
-      ...propuesta,
-      almacen,
-      // Los `errores`/`advertencias` de cada línea viajan tal cual: el backend los ignora.
-      detalles: propuesta.detalles.map((detalle, i) => ({
-        ...detalle,
-        item: items[i]?.id ?? null,
-        almacen: almacen ?? detalle.almacen,
-      })),
-    };
+  /** Solo la factura y el almacén: el backend arma la compra desde el XML. */
+  private payload(id: string): CrearCompraPayload {
+    const almacen = this.almacen()?.id;
+    return almacen != null ? { id, almacen } : { id };
   }
 }

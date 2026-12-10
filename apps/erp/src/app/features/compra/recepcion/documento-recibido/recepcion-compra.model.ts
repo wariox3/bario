@@ -120,11 +120,15 @@ export interface CompraPreparada {
   readonly advertencias: readonly CompraAviso[];
 }
 
-/** Cuerpo de `POST recepcion/documento-compra-crear/`. */
+/**
+ * Cuerpo de `POST recepcion/documento-compra-crear/`. Sin `documento`: el
+ * backend arma la compra desde el XML, como en `documento-preparar/`.
+ */
 export interface CrearCompraPayload {
   /** UUID de la factura en RedEDoc. */
   readonly id: string;
-  readonly documento: CompraPropuesta;
+  /** Va en el documento y en cada línea; sin él, la compra no lleva almacén. */
+  readonly almacen?: number;
 }
 
 /** Lo que se lee de la compra creada (201, `GenDocumentoSerializer`). */
