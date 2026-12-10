@@ -121,14 +121,22 @@ export interface CompraPreparada {
 }
 
 /**
- * Cuerpo de `POST recepcion/documento-compra-crear/`. Sin `documento`: el
- * backend arma la compra desde el XML, como en `documento-preparar/`.
+ * Cuerpo de `POST recepcion/documento-compra-crear/`. Tres usos:
+ * - `{ id }`: la arma el backend desde el XML con las equivalencias (automática).
+ * - `{ id, item?, almacen? }`: igual, y `item` va en las líneas sin equivalencia.
+ * - `{ id, documento }`: la propuesta de `documento-preparar/` ya corregida.
+ *
+ * Sin `documento`, si queda algún error (una línea sin ítem, el proveedor
+ * incompleto…) responde 400 con todos en `errores`.
  */
 export interface CrearCompraPayload {
   /** UUID de la factura en RedEDoc. */
   readonly id: string;
-  /** Va en el documento y en cada línea; sin él, la compra no lleva almacén. */
+  readonly documento?: CompraPropuesta;
+  /** Sin `documento`: va en el encabezado y en cada línea. */
   readonly almacen?: number;
+  /** El ítem de las líneas sin equivalencia (p. ej. «Restaurante»). */
+  readonly item?: number;
 }
 
 /** Lo que se lee de la compra creada (201, `GenDocumentoSerializer`). */

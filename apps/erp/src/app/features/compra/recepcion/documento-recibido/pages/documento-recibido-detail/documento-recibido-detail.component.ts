@@ -15,6 +15,7 @@ import { ConfirmationService, type MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { Menu, MenuModule } from 'primeng/menu';
+import { SplitButtonModule } from 'primeng/splitbutton';
 import { EMPTY, catchError, map, of, startWith, switchMap, type Observable } from 'rxjs';
 import {
   I18nService,
@@ -32,6 +33,7 @@ import {
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
+import { extractDocumentoId } from '@erp/core/module-config';
 import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
 import { parseRedEDocError } from '@erp/features/asistente-electronico/rededoc-error';
 import type { AppDict } from '@erp/i18n';
@@ -40,6 +42,7 @@ import {
   accionesSecundariasRecepcion,
 } from '../../documento-recibido.acciones';
 import { RegistrarCompraDialogComponent } from '../../components/registrar-compra-dialog/registrar-compra-dialog.component';
+import { RegistrarCompraRapidaDialogComponent } from '../../components/registrar-compra-rapida-dialog/registrar-compra-rapida-dialog.component';
 import {
   RecepcionAccionesComponent,
   type CambioRecepcion,
@@ -144,7 +147,9 @@ function esDetalle(carga: Carga): carga is Detalle {
     EventosRadianLineaComponent,
     RecepcionAccionesComponent,
     RegistrarCompraDialogComponent,
+    RegistrarCompraRapidaDialogComponent,
     RouterLink,
+    SplitButtonModule,
   ],
   providers: [ConfirmationService],
   templateUrl: './documento-recibido-detail.component.html',
@@ -194,8 +199,30 @@ export class DocumentoRecibidoDetailComponent {
   /** El documento cargado, para el modal de registrar compra. */
   protected readonly documentoActual = this.documento;
 
-  /** Modal de registrar la factura como compra. */
+  /** Modal de preparar la compra: la propuesta completa, línea por línea. */
   protected readonly registrarCompraAbierto = signal(false);
+  /** Modal de registrar con un ítem para las líneas sin equivalencia. */
+  protected readonly registrarRapidaAbierto = signal(false);
+  /** Lo que impidió la automática: el modal de registrar con ítem lo muestra. */
+  protected readonly registrarRapidaErrores = signal<readonly string[]>([]);
+  /** La automática en curso. */
+  protected readonly registrandoCompra = signal(false);
+
+  /**
+   * El desplegable de «Registrar compra»: el clic principal es la automática;
+   * aquí las que piden algo antes de grabar.
+   */
+  protected readonly registrarCompraMenu = computed<MenuItem[]>(() => {
+    const r = this.t().entities.documentoRecibido.registrarCompra;
+    return [
+      { label: r.conItem, icon: 'pi pi-box', command: () => this.abrirRegistrarRapida([]) },
+      {
+        label: r.preparar,
+        icon: 'pi pi-file-import',
+        command: () => this.registrarCompraAbierto.set(true),
+      },
+    ];
+  });
   protected readonly registrarCompraVisible = computed(() => {
     const doc = this.documento();
     return !!doc && puedeRegistrarCompra(doc);
@@ -219,14 +246,26 @@ export class DocumentoRecibidoDetailComponent {
     const doc = this.documento();
     if (!doc) return [];
     const textos = this.t().entities.documentoRecibido.acciones;
-    return accionesSecundariasRecepcion(doc).map((accion) => ({
+    const items: MenuItem[] = accionesSecundariasRecepcion(doc).map((accion) => ({
       label: textos[accion.id].label,
       icon: accion.iconClass,
       // Mismo rojo que la acción destructiva del menú ⋮ de la lista (global en _overlays.scss).
       styleClass: accion.severity === 'danger' ? 'lib-data-table__menu-item--danger' : undefined,
       command: () => this.acciones().ejecutar(accion.id, doc),
     }));
+    // Registrada: soltar la compra. Si sigue vigente, el 400 del backend dice cuál anular.
+    if (doc.registro_compra) {
+      items.push({
+        label: this.t().entities.documentoRecibido.desvincularCompra.label,
+        icon: 'pi pi-link',
+        command: () => this.confirmarDesvincularCompra(),
+      });
+    }
+    return items;
   });
+
+  /** Desvinculando la compra de la factura. */
+  protected readonly desvinculando = signal(false);
 
   protected readonly adjuntoColumns = ADJUNTO_COLUMNS;
   protected readonly adjuntoRowActions = ADJUNTO_ROW_ACTIONS;
@@ -450,6 +489,78 @@ export class DocumentoRecibidoDetailComponent {
         this.toast.info(r.pendiente.title, r.pendiente.desc);
         break;
     }
+  }
+
+  /**
+   * «Registrar compra» automática: solo el id; el backend arma la compra desde
+   * el XML con las equivalencias. Si queda algo por resolver (400), se abre
+   * «Registrar con ítem» con la lista, desde donde también se llega a «Preparar
+   * compra». Cualquier otro status, en un toast (la petición va sin el del
+   * interceptor).
+   */
+  protected registrarCompraAutomatica(): void {
+    const doc = this.documento();
+    if (!doc || this.registrandoCompra()) return;
+    const r = this.t().entities.documentoRecibido.registrarCompra;
+    this.registrandoCompra.set(true);
+    this.service.crearCompra({ id: doc.id }).subscribe({
+      next: (compra) => {
+        this.registrandoCompra.set(false);
+        this.toast.success(r.exito.title, r.exito.desc.replace('{numero}', doc.numero));
+        this.onCompraRegistrada(extractDocumentoId(compra));
+      },
+      error: (err: unknown) => {
+        this.registrandoCompra.set(false);
+        const { mensajes } = parseRedEDocError(err, r.fallo);
+        if (err instanceof HttpErrorResponse && err.status === 400) {
+          this.abrirRegistrarRapida(mensajes);
+          return;
+        }
+        this.toast.error(r.fallo, mensajes.join(' '));
+      },
+    });
+  }
+
+  private abrirRegistrarRapida(errores: readonly string[]): void {
+    this.registrarRapidaErrores.set(errores);
+    this.registrarRapidaAbierto.set(true);
+  }
+
+  private confirmarDesvincularCompra(): void {
+    const doc = this.documento();
+    if (!doc) return;
+    const r = this.t().entities.documentoRecibido.desvincularCompra;
+    this.confirmation.confirm({
+      header: r.confirmar.header,
+      message: r.confirmar.message.replace('{numero}', doc.numero),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: r.confirmar.accept,
+      rejectLabel: this.t().common.actions.cancel,
+      accept: () => this.desvincularCompra(),
+    });
+  }
+
+  /**
+   * Quita la marca de compra en RedEDoc y recarga: vuelve «Registrar compra».
+   * Un 400 es que la compra sigue vigente; su mensaje dice cuál anular o
+   * eliminar. La petición va sin toast del interceptor: aquí se avisa todo.
+   */
+  private desvincularCompra(): void {
+    const doc = this.documento();
+    if (!doc || this.desvinculando()) return;
+    const r = this.t().entities.documentoRecibido.desvincularCompra;
+    this.desvinculando.set(true);
+    this.service.desvincularCompra(doc.id).subscribe({
+      next: () => {
+        this.desvinculando.set(false);
+        this.toast.success(r.exito.title, r.exito.desc.replace('{numero}', doc.numero));
+        this.recarga.update((n) => n + 1);
+      },
+      error: (err: unknown) => {
+        this.desvinculando.set(false);
+        this.toast.error(r.fallo, parseRedEDocError(err, r.fallo).mensajes.join(' '));
+      },
+    });
   }
 
   /**

@@ -34,7 +34,10 @@
             }
           }
           <span class="text-[rgba(20,48,73,0.25)]" aria-hidden="true">·</span>
-          <span class="tabular-nums text-brand-muted">
+          <span
+            class="tabular-nums"
+            [class]="e.conItem < e.lineas ? 'text-amber-800' : 'text-brand-muted'"
+          >
             {{ r.estado.items.replace('{n}', '' + e.conItem).replace('{total}', '' + e.lineas) }}
           </span>
           @if (e.porRevisar > 0) {
@@ -260,14 +263,9 @@
                       (ngModelChange)="setItem(linea.indice, $event)"
                       (createRequested)="crearItem(linea.indice)"
                     />
-                    @if (linea.sinEquivalencia) {
+                    @if (linea.sinEquivalencia && !items()[linea.indice]) {
                       <p class="m-0 mt-1 text-[0.7rem] leading-snug text-brand-muted">
-                        {{
-                          (items()[linea.indice] ? r.recordara : r.sinEquivalencia).replace(
-                            '{codigo}',
-                            linea.codigo
-                          )
-                        }}
+                        {{ r.sinEquivalencia.replace('{codigo}', linea.codigo) }}
                       </p>
                     }
                   </td>

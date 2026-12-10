@@ -6793,12 +6793,35 @@ export const es: AppDict = {
         aceptada: 'Aceptación expresa',
         reclamada: 'Reclamo',
       },
+      desvincularCompra: {
+        label: 'Desvincular compra',
+        confirmar: {
+          header: 'Desvincular compra',
+          message:
+            'La factura {numero} vuelve a quedar sin registrar y podrás registrarla otra vez. Solo se puede si su compra ya se anuló o eliminó.',
+          accept: 'Desvincular',
+        },
+        exito: { title: 'Compra desvinculada', desc: 'La factura {numero} quedó sin registrar.' },
+        fallo: 'No se pudo desvincular la compra',
+      },
       registrarCompra: {
         titulo: 'Registrar compra',
         preparar: 'Preparar compra',
+        automatica: 'Registrar compra',
+        conItem: 'Registrar con ítem',
+        rapida: {
+          titulo: 'Registrar compra',
+          descripcion:
+            'Se crea la compra en borrador desde la factura. Las líneas con equivalencia usan su ítem; el que elijas aquí va en las que no la tienen.',
+          item: 'Ítem para las líneas sin equivalencia',
+          itemAyuda:
+            'Por ejemplo «Restaurante» en una factura de restaurante. Si no lo eliges, todas las líneas necesitan equivalencia.',
+          revisar: 'La factura necesita revisión',
+          irAPreparar: 'Revisarla en «Preparar compra»',
+        },
         registrada: 'Compra registrada',
         descripcion:
-          'Se crea la compra en borrador con las cantidades, precios e impuestos de la factura. Elige el ítem de cada línea si ya lo sabes: también puedes completarlo después en la compra.',
+          'Se crea la compra en borrador con las cantidades, precios e impuestos de la factura. Elige el ítem de las líneas que no tienen equivalencia.',
         nit: 'NIT',
         proveedor: {
           existe: 'En el ERP',
@@ -6833,7 +6856,7 @@ export const es: AppDict = {
         crearItem: 'Crear ítem',
         itemPorId: 'Ítem {id}',
         sinEquivalencia: 'Sin equivalencia para el código {codigo}.',
-        recordara: 'Se recordará para el código {codigo}.',
+        lineasSinItem: 'Elige el ítem de las líneas {lineas}.',
         cuadre: {
           subtotal: 'Subtotal',
           descuento: 'Descuento',

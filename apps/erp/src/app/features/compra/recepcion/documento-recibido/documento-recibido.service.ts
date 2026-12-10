@@ -133,6 +133,18 @@ export class DocumentoRecibidoService extends BaseHttpService {
   }
 
   /**
+   * Quita la marca de compra de la factura en RedEDoc: vuelve a quedar sin
+   * registrar. Es manual (anular o eliminar la compra no la quita). 400 si la
+   * factura sigue amarrada a una compra vigente. Sin toast: la ficha avisa
+   * cualquier status.
+   */
+  desvincularCompra(id: string): Observable<unknown> {
+    return this.post<unknown>(`${BASE}documento-desvincular-compra/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
    * Propone la compra de una factura leyendo su XML; no graba nada. 400 si no
    * es una factura, la DIAN no la validó, está descartada o ya se registró. Sin
    * toast: el modal muestra cualquier status.

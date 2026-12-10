@@ -5309,11 +5309,30 @@ export interface AppDict
       >;
       /** Una acción directa falló; `desc` solo si el backend no da motivo. */
       accionFallo: { title: string; desc: string };
+      /** Quitar la marca de compra de una factura cuya compra se anuló o eliminó. */
+      desvincularCompra: {
+        label: string;
+        confirmar: { header: string; message: string; accept: string };
+        exito: { title: string; desc: string };
+        fallo: string;
+      };
       /** Registrar una factura recibida como compra (modal). */
       registrarCompra: {
         titulo: string;
         /** Botón de la ficha que abre el modal. */
         preparar: string;
+        /** Botón dividido de la ficha: clic = automática; menú = con ítem o preparar. */
+        automatica: string;
+        conItem: string;
+        /** Modal de registrar con un ítem para las líneas sin equivalencia. */
+        rapida: {
+          titulo: string;
+          descripcion: string;
+          item: string;
+          itemAyuda: string;
+          revisar: string;
+          irAPreparar: string;
+        };
         registrada: string;
         descripcion: string;
         nit: string;
@@ -5355,7 +5374,8 @@ export interface AppDict
         itemPorId: string;
         /** `{codigo}` del proveedor. */
         sinEquivalencia: string;
-        recordara: string;
+        /** `{lineas}`: los números de las líneas, separados por coma. */
+        lineasSinItem: string;
         cuadre: {
           subtotal: string;
           descuento: string;

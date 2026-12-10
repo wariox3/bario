@@ -46,8 +46,8 @@ import {
   sinPrefijoDeLinea,
   type CompraAviso,
   type CompraPreparada,
+  type CompraPropuesta,
   type CompraPropuestaDetalle,
-  type CrearCompraPayload,
 } from '../../recepcion-compra.model';
 
 /**
@@ -261,6 +261,15 @@ export class RegistrarCompraDialogComponent {
     }));
   });
 
+  /** Números de las líneas de ítem que aún no tienen ítem elegido. */
+  private readonly lineasSinItem = computed(() => {
+    const detalles = this.preparada()?.documento.detalles ?? [];
+    const items = this.items();
+    return this.lineas()
+      .filter((l) => detalles[l.indice]?.tipo_registro === 'I' && !items[l.indice])
+      .map((l) => l.numero);
+  });
+
   protected readonly cuadre = computed(() => {
     const p = this.preparada();
     if (!p) return null;
@@ -381,9 +390,10 @@ export class RegistrarCompraDialogComponent {
   }
 
   /**
-   * Graba la compra. Sin `contacto`, el backend crea el proveedor con los datos
-   * del XML; solo si al XML le falta algo se señala el bloque y el foco va a
-   * «Crear proveedor». El ítem no es obligatorio. Cualquier status se muestra
+   * Graba la compra con la propuesta corregida. Sin `contacto`, el backend crea
+   * el proveedor con los datos del XML; solo si al XML le falta algo se señala
+   * el bloque y el foco va a «Crear proveedor». Cada línea de ítem necesita su
+   * ítem: si falta alguno, se dice cuáles antes de enviar. Cualquier status se muestra
    * en el modal (la petición va sin toast del interceptor).
    */
   protected registrar(): void {
@@ -395,10 +405,18 @@ export class RegistrarCompraDialogComponent {
       this.document.querySelector<HTMLElement>(`#${CREAR_PROVEEDOR_ID} button`)?.focus();
       return;
     }
+    // El backend no graba líneas de ítem sin ítem: se dice aquí, con sus números.
+    const sinItem = this.lineasSinItem();
+    if (sinItem.length > 0) {
+      const r = this.t().entities.documentoRecibido.registrarCompra;
+      this.errorGuardar.set([r.lineasSinItem.replace('{lineas}', sinItem.join(', '))]);
+      this.irA(ANCLA.lineas);
+      return;
+    }
     this.guardando.set(true);
     this.errorGuardar.set([]);
     this.service
-      .crearCompra(this.payload(doc.id))
+      .crearCompra({ id: doc.id, documento: this.propuestaCorregida(p.documento) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (compra) => {
@@ -473,9 +491,19 @@ export class RegistrarCompraDialogComponent {
     return { id, nombre: etiqueta.replace('{id}', String(id)), precio: 0 };
   }
 
-  /** Solo la factura y el almacén: el backend arma la compra desde el XML. */
-  private payload(id: string): CrearCompraPayload {
-    const almacen = this.almacen()?.id;
-    return almacen != null ? { id, almacen } : { id };
+  /** La propuesta con lo que eligió la persona: ítem por línea y almacén en todo. */
+  private propuestaCorregida(propuesta: CompraPropuesta): CompraPropuesta {
+    const almacen = this.almacen()?.id ?? propuesta.almacen;
+    const items = this.items();
+    return {
+      ...propuesta,
+      almacen,
+      // Los `errores`/`advertencias` de cada línea viajan tal cual: el backend los ignora.
+      detalles: propuesta.detalles.map((detalle, i) => ({
+        ...detalle,
+        item: items[i]?.id ?? null,
+        almacen: almacen ?? detalle.almacen,
+      })),
+    };
   }
 }

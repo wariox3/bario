@@ -24,22 +24,24 @@
           severity="secondary"
           [outlined]="true"
           size="small"
-          [disabled]="!!acciones().ejecutando()"
+          [disabled]="!!acciones().ejecutando() || desvinculando()"
           (onClick)="toggleAcciones($event)"
         />
         <p-menu #accionesMenu [popup]="true" [model]="accionesItems()" appendTo="body" />
       }
       @if (registrarCompraVisible()) {
-        <!-- Con «Aceptar factura» como principal, registrar va sin color: una sola acción con color -->
-        <p-button
-          type="button"
-          [label]="d.registrarCompra.preparar"
-          icon="pi pi-file-import"
-          [severity]="accionPrincipal() ? 'secondary' : 'primary'"
+        <!-- Clic: automática. Flecha: con ítem o preparar. Con «Aceptar factura» como
+             principal, va sin color: una sola acción con color -->
+        <p-splitbutton
+          [label]="d.registrarCompra.automatica"
+          [icon]="registrandoCompra() ? 'pi pi-spin pi-spinner' : 'pi pi-file-import'"
+          [severity]="accionPrincipal() ? 'secondary' : undefined"
           [outlined]="!!accionPrincipal()"
           size="small"
-          [disabled]="!!acciones().ejecutando()"
-          (onClick)="registrarCompraAbierto.set(true)"
+          [model]="registrarCompraMenu()"
+          appendTo="body"
+          [disabled]="!!acciones().ejecutando() || registrandoCompra()"
+          (onClick)="registrarCompraAutomatica()"
         />
       }
       @if (accionPrincipal(); as principal) {
@@ -277,4 +279,11 @@
   [(visible)]="registrarCompraAbierto"
   [documento]="documentoActual()"
   (registrada)="onCompraRegistrada($event)"
+/>
+<app-registrar-compra-rapida-dialog
+  [(visible)]="registrarRapidaAbierto"
+  [(errores)]="registrarRapidaErrores"
+  [documento]="documentoActual()"
+  (registrada)="onCompraRegistrada($event)"
+  (preparar)="registrarCompraAbierto.set(true)"
 />

@@ -6697,12 +6697,35 @@ export const en: AppDict = {
         aceptada: 'Express acceptance',
         reclamada: 'Claim',
       },
+      desvincularCompra: {
+        label: 'Unlink purchase',
+        confirmar: {
+          header: 'Unlink purchase',
+          message:
+            'Invoice {numero} goes back to unregistered and you can register it again. Only possible if its purchase was voided or deleted.',
+          accept: 'Unlink',
+        },
+        exito: { title: 'Purchase unlinked', desc: 'Invoice {numero} is now unregistered.' },
+        fallo: 'Could not unlink the purchase',
+      },
       registrarCompra: {
         titulo: 'Register purchase',
         preparar: 'Prepare purchase',
+        automatica: 'Register purchase',
+        conItem: 'Register with item',
+        rapida: {
+          titulo: 'Register purchase',
+          descripcion:
+            'The purchase is created as a draft from the invoice. Lines with an equivalence use their item; the one you choose here goes on the lines without one.',
+          item: 'Item for lines without equivalence',
+          itemAyuda:
+            'For example “Restaurant” on a restaurant invoice. Without it, every line needs an equivalence.',
+          revisar: 'The invoice needs review',
+          irAPreparar: 'Review it in “Prepare purchase”',
+        },
         registrada: 'Purchase registered',
         descripcion:
-          'The purchase is created as a draft with the invoice quantities, prices and taxes. Pick the item for each line if you know it: you can also complete it later in the purchase.',
+          'The purchase is created as a draft with the invoice quantities, prices and taxes. Choose the item for the lines without an equivalence.',
         nit: 'NIT',
         proveedor: {
           existe: 'In the ERP',
@@ -6737,7 +6760,7 @@ export const en: AppDict = {
         crearItem: 'Create item',
         itemPorId: 'Item {id}',
         sinEquivalencia: 'No equivalence for code {codigo}.',
-        recordara: 'It will be remembered for code {codigo}.',
+        lineasSinItem: 'Choose the item for lines {lineas}.',
         cuadre: {
           subtotal: 'Subtotal',
           descuento: 'Discount',
