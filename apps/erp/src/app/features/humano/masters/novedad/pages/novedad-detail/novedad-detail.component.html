@@ -188,10 +188,10 @@
               class="novedad-detail__value"
               [class.novedad-detail__value--empty]="!n.contrato_nombre"
             >
-              {{ n.contrato_nombre || '—' }}
+              {{ n.contrato_nombre }}
             </dd>
           </div>
-          <!-- Hoy cae al guion —`HumNovedad` todavía no la expone— y se llena sola. -->
+          <!-- Hoy queda vacía (`HumNovedad` todavía no la expone) y se llena sola. -->
           <div class="flex flex-col gap-0.5">
             <dt class="novedad-detail__label">
               {{ t().entities.novedad.columns.identificacion }}
@@ -200,7 +200,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="!n.contrato_contacto_numero_identificacion"
             >
-              {{ n.contrato_contacto_numero_identificacion || '—' }}
+              {{ n.contrato_contacto_numero_identificacion }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">
@@ -211,7 +211,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="n.contrato === null"
             >
-              {{ n.contrato ?? '—' }}
+              {{ n.contrato }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">
@@ -222,7 +222,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="n.novedad_referencia === null"
             >
-              {{ n.novedad_referencia !== null ? '#' + n.novedad_referencia : '—' }}
+              {{ n.novedad_referencia !== null ? '#' + n.novedad_referencia : '' }}
             </dd>
           </div>
         </dl>
@@ -238,7 +238,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="!fecha(n.fecha_desde)"
             >
-              {{ fecha(n.fecha_desde) || '—' }}
+              {{ fecha(n.fecha_desde) }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">
@@ -247,7 +247,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="!fecha(n.fecha_hasta)"
             >
-              {{ fecha(n.fecha_hasta) || '—' }}
+              {{ fecha(n.fecha_hasta) }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">
@@ -256,7 +256,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="!cantidad(n.dias)"
             >
-              {{ cantidad(n.dias) || '—' }}
+              {{ cantidad(n.dias) }}
             </dd>
           </div>
           @if (esVacaciones()) {
@@ -268,7 +268,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!fecha(n.fecha_desde_periodo)"
               >
-                {{ fecha(n.fecha_desde_periodo) || '—' }}
+                {{ fecha(n.fecha_desde_periodo) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -279,7 +279,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!fecha(n.fecha_hasta_periodo)"
               >
-                {{ fecha(n.fecha_hasta_periodo) || '—' }}
+                {{ fecha(n.fecha_hasta_periodo) }}
               </dd>
             </div>
           }
@@ -296,7 +296,7 @@
               class="novedad-detail__value novedad-detail__value--num"
               [class.novedad-detail__value--empty]="!cop(n.total)"
             >
-              {{ cop(n.total) || '—' }}
+              {{ cop(n.total) }}
             </dd>
           </div>
           @if (esVacaciones()) {
@@ -308,7 +308,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_disfrute)"
               >
-                {{ cop(n.pago_disfrute) || '—' }}
+                {{ cop(n.pago_disfrute) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -319,7 +319,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_dinero)"
               >
-                {{ cop(n.pago_dinero) || '—' }}
+                {{ cop(n.pago_dinero) }}
               </dd>
             </div>
           } @else {
@@ -331,7 +331,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.base_cotizacion_propuesto)"
               >
-                {{ cop(n.base_cotizacion_propuesto) || '—' }}
+                {{ cop(n.base_cotizacion_propuesto) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -342,7 +342,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.base_cotizacion)"
               >
-                {{ cop(n.base_cotizacion) || '—' }}
+                {{ cop(n.base_cotizacion) }}
               </dd>
             </div>
           }
@@ -355,7 +355,7 @@
     <div class="border-t border-[rgba(20,48,73,0.08)] px-5 py-4">
       <dl class="flex flex-col gap-0.5">
         <dt class="novedad-detail__label">{{ t().entities.novedad.form.fields.detalle }}</dt>
-        <dd class="novedad-detail__value whitespace-pre-line">{{ n.detalle || '—' }}</dd>
+        <dd class="novedad-detail__value whitespace-pre-line">{{ n.detalle }}</dd>
       </dl>
     </div>
   </section>
@@ -390,7 +390,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.dias_disfrutados)"
               >
-                {{ cantidad(n.dias_disfrutados) || '—' }}
+                {{ cantidad(n.dias_disfrutados) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -401,7 +401,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.dias_dinero)"
               >
-                {{ cantidad(n.dias_dinero) || '—' }}
+                {{ cantidad(n.dias_dinero) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -412,7 +412,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.dias_disfrutados_reales)"
               >
-                {{ cantidad(n.dias_disfrutados_reales) || '—' }}
+                {{ cantidad(n.dias_disfrutados_reales) }}
               </dd>
             </div>
           </dl>
@@ -429,7 +429,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_dia_disfrute)"
               >
-                {{ cop(n.pago_dia_disfrute) || '—' }}
+                {{ cop(n.pago_dia_disfrute) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -440,7 +440,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_disfrute)"
               >
-                {{ cop(n.pago_disfrute) || '—' }}
+                {{ cop(n.pago_disfrute) }}
               </dd>
             </div>
           </dl>
@@ -457,7 +457,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_dia_dinero)"
               >
-                {{ cop(n.pago_dia_dinero) || '—' }}
+                {{ cop(n.pago_dia_dinero) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -468,7 +468,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_dinero)"
               >
-                {{ cop(n.pago_dinero) || '—' }}
+                {{ cop(n.pago_dinero) }}
               </dd>
             </div>
           </dl>
@@ -504,7 +504,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!fecha(n.fecha_desde_empresa)"
               >
-                {{ fecha(n.fecha_desde_empresa) || '—' }}
+                {{ fecha(n.fecha_desde_empresa) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -513,7 +513,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!fecha(n.fecha_hasta_empresa)"
               >
-                {{ fecha(n.fecha_hasta_empresa) || '—' }}
+                {{ fecha(n.fecha_hasta_empresa) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -522,7 +522,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.dias_empresa)"
               >
-                {{ cantidad(n.dias_empresa) || '—' }}
+                {{ cantidad(n.dias_empresa) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -533,7 +533,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.hora_empresa)"
               >
-                {{ cantidad(n.hora_empresa) || '—' }}
+                {{ cantidad(n.hora_empresa) }}
               </dd>
             </div>
             <div class="col-span-2 flex flex-col gap-0.5">
@@ -544,7 +544,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_empresa)"
               >
-                {{ cop(n.pago_empresa) || '—' }}
+                {{ cop(n.pago_empresa) }}
               </dd>
             </div>
           </dl>
@@ -559,7 +559,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!fecha(n.fecha_desde_entidad)"
               >
-                {{ fecha(n.fecha_desde_entidad) || '—' }}
+                {{ fecha(n.fecha_desde_entidad) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -568,7 +568,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!fecha(n.fecha_hasta_entidad)"
               >
-                {{ fecha(n.fecha_hasta_entidad) || '—' }}
+                {{ fecha(n.fecha_hasta_entidad) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -577,7 +577,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.dias_entidad)"
               >
-                {{ cantidad(n.dias_entidad) || '—' }}
+                {{ cantidad(n.dias_entidad) }}
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
@@ -588,7 +588,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cantidad(n.hora_entidad)"
               >
-                {{ cantidad(n.hora_entidad) || '—' }}
+                {{ cantidad(n.hora_entidad) }}
               </dd>
             </div>
             <div class="col-span-2 flex flex-col gap-0.5">
@@ -599,7 +599,7 @@
                 class="novedad-detail__value novedad-detail__value--num"
                 [class.novedad-detail__value--empty]="!cop(n.pago_entidad)"
               >
-                {{ cop(n.pago_entidad) || '—' }}
+                {{ cop(n.pago_entidad) }}
               </dd>
             </div>
           </dl>
