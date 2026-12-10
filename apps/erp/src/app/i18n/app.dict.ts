@@ -5269,6 +5269,67 @@ export interface AppDict
       >;
       /** Una acción directa falló; `desc` solo si el backend no da motivo. */
       accionFallo: { title: string; desc: string };
+      /** Registrar una factura recibida como compra (modal). */
+      registrarCompra: {
+        titulo: string;
+        registrada: string;
+        descripcion: string;
+        nit: string;
+        proveedor: {
+          existe: string;
+          noExiste: string;
+          crear: string;
+          /** No existe pero el XML alcanza: el backend lo crea al registrar. */
+          seCreara: string;
+          seCrearaDetalle: string;
+          requerido: string;
+        };
+        soporte: string;
+        fecha: string;
+        vence: string;
+        almacen: string;
+        almacenPlaceholder: string;
+        /** Estado bajo el título; `{n}` y `{total}`. */
+        estado: {
+          proveedor: string;
+          sinProveedor: string;
+          proveedorNuevo: string;
+          items: string;
+          revisar: string;
+          revisarUno: string;
+        };
+        /** Resumen plegado de los avisos sin lugar propio; `{n}`. */
+        otrosAvisos: string;
+        columns: {
+          producto: string;
+          cantidad: string;
+          precio: string;
+          subtotal: string;
+          item: string;
+        };
+        itemPlaceholder: string;
+        crearItem: string;
+        /** `{id}` del ítem resuelto por equivalencia, mientras el backend no mande su nombre. */
+        itemPorId: string;
+        /** `{codigo}` del proveedor. */
+        sinEquivalencia: string;
+        recordara: string;
+        cuadre: {
+          subtotal: string;
+          descuento: string;
+          impuesto: string;
+          total: string;
+          factura: string;
+          cuadra: string;
+          /** `{valor}` de la diferencia. */
+          difiere: string;
+        };
+        registrar: string;
+        /** `{numero}` de la factura. */
+        exito: { title: string; desc: string };
+        fallo: string;
+        falloPreparar: string;
+      };
       /** Diálogo de registrar evento RADIAN. */
       registrarEvento: {
         /** `{numero}` y `{proveedor}`. */

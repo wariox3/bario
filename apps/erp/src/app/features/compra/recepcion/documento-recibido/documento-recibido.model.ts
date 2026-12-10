@@ -117,6 +117,8 @@ export interface DocumentoRecibido {
   readonly estado_descartado: boolean;
   /** Si ya se registró como compra en el ERP. */
   readonly registro_compra: boolean;
+  /** Id de la compra con que se registró, como texto; `null` sin registrar. */
+  readonly referencia_externa: string | null;
   readonly tiene_xml_factura: boolean;
   readonly tiene_pdf: boolean;
   /** Cuándo llegó a RedEDoc (ISO con zona). */
@@ -132,6 +134,19 @@ const FORMA_PAGO_CONTADO = 1;
  */
 export function esFacturaContado(doc: DocumentoRecibido): boolean {
   return doc.documento_tipo === 'factura_venta' && doc.forma_pago === FORMA_PAGO_CONTADO;
+}
+
+/**
+ * ¿Se puede registrar como compra? Una factura que la DIAN validó, sin
+ * descartar y sin registrar: lo demás el backend lo niega con un 400.
+ */
+export function puedeRegistrarCompra(doc: DocumentoRecibido): boolean {
+  return (
+    doc.documento_tipo === 'factura_venta' &&
+    doc.verificacion_estado === 'valido' &&
+    !doc.estado_descartado &&
+    !doc.registro_compra
+  );
 }
 
 /** Respuesta de `GET recepcion/documento/`: página más el rango aplicado. */

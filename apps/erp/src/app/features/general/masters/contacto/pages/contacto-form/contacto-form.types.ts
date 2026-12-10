@@ -48,4 +48,22 @@ export type ContactoRolInicial = 'cliente' | 'proveedor' | 'empleado';
  */
 export interface ContactoFormDialogData {
   readonly rol?: ContactoRolInicial;
+  /** Datos que ya se conocen del tercero (p. ej. el XML de una factura recibida). */
+  readonly prefill?: ContactoPrefill;
+}
+
+/**
+ * Lo que un documento ya sabe del tercero a crear. Los selectores van por id
+ * (el `lib-api-select` pinta la etiqueta de su catálogo). El nombre va a
+ * `nombre_corto`, que es el de una persona jurídica: en una natural se deja a
+ * la persona partirlo en nombres y apellidos.
+ */
+export interface ContactoPrefill {
+  readonly tipo_persona?: number | null;
+  readonly identificacion?: number | null;
+  readonly numero_identificacion?: string | null;
+  readonly nombre_corto?: string | null;
+  readonly direccion?: string | null;
+  readonly correo?: string | null;
+  readonly telefono?: string | null;
 }

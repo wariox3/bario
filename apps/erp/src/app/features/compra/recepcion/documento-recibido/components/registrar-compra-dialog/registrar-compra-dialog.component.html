@@ -1,0 +1,410 @@
+@let r = t().entities.documentoRecibido.registrarCompra;
+
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="$event ? visible.set(true) : cerrar()"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="!guardando()"
+  [style]="{ width: '64rem' }"
+  [breakpoints]="{ '1100px': '95vw' }"
+>
+  <ng-template #header>
+    <div class="flex flex-col gap-0.5">
+      <h2 class="m-0 text-[1rem] font-bold tracking-tight text-brand-text">{{ r.titulo }}</h2>
+      <p class="m-0 text-[0.75rem] text-brand-muted">{{ subtitulo() }}</p>
+      <!-- Estado en una línea: qué falta y qué hay que mirar antes de grabar -->
+      @if (estado(); as e) {
+        <p class="m-0 mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem]">
+          @switch (estadoProveedor()) {
+            @case ('existe') {
+              <span class="inline-flex items-center gap-1 text-emerald-700">
+                <i class="pi pi-check text-[0.62rem]"></i>{{ r.estado.proveedor }}
+              </span>
+            }
+            @case ('se-creara') {
+              <span class="inline-flex items-center gap-1 text-sky-700">
+                <i class="pi pi-plus text-[0.58rem]"></i>{{ r.estado.proveedorNuevo }}
+              </span>
+            }
+            @default {
+              <span class="inline-flex items-center gap-1 text-amber-800">
+                <i class="pi pi-circle text-[0.5rem]"></i>{{ r.estado.sinProveedor }}
+              </span>
+            }
+          }
+          <span class="text-[rgba(20,48,73,0.25)]" aria-hidden="true">·</span>
+          <span class="tabular-nums text-brand-muted">
+            {{ r.estado.items.replace('{n}', '' + e.conItem).replace('{total}', '' + e.lineas) }}
+          </span>
+          @if (e.porRevisar > 0) {
+            <span class="text-[rgba(20,48,73,0.25)]" aria-hidden="true">·</span>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 rounded font-semibold text-amber-800 underline-offset-2 hover:underline"
+              (click)="irA(e.primeraRevision)"
+            >
+              <i class="pi pi-exclamation-triangle text-[0.62rem]"></i
+              >{{
+                (e.porRevisar === 1 ? r.estado.revisarUno : r.estado.revisar).replace(
+                  '{n}',
+                  '' + e.porRevisar
+                )
+              }}
+            </button>
+          }
+        </p>
+      }
+    </div>
+  </ng-template>
+
+  @if (visible()) {
+    @if (cargando()) {
+      <div class="flex items-center justify-center py-16 text-brand-muted">
+        <i class="pi pi-spin pi-spinner text-xl"></i>
+      </div>
+    } @else if (errorCarga(); as error) {
+      <div
+        class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5"
+        role="alert"
+      >
+        <i class="pi pi-exclamation-triangle mt-0.5 text-[0.85rem] text-amber-700"></i>
+        <div class="flex flex-col gap-0.5 text-[0.8rem] leading-relaxed text-amber-800">
+          <span class="font-semibold">{{ r.falloPreparar }}</span>
+          <span>{{ error }}</span>
+        </div>
+      </div>
+    } @else if (preparada(); as p) {
+      <div class="flex flex-col gap-4">
+        <p class="m-0 text-[0.8rem] leading-relaxed text-brand-muted">{{ r.descripcion }}</p>
+
+        <!-- ── Proveedor y cabecera ─────────────────────────────────────────── -->
+        <section
+          [id]="ancla.proveedor"
+          class="rounded-lg border"
+          [class]="faltaProveedor() ? 'border-red-300' : 'border-[rgba(20,48,73,0.1)]'"
+        >
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+            <span
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-sky-50 text-sky-700"
+            >
+              <i class="pi pi-building text-[0.85rem]"></i>
+            </span>
+            <div class="flex min-w-0 flex-col leading-tight">
+              <span class="truncate text-[0.85rem] font-semibold text-brand-text">
+                {{ p.proveedor.nombre_corto }}
+              </span>
+              <span class="text-[0.75rem] tabular-nums text-brand-muted">
+                {{ r.nit }} {{ nitProveedor() }}
+              </span>
+            </div>
+
+            <div class="ml-auto flex items-center gap-2">
+              @if (estadoProveedor() === 'existe') {
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[0.7rem] font-semibold text-emerald-700"
+                >
+                  <i class="pi pi-check-circle text-[0.62rem]"></i>{{ r.proveedor.existe }}
+                </span>
+              } @else if (estadoProveedor() === 'se-creara') {
+                <!-- El backend lo crea al registrar con los datos del XML: nada que hacer -->
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[0.7rem] font-semibold text-sky-700"
+                  [attr.title]="r.proveedor.seCrearaDetalle"
+                >
+                  <i class="pi pi-plus-circle text-[0.62rem]"></i>{{ r.proveedor.seCreara }}
+                </span>
+              } @else {
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[0.7rem] font-semibold text-amber-800"
+                >
+                  <i class="pi pi-exclamation-circle text-[0.62rem]"></i>{{ r.proveedor.noExiste }}
+                </span>
+                <p-button
+                  type="button"
+                  [attr.id]="crearProveedorId"
+                  [label]="r.proveedor.crear"
+                  icon="pi pi-plus"
+                  severity="secondary"
+                  [outlined]="true"
+                  size="small"
+                  [disabled]="guardando()"
+                  (onClick)="crearProveedor()"
+                />
+              }
+            </div>
+          </div>
+          @if (faltaProveedor()) {
+            <p class="m-0 px-4 pb-3 text-[0.75rem] text-red-600" role="alert">
+              {{ r.proveedor.requerido }}
+            </p>
+          }
+          @if (avisos().proveedor.length > 0) {
+            <ul class="m-0 flex list-none flex-col gap-1 px-4 pb-3 pl-[3.75rem]">
+              @for (a of avisos().proveedor; track $index) {
+                <li
+                  class="flex items-start gap-1.5 text-[0.72rem] leading-snug"
+                  [class]="a.grave ? 'font-semibold text-amber-800' : 'text-amber-700'"
+                >
+                  <i class="pi pi-exclamation-triangle mt-[0.15rem] text-[0.62rem]"></i>
+                  <span>{{ a.texto }}</span>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (cabecera(); as c) {
+            <dl
+              [id]="ancla.cabecera"
+              class="m-0 grid grid-cols-2 items-end gap-x-6 gap-y-3 border-t border-[rgba(20,48,73,0.08)] px-4 py-3 md:grid-cols-4"
+            >
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-[0.72rem] font-medium text-brand-muted">{{ r.soporte }}</dt>
+                <dd class="m-0 text-[0.82rem] text-brand-text">{{ c.soporte }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-[0.72rem] font-medium text-brand-muted">{{ r.fecha }}</dt>
+                <dd class="m-0 text-[0.82rem] tabular-nums text-brand-text">{{ c.fecha }}</dd>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <dt class="text-[0.72rem] font-medium text-brand-muted">{{ r.vence }}</dt>
+                <dd class="m-0 text-[0.82rem] tabular-nums text-brand-text">{{ c.vence }}</dd>
+              </div>
+              <div class="col-span-2 flex flex-col gap-1 md:col-span-1">
+                <label
+                  for="registrar-compra-almacen"
+                  class="text-[0.72rem] font-medium text-brand-muted"
+                  >{{ r.almacen }}</label
+                >
+                <lib-api-select
+                  inputId="registrar-compra-almacen"
+                  [endpoint]="almacenEndpoint"
+                  [placeholder]="r.almacenPlaceholder"
+                  [ngModel]="almacen()"
+                  (ngModelChange)="almacen.set($event)"
+                />
+              </div>
+              @if (avisos().cabecera.length > 0) {
+                <ul class="col-span-full m-0 flex list-none flex-col gap-1">
+                  @for (a of avisos().cabecera; track $index) {
+                    <li
+                      class="flex items-start gap-1.5 text-[0.72rem] leading-snug"
+                      [class]="a.grave ? 'font-semibold text-amber-800' : 'text-amber-700'"
+                    >
+                      <i class="pi pi-exclamation-triangle mt-[0.15rem] text-[0.62rem]"></i>
+                      <span>{{ a.texto }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            </dl>
+          }
+        </section>
+
+        <!-- ── Líneas de la factura: solo se elige el ítem ──────────────────── -->
+        <div
+          [id]="ancla.lineas"
+          class="overflow-x-auto rounded-lg border border-[rgba(20,48,73,0.1)]"
+        >
+          <table class="w-full min-w-[52rem] border-collapse text-[0.8rem]">
+            <thead>
+              <tr class="border-b border-[rgba(20,48,73,0.08)] text-[0.72rem] text-brand-muted">
+                <th class="w-10 px-3 py-2 text-left font-medium">#</th>
+                <th class="px-3 py-2 text-left font-medium">{{ r.columns.producto }}</th>
+                <th class="w-20 px-3 py-2 text-right font-medium">{{ r.columns.cantidad }}</th>
+                <th class="w-32 px-3 py-2 text-right font-medium">{{ r.columns.precio }}</th>
+                <th class="w-32 px-3 py-2 text-right font-medium">{{ r.columns.subtotal }}</th>
+                <th class="w-72 px-3 py-2 text-left font-medium">{{ r.columns.item }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linea of lineas(); track linea.indice) {
+                <tr class="border-b border-[rgba(20,48,73,0.06)] align-top last:border-b-0">
+                  <td class="px-3 py-2.5 tabular-nums text-brand-muted">{{ linea.numero }}</td>
+                  <td class="px-3 py-2.5">
+                    <div class="flex flex-col gap-0.5 leading-tight">
+                      <span class="text-brand-text">{{ linea.descripcion }}</span>
+                      @if (linea.codigo) {
+                        <span class="text-[0.72rem] text-brand-muted">{{ linea.codigo }}</span>
+                      }
+                      @if (linea.avisos.length > 0) {
+                        <ul class="m-0 mt-1 flex list-none flex-col gap-0.5">
+                          @for (a of linea.avisos; track $index) {
+                            <li
+                              class="flex items-start gap-1.5 text-[0.72rem] leading-snug"
+                              [class]="a.grave ? 'font-semibold text-amber-800' : 'text-amber-700'"
+                            >
+                              <i class="pi pi-exclamation-triangle mt-[0.15rem] text-[0.62rem]"></i>
+                              <span>{{ a.texto }}</span>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </div>
+                  </td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-brand-text">
+                    {{ linea.cantidad }}
+                  </td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-brand-text">
+                    {{ linea.precio }}
+                  </td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-brand-text">
+                    {{ linea.subtotal }}
+                  </td>
+                  <td class="px-3 py-2">
+                    <app-item-autocomplete
+                      [placeholder]="r.itemPlaceholder"
+                      [allowCreate]="true"
+                      [createLabel]="r.crearItem"
+                      [ngModel]="items()[linea.indice]"
+                      (ngModelChange)="setItem(linea.indice, $event)"
+                      (createRequested)="crearItem(linea.indice)"
+                    />
+                    @if (linea.sinEquivalencia) {
+                      <p class="m-0 mt-1 text-[0.7rem] leading-snug text-brand-muted">
+                        {{
+                          (items()[linea.indice] ? r.recordara : r.sinEquivalencia).replace(
+                            '{codigo}',
+                            linea.codigo
+                          )
+                        }}
+                      </p>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ── Cuadre con la factura, como un recibo ─────────────────────────── -->
+        @if (cuadre(); as c) {
+          <div [id]="ancla.cuadre" class="flex justify-end">
+            <dl class="m-0 flex w-full flex-col gap-1.5 sm:w-80">
+              <div class="flex items-baseline gap-2 text-[0.8rem] text-brand-muted">
+                <dt>{{ r.cuadre.subtotal }}</dt>
+                <span
+                  class="min-w-4 flex-1 translate-y-[-0.15rem] border-b border-dotted border-[rgba(20,48,73,0.25)]"
+                ></span>
+                <dd class="m-0 tabular-nums text-brand-text">{{ c.subtotal }}</dd>
+              </div>
+              @if (c.tieneDescuento) {
+                <div class="flex items-baseline gap-2 text-[0.8rem] text-brand-muted">
+                  <dt>{{ r.cuadre.descuento }}</dt>
+                  <span
+                    class="min-w-4 flex-1 translate-y-[-0.15rem] border-b border-dotted border-[rgba(20,48,73,0.25)]"
+                  ></span>
+                  <dd class="m-0 tabular-nums text-brand-text">{{ c.descuento }}</dd>
+                </div>
+              }
+              <div class="flex items-baseline gap-2 text-[0.8rem] text-brand-muted">
+                <dt>{{ r.cuadre.impuesto }}</dt>
+                <span
+                  class="min-w-4 flex-1 translate-y-[-0.15rem] border-b border-dotted border-[rgba(20,48,73,0.25)]"
+                ></span>
+                <dd class="m-0 tabular-nums text-brand-text">{{ c.impuesto }}</dd>
+              </div>
+              <div
+                class="mt-1 flex items-baseline gap-2 border-t-2 border-[rgba(20,48,73,0.12)] pt-2 text-[0.9rem] font-semibold text-brand-navy"
+              >
+                <dt>{{ r.cuadre.total }}</dt>
+                <span class="flex-1"></span>
+                <dd class="m-0 tabular-nums">{{ c.total }}</dd>
+              </div>
+              <div class="flex items-baseline gap-2 text-[0.78rem] text-brand-muted">
+                <dt>{{ r.cuadre.factura }}</dt>
+                <span class="flex-1"></span>
+                <dd class="m-0 tabular-nums">{{ c.factura }}</dd>
+              </div>
+              @if (c.cuadra) {
+                <p
+                  class="m-0 mt-0.5 flex items-center justify-end gap-1 text-[0.75rem] font-semibold text-emerald-700"
+                >
+                  <i class="pi pi-check-circle text-[0.7rem]"></i>{{ r.cuadre.cuadra }}
+                </p>
+              } @else {
+                <p
+                  class="m-0 mt-0.5 flex items-center justify-end gap-1 text-[0.75rem] font-semibold text-amber-800"
+                >
+                  <i class="pi pi-exclamation-circle text-[0.7rem]"></i
+                  >{{ r.cuadre.difiere.replace('{valor}', c.diferencia) }}
+                </p>
+              }
+              <!-- Lo que explica la diferencia: donde se la busca -->
+              @if (avisos().cuadre.length > 0) {
+                <ul class="m-0 mt-1 flex list-none flex-col gap-1">
+                  @for (a of avisos().cuadre; track $index) {
+                    <li
+                      class="flex items-start gap-1.5 text-[0.72rem] leading-snug"
+                      [class]="a.grave ? 'font-semibold text-amber-800' : 'text-amber-700'"
+                    >
+                      <i class="pi pi-exclamation-triangle mt-[0.15rem] text-[0.62rem]"></i>
+                      <span>{{ a.texto }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            </dl>
+          </div>
+        }
+
+        <!-- Avisos sin lugar propio: plegados, para no empujar las líneas -->
+        @if (avisos().otros.length > 0) {
+          <details class="rounded-lg border border-[rgba(20,48,73,0.1)] px-3 py-2">
+            <summary class="cursor-pointer text-[0.75rem] font-semibold text-amber-800">
+              {{ r.otrosAvisos.replace('{n}', '' + avisos().otros.length) }}
+            </summary>
+            <ul class="m-0 mt-2 flex list-none flex-col gap-1">
+              @for (a of avisos().otros; track $index) {
+                <li
+                  class="flex items-start gap-1.5 text-[0.72rem] leading-snug"
+                  [class]="a.grave ? 'font-semibold text-amber-800' : 'text-amber-700'"
+                >
+                  <i class="pi pi-exclamation-triangle mt-[0.15rem] text-[0.62rem]"></i>
+                  <span>{{ a.texto }}</span>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+
+        @if (errorGuardar().length > 0) {
+          <div
+            class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5"
+            role="alert"
+          >
+            <i class="pi pi-times-circle mt-0.5 text-[0.85rem] text-red-600"></i>
+            <div class="flex flex-col gap-0.5 text-[0.78rem] leading-relaxed text-red-700">
+              <span class="font-semibold">{{ r.fallo }}</span>
+              @for (mensaje of errorGuardar(); track $index) {
+                <span>{{ mensaje }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <ng-template #footer>
+    <div class="flex w-full justify-end gap-2">
+      <p-button
+        type="button"
+        [label]="t().common.actions.cancel"
+        severity="secondary"
+        [text]="true"
+        [disabled]="guardando()"
+        (onClick)="cerrar()"
+      />
+      @if (preparada()) {
+        <p-button
+          type="button"
+          [label]="r.registrar"
+          icon="pi pi-check"
+          [loading]="guardando()"
+          (onClick)="registrar()"
+        />
+      }
+    </div>
+  </ng-template>
+</p-dialog>

@@ -29,6 +29,19 @@
         />
         <p-menu #accionesMenu [popup]="true" [model]="accionesItems()" appendTo="body" />
       }
+      @if (registrarCompraVisible()) {
+        <!-- Con «Aceptar factura» como principal, registrar va sin color: una sola acción con color -->
+        <p-button
+          type="button"
+          [label]="d.registrarCompra.titulo"
+          icon="pi pi-file-import"
+          [severity]="accionPrincipal() ? 'secondary' : 'primary'"
+          [outlined]="!!accionPrincipal()"
+          size="small"
+          [disabled]="!!acciones().ejecutando()"
+          (onClick)="registrarCompraAbierto.set(true)"
+        />
+      }
       @if (accionPrincipal(); as principal) {
         <p-button
           type="button"
@@ -43,9 +56,6 @@
     </div>
   }
 </header>
-
-<app-recepcion-acciones (cambio)="onCambio($event)" />
-<p-confirmDialog />
 
 @if (isLoading()) {
   <!-- ── Estado de carga ─────────────────────────────────────────────────────── -->
@@ -90,9 +100,21 @@
       <h2 class="m-0 text-[0.9rem] font-bold tracking-tight text-brand-text">
         {{ d.detalle.general }}
       </h2>
+      <!-- Ya registrada como compra: lleva a esa compra -->
+      @if (v.compraLink; as link) {
+        <a
+          class="ml-auto inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-[0.72rem] font-semibold text-sky-700 transition-colors hover:bg-sky-100"
+          [routerLink]="link"
+        >
+          <i class="pi pi-file-import text-[0.7rem]"></i>
+          {{ d.registrarCompra.registrada }}
+          <i class="pi pi-arrow-right text-[0.6rem]"></i>
+        </a>
+      }
       <!-- Verificación DIAN por CUFE; al pasar el mouse, lo que respondió la DIAN -->
       <span
-        class="ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.72rem] font-semibold"
+        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.72rem] font-semibold"
+        [class.ml-auto]="!v.compraLink"
         [class]="v.verificacion.clase"
         [attr.title]="v.verificacion.descripcion || null"
       >
@@ -247,3 +269,12 @@
     />
   </section>
 }
+
+<!-- Overlays al final: en el flujo ocuparían un hueco del gap entre el encabezado y la primera card -->
+<app-recepcion-acciones (cambio)="onCambio($event)" />
+<p-confirmDialog />
+<app-registrar-compra-dialog
+  [(visible)]="registrarCompraAbierto"
+  [documento]="documentoActual()"
+  (registrada)="onCompraRegistrada($event)"
+/>
