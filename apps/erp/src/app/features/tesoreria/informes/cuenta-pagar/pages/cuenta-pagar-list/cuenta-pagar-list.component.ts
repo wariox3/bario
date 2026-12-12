@@ -23,7 +23,7 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import { CuentaPagarService, CUENTA_PAGAR_INFORME } from '../../cuenta-pagar.service';
+import { CuentaPagarService } from '../../cuenta-pagar.service';
 import type { CuentaPagar } from '../../cuenta-pagar.model';
 import {
   CUENTA_PAGAR_COLUMNS,
@@ -151,7 +151,7 @@ export class CuentaPagarListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: CUENTA_PAGAR_INFORME,
+          excel: true,
         },
         fallbackFilename: 'cuentas-por-pagar.xlsx',
       })

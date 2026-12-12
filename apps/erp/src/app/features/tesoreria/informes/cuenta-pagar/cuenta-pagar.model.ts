@@ -1,13 +1,11 @@
 /**
  * Fila del informe **Cuentas por pagar**
- * (`POST /general/documento-informe/lista/`, `informe: 'cuenta_pagar'`).
+ * (`POST /tesoreria/informe/pagar-pendiente/`).
  *
  * Es un `documento` de tesorería (cuentas por pagar) aplanado con datos del tipo
  * de documento y del contacto, más los montos y el saldo pendiente. El backend
  * acota el informe a documentos por pagar, aprobados y con saldo pendiente
- * (`pendiente > 0`) — esos filtros base los encapsula el identificador del
- * informe (antes viajaban como `documento_tipo__pagar` / `estado_aprobado` /
- * `pendiente__gt`).
+ * (`pendiente > 0`) — esos filtros base los pone el endpoint del informe.
  *
  * Convención del backend: los ids viajan como `number`; los montos como
  * `string` con cola de decimales (`"17114747.958000"`); las fechas como

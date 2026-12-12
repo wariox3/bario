@@ -5274,6 +5274,27 @@ export interface AppDict
         pendiente: string;
       };
     };
+    cuentaPagarCorte: {
+      name: string;
+      fechaCorte: string;
+      fechaRequerida: string;
+      generar: string;
+      empty: { title: string; sub: string };
+      columns: {
+        id: string;
+        documentoTipo: string;
+        numero: string;
+        fecha: string;
+        fechaVence: string;
+        identificacion: string;
+        contacto: string;
+        subtotal: string;
+        impuesto: string;
+        total: string;
+        pago: string;
+        saldo: string;
+      };
+    };
     /** Bandeja de documentos que los proveedores mandan al buzón de RedEDoc. */
     documentoRecibido: {
       name: string;

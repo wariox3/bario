@@ -57,6 +57,13 @@ export const TESORERIA_ROUTES: Route[] = [
         loadChildren: () =>
           import('./informes/cuenta-pagar/cuenta-pagar.routes').then((m) => m.CUENTA_PAGAR_ROUTES),
       },
+      {
+        path: 'informes/cuenta-pagar-corte',
+        loadChildren: () =>
+          import('./informes/cuenta-pagar-corte/cuenta-pagar-corte.routes').then(
+            (m) => m.CUENTA_PAGAR_CORTE_ROUTES,
+          ),
+      },
     ],
   },
 ];
