@@ -678,6 +678,7 @@ export const es: AppDict = {
         'La base y el contacto se corrigen en las líneas de cuenta y de nómina, si su cuenta los exige; en nómina la cuenta es la del concepto. Las líneas de ítem los toman de la cabecera del documento, y las de nómina el centro de costo del contrato.',
       fields: {
         sede: 'Sede',
+        fecha: 'Fecha',
         seleccionar: 'Selecciona…',
         buscar: 'Buscar…',
       },
@@ -692,6 +693,7 @@ export const es: AppDict = {
         contacto: 'Contacto',
       },
       validation: {
+        fechaRequerida: 'La fecha es obligatoria',
         centroCostoExigido: 'Su cuenta exige centro de costo',
         baseExigida: 'Su cuenta exige base mayor a cero',
         contactoExigido: 'Su cuenta exige contacto',
@@ -699,6 +701,10 @@ export const es: AppDict = {
       toasts: {
         success: { title: 'Documento corregido', desc: 'Se guardaron las correcciones.' },
         error: { title: 'No se pudo corregir', desc: 'El documento no se pudo corregir.' },
+        fechaError: {
+          title: 'No se pudo cambiar la fecha',
+          desc: 'Los demás cambios sí se guardaron.',
+        },
         sinCambios: { title: 'Sin cambios', desc: 'No había nada que corregir.' },
         revisaLineas: 'Revisa las líneas marcadas en rojo.',
         exigidos: {
@@ -1787,6 +1793,63 @@ export const es: AppDict = {
         },
         toasts: {
           loadError: { title: 'Error al cargar', desc: 'No se pudo cargar la forma de pago' },
+        },
+      },
+    },
+    itemEquivalencia: {
+      name: 'Equivalencias de ítems',
+      import: {
+        title: 'Importar equivalencias de ítems',
+        subtitle: 'Sube un Excel con el NIT del proveedor, su código y el ítem que le corresponde',
+      },
+      columns: {
+        id: 'ID',
+        nit: 'NIT proveedor',
+        proveedor: 'Proveedor',
+        codigo: 'Código proveedor',
+        descripcion: 'Descripción',
+        itemCodigo: 'Código ítem',
+        item: 'Ítem',
+      },
+      form: {
+        createTitle: 'Nueva equivalencia',
+        editTitle: 'Editar equivalencia',
+        createSubtitle: 'Indica qué ítem corresponde al código con que factura el proveedor',
+        editSubtitle: 'Modifica la equivalencia del código del proveedor',
+        fields: {
+          proveedor: 'Proveedor',
+          proveedorPlaceholder: 'Busca un proveedor…',
+          codigo: 'Código proveedor',
+          descripcion: 'Descripción',
+          item: 'Ítem',
+          itemPlaceholder: 'Busca un ítem…',
+        },
+        validation: {
+          required: 'Este campo es requerido',
+          maxlength: 'Supera la longitud máxima',
+        },
+        toasts: {
+          createSuccess: {
+            title: 'Equivalencia creada',
+            desc: 'La equivalencia se creó correctamente',
+          },
+          editSuccess: {
+            title: 'Equivalencia actualizada',
+            desc: 'Los cambios se guardaron correctamente',
+          },
+          createError: { title: 'Error al crear', desc: 'No se pudo crear la equivalencia' },
+          editError: { title: 'Error al guardar', desc: 'No se pudieron guardar los cambios' },
+          loadError: { title: 'Error al cargar', desc: 'No se pudo cargar la equivalencia' },
+        },
+      },
+      detail: {
+        sections: { general: 'Información general' },
+        notFound: {
+          title: 'Equivalencia no encontrada',
+          desc: 'La equivalencia que buscas no existe o fue eliminada.',
+        },
+        toasts: {
+          loadError: { title: 'Error al cargar', desc: 'No se pudo cargar la equivalencia' },
         },
       },
     },
@@ -6722,6 +6785,7 @@ export const es: AppDict = {
         total: 'Total',
         formaPago: 'Forma de pago',
         radian: 'Estado RADIAN',
+        registroCompra: 'REC',
       },
       tipos: {
         factura_venta: 'Factura',
@@ -6734,6 +6798,87 @@ export const es: AppDict = {
         recibo: 'Recibo del bien o servicio',
         aceptada: 'Aceptación expresa',
         reclamada: 'Reclamo',
+      },
+      desvincularCompra: {
+        label: 'Desvincular compra',
+        confirmar: {
+          header: 'Desvincular compra',
+          message:
+            'La factura {numero} vuelve a quedar sin registrar y podrás registrarla otra vez. Solo se puede si su compra ya se anuló o eliminó.',
+          accept: 'Desvincular',
+        },
+        exito: { title: 'Compra desvinculada', desc: 'La factura {numero} quedó sin registrar.' },
+        fallo: 'No se pudo desvincular la compra',
+      },
+      registrarCompra: {
+        titulo: 'Registrar compra',
+        preparar: 'Preparar compra',
+        automatica: 'Registrar compra',
+        conItem: 'Registrar con ítem',
+        rapida: {
+          titulo: 'Registrar compra',
+          descripcion:
+            'Se crea la compra en borrador desde la factura. Las líneas con equivalencia usan su ítem; el que elijas aquí va en las que no la tienen.',
+          item: 'Ítem para las líneas sin equivalencia',
+          itemAyuda:
+            'Por ejemplo «Restaurante» en una factura de restaurante. Si no lo eliges, todas las líneas necesitan equivalencia.',
+          revisar: 'La factura necesita revisión',
+          irAPreparar: 'Revisarla en «Preparar compra»',
+        },
+        registrada: 'Compra registrada',
+        descripcion:
+          'Se crea la compra en borrador con las cantidades, precios e impuestos de la factura. Elige el ítem de las líneas que no tienen equivalencia.',
+        nit: 'NIT',
+        proveedor: {
+          existe: 'En el ERP',
+          noExiste: 'No existe en el ERP',
+          crear: 'Crear proveedor',
+          seCreara: 'Se crea al registrar',
+          seCrearaDetalle: 'No existe en el ERP: al registrar se crea con los datos de la factura.',
+          requerido: 'Crea el proveedor para registrar la compra.',
+        },
+        soporte: 'Soporte',
+        fecha: 'Fecha',
+        vence: 'Vence',
+        almacen: 'Almacén',
+        almacenPlaceholder: 'Sin almacén',
+        estado: {
+          proveedor: 'Proveedor listo',
+          sinProveedor: 'Falta crear el proveedor',
+          proveedorNuevo: 'Proveedor nuevo',
+          items: '{n} de {total} líneas con ítem',
+          revisar: '{n} cosas por revisar',
+          revisarUno: '1 cosa por revisar',
+        },
+        otrosAvisos: '{n} avisos más',
+        columns: {
+          producto: 'Producto del proveedor',
+          cantidad: 'Cant.',
+          precio: 'Precio',
+          subtotal: 'Subtotal',
+          item: 'Ítem en el ERP',
+        },
+        itemPlaceholder: 'Buscar ítem…',
+        crearItem: 'Crear ítem',
+        itemPorId: 'Ítem {id}',
+        sinEquivalencia: 'Sin equivalencia para el código {codigo}.',
+        lineasSinItem: 'Elige el ítem de las líneas {lineas}.',
+        cuadre: {
+          subtotal: 'Subtotal',
+          descuento: 'Descuento',
+          impuesto: 'Impuestos',
+          total: 'Total compra',
+          factura: 'Total de la factura',
+          cuadra: 'Cuadra con la factura',
+          difiere: 'Difiere de la factura en {valor}',
+        },
+        registrar: 'Registrar compra',
+        exito: {
+          title: 'Compra registrada',
+          desc: 'La factura {numero} quedó como compra en borrador.',
+        },
+        fallo: 'No se pudo registrar la compra',
+        falloPreparar: 'No se pudo preparar la compra',
       },
       registrarEvento: {
         subtitulo: 'Documento {numero} · {proveedor}',
@@ -6889,6 +7034,7 @@ export const es: AppDict = {
         filtrar: 'Filtrar',
         limpiar: 'Limpiar',
         estadoRecepcion: 'Recepción',
+        registroCompra: 'Registrado',
         estadosRecepcion: { todos: 'Todos', si: 'Sí', no: 'No' },
       },
       detalle: {
@@ -6913,7 +7059,11 @@ export const es: AppDict = {
         valorBruto: 'Valor bruto',
         notFound: {
           title: 'Documento no encontrado',
-          desc: 'Vuelve a la bandeja y ábrelo desde allí.',
+          desc: 'Puede que se haya eliminado o que sea de otra empresa.',
+        },
+        falloCarga: {
+          title: 'No se pudo cargar el documento',
+          desc: 'Intenta de nuevo en un momento.',
         },
         tabs: { adjuntos: 'Adjuntos', eventos: 'Eventos RADIAN' },
       },
@@ -6960,6 +7110,17 @@ export const es: AppDict = {
           respuesta: 'Respuesta',
           reenviar: 'Reenviar',
           reenviando: 'Reenviando…',
+          eliminar: 'Eliminar',
+          eliminando: 'Eliminando…',
+        },
+        eliminar: {
+          confirmar: {
+            header: 'Eliminar evento rechazado',
+            message:
+              'Se eliminará el evento {evento} ({codigo} · {numero}) con su XML y la respuesta de la DIAN. Su número no se vuelve a usar. ¿Deseas continuar?',
+          },
+          exito: { title: 'Evento eliminado', desc: 'Se eliminó el evento {numero}.' },
+          fallo: { title: 'No se pudo eliminar el evento', desc: 'Intenta de nuevo.' },
         },
         reenviar: {
           registrado: { title: 'Evento registrado', desc: 'La DIAN registró el evento.' },

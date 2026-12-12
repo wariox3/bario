@@ -608,6 +608,7 @@ export interface AppDict
       notaCuenta: string;
       fields: {
         sede: string;
+        fecha: string;
         seleccionar: string;
         buscar: string;
       };
@@ -621,10 +622,17 @@ export interface AppDict
         centroCosto: string;
         contacto: string;
       };
-      validation: { centroCostoExigido: string; baseExigida: string; contactoExigido: string };
+      validation: {
+        fechaRequerida: string;
+        centroCostoExigido: string;
+        baseExigida: string;
+        contactoExigido: string;
+      };
       toasts: {
         success: { title: string; desc: string };
         error: { title: string; desc: string };
+        /** Se guardó lo demás, pero no la fecha: `desc` se suma al motivo. */
+        fechaError: { title: string; desc: string };
         sinCambios: { title: string; desc: string };
         /** Se suma al `detail` cuando el backend rechaza líneas puntuales. */
         revisaLineas: string;
@@ -1354,6 +1362,46 @@ export interface AppDict
         createSubtitle: string;
         editSubtitle: string;
         fields: { nombre: string; cuenta: string; cuentaPlaceholder: string };
+        validation: { required: string; maxlength: string };
+        toasts: {
+          createSuccess: { title: string; desc: string };
+          editSuccess: { title: string; desc: string };
+          createError: { title: string; desc: string };
+          editError: { title: string; desc: string };
+          loadError: { title: string; desc: string };
+        };
+      };
+      detail: {
+        sections: { general: string };
+        notFound: { title: string; desc: string };
+        toasts: { loadError: { title: string; desc: string } };
+      };
+    };
+    itemEquivalencia: {
+      name: string;
+      import: { title: string; subtitle: string };
+      columns: {
+        id: string;
+        nit: string;
+        proveedor: string;
+        codigo: string;
+        descripcion: string;
+        itemCodigo: string;
+        item: string;
+      };
+      form: {
+        createTitle: string;
+        editTitle: string;
+        createSubtitle: string;
+        editSubtitle: string;
+        fields: {
+          proveedor: string;
+          proveedorPlaceholder: string;
+          codigo: string;
+          descripcion: string;
+          item: string;
+          itemPlaceholder: string;
+        };
         validation: { required: string; maxlength: string };
         toasts: {
           createSuccess: { title: string; desc: string };
@@ -5241,6 +5289,7 @@ export interface AppDict
         total: string;
         formaPago: string;
         radian: string;
+        registroCompra: string;
       };
       tipos: Record<'factura_venta' | 'nota_credito' | 'nota_debito', string>;
       radianEstados: Record<'sin_eventos' | 'acuse' | 'recibo' | 'aceptada' | 'reclamada', string>;
@@ -5268,6 +5317,89 @@ export interface AppDict
       >;
       /** Una acción directa falló; `desc` solo si el backend no da motivo. */
       accionFallo: { title: string; desc: string };
+      /** Quitar la marca de compra de una factura cuya compra se anuló o eliminó. */
+      desvincularCompra: {
+        label: string;
+        confirmar: { header: string; message: string; accept: string };
+        exito: { title: string; desc: string };
+        fallo: string;
+      };
+      /** Registrar una factura recibida como compra (modal). */
+      registrarCompra: {
+        titulo: string;
+        /** Botón de la ficha que abre el modal. */
+        preparar: string;
+        /** Botón dividido de la ficha: clic = automática; menú = con ítem o preparar. */
+        automatica: string;
+        conItem: string;
+        /** Modal de registrar con un ítem para las líneas sin equivalencia. */
+        rapida: {
+          titulo: string;
+          descripcion: string;
+          item: string;
+          itemAyuda: string;
+          revisar: string;
+          irAPreparar: string;
+        };
+        registrada: string;
+        descripcion: string;
+        nit: string;
+        proveedor: {
+          existe: string;
+          noExiste: string;
+          crear: string;
+          /** No existe pero el XML alcanza: el backend lo crea al registrar. */
+          seCreara: string;
+          seCrearaDetalle: string;
+          requerido: string;
+        };
+        soporte: string;
+        fecha: string;
+        vence: string;
+        almacen: string;
+        almacenPlaceholder: string;
+        /** Estado bajo el título; `{n}` y `{total}`. */
+        estado: {
+          proveedor: string;
+          sinProveedor: string;
+          proveedorNuevo: string;
+          items: string;
+          revisar: string;
+          revisarUno: string;
+        };
+        /** Resumen plegado de los avisos sin lugar propio; `{n}`. */
+        otrosAvisos: string;
+        columns: {
+          producto: string;
+          cantidad: string;
+          precio: string;
+          subtotal: string;
+          item: string;
+        };
+        itemPlaceholder: string;
+        crearItem: string;
+        /** `{id}` del ítem resuelto por equivalencia, mientras el backend no mande su nombre. */
+        itemPorId: string;
+        /** `{codigo}` del proveedor. */
+        sinEquivalencia: string;
+        /** `{lineas}`: los números de las líneas, separados por coma. */
+        lineasSinItem: string;
+        cuadre: {
+          subtotal: string;
+          descuento: string;
+          impuesto: string;
+          total: string;
+          factura: string;
+          cuadra: string;
+          /** `{valor}` de la diferencia. */
+          difiere: string;
+        };
+        registrar: string;
+        /** `{numero}` de la factura. */
+        exito: { title: string; desc: string };
+        fallo: string;
+        falloPreparar: string;
+      };
       /** Diálogo de registrar evento RADIAN. */
       registrarEvento: {
         /** `{numero}` y `{proveedor}`. */
@@ -5346,6 +5478,7 @@ export interface AppDict
         filtrar: string;
         limpiar: string;
         estadoRecepcion: string;
+        registroCompra: string;
         estadosRecepcion: { todos: string; si: string; no: string };
       };
       detalle: {
@@ -5366,6 +5499,7 @@ export interface AppDict
         copiado: string;
         valorBruto: string;
         notFound: { title: string; desc: string };
+        falloCarga: { title: string; desc: string };
         tabs: { adjuntos: string; eventos: string };
       };
       adjuntos: {
@@ -5388,7 +5522,21 @@ export interface AppDict
         conceptos: Record<'01' | '02' | '03' | '04', string>;
         codigos: Record<'030' | '031' | '032' | '033', string>;
         estados: Record<'pendiente' | 'registrado' | 'rechazado' | 'error', string>;
-        acciones: { xml: string; respuesta: string; reenviar: string; reenviando: string };
+        acciones: {
+          xml: string;
+          respuesta: string;
+          reenviar: string;
+          reenviando: string;
+          eliminar: string;
+          eliminando: string;
+        };
+        /** Eliminar un evento rechazado: confirmación y avisos. */
+        eliminar: {
+          /** `{evento}`, `{codigo}` y `{numero}` del evento. */
+          confirmar: { header: string; message: string };
+          exito: { title: string; desc: string };
+          fallo: { title: string; desc: string };
+        };
         /** Avisos de reenviar un evento en error. */
         reenviar: {
           registrado: { title: string; desc: string };

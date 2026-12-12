@@ -1,6 +1,10 @@
 import type { ColumnDef } from '@reddoc/core';
 import type { RowAction } from '@reddoc/feature-base';
-import type { DocumentoRecibidoTipo, EstadoRecepcionFiltro } from './documento-recibido.model';
+import type {
+  DocumentoRecibidoTipo,
+  EstadoRecepcionFiltro,
+  RegistroCompraFiltro,
+} from './documento-recibido.model';
 
 const I18N = 'entities.documentoRecibido';
 
@@ -16,6 +20,9 @@ export const TIPOS: readonly DocumentoRecibidoTipo[] = [
 
 /** Opciones del filtro de recepción, en el orden en que se ofrecen. */
 export const ESTADOS_RECEPCION: readonly EstadoRecepcionFiltro[] = ['todos', 'si', 'no'];
+
+/** Opciones del filtro «Registrado», en el orden en que se ofrecen. */
+export const ESTADOS_REGISTRO_COMPRA: readonly RegistroCompraFiltro[] = ['todos', 'si', 'no'];
 
 /** Abre la ficha del documento. */
 export const ROW_ACTION_DETALLE = 'ver-detalle';
@@ -63,6 +70,8 @@ export const EVENTO_ACTION_XML = 'xml';
 export const EVENTO_ACTION_RESPUESTA = 'respuesta';
 /** Reenviar a la DIAN un evento que quedó en `error`. */
 export const EVENTO_ACTION_REENVIAR = 'reenviar';
+/** Eliminar un evento que la DIAN rechazó (no quedó en RADIAN). */
+export const EVENTO_ACTION_ELIMINAR = 'eliminar';
 
 /** Lo que acepta la carga a mano: el ZIP que manda el proveedor o su XML. */
 export const CARGA_ACCEPT = '.zip,.xml';
@@ -113,5 +122,12 @@ export const COLUMNS: readonly ColumnDef[] = [
     type: 'enum',
     enumKeyPrefix: `${I18N}.radianEstados`,
     width: '190px',
+  },
+  {
+    field: 'registro_compra',
+    headerKey: `${I18N}.columns.registroCompra`,
+    type: 'boolean',
+    width: '70px',
+    align: 'center',
   },
 ];

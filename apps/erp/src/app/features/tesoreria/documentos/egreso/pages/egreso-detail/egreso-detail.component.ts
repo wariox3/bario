@@ -120,10 +120,17 @@ export class EgresoDetailComponent implements OnInit {
    * Qué acciones ofrece la botonera con las banderas actuales. La regla vive en
    * `documento.estado.ts` (módulo puro y testeado), no en los `[disabled]` del
    * template, que es donde el ERP anterior terminó contradiciéndose.
+   *
+   * Excepción del egreso: **Corregir** solo lo bloquea estar contabilizado. La
+   * regla común pide además que esté aprobado y sin anular.
    */
   protected readonly capacidades = computed<CapacidadesDocumento>(() => {
     const cab = this.cabecera();
-    return cab ? capacidadesDocumento(cab.estados) : CAPACIDADES_DOCUMENTO_VACIAS;
+    if (!cab) return CAPACIDADES_DOCUMENTO_VACIAS;
+    return {
+      ...capacidadesDocumento(cab.estados),
+      puedeCorregir: !cab.estados.estado_contabilizado,
+    };
   });
 
   /** Resumen contable del desembolso: débitos, créditos y neto (`débitos − créditos`). */

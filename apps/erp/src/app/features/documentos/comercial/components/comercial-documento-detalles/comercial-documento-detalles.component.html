@@ -102,7 +102,7 @@
             {{ t().entities.comercialDetalle.columns.cantidad }}
           </th>
           @if (modoLotes()) {
-            <th class="comercial-detalle-table__th w-32 text-left">
+            <th class="comercial-detalle-table__th w-px text-left">
               {{ t().entities.comercialDetalle.columns.lotes }}
             </th>
           }
@@ -126,8 +126,8 @@
               {{ t().entities.comercialDetalle.columns.detalle }}
             </th>
           }
-          <th class="comercial-detalle-table__th w-20 text-center">
-            {{ t().entities.comercialDetalle.columns.acciones }}
+          <th class="comercial-detalle-table__th w-8 text-center">
+            <span class="sr-only">{{ t().entities.comercialDetalle.columns.acciones }}</span>
           </th>
         </tr>
       </thead>
@@ -194,6 +194,7 @@
 
             <td class="comercial-detalle-table__td">
               <p-inputnumber
+                class="min-w-[4.5rem]"
                 formControlName="cantidad"
                 mode="decimal"
                 [min]="1"
@@ -218,7 +219,7 @@
             <td class="comercial-detalle-table__td">
               <div class="flex items-center gap-1">
                 <p-inputnumber
-                  class="min-w-0 flex-1"
+                  class="min-w-[8.5rem] flex-1"
                   formControlName="precio"
                   mode="decimal"
                   [min]="0"

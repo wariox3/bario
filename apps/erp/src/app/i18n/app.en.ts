@@ -660,6 +660,7 @@ export const en: AppDict = {
         'Base and contact can be corrected on account and payroll lines when their account requires them; on payroll lines the account is the concept one. Item lines take them from the document header, and payroll lines take the cost center from the contract.',
       fields: {
         sede: 'Branch',
+        fecha: 'Date',
         seleccionar: 'Select…',
         buscar: 'Search…',
       },
@@ -674,6 +675,7 @@ export const en: AppDict = {
         contacto: 'Contact',
       },
       validation: {
+        fechaRequerida: 'The date is required',
         centroCostoExigido: 'Its account requires a cost center',
         baseExigida: 'Its account requires a base greater than zero',
         contactoExigido: 'Its account requires a contact',
@@ -681,6 +683,7 @@ export const en: AppDict = {
       toasts: {
         success: { title: 'Document corrected', desc: 'The corrections were saved.' },
         error: { title: 'Could not correct', desc: 'The document could not be corrected.' },
+        fechaError: { title: 'Could not change the date', desc: 'The other changes were saved.' },
         sinCambios: { title: 'No changes', desc: 'There was nothing to correct.' },
         revisaLineas: 'Check the lines marked in red.',
         exigidos: {
@@ -1736,6 +1739,63 @@ export const en: AppDict = {
         },
         toasts: {
           loadError: { title: 'Load error', desc: 'Could not load the payment form' },
+        },
+      },
+    },
+    itemEquivalencia: {
+      name: 'Item equivalences',
+      import: {
+        title: 'Import item equivalences',
+        subtitle: 'Upload an Excel file with the supplier tax ID, its code and the matching item',
+      },
+      columns: {
+        id: 'ID',
+        nit: 'Supplier tax ID',
+        proveedor: 'Supplier',
+        codigo: 'Supplier code',
+        descripcion: 'Description',
+        itemCodigo: 'Item code',
+        item: 'Item',
+      },
+      form: {
+        createTitle: 'New equivalence',
+        editTitle: 'Edit equivalence',
+        createSubtitle: 'Choose the item that matches the code the supplier invoices with',
+        editSubtitle: 'Update the equivalence of the supplier code',
+        fields: {
+          proveedor: 'Supplier',
+          proveedorPlaceholder: 'Search a supplier…',
+          codigo: 'Supplier code',
+          descripcion: 'Description',
+          item: 'Item',
+          itemPlaceholder: 'Search an item…',
+        },
+        validation: {
+          required: 'This field is required',
+          maxlength: 'Exceeds the maximum length',
+        },
+        toasts: {
+          createSuccess: {
+            title: 'Equivalence created',
+            desc: 'The equivalence was created successfully',
+          },
+          editSuccess: {
+            title: 'Equivalence updated',
+            desc: 'Changes were saved successfully',
+          },
+          createError: { title: 'Create failed', desc: 'The equivalence could not be created' },
+          editError: { title: 'Save failed', desc: 'Changes could not be saved' },
+          loadError: { title: 'Load failed', desc: 'The equivalence could not be loaded' },
+        },
+      },
+      detail: {
+        sections: { general: 'General information' },
+        notFound: {
+          title: 'Equivalence not found',
+          desc: 'The equivalence you are looking for does not exist or was deleted.',
+        },
+        toasts: {
+          loadError: { title: 'Load failed', desc: 'The equivalence could not be loaded' },
         },
       },
     },
@@ -6626,6 +6686,7 @@ export const en: AppDict = {
         total: 'Total',
         formaPago: 'Payment method',
         radian: 'RADIAN status',
+        registroCompra: 'REG',
       },
       tipos: {
         factura_venta: 'Invoice',
@@ -6638,6 +6699,87 @@ export const en: AppDict = {
         recibo: 'Goods or service receipt',
         aceptada: 'Express acceptance',
         reclamada: 'Claim',
+      },
+      desvincularCompra: {
+        label: 'Unlink purchase',
+        confirmar: {
+          header: 'Unlink purchase',
+          message:
+            'Invoice {numero} goes back to unregistered and you can register it again. Only possible if its purchase was voided or deleted.',
+          accept: 'Unlink',
+        },
+        exito: { title: 'Purchase unlinked', desc: 'Invoice {numero} is now unregistered.' },
+        fallo: 'Could not unlink the purchase',
+      },
+      registrarCompra: {
+        titulo: 'Register purchase',
+        preparar: 'Prepare purchase',
+        automatica: 'Register purchase',
+        conItem: 'Register with item',
+        rapida: {
+          titulo: 'Register purchase',
+          descripcion:
+            'The purchase is created as a draft from the invoice. Lines with an equivalence use their item; the one you choose here goes on the lines without one.',
+          item: 'Item for lines without equivalence',
+          itemAyuda:
+            'For example “Restaurant” on a restaurant invoice. Without it, every line needs an equivalence.',
+          revisar: 'The invoice needs review',
+          irAPreparar: 'Review it in “Prepare purchase”',
+        },
+        registrada: 'Purchase registered',
+        descripcion:
+          'The purchase is created as a draft with the invoice quantities, prices and taxes. Choose the item for the lines without an equivalence.',
+        nit: 'NIT',
+        proveedor: {
+          existe: 'In the ERP',
+          noExiste: 'Not in the ERP',
+          crear: 'Create supplier',
+          seCreara: 'Created on register',
+          seCrearaDetalle: 'Not in the ERP: it is created from the invoice data on register.',
+          requerido: 'Create the supplier to register the purchase.',
+        },
+        soporte: 'Reference',
+        fecha: 'Date',
+        vence: 'Due',
+        almacen: 'Warehouse',
+        almacenPlaceholder: 'No warehouse',
+        estado: {
+          proveedor: 'Supplier ready',
+          sinProveedor: 'Supplier not created yet',
+          proveedorNuevo: 'New supplier',
+          items: '{n} of {total} lines with item',
+          revisar: '{n} things to review',
+          revisarUno: '1 thing to review',
+        },
+        otrosAvisos: '{n} more notices',
+        columns: {
+          producto: 'Supplier product',
+          cantidad: 'Qty.',
+          precio: 'Price',
+          subtotal: 'Subtotal',
+          item: 'ERP item',
+        },
+        itemPlaceholder: 'Search item…',
+        crearItem: 'Create item',
+        itemPorId: 'Item {id}',
+        sinEquivalencia: 'No equivalence for code {codigo}.',
+        lineasSinItem: 'Choose the item for lines {lineas}.',
+        cuadre: {
+          subtotal: 'Subtotal',
+          descuento: 'Discount',
+          impuesto: 'Taxes',
+          total: 'Purchase total',
+          factura: 'Invoice total',
+          cuadra: 'Matches the invoice',
+          difiere: 'Differs from the invoice by {valor}',
+        },
+        registrar: 'Register purchase',
+        exito: {
+          title: 'Purchase registered',
+          desc: 'Invoice {numero} is now a draft purchase.',
+        },
+        fallo: 'The purchase could not be registered',
+        falloPreparar: 'The purchase could not be prepared',
       },
       registrarEvento: {
         subtitulo: 'Document {numero} · {proveedor}',
@@ -6791,6 +6933,7 @@ export const en: AppDict = {
         filtrar: 'Filter',
         limpiar: 'Clear',
         estadoRecepcion: 'Receipt',
+        registroCompra: 'Registered',
         estadosRecepcion: { todos: 'All', si: 'Yes', no: 'No' },
       },
       detalle: {
@@ -6815,7 +6958,11 @@ export const en: AppDict = {
         valorBruto: 'Gross value',
         notFound: {
           title: 'Document not found',
-          desc: 'Go back to the inbox and open it from there.',
+          desc: 'It may have been deleted or belong to another company.',
+        },
+        falloCarga: {
+          title: 'The document could not be loaded',
+          desc: 'Try again in a moment.',
         },
         tabs: { adjuntos: 'Attachments', eventos: 'RADIAN events' },
       },
@@ -6862,6 +7009,17 @@ export const en: AppDict = {
           respuesta: 'Response',
           reenviar: 'Resend',
           reenviando: 'Resending…',
+          eliminar: 'Delete',
+          eliminando: 'Deleting…',
+        },
+        eliminar: {
+          confirmar: {
+            header: 'Delete rejected event',
+            message:
+              'The event {evento} ({codigo} · {numero}) will be deleted with its XML and the DIAN response. Its number will not be reused. Do you want to continue?',
+          },
+          exito: { title: 'Event deleted', desc: 'Event {numero} was deleted.' },
+          fallo: { title: 'The event could not be deleted', desc: 'Try again.' },
         },
         reenviar: {
           registrado: { title: 'Event registered', desc: 'DIAN registered the event.' },

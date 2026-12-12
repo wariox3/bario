@@ -64,6 +64,23 @@
         />
       </div>
 
+      <div class="flex w-32 flex-col gap-1">
+        <label for="dr-registro" class="text-[0.8rem] font-medium text-brand-text">{{
+          d.filtros.registroCompra
+        }}</label>
+        <p-select
+          inputId="dr-registro"
+          size="small"
+          class="w-full"
+          [options]="registroCompraOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [ngModel]="registroCompra()"
+          (ngModelChange)="registroCompra.set($event)"
+          appendTo="body"
+        />
+      </div>
+
       <div class="flex w-36 flex-col gap-1">
         <label for="dr-desde" class="text-[0.8rem] font-medium text-brand-text">{{
           d.filtros.desde

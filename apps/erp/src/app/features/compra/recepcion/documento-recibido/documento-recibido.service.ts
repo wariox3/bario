@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 import { BaseHttpService } from '@reddoc/core';
 import type {
   DocumentoRecibido,
+  DocumentoRecibidoDetalle,
   DocumentoRecibidoPagina,
   DocumentoRecibidoQuery,
 } from './documento-recibido.model';
@@ -12,6 +13,7 @@ import type {
   EventoRadian,
   RegistrarEventoPayload,
 } from './evento-radian.model';
+import type { CompraCreada, CompraPreparada, CrearCompraPayload } from './recepcion-compra.model';
 
 const BASE = '/general/electronico/recepcion/';
 
@@ -26,13 +28,17 @@ export class DocumentoRecibidoService extends BaseHttpService {
   }
 
   /**
-   * Un documento de la bandeja. El backend no tiene `GET` por id: se busca por
-   * su CUE el día de emisión (el filtro de fechas es obligatorio en la práctica,
-   * sin él consulta el mes en curso) y se toma el que coincide en id.
+   * Un documento con sus eventos RADIAN y sus adjuntos, en una sola petición
+   * (lo que pinta la ficha). 404 si no existe o es de otra empresa. Sin toast:
+   * la ficha muestra el 404 como «no encontrado» y avisa los demás status.
    */
-  obtener(id: string, cue: string, fecha: string): Observable<DocumentoRecibido | null> {
-    return this.listar({ search: cue, desde: fecha, hasta: fecha, page_size: 100 }).pipe(
-      map((res) => res.results.find((doc) => doc.id === id) ?? null),
+  detalle(id: string): Observable<DocumentoRecibidoDetalle> {
+    return this.get<DocumentoRecibidoDetalle>(
+      `${BASE}documento-detalle/`,
+      { id },
+      {
+        errorToast: false,
+      },
     );
   }
 
@@ -109,6 +115,58 @@ export class DocumentoRecibidoService extends BaseHttpService {
    */
   reenviarEvento(id: string): Observable<EventoRadian> {
     return this.post<EventoRadian>(`${BASE}evento-enviar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Elimina un evento `rechazado` con su XML y la respuesta de la DIAN: no quedó
+   * en RADIAN y, mientras exista, el documento no se puede descartar ni
+   * eliminar. Su número no se vuelve a usar. 400 si no está rechazado; 502 si
+   * falló el almacenamiento (queda todo como estaba y basta con repetir). Sin
+   * toast: la ficha avisa cualquier status.
+   */
+  eliminarEvento(id: string): Observable<void> {
+    return this.post<void>(`${BASE}evento-eliminar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Quita la marca de compra de la factura en RedEDoc: vuelve a quedar sin
+   * registrar. Es manual (anular o eliminar la compra no la quita). 400 si la
+   * factura sigue amarrada a una compra vigente. Sin toast: la ficha avisa
+   * cualquier status.
+   */
+  desvincularCompra(id: string): Observable<unknown> {
+    return this.post<unknown>(`${BASE}documento-desvincular-compra/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Propone la compra de una factura leyendo su XML; no graba nada. 400 si no
+   * es una factura, la DIAN no la validó, está descartada o ya se registró. Sin
+   * toast: el modal muestra cualquier status.
+   */
+  prepararCompra(id: string): Observable<CompraPreparada> {
+    return this.get<CompraPreparada>(
+      `${BASE}documento-preparar/`,
+      { id },
+      {
+        errorToast: false,
+      },
+    );
+  }
+
+  /**
+   * Graba la compra en borrador, amarrada a la factura; en la misma transacción
+   * marca al contacto como proveedor, aprende las equivalencias de las líneas y
+   * marca la factura en RedEDoc. Responde 201 con la compra. Sin toast: el modal
+   * muestra cualquier status.
+   */
+  crearCompra(payload: CrearCompraPayload): Observable<CompraCreada> {
+    return this.post<CompraCreada>(`${BASE}documento-compra-crear/`, payload, undefined, {
       errorToast: false,
     });
   }

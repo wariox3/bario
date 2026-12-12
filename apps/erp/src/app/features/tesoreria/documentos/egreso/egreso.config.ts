@@ -51,6 +51,7 @@ export const EGRESO_CONFIG: DocumentEntityConfig = {
     canExportZip: false,
     canGenerate: false,
     canCorregir: true,
+    canCorregirFecha: true,
     canAnular: true,
   },
   // Un documento aprobado ya no se edita. Regla única consumida por la lista,

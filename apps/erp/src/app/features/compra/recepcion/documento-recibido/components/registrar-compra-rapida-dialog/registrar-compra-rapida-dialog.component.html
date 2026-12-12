@@ -1,0 +1,99 @@
+@let r = t().entities.documentoRecibido.registrarCompra;
+@let q = r.rapida;
+
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="$event ? visible.set(true) : cerrar()"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="!guardando()"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <ng-template #header>
+    <div class="flex flex-col gap-0.5">
+      <h2 class="m-0 text-[1rem] font-bold tracking-tight text-brand-text">{{ q.titulo }}</h2>
+      <p class="m-0 text-[0.75rem] text-brand-muted">{{ subtitulo() }}</p>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-4">
+    <p class="m-0 text-[0.8rem] leading-relaxed text-brand-muted">{{ q.descripcion }}</p>
+
+    @if (errores().length > 0) {
+      <!-- Lo que el backend no pudo resolver solo: se corrige con el ítem o en «Preparar compra» -->
+      <div
+        class="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5"
+        role="alert"
+      >
+        <i class="pi pi-exclamation-triangle mt-0.5 text-[0.85rem] text-amber-700"></i>
+        <div class="flex flex-col gap-0.5 text-[0.78rem] leading-relaxed text-amber-800">
+          <span class="font-semibold">{{ q.revisar }}</span>
+          @for (mensaje of errores(); track $index) {
+            <span>{{ mensaje }}</span>
+          }
+          <button
+            type="button"
+            class="mt-1 self-start border-0 bg-transparent p-0 text-[0.78rem] font-semibold text-amber-900 underline underline-offset-2 hover:text-brand-text"
+            [disabled]="guardando()"
+            (click)="irAPreparar()"
+          >
+            {{ q.irAPreparar }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <div class="flex flex-col gap-1">
+      <label for="registrar-compra-rapida-item" class="text-[0.75rem] font-medium text-brand-text">
+        {{ q.item }}
+      </label>
+      <app-item-autocomplete
+        inputId="registrar-compra-rapida-item"
+        [placeholder]="r.itemPlaceholder"
+        [allowCreate]="true"
+        [createLabel]="r.crearItem"
+        [ngModel]="item()"
+        (ngModelChange)="item.set($event)"
+        (createRequested)="crearItem()"
+      />
+      <p class="m-0 text-[0.7rem] leading-snug text-brand-muted">{{ q.itemAyuda }}</p>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label
+        for="registrar-compra-rapida-almacen"
+        class="text-[0.75rem] font-medium text-brand-text"
+      >
+        {{ r.almacen }}
+      </label>
+      <lib-api-select
+        inputId="registrar-compra-rapida-almacen"
+        [endpoint]="almacenEndpoint"
+        [placeholder]="r.almacenPlaceholder"
+        [ngModel]="almacen()"
+        (ngModelChange)="almacen.set($event)"
+      />
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex w-full justify-end gap-2">
+      <p-button
+        type="button"
+        [label]="t().common.actions.cancel"
+        severity="secondary"
+        [text]="true"
+        [disabled]="guardando()"
+        (onClick)="cerrar()"
+      />
+      <p-button
+        type="button"
+        [label]="r.registrar"
+        icon="pi pi-check"
+        [loading]="guardando()"
+        (onClick)="registrar()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

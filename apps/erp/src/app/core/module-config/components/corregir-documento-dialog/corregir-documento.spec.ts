@@ -1,6 +1,7 @@
 import {
   aCabeceraCorregible,
   aLineaCorregible,
+  cambioFecha,
   cambiosCabecera,
   cambiosLinea,
   corrigeCampo,
@@ -104,11 +105,12 @@ describe('aCabeceraCorregible', () => {
   it('arma la sede con su nombre', () => {
     expect(aCabeceraCorregible({ sede: 3, sede_nombre: 'Principal' })).toEqual({
       sede: { id: 3, nombre: 'Principal' },
+      fecha: null,
     });
   });
 
   it('deja vacío lo que no vino', () => {
-    expect(aCabeceraCorregible({})).toEqual({ sede: null });
+    expect(aCabeceraCorregible({})).toEqual({ sede: null, fecha: null });
   });
 });
 
@@ -120,11 +122,33 @@ describe('cambiosCabecera', () => {
   });
 
   it('manda la sede que cambió', () => {
-    expect(cambiosCabecera(original, { sede: { id: 4, nombre: 'Norte' } })).toEqual({ sede: 4 });
+    expect(cambiosCabecera(original, { ...original, sede: { id: 4, nombre: 'Norte' } })).toEqual({
+      sede: 4,
+    });
   });
 
   it('manda null al quitar la sede', () => {
-    expect(cambiosCabecera(original, { sede: null })).toEqual({ sede: null });
+    expect(cambiosCabecera(original, { ...original, sede: null })).toEqual({ sede: null });
+  });
+});
+
+describe('cambioFecha', () => {
+  const original = aCabeceraCorregible({ sede: 3, fecha: '2026-12-10' });
+
+  it('no manda nada si el día es el mismo, aunque cambie la hora', () => {
+    expect(
+      cambioFecha(original, { ...original, fecha: new Date(2026, 11, 10, 15, 30) }),
+    ).toBeNull();
+  });
+
+  it('manda la fecha nueva en ISO', () => {
+    expect(cambioFecha(original, { ...original, fecha: new Date(2026, 10, 30) })).toBe(
+      '2026-11-30',
+    );
+  });
+
+  it('no se cuela en lo contable: actualizar-contabilidad no la recibe', () => {
+    expect(cambiosCabecera(original, { ...original, fecha: new Date(2026, 10, 30) })).toBeNull();
   });
 });
 
@@ -228,7 +252,7 @@ describe('payloadContabilidad', () => {
   it('manda la sede y solo las líneas tocadas, con sus claves cambiadas', () => {
     expect(
       payloadContabilidad(5054, original, {
-        cabecera: { sede: { id: 4, nombre: 'Norte' } },
+        cabecera: { ...cabecera, sede: { id: 4, nombre: 'Norte' } },
         lineas: [{ ...LINEA_ITEM, centroCosto: { id: 12, nombre: 'Ventas' } }, LINEA_CUENTA],
       }),
     ).toEqual({ id: 5054, sede: 4, detalles: [{ id: 1, centro_costo: 12 }] });

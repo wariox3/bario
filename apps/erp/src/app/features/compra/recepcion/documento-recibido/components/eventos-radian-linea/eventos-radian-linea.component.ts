@@ -11,6 +11,7 @@ import {
 import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import {
+  EVENTO_ACTION_ELIMINAR,
   EVENTO_ACTION_REENVIAR,
   EVENTO_ACTION_RESPUESTA,
   EVENTO_ACTION_XML,
@@ -88,7 +89,8 @@ export interface EventoRadianAccion {
  * etapas (acuse → recibo → aceptación, o reclamo), hechas si alguno de sus
  * eventos quedó registrado; abajo, un renglón por evento en orden de registro. El motivo de un
  * rechazo queda a la vista; el CUDE, los intentos y el ambiente, plegados. Un
- * evento en `error` (la DIAN no respondió) ofrece reenviarlo.
+ * evento en `error` (la DIAN no respondió) ofrece reenviarlo, y uno `rechazado`,
+ * eliminarlo.
  */
 @Component({
   selector: 'app-eventos-radian-linea',
@@ -104,6 +106,8 @@ export class EventosRadianLineaComponent {
   readonly loading = input(false);
   /** Id del evento que se está reenviando: su botón gira y los demás esperan. */
   readonly reenviando = input<string | null>(null);
+  /** Id del evento que se está eliminando: su botón gira y los demás esperan. */
+  readonly eliminando = input<string | null>(null);
   readonly accion = output<EventoRadianAccion>();
 
   /**
@@ -114,6 +118,11 @@ export class EventosRadianLineaComponent {
   protected readonly actionXml = EVENTO_ACTION_XML;
   protected readonly actionRespuesta = EVENTO_ACTION_RESPUESTA;
   protected readonly actionReenviar = EVENTO_ACTION_REENVIAR;
+  protected readonly actionEliminar = EVENTO_ACTION_ELIMINAR;
+  /** Mientras se reenvía o se elimina un evento, las acciones de los demás esperan. */
+  protected readonly ocupado = computed(
+    () => this.reenviando() !== null || this.eliminando() !== null,
+  );
 
   /** Ids de los eventos con el detalle abierto. */
   private readonly abiertos = signal<ReadonlySet<string>>(new Set());

@@ -80,6 +80,16 @@ export const rutaSedes = (): Route[] =>
     loadChildren: () => import('./general/masters/sede/sede.routes').then((m) => m.SEDE_ROUTES),
   });
 
+/** Equivalencias de ítems (código del proveedor → ítem propio) — hoy solo venta. */
+export const rutaItemEquivalencias = (): Route[] =>
+  withPermission(MODELO.general.itemEquivalencia, {
+    path: 'item-equivalencias',
+    loadChildren: () =>
+      import('./general/masters/item-equivalencia/item-equivalencia.routes').then(
+        (m) => m.ITEM_EQUIVALENCIA_ROUTES,
+      ),
+  });
+
 /** Formas de pago — hoy solo compra. */
 export const rutaFormasPago = (): Route[] =>
   withPermission(MODELO.general.formaPago, {
