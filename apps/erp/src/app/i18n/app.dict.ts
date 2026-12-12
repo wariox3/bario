@@ -608,6 +608,7 @@ export interface AppDict
       notaCuenta: string;
       fields: {
         sede: string;
+        fecha: string;
         seleccionar: string;
         buscar: string;
       };
@@ -621,10 +622,17 @@ export interface AppDict
         centroCosto: string;
         contacto: string;
       };
-      validation: { centroCostoExigido: string; baseExigida: string; contactoExigido: string };
+      validation: {
+        fechaRequerida: string;
+        centroCostoExigido: string;
+        baseExigida: string;
+        contactoExigido: string;
+      };
       toasts: {
         success: { title: string; desc: string };
         error: { title: string; desc: string };
+        /** Se guardó lo demás, pero no la fecha: `desc` se suma al motivo. */
+        fechaError: { title: string; desc: string };
         sinCambios: { title: string; desc: string };
         /** Se suma al `detail` cuando el backend rechaza líneas puntuales. */
         revisaLineas: string;

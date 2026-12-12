@@ -46,6 +46,28 @@
       <div class="flex flex-col gap-5">
         <!-- Cabecera -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          @if (corrigeFecha()) {
+            <div class="flex flex-col gap-1.5">
+              <label for="corregir-fecha" class="cp-corregir-dialog__label">
+                {{ dict.fields.fecha }}
+                <span class="ml-px text-red-500">*</span>
+              </label>
+              <p-datepicker
+                inputId="corregir-fecha"
+                [ngModel]="cab.fecha"
+                (ngModelChange)="setFecha($event)"
+                [showIcon]="true"
+                appendTo="body"
+                [fluid]="true"
+                [invalid]="faltaFecha()"
+              />
+              @if (faltaFecha()) {
+                <small class="text-[0.7rem] text-red-600">{{
+                  dict.validation.fechaRequerida
+                }}</small>
+              }
+            </div>
+          }
           <div class="flex flex-col gap-1.5">
             <label for="corregir-sede" class="cp-corregir-dialog__label">
               {{ dict.fields.sede }}

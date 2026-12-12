@@ -246,6 +246,9 @@ export class DocumentDetailActionsComponent {
    * "Contabilidad" solo abre el diálogo: el permiso de (des)contabilizar lo
    * aplica el diálogo sobre sus botones, para que el libro se pueda consultar
    * aunque la acción esté vedada.
+   *
+   * Una línea divisoria aparta "Corregir", que modifica el documento, de las
+   * entradas de consulta; solo aparece si el documento ofrece corregir.
    */
   protected readonly opcionesItems = computed<MenuItem[]>(() => {
     const a = this.t().documentActions.detail;
@@ -267,12 +270,15 @@ export class DocumentDetailActionsComponent {
       });
     }
     if (this.document().capabilities.canCorregir) {
-      items.push({
-        label: a.corregir,
-        icon: 'pi pi-wrench',
-        disabled: !this.canCorregir() || sinDocumento,
-        command: () => this.corregirVisible.set(true),
-      });
+      items.push(
+        { separator: true },
+        {
+          label: a.corregir,
+          icon: 'pi pi-wrench',
+          disabled: !this.canCorregir() || sinDocumento,
+          command: () => this.corregirVisible.set(true),
+        },
+      );
     }
     return items;
   });

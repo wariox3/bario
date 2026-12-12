@@ -660,6 +660,7 @@ export const en: AppDict = {
         'Base and contact can be corrected on account and payroll lines when their account requires them; on payroll lines the account is the concept one. Item lines take them from the document header, and payroll lines take the cost center from the contract.',
       fields: {
         sede: 'Branch',
+        fecha: 'Date',
         seleccionar: 'Select…',
         buscar: 'Search…',
       },
@@ -674,6 +675,7 @@ export const en: AppDict = {
         contacto: 'Contact',
       },
       validation: {
+        fechaRequerida: 'The date is required',
         centroCostoExigido: 'Its account requires a cost center',
         baseExigida: 'Its account requires a base greater than zero',
         contactoExigido: 'Its account requires a contact',
@@ -681,6 +683,7 @@ export const en: AppDict = {
       toasts: {
         success: { title: 'Document corrected', desc: 'The corrections were saved.' },
         error: { title: 'Could not correct', desc: 'The document could not be corrected.' },
+        fechaError: { title: 'Could not change the date', desc: 'The other changes were saved.' },
         sinCambios: { title: 'No changes', desc: 'There was nothing to correct.' },
         revisaLineas: 'Check the lines marked in red.',
         exigidos: {

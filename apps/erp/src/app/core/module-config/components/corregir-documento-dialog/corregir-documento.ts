@@ -1,4 +1,10 @@
-import { buildContactoLabel, toFiniteNumber, type ErpSelectOption } from '@reddoc/core';
+import {
+  buildContactoLabel,
+  fromIsoDate,
+  toFiniteNumber,
+  toIsoDate,
+  type ErpSelectOption,
+} from '@reddoc/core';
 
 /**
  * Modelo y diff de **Corregir documento** —la corrección contable—. Módulo
@@ -8,7 +14,8 @@ import { buildContactoLabel, toFiniteNumber, type ErpSelectOption } from '@reddo
  * **solo lo que cambió** en un único `actualizar-contabilidad/`: la sede si
  * cambió y, en `detalles`, cada línea tocada con sus claves cambiadas. Lo que
  * viaja a la DIAN (número, resolución, fechas) lo corrige otro diálogo, el del
- * dropdown Electrónico. Comparar contra el original es lo
+ * dropdown Electrónico; en un documento que no es electrónico la fecha se
+ * corrige acá (`cambioFecha`), en su propia petición. Comparar contra el original es lo
  * que evita reescribir líneas que nadie movió.
  */
 
@@ -16,6 +23,7 @@ import { buildContactoLabel, toFiniteNumber, type ErpSelectOption } from '@reddo
 export interface CorregirCabeceraRead {
   readonly sede?: number | null;
   readonly sede_nombre?: string | null;
+  readonly fecha?: string | null;
 }
 
 /** Lo que el diálogo necesita de cada línea (`general/documento-detalle/`). */
@@ -44,6 +52,7 @@ export interface CorregirLineaRead {
 
 export interface CabeceraCorregible {
   readonly sede: ErpSelectOption | null;
+  readonly fecha: Date | null;
 }
 
 export interface LineaCorregible {
@@ -117,7 +126,7 @@ function opcion(id: number | null | undefined, nombre: string | null | undefined
 }
 
 export function aCabeceraCorregible(read: CorregirCabeceraRead): CabeceraCorregible {
-  return { sede: opcion(read.sede, read.sede_nombre) };
+  return { sede: opcion(read.sede, read.sede_nombre), fecha: fromIsoDate(read.fecha) };
 }
 
 export function aLineaCorregible(read: CorregirLineaRead): LineaCorregible {
@@ -181,7 +190,7 @@ function mismoId(a: ErpSelectOption | null, b: ErpSelectOption | null): boolean 
   return (a?.id ?? null) === (b?.id ?? null);
 }
 
-/** Lo que cambió en la cabecera; `null` si nada. */
+/** Lo que cambió en la cabecera —sin la fecha, que va aparte—; `null` si nada. */
 export function cambiosCabecera(
   original: CabeceraCorregible,
   actual: CabeceraCorregible,
@@ -189,6 +198,19 @@ export function cambiosCabecera(
   const patch: CabeceraPatch = {};
   if (!mismoId(original.sede, actual.sede)) patch.sede = actual.sede?.id ?? null;
   return Object.keys(patch).length > 0 ? patch : null;
+}
+
+/**
+ * La fecha nueva en ISO; `null` si no cambió. Se compara por día, no por
+ * instante. Va aparte de `cambiosCabecera` porque `actualizar-contabilidad/`
+ * no la recibe.
+ */
+export function cambioFecha(
+  original: CabeceraCorregible,
+  actual: CabeceraCorregible,
+): string | null {
+  const fecha = toIsoDate(actual.fecha);
+  return fecha === toIsoDate(original.fecha) ? null : fecha;
 }
 
 /**

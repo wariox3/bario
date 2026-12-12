@@ -678,6 +678,7 @@ export const es: AppDict = {
         'La base y el contacto se corrigen en las líneas de cuenta y de nómina, si su cuenta los exige; en nómina la cuenta es la del concepto. Las líneas de ítem los toman de la cabecera del documento, y las de nómina el centro de costo del contrato.',
       fields: {
         sede: 'Sede',
+        fecha: 'Fecha',
         seleccionar: 'Selecciona…',
         buscar: 'Buscar…',
       },
@@ -692,6 +693,7 @@ export const es: AppDict = {
         contacto: 'Contacto',
       },
       validation: {
+        fechaRequerida: 'La fecha es obligatoria',
         centroCostoExigido: 'Su cuenta exige centro de costo',
         baseExigida: 'Su cuenta exige base mayor a cero',
         contactoExigido: 'Su cuenta exige contacto',
@@ -699,6 +701,10 @@ export const es: AppDict = {
       toasts: {
         success: { title: 'Documento corregido', desc: 'Se guardaron las correcciones.' },
         error: { title: 'No se pudo corregir', desc: 'El documento no se pudo corregir.' },
+        fechaError: {
+          title: 'No se pudo cambiar la fecha',
+          desc: 'Los demás cambios sí se guardaron.',
+        },
         sinCambios: { title: 'Sin cambios', desc: 'No había nada que corregir.' },
         revisaLineas: 'Revisa las líneas marcadas en rojo.',
         exigidos: {

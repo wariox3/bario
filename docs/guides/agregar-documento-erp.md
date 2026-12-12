@@ -297,6 +297,7 @@ Todas las que no apliquen van en `false`.
 | `canGenerate`       | (futuro) acción "Generar" (vía `extraActionIds`).                                                                                                                                                                                                                      |
 | `canViewAfectacion` | Opcional. El `id` de la fila se vuelve enlace y abre la **afectación del documento** (`DocumentoAfectacionModalComponent`: el documento, su referencia y las líneas de otros documentos que lo afectan por cabecera, como los pagos). Por ahora solo factura de venta. |
 | `canCorregir`       | Opcional. **Ficha de detalle**: "Corregir" en el dropdown "Opciones" (sede y datos contables de un documento aprobado).                                                                                                                                                |
+| `canCorregirFecha`  | Opcional. Suma la fecha del documento al diálogo "Corregir" (hoy solo egreso). No va en documentos electrónicos: su fecha la corrige el dropdown "Electrónico".                                                                                                        |
 | `canAnular`         | Opcional. **Ficha de detalle**: "Anular" en el dropdown "Acciones". La ficha pasa `[canAnular]="capacidades().puedeAnular"`; lo enviado a la DIAN no se anula.                                                                                                         |
 
 - **Documento solo-lista** (como `contrato-servicio`): **todas en `false`** y en
