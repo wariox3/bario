@@ -7436,13 +7436,23 @@ export const es: AppDict = {
     },
     regenerarAfectado: {
       name: 'Regenerar afectado',
-      description:
-        'Este proceso revisa todas las líneas de documento y recalcula cuánto de cada una ya está afectado (enlazado a una factura). Úsalo cuando el informe pendiente por facturar se vea desactualizado.',
       run: 'Regenerar',
+      porModulo: {
+        venta: {
+          description:
+            'Este proceso revisa las líneas de los documentos de venta y recalcula cuánto de cada una ya está afectado (enlazado a una factura). Úsalo cuando el informe pendiente por facturar se vea desactualizado.',
+          confirmMessage:
+            'Se recalculará la afectación de las líneas de los documentos de venta. La operación puede tardar unos segundos.',
+        },
+        compra: {
+          description:
+            'Este proceso revisa las líneas de los documentos de compra y recalcula cuánto de cada una ya está afectado (por notas, devoluciones u otros documentos que la cruzan). Úsalo cuando lo pendiente de las líneas se vea desactualizado.',
+          confirmMessage:
+            'Se recalculará la afectación de las líneas de los documentos de compra. La operación puede tardar unos segundos.',
+        },
+      },
       confirm: {
         header: '¿Regenerar afectado?',
-        message:
-          'Se recalculará la afectación de todas las líneas de documento. La operación puede tardar unos segundos.',
         accept: 'Regenerar',
         cancel: 'Cancelar',
       },

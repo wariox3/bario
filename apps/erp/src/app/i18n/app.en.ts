@@ -7335,13 +7335,23 @@ export const en: AppDict = {
     },
     regenerarAfectado: {
       name: 'Regenerate affected',
-      description:
-        'This process reviews every document line and recomputes how much of each one is already affected (linked to an invoice). Use it when the pending to invoice report looks out of date.',
       run: 'Regenerate',
+      porModulo: {
+        venta: {
+          description:
+            'This process reviews the lines of sales documents and recomputes how much of each one is already affected (linked to an invoice). Use it when the pending to invoice report looks out of date.',
+          confirmMessage:
+            'The affectation of the sales document lines will be recomputed. This may take a few seconds.',
+        },
+        compra: {
+          description:
+            'This process reviews the lines of purchase documents and recomputes how much of each one is already affected (by notes, returns or other documents that cross it). Use it when the pending amounts of the lines look out of date.',
+          confirmMessage:
+            'The affectation of the purchase document lines will be recomputed. This may take a few seconds.',
+        },
+      },
       confirm: {
         header: 'Regenerate affected?',
-        message:
-          'The affectation of every document line will be recomputed. This may take a few seconds.',
         accept: 'Regenerate',
         cancel: 'Cancel',
       },

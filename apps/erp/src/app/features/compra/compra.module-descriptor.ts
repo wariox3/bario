@@ -84,6 +84,23 @@ export const COMPRA_MODULE: ErpModuleDescriptor = {
     },
     {
       kind: 'accordion',
+      id: 'compra-proceso',
+      labelKey: 'layout.nav.sections.process',
+      iconClass: 'pi pi-sync',
+      defaultExpanded: false,
+      groups: [
+        {
+          items: [
+            {
+              labelKey: 'entities.regenerarAfectado.name',
+              path: 'proceso/regenerar-afectado',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      kind: 'accordion',
       id: 'compra-utilidades',
       labelKey: 'layout.nav.sections.utility',
       iconClass: 'pi pi-bolt',

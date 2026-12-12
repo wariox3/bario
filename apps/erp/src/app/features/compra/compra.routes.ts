@@ -96,6 +96,13 @@ export const COMPRA_ROUTES: Route[] = [
           ),
       },
       {
+        path: 'proceso/regenerar-afectado',
+        loadChildren: () =>
+          import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(
+            (m) => m.regenerarAfectadoRoutes('compra'),
+          ),
+      },
+      {
         path: 'utilidades/documento-electronico',
         loadChildren: () =>
           import('./utilidades/documento-electronico/documento-electronico.routes').then(

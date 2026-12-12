@@ -133,8 +133,8 @@ export const VENTA_ROUTES: Route[] = [
       {
         path: 'proceso/regenerar-afectado',
         loadChildren: () =>
-          import('./proceso/regenerar-afectado/regenerar-afectado.routes').then(
-            (m) => m.REGENERAR_AFECTADO_ROUTES,
+          import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(
+            (m) => m.regenerarAfectadoRoutes('venta'),
           ),
       },
       {

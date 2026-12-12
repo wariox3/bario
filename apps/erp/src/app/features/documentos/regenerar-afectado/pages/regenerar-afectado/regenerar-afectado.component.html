@@ -4,8 +4,8 @@
   con el título en el header + mismo ancho/alto. Como no hay tabla, el área de
   contenido aloja un panel de acción centrado (icono + explicación + botón) —
   llena el frame con intención en vez de quedar como tabla vacía. Tras correr,
-  el resultado aparece en verde con el conteo y el enlace al informe que este
-  proceso alimenta. Paleta casa (navy/sky), depth borders-only, éxito en emerald.
+  el resultado aparece en verde con el conteo y, si el módulo tiene, el enlace
+  al informe que este proceso alimenta. Paleta casa (navy/sky), depth borders-only, éxito en emerald.
 -->
 <lib-list-shell [breadcrumb]="breadcrumbItems()" [title]="t().entities.regenerarAfectado.name">
   <div table class="flex items-center justify-center p-8 max-[576px]:p-5">
@@ -15,7 +15,7 @@
       </span>
 
       <p class="m-0 text-[0.9rem] leading-relaxed text-brand-text/80">
-        {{ t().entities.regenerarAfectado.description }}
+        {{ textos().description }}
       </p>
 
       <p-button
@@ -44,13 +44,15 @@
                 }
               </span>
             </div>
-            <a
-              [routerLink]="informeLink()"
-              class="inline-flex w-fit items-center gap-1.5 text-[0.78rem] font-semibold text-emerald-700 transition-colors hover:text-emerald-900"
-            >
-              {{ t().entities.regenerarAfectado.result.viewReport }}
-              <i class="pi pi-arrow-right text-[0.68rem]"></i>
-            </a>
+            @if (informeLink(); as link) {
+              <a
+                [routerLink]="link"
+                class="inline-flex w-fit items-center gap-1.5 text-[0.78rem] font-semibold text-emerald-700 transition-colors hover:text-emerald-900"
+              >
+                {{ t().entities.regenerarAfectado.result.viewReport }}
+                <i class="pi pi-arrow-right text-[0.68rem]"></i>
+              </a>
+            }
           </div>
         </div>
       }

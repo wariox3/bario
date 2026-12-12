@@ -5740,11 +5740,11 @@ export interface AppDict
     };
     regenerarAfectado: {
       name: string;
-      description: string;
       run: string;
+      /** Textos que cambian según el módulo que monta el proceso. */
+      porModulo: Record<'venta' | 'compra', { description: string; confirmMessage: string }>;
       confirm: {
         header: string;
-        message: string;
         accept: string;
         cancel: string;
       };
