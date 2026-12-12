@@ -8,7 +8,7 @@ import { I18nService, TenantService, ToastService, extractErrorMessage } from '@
 import { ListShellComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import type { AppDict } from '@erp/i18n';
 import { RegenerarAfectadoService } from '../../regenerar-afectado.service';
-import { pickAfectadosCount, type RegenerarAfectadoResult } from '../../regenerar-afectado.model';
+import type { RegenerarAfectadoResult } from '../../regenerar-afectado.model';
 
 /** Fase de la consola: gobierna botón, panel de resultado y feedback. */
 type RegenerarStatus = 'idle' | 'running' | 'success' | 'error';
@@ -20,8 +20,8 @@ type RegenerarStatus = 'idle' | 'running' | 'success' | 'error';
  * breadcrumb + card con el título en su header, igual que los listados. Como no
  * hay tabla, el área de contenido aloja un panel de acción centrado que explica
  * el recálculo, pide confirmación (muta datos en masa) y dispara
- * `POST .../regenerar-afectado/`. Al terminar muestra el resultado con el conteo
- * (si el backend lo devuelve) y un enlace al informe "Pendiente por facturar",
+ * `POST venta/proceso/regenerar-afectado/`. Al terminar muestra el resultado con el
+ * conteo y un enlace al informe "Pendiente por facturar",
  * que es lo que este proceso mantiene consistente.
  */
 @Component({
@@ -47,8 +47,8 @@ export class RegenerarAfectadoComponent {
   protected readonly status = signal<RegenerarStatus>('idle');
   protected readonly result = signal<RegenerarAfectadoResult | null>(null);
 
-  /** Conteo mostrable extraído del response, o `null` si no vino ninguno. */
-  protected readonly affectedCount = computed(() => pickAfectadosCount(this.result()));
+  /** Líneas recorridas según el backend, o `null` antes de correr. */
+  protected readonly affectedCount = computed(() => this.result()?.actualizados ?? null);
 
   /** Migas: módulo Venta (navegable) → este proceso. */
   protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() => {

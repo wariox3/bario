@@ -9,9 +9,15 @@ import {
   type PaginatedResponse,
 } from '@reddoc/core';
 import type { EmitirResultado } from './documento-electronico.types';
-import type { DocumentoPorEmitir } from './emision-electronica.types';
+import type { DocumentoPorEmitir, RutasEmision } from './emision-electronica.types';
 
 const DOCUMENTO_ENDPOINT = '/general/documento/';
+
+/** Endpoints de emisión de `/general/documento/`: los que usan compra y nómina. */
+export const RUTAS_EMISION_GENERAL: RutasEmision = {
+  lista: `${DOCUMENTO_ENDPOINT}lista/`,
+  emitir: `${DOCUMENTO_ENDPOINT}emitir/`,
+};
 
 /**
  * Emisión electrónica sobre `/general/documento/`: listar lo que hay por
@@ -24,9 +30,10 @@ export class DocumentoElectronicoEmisionService extends BaseHttpService {
   listar(
     query: ListQuery,
     baseFilters: readonly FilterCondition[],
+    rutas: RutasEmision = RUTAS_EMISION_GENERAL,
   ): Observable<PaginatedResponse<DocumentoPorEmitir>> {
     return this.post<PaginatedResponse<DocumentoPorEmitir>>(
-      `${DOCUMENTO_ENDPOINT}lista/`,
+      rutas.lista,
       buildListBody(query, { baseFilters }),
       buildListParams(query),
     );
@@ -39,13 +46,13 @@ export class DocumentoElectronicoEmisionService extends BaseHttpService {
    * sin asistente o emisor, 502 si el servicio no responde); ese aviso lo da la
    * pantalla con el motivo, sin el del interceptor.
    */
-  emitir(documentoIds: readonly number[]): Observable<EmitirResultado> {
-    return this.post<EmitirResultado>(
-      `${DOCUMENTO_ENDPOINT}emitir/`,
-      { ids: documentoIds },
-      undefined,
-      { errorToast: false },
-    );
+  emitir(
+    documentoIds: readonly number[],
+    rutas: RutasEmision = RUTAS_EMISION_GENERAL,
+  ): Observable<EmitirResultado> {
+    return this.post<EmitirResultado>(rutas.emitir, { ids: documentoIds }, undefined, {
+      errorToast: false,
+    });
   }
 
   /**

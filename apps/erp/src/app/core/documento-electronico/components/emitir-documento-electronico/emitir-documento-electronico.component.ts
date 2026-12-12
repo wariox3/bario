@@ -211,7 +211,7 @@ export class EmitirDocumentoElectronicoComponent implements OnInit {
     const conError = this.t().documentActions.errorElectronico.toasts;
     this.isProcessing.set(true);
     this.service
-      .emitir(ids)
+      .emitir(ids, this.config().rutas)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.terminarAccion()),
@@ -283,7 +283,7 @@ export class EmitirDocumentoElectronicoComponent implements OnInit {
 
     this.isLoading.set(true);
     this.service
-      .listar(query, this.config().baseFilters)
+      .listar(query, this.config().baseFilters, this.config().rutas)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),

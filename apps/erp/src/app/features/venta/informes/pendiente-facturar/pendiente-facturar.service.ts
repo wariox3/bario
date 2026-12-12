@@ -10,21 +10,17 @@ import {
 import type { PendienteFacturar } from './pendiente-facturar.model';
 
 /**
- * Identificador del informe que el backend lee del body para acotar
- * `documento-detalle` a las líneas pendientes por facturar.
+ * Endpoint del informe. Responde la página JSON; con `excel: true` en el body,
+ * el .xlsx de todos los registros filtrados.
  */
-export const PENDIENTE_FACTURAR_INFORME = 'pendiente_facturar';
-
-/** Endpoint del informe (acciones: `lista/`, `excel/`). */
-export const PENDIENTE_FACTURAR_ENDPOINT = '/general/documento-detalle-informe/';
+export const PENDIENTE_FACTURAR_ENDPOINT = '/venta/informe/pendiente-facturar/';
 
 /**
  * Servicio HTTP del informe **Pendiente por facturar**.
  *
- * Consume el endpoint de informes `documento-detalle-informe`, como **informe
- * de solo lectura**: `list` (página paginada) y `exportUrl` (descarga). El
- * backend distingue el informe por el campo `informe` que viaja en el body del
- * POST (junto a `filtros`/`ordenamientos`). La paginación va como query params.
+ * Informe de solo lectura sobre `venta/informe/pendiente-facturar/`: `list` (página paginada) y
+ * `exportUrl` (descarga, el mismo endpoint con `excel: true`). Los filtros y el
+ * orden viajan en el body del POST; la paginación, como query params.
  *
  * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
@@ -32,13 +28,13 @@ export const PENDIENTE_FACTURAR_ENDPOINT = '/general/documento-detalle-informe/'
 export class PendienteFacturarService extends BaseHttpService {
   private readonly resourcePath = PENDIENTE_FACTURAR_ENDPOINT;
 
-  /** URL absoluta de la acción de exportar (la usa `FileDownloadService`). */
-  readonly exportUrl = `${PENDIENTE_FACTURAR_ENDPOINT}excel/`;
+  /** URL de la descarga (la usa `FileDownloadService`, con `excel: true` en el body). */
+  readonly exportUrl = PENDIENTE_FACTURAR_ENDPOINT;
 
   list(query: ListQuery): Observable<PaginatedResponse<PendienteFacturar>> {
     return this.post<PaginatedResponse<PendienteFacturar>>(
-      this.resourcePath + 'lista/',
-      { ...buildListBody(query), informe: PENDIENTE_FACTURAR_INFORME },
+      this.resourcePath,
+      buildListBody(query),
       buildListParams(query),
     );
   }

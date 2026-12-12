@@ -22,10 +22,7 @@ import {
   type PageChangeEvent,
 } from '@reddoc/feature-base';
 import type { AppDict } from '@erp/i18n';
-import {
-  PendienteFacturarService,
-  PENDIENTE_FACTURAR_INFORME,
-} from '../../pendiente-facturar.service';
+import { PendienteFacturarService } from '../../pendiente-facturar.service';
 import type { PendienteFacturar } from '../../pendiente-facturar.model';
 import {
   PENDIENTE_FACTURAR_COLUMNS,
@@ -149,7 +146,7 @@ export class PendienteFacturarListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: PENDIENTE_FACTURAR_INFORME,
+          excel: true,
         },
         fallbackFilename: 'pendiente-facturar.xlsx',
       })

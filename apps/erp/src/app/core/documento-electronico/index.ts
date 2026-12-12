@@ -10,6 +10,7 @@ export type {
   EmisionElectronicaTextos,
   EmitirDocumentoElectronicoConfig,
   EstadoElectronico,
+  RutasEmision,
 } from './emision-electronica.types';
 export {
   ESTADO_ELECTRONICO_COLUMN,

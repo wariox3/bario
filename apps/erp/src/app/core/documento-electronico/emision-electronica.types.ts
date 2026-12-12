@@ -57,12 +57,27 @@ interface AvisoAccion {
 }
 
 /**
+ * Dónde se lista lo que hay por emitir y dónde se emite. Por defecto los
+ * endpoints generales de `/general/documento/`; un módulo con utilidad propia en
+ * el backend (Venta: `venta/utilidad/emitir-electronico/`) pasa los suyos.
+ */
+export interface RutasEmision {
+  readonly lista: string;
+  readonly emitir: string;
+}
+
+/**
  * Lo que distingue a cada pantalla de emisión (facturas de venta, documentos
  * de compra, nóminas). Se pasa por el `data.config` de la ruta.
  */
 export interface EmitirDocumentoElectronicoConfig {
-  /** Filtros permanentes: acotan el listado a lo que la pantalla emite. */
+  /**
+   * Filtros permanentes: acotan el listado a lo que la pantalla emite. Vacío
+   * cuando el endpoint de `rutas` ya filtra en el servidor.
+   */
   readonly baseFilters: readonly FilterCondition[];
+  /** Endpoints de lista y emisión. Sin declarar, los de `/general/documento/`. */
+  readonly rutas?: RutasEmision;
   /** Columnas propias. La de Estado la agrega el componente, siempre al final. */
   readonly columns: readonly ColumnDef[];
   readonly filterFields: readonly FilterField[];

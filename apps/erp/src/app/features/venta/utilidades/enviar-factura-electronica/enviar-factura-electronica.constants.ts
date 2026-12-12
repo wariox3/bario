@@ -1,28 +1,23 @@
-import type { ColumnDef, FilterCondition, FilterField } from '@reddoc/core';
+import type { ColumnDef, FilterField } from '@reddoc/core';
+import type { RutasEmision } from '@erp/core/documento-electronico';
 
 /**
  * Constantes de la utilidad **Enviar factura electrónica** (Venta). Alimentan
- * `ENVIAR_FACTURA_ELECTRONICA_CONFIG`: filtros permanentes, columnas propias,
+ * `ENVIAR_FACTURA_ELECTRONICA_CONFIG`: endpoints, columnas propias,
  * campos filtrables por el usuario y la storage key de los filtros.
  */
 
 const I18N = 'entities.enviarFacturaElectronica';
 
-/** Grupo de documento que agrupa las facturas (discriminador del backend). */
-const GRUPO_FACTURAS = 1;
+const ENDPOINT = '/venta/utilidad/emitir-electronico/';
 
 /**
- * Facturas aprobadas, aún no enviadas a la DIAN y no descartadas. Espejo de
- * `filtroPermanenteEmitir` del legacy. Se inyectan como `baseFilters` de
- * `buildListBody`, antes de los filtros del usuario; nunca se muestran en la UI.
+ * Endpoints de la utilidad de Venta. La lista ya trae solo lo que falta mandar a
+ * la DIAN (electrónicos del módulo aprobados, no anulados, sin enviar y sin
+ * descartar): ese filtro lo pone el servidor, así que aquí no hay filtros
+ * permanentes. El emitir rechaza con 400 un id de otro módulo.
  */
-export const BASE_FILTERS: readonly FilterCondition[] = [
-  { field: 'estado_aprobado', operator: 'eq', value: true },
-  { field: 'estado_electronico', operator: 'eq', value: false },
-  { field: 'estado_electronico_descartado', operator: 'eq', value: false },
-  { field: 'documento_tipo__electronico', operator: 'eq', value: true },
-  { field: 'documento_tipo__documento_clase__grupo', operator: 'eq', value: GRUPO_FACTURAS },
-];
+export const RUTAS: RutasEmision = { lista: ENDPOINT, emitir: `${ENDPOINT}emitir/` };
 
 /** Columnas propias del listado. La de Estado la agrega `EmitirDocumentoElectronicoComponent`. */
 export const COLUMNS: readonly ColumnDef[] = [
