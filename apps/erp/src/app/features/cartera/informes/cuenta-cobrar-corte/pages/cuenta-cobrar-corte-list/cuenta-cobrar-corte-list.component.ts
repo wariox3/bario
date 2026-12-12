@@ -24,10 +24,7 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import {
-  CUENTA_COBRAR_CORTE_INFORME,
-  CuentaCobrarCorteService,
-} from '../../cuenta-cobrar-corte.service';
+import { CuentaCobrarCorteService } from '../../cuenta-cobrar-corte.service';
 import type { CuentaCobrarCorte } from '../../cuenta-cobrar-corte.model';
 import { CUENTA_COBRAR_CORTE_COLUMNS } from '../../cuenta-cobrar-corte.constants';
 
@@ -136,7 +133,7 @@ export class CuentaCobrarCorteListComponent {
         body: {
           filtros: [],
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: CUENTA_COBRAR_CORTE_INFORME,
+          excel: true,
           fecha,
         },
         fallbackFilename: 'cuentas-por-cobrar-corte.xlsx',

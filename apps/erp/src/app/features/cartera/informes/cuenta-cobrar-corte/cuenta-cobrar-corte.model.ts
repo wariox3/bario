@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Cuentas por cobrar corte**
- * (`POST /general/documento-informe/lista/`, `informe: 'cobrar_corte'`).
+ * (`POST /cartera/informe/cobrar-corte/`).
  *
  * Mismos campos de identificación que `cuenta-cobrar`, pero los montos que
  * dependen de los pagos llegan **a la fecha de corte** con sufijo `_corte`:

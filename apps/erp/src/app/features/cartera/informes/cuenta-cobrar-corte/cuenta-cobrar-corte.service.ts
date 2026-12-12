@@ -10,21 +10,18 @@ import {
 import type { CuentaCobrarCorte } from './cuenta-cobrar-corte.model';
 
 /**
- * Identificador del informe que el backend lee del body: cuentas por cobrar con
- * saldo pendiente **a la `fecha` de corte**. Gemelo de `pagar_corte`.
+ * Endpoint del informe: cuentas por cobrar con saldo **a la `fecha` de corte**.
+ * Responde la página JSON; con `excel: true` en el body, el .xlsx de todos los
+ * registros filtrados. Gemelo de `tesoreria/informe/pagar-corte/`.
  */
-export const CUENTA_COBRAR_CORTE_INFORME = 'cobrar_corte';
-
-/** Endpoint del informe (acciones: `lista/`, `excel/`). */
-export const CUENTA_COBRAR_CORTE_ENDPOINT = '/general/documento-informe/';
+export const CUENTA_COBRAR_CORTE_ENDPOINT = '/cartera/informe/cobrar-corte/';
 
 /**
  * Servicio HTTP del informe **Cuentas por cobrar corte**.
  *
- * Mismo endpoint que el resto de informes de documentos (`documento-informe`):
- * POST con `{ informe, fecha, filtros, ordenamientos }`. La **fecha de corte**
- * viaja en el body junto al identificador del informe. La paginación va como
- * query params.
+ * POST a `cartera/informe/cobrar-corte/` con `{ fecha, filtros, ordenamientos }`.
+ * La **fecha de corte** (obligatoria) viaja en el body; la paginación, como
+ * query params. La descarga es el mismo endpoint con `excel: true`.
  *
  * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
@@ -32,14 +29,14 @@ export const CUENTA_COBRAR_CORTE_ENDPOINT = '/general/documento-informe/';
 export class CuentaCobrarCorteService extends BaseHttpService {
   private readonly resourcePath = CUENTA_COBRAR_CORTE_ENDPOINT;
 
-  /** URL absoluta de la acción de exportar (la usa `FileDownloadService`). */
-  readonly exportUrl = `${CUENTA_COBRAR_CORTE_ENDPOINT}excel/`;
+  /** URL de la descarga (la usa `FileDownloadService`, con `excel: true` en el body). */
+  readonly exportUrl = CUENTA_COBRAR_CORTE_ENDPOINT;
 
   /** Consulta la cartera por cobrar a la `fecha` de corte (`yyyy-MM-dd`), paginada. */
   list(fecha: string, query: ListQuery): Observable<PaginatedResponse<CuentaCobrarCorte>> {
     return this.post<PaginatedResponse<CuentaCobrarCorte>>(
-      this.resourcePath + 'lista/',
-      { ...buildListBody(query), informe: CUENTA_COBRAR_CORTE_INFORME, fecha },
+      this.resourcePath,
+      { ...buildListBody(query), fecha },
       buildListParams(query),
     );
   }
