@@ -192,10 +192,6 @@ export const VENTA_MODULE: ErpModuleDescriptor = {
         {
           items: [
             {
-              labelKey: 'entities.cuentaCobrar.name',
-              path: 'informes/cuenta-cobrar',
-            },
-            {
               labelKey: 'entities.ventaItem.name',
               path: 'informes/venta-item',
             },
