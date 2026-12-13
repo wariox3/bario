@@ -30,6 +30,8 @@ export interface AuthDict {
   /** «Continuar con Google», compartido por el login y el registro. */
   google: {
     divider: string;
+    signin: string;
+    signup: string;
     error: string;
     /** En el registro el botón espera a que se acepten los términos. */
     termsRequired: string;

@@ -31,6 +31,8 @@ export const authEs: AuthDict = {
   },
   google: {
     divider: 'o',
+    signin: 'Continuar con Google',
+    signup: 'Registrarse con Google',
     error: 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.',
     termsRequired: 'Acepta los términos para continuar con Google.',
   },

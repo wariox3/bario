@@ -216,20 +216,22 @@
           />
 
           @if (env.googleClientId) {
-            <div class="flex items-center gap-3 text-[0.75rem] text-brand-muted" aria-hidden="true">
+            <div
+              class="flex items-center gap-3 text-[0.75rem] text-brand-muted"
+              [class.hidden]="!google.disponible()"
+              aria-hidden="true"
+            >
               <span class="h-px flex-1 bg-[rgba(20,48,73,0.12)]"></span>
               {{ t().auth.google.divider }}
               <span class="h-px flex-1 bg-[rgba(20,48,73,0.12)]"></span>
             </div>
 
-            <!-- Crear la cuenta con Google también exige aceptar los términos. El botón lo
-                 dibuja Google y no se puede deshabilitar: se apaga a mano y `onGoogle`
-                 ignora el clic. -->
-            <div class="flex flex-col gap-1.5">
+            <!-- Crear la cuenta con Google también exige aceptar los términos. -->
+            <div class="flex flex-col gap-1.5" [class.hidden]="!google.disponible()">
               <lib-google-signin
-                texto="signup_with"
-                [class.pointer-events-none]="isLoading() || !termsAccepted()"
-                [class.opacity-60]="isLoading() || !termsAccepted()"
+                #google
+                [etiqueta]="t().auth.google.signup"
+                [deshabilitado]="isLoading() || !termsAccepted()"
                 (credencial)="onGoogle($event)"
               />
               @if (!termsAccepted()) {

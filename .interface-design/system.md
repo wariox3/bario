@@ -1076,6 +1076,26 @@ null>` y `isBusy = computed(() => enCurso() !== null)`.
 Son tablas editables en línea —escáner, «Guardar todo (N)», menú de «Agregar línea»— con su propia
 banda de `p-button`; ya deshabilitan por estado y no se migran a `<lib-data-toolbar>`.
 
+## Patrón: botón de proveedor externo (Google) con el estándar de la casa
+
+`libs/ui/src/lib/google-signin/` (`<lib-google-signin>`) — «Continuar con Google» en login y
+registro. El botón de Google es un iframe con medidas fijas (40px, radio 4px) que no se pueden
+cambiar, y desentonaba al lado del `fluid` de «Ingresar».
+
+- **Dos capas:** el que se ve es nuestro y el de Google va **encima, invisible** (`opacity-0`,
+  `absolute inset-0`, `scale-y-110` para cubrir los 43px con su iframe de 40). El iframe recibe el
+  clic y el foco; el nuestro lleva `aria-hidden`. Las APIs de Google que aceptan botón propio
+  (`oauth2.initCodeClient`) no entregan el ID token que verifica el backend.
+- **Medidas = `.p-button-fluid`:** `h-[43px]`, `rounded-[7px]`, `0.9rem`. Peso `600` (no `700`):
+  es la alternativa, no el llamado principal.
+- **Superficie:** blanco + borde `rgba(20,48,73,0.16)` (el de los inputs). Hover vía `group-hover`
+  (el `:hover` del iframe sube al padre): borde `0.28` + fondo `rgba(20,48,73,0.02)`. Foco:
+  `group-focus-within:ring-2 ring-brand-blue/40`. Logo «G» multicolor 18px + `gap-2.5`.
+- **Deshabilitado:** `pointer-events-none` + `opacity-60` sobre el conjunto; quien lo usa además
+  ignora la `credencial` mientras haya una petición en vuelo.
+- **Separador «o»:** línea `h-px bg-[rgba(20,48,73,0.12)]` a cada lado, `0.75rem` muted. Se oculta
+  junto con el botón si el script no cargó (`disponible()`).
+
 ## i18n
 
 Claves bajo `layout.*` en `app.dict.ts` (tipo) + `app.es.ts` + `app.en.ts`. Resolución por

@@ -31,6 +31,8 @@ export const authEn: AuthDict = {
   },
   google: {
     divider: 'or',
+    signin: 'Continue with Google',
+    signup: 'Sign up with Google',
     error: 'Could not sign in with Google. Try again.',
     termsRequired: 'Accept the terms to continue with Google.',
   },
