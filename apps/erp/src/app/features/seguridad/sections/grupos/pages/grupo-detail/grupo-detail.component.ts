@@ -17,18 +17,25 @@ import { TabsModule } from 'primeng/tabs';
 import { I18nService, TenantService } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import type { AppDict } from '@erp/i18n';
+import { GrupoDocumentosPanelComponent } from '../../components/grupo-documentos-panel/grupo-documentos-panel.component';
 import { GrupoModelosPanelComponent } from '../../components/grupo-modelos-panel/grupo-modelos-panel.component';
 import { GrupoPermisosPanelComponent } from '../../components/grupo-permisos-panel/grupo-permisos-panel.component';
 import type { GrupoSeguridad } from '../../grupo.model';
 import { SEGURIDAD_GRUPOS_PATH } from '../../grupos.constants';
 import { SeguridadGruposService } from '../../grupos.service';
 
-type TabGrupo = 'modelo' | 'permiso';
+/** Pestañas de la card, en orden; la primera es la de por defecto. */
+const TABS = ['documento', 'modelo', 'permiso'] as const;
+type TabGrupo = (typeof TABS)[number];
+
+function esTabGrupo(tab: string | undefined): tab is TabGrupo {
+  return (TABS as readonly string[]).includes(tab ?? '');
+}
 
 /**
- * Ficha de un grupo de seguridad: el nombre arriba y, debajo, una card con dos
- * pestañas — **Modelo** (`gen_seguridad_grupo_modelo`) y **Permiso**
- * (`gen_seguridad_grupo_permiso`). La pestaña activa vive en `?tab=`, igual que
+ * Ficha de un grupo de seguridad: el nombre arriba y, debajo, una card con tres
+ * pestañas — **Documento** (`gen_seguridad_grupo_documento`), **Modelo**
+ * (`gen_seguridad_grupo_modelo`) y **Permiso** (`gen_seguridad_grupo_permiso`). La pestaña activa vive en `?tab=`, igual que
  * la ficha del usuario, para que recargar o compartir la URL no la pierda.
  */
 @Component({
@@ -39,6 +46,7 @@ type TabGrupo = 'modelo' | 'permiso';
     ButtonModule,
     ButtonGroupModule,
     TabsModule,
+    GrupoDocumentosPanelComponent,
     GrupoModelosPanelComponent,
     GrupoPermisosPanelComponent,
   ],
@@ -57,12 +65,13 @@ export class SeguridadGrupoDetailComponent {
   protected readonly t = this.i18n.t;
 
   readonly id = input.required<string>();
-  /** Pestaña activa (query-param `?tab=`); por defecto "modelo". */
+  /** Pestaña activa (query-param `?tab=`); por defecto la primera. */
   readonly tab = input<string>();
 
-  protected readonly activeTab = computed<TabGrupo>(() =>
-    this.tab() === 'permiso' ? 'permiso' : 'modelo',
-  );
+  protected readonly activeTab = computed<TabGrupo>(() => {
+    const tab = this.tab();
+    return esTabGrupo(tab) ? tab : TABS[0];
+  });
 
   protected readonly grupo = signal<GrupoSeguridad | null>(null);
   protected readonly isLoading = signal(true);

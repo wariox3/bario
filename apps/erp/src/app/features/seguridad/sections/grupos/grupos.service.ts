@@ -10,6 +10,10 @@ import {
   type PaginatedResponse,
 } from '@reddoc/core';
 import type {
+  DocumentoAcciones,
+  DocumentoTipoOpcion,
+  GrupoDocumento,
+  GrupoDocumentoPayload,
   GrupoModelo,
   GrupoModeloAcciones,
   GrupoModeloPayload,
@@ -34,10 +38,12 @@ import { TIPOS_MODELO_CON_PERMISO } from './grupo.model';
 @Injectable({ providedIn: 'root' })
 export class SeguridadGruposService extends BaseHttpService {
   private readonly grupoPath = '/general/seguridad-grupo/';
+  private readonly grupoDocumentoPath = '/general/seguridad-grupo-documento/';
   private readonly grupoModeloPath = '/general/seguridad-grupo-modelo/';
   private readonly grupoPermisoPath = '/general/seguridad-grupo-permiso/';
   private readonly permisoPath = '/general/seguridad-permiso/';
   private readonly modeloPath = '/general/modelo/';
+  private readonly documentoTipoPath = '/general/documento-tipo/';
 
   // ── Grupo ─────────────────────────────────────────────────────────────────
 
@@ -74,6 +80,43 @@ export class SeguridadGruposService extends BaseHttpService {
     return forkJoin(
       ids.map((id) => this.delete<void>(`${this.grupoPath}${id}/`, { errorToast: false })),
     ).pipe(map(() => undefined));
+  }
+
+  // ── Documentos del grupo ──────────────────────────────────────────────────
+
+  /** Todos los tipos de documento del grupo: son pocos (hay ~40 tipos) y van de una vez. */
+  documentosDelGrupo(grupoId: number): Observable<GrupoDocumento[]> {
+    return fetchAllPages((page) =>
+      this.listaDelGrupo<GrupoDocumento>(this.grupoDocumentoPath, grupoId, page),
+    );
+  }
+
+  /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
+  agregarDocumento(payload: GrupoDocumentoPayload): Observable<GrupoDocumento> {
+    return this.post<GrupoDocumento>(this.grupoDocumentoPath, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  actualizarDocumento(id: number, cambios: Partial<DocumentoAcciones>): Observable<GrupoDocumento> {
+    return this.patch<GrupoDocumento>(`${this.grupoDocumentoPath}${id}/`, cambios, {
+      errorToast: false,
+    });
+  }
+
+  quitarDocumento(id: number): Observable<void> {
+    return this.delete<void>(`${this.grupoDocumentoPath}${id}/`, { errorToast: false });
+  }
+
+  /**
+   * Catálogo de tipos de documento (`seleccionar/`, de a 50), con su aplicación.
+   * Lo comparten el grupo y el usuario.
+   */
+  seleccionarDocumentoTipos(page: number): Observable<PaginatedResponse<DocumentoTipoOpcion>> {
+    return this.get<PaginatedResponse<DocumentoTipoOpcion>>(
+      this.documentoTipoPath + 'seleccionar/',
+      { page },
+    );
   }
 
   // ── Modelos del grupo ─────────────────────────────────────────────────────

@@ -25,6 +25,7 @@ import {
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import type { AppDict } from '@erp/i18n';
+import { UsuarioDocumentosPanelComponent } from '../../components/usuario-documentos-panel/usuario-documentos-panel.component';
 import { UsuarioGruposPanelComponent } from '../../components/usuario-grupos-panel/usuario-grupos-panel.component';
 import { UsuarioModelosPanelComponent } from '../../components/usuario-modelos-panel/usuario-modelos-panel.component';
 import { UsuarioPermisosPanelComponent } from '../../components/usuario-permisos-panel/usuario-permisos-panel.component';
@@ -44,11 +45,12 @@ import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
  * (los módulos que ve en el menú y de los que recibe pendientes,
  * `/seguridad/usuario-cliente-aplicacion/`, por membresía: el `id` de la URL).
  * Debajo, la card de acceso con la seguridad **de la empresa** (schema del
- * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Modelos", "Permisos" y "Grupos".
+ * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Documentos", "Modelos",
+ * "Permisos" y "Grupos".
  * Misma receta de deep-link `?tab=` que Configuración usa con `?seccion=`.
  */
 /** Pestañas de la card de acceso, en orden. */
-const TABS: readonly string[] = ['modelos', 'permisos', 'grupos'];
+const TABS: readonly string[] = ['documentos', 'modelos', 'permisos', 'grupos'];
 
 @Component({
   selector: 'app-usuario-detail',
@@ -59,6 +61,7 @@ const TABS: readonly string[] = ['modelos', 'permisos', 'grupos'];
     TabsModule,
     BreadcrumbComponent,
     UsuarioAplicacionesStripComponent,
+    UsuarioDocumentosPanelComponent,
     UsuarioGruposPanelComponent,
     UsuarioModelosPanelComponent,
     UsuarioPermisosPanelComponent,

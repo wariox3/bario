@@ -7,8 +7,10 @@ import {
   type FilterCondition,
   type PaginatedResponse,
 } from '@reddoc/core';
-import type { GrupoModeloAcciones } from '../grupos/grupo.model';
+import type { DocumentoAcciones, GrupoModeloAcciones } from '../grupos/grupo.model';
 import type {
+  UsuarioDocumento,
+  UsuarioDocumentoPayload,
   UsuarioGrupo,
   UsuarioGrupoPayload,
   UsuarioModelo,
@@ -28,6 +30,7 @@ import type {
  */
 @Injectable({ providedIn: 'root' })
 export class UsuarioSeguridadService extends BaseHttpService {
+  private readonly usuarioDocumentoPath = '/general/seguridad-usuario-documento/';
   private readonly usuarioGrupoPath = '/general/seguridad-usuario-grupo/';
   private readonly usuarioModeloPath = '/general/seguridad-usuario-modelo/';
   private readonly usuarioPermisoPath = '/general/seguridad-usuario-permiso/';
@@ -49,6 +52,34 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   quitarGrupo(id: number): Observable<void> {
     return this.delete<void>(`${this.usuarioGrupoPath}${id}/`, { errorToast: false });
+  }
+
+  // ── Documentos del usuario ────────────────────────────────────────────────
+
+  /** Sus tipos de documento propios (no los que le dan sus grupos). */
+  documentosDelUsuario(usuarioId: number): Observable<UsuarioDocumento[]> {
+    return fetchAllPages((page) =>
+      this.listaDelUsuario<UsuarioDocumento>(this.usuarioDocumentoPath, usuarioId, page),
+    );
+  }
+
+  agregarDocumento(payload: UsuarioDocumentoPayload): Observable<UsuarioDocumento> {
+    return this.post<UsuarioDocumento>(this.usuarioDocumentoPath, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  actualizarDocumento(
+    id: number,
+    cambios: Partial<DocumentoAcciones>,
+  ): Observable<UsuarioDocumento> {
+    return this.patch<UsuarioDocumento>(`${this.usuarioDocumentoPath}${id}/`, cambios, {
+      errorToast: false,
+    });
+  }
+
+  quitarDocumento(id: number): Observable<void> {
+    return this.delete<void>(`${this.usuarioDocumentoPath}${id}/`, { errorToast: false });
   }
 
   // ── Modelos del usuario ───────────────────────────────────────────────────

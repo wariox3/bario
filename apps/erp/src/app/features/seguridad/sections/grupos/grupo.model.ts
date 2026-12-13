@@ -32,7 +32,10 @@ export interface ModeloFila extends GrupoModeloAcciones {
   readonly id: number;
   readonly modelo: number;
   readonly modelo_nombre: string | null;
+  /** Código de la aplicación (`venta`, `general`…). */
   readonly modelo_app: string | null;
+  readonly modelo_aplicacion_id?: number | null;
+  readonly modelo_aplicacion_nombre?: string | null;
   readonly modelo_tipo: string | null;
 }
 
@@ -105,7 +108,64 @@ export interface GrupoPermisoPayload {
 export interface ModeloOpcion {
   readonly id: number;
   readonly nombre: string;
+  /** Código de la aplicación (`venta`, `general`…). */
   readonly app: string;
+  readonly aplicacion?: number | null;
+  readonly aplicacion_nombre?: string | null;
   readonly tipo: string;
   readonly tipo_nombre: string;
+}
+
+// ── Documentos ──────────────────────────────────────────────────────────────
+
+/**
+ * Acciones sobre los documentos de un tipo, en el orden de las columnas.
+ * `aprobar` cubre también emitir y notificar; `anular`, desaprobar y anular un
+ * pago. Contabilizar, adjuntos e imágenes no se permiten por acá: los usa
+ * cualquier miembro.
+ */
+export const ACCIONES_DOCUMENTO = [
+  'leer',
+  'crear',
+  'editar',
+  'eliminar',
+  'aprobar',
+  'anular',
+] as const;
+export type AccionDocumento = (typeof ACCIONES_DOCUMENTO)[number];
+
+/** Las 6 banderas de una fila de tipo de documento. */
+export type DocumentoAcciones = Readonly<Record<AccionDocumento, boolean>>;
+
+/**
+ * Lo común a una fila de tipo de documento, sea de un grupo o de un usuario.
+ * `GenDocumento` es un solo modelo para facturas, compras y nóminas: por eso se
+ * permite por `GenDocumentoTipo` y no en la matriz de modelos.
+ */
+export interface DocumentoFila extends DocumentoAcciones {
+  readonly id: number;
+  readonly documento_tipo: number;
+  readonly documento_tipo_nombre: string | null;
+  readonly documento_tipo_aplicacion_id: number | null;
+  readonly documento_tipo_aplicacion_nombre: string | null;
+  readonly documento_tipo_documento_clase_grupo: number | null;
+}
+
+/** Fila de `gen_seguridad_grupo_documento`. */
+export interface GrupoDocumento extends DocumentoFila {
+  readonly grupo: number;
+  readonly grupo_nombre: string | null;
+}
+
+export interface GrupoDocumentoPayload extends DocumentoAcciones {
+  grupo: number;
+  documento_tipo: number;
+}
+
+/** Opción de `GET /general/documento-tipo/seleccionar/`. */
+export interface DocumentoTipoOpcion {
+  readonly id: number;
+  readonly nombre: string;
+  readonly aplicacion: number | null;
+  readonly aplicacion_nombre: string | null;
 }

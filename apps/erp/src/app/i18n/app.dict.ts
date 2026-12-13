@@ -62,20 +62,23 @@ export interface AporteDetalleCampos {
 }
 
 /**
- * Textos de la matriz de modelos de Seguridad (`app-modelos-matriz`). La usan el
- * grupo y el usuario; cada uno trae su bloque porque hablan de «el grupo» o de
- * «la persona».
+ * Textos de la matriz de acciones de Seguridad (`app-acciones-matriz`). La usan
+ * los modelos y los tipos de documento, del grupo y del usuario; cada uno trae
+ * su bloque porque hablan de «el grupo» o de «la persona», de modelos o de
+ * documentos.
  */
-export interface ModelosMatrizDict {
+export interface AccionesMatrizDict {
   count: { zero: string; one: string; other: string };
   agregar: string;
-  modeloHeader: string;
-  acciones: { leer: string; crear: string; editar: string; eliminar: string };
+  itemHeader: string;
+  /** Etiqueta de cada columna, por acción (`leer`, `crear`…, `aprobar`, `anular`). */
+  acciones: Readonly<Record<string, string>>;
   darHint: string;
   quitarHint: string;
   fila: { darHint: string; quitarHint: string };
   quitar: string;
-  quitarModelo: string;
+  /** `{item}`: el modelo o el tipo de documento, igual que en los demás textos. */
+  quitarItem: string;
   hint: string;
   /** Pie en solo lectura (soporte). */
   soloLectura: string;
@@ -6192,8 +6195,9 @@ export interface AppDict
         eyebrow: string;
         desc: string;
         notFound: { title: string; desc: string };
-        tabs: { modelo: string; permiso: string };
-        modelos: ModelosMatrizDict;
+        tabs: { documento: string; modelo: string; permiso: string };
+        documentos: AccionesMatrizDict;
+        modelos: AccionesMatrizDict;
         permisos: PermisosListaDict;
       };
     };
@@ -6224,7 +6228,7 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { modelos: string; permisos: string; grupos: string };
+        tabs: { documentos: string; modelos: string; permisos: string; grupos: string };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };
@@ -6265,7 +6269,8 @@ export interface AppDict
             loadError: { title: string; desc: string };
           };
         };
-        modelos: ModelosMatrizDict;
+        documentos: AccionesMatrizDict;
+        modelos: AccionesMatrizDict;
         permisos: PermisosListaDict;
         grupos: {
           count: { one: string; other: string };

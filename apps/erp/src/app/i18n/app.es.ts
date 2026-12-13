@@ -8115,7 +8115,64 @@ export const es: AppDict = {
           title: 'Grupo no encontrado',
           desc: 'Puede que se haya eliminado o que el enlace no sea correcto.',
         },
-        tabs: { modelo: 'Modelo', permiso: 'Permiso' },
+        tabs: { documento: 'Documento', modelo: 'Modelo', permiso: 'Permiso' },
+        documentos: {
+          count: {
+            zero: 'Sin tipos de documento',
+            one: '1 tipo de documento',
+            other: '{n} tipos de documento',
+          },
+          agregar: 'Agregar documento',
+          itemHeader: 'Tipo de documento',
+          acciones: {
+            leer: 'Leer',
+            crear: 'Crear',
+            editar: 'Editar',
+            eliminar: 'Eliminar',
+            aprobar: 'Aprobar',
+            anular: 'Anular',
+          },
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
+          fila: {
+            darHint: 'Permitir las 6 acciones en {item}',
+            quitarHint: 'Quitar las 6 acciones de {item}',
+          },
+          quitar: 'Quitar',
+          quitarItem: 'Quitar {item} del grupo',
+          hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 6 acciones. Aprobar incluye emitir y notificar; anular, desaprobar.',
+          soloLectura: 'Solo lectura.',
+          empty: {
+            title: 'El grupo aún no tiene documentos',
+            desc: 'Agrega los tipos de documento sobre los que el grupo permite leer, crear, editar, eliminar, aprobar o anular.',
+          },
+          dialog: {
+            title: 'Agregar documento',
+            subtitle: 'Elige el tipo de documento que sumas al grupo.',
+            search: 'Buscar tipo de documento...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay tipos de documento que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: { title: 'Documento agregado', desc: '{item} quedó en el grupo con leer.' },
+            quitado: { title: 'Documento quitado', desc: '{item} ya no está en el grupo.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los documentos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
         modelos: {
           count: {
             zero: 'Sin modelos',
@@ -8123,16 +8180,16 @@ export const es: AppDict = {
             other: '{n} modelos',
           },
           agregar: 'Agregar modelo',
-          modeloHeader: 'Modelo',
+          itemHeader: 'Modelo',
           acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
-          darHint: 'Permitir {accion} en {modelo}',
-          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
           fila: {
-            darHint: 'Permitir las 4 acciones en {modelo}',
-            quitarHint: 'Quitar las 4 acciones de {modelo}',
+            darHint: 'Permitir las 4 acciones en {item}',
+            quitarHint: 'Quitar las 4 acciones de {item}',
           },
           quitar: 'Quitar',
-          quitarModelo: 'Quitar {modelo} del grupo',
+          quitarItem: 'Quitar {item} del grupo',
           hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
           soloLectura: 'Solo lectura.',
           empty: {
@@ -8150,8 +8207,8 @@ export const es: AppDict = {
             hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
           },
           toasts: {
-            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en el grupo con leer.' },
-            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en el grupo.' },
+            agregado: { title: 'Modelo agregado', desc: '{item} quedó en el grupo con leer.' },
+            quitado: { title: 'Modelo quitado', desc: '{item} ya no está en el grupo.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
@@ -8243,7 +8300,12 @@ export const es: AppDict = {
       },
       detalle: {
         eyebrow: 'Usuario del contenedor',
-        tabs: { modelos: 'Modelos', permisos: 'Permisos', grupos: 'Grupos' },
+        tabs: {
+          documentos: 'Documentos',
+          modelos: 'Modelos',
+          permisos: 'Permisos',
+          grupos: 'Grupos',
+        },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
         accesoHint:
           'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos que ve esta persona salen de sus aplicaciones.',
@@ -8301,6 +8363,63 @@ export const es: AppDict = {
             },
           },
         },
+        documentos: {
+          count: {
+            zero: 'Sin tipos de documento propios',
+            one: '1 tipo de documento propio',
+            other: '{n} tipos de documento propios',
+          },
+          agregar: 'Agregar documento',
+          itemHeader: 'Tipo de documento',
+          acciones: {
+            leer: 'Leer',
+            crear: 'Crear',
+            editar: 'Editar',
+            eliminar: 'Eliminar',
+            aprobar: 'Aprobar',
+            anular: 'Anular',
+          },
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
+          fila: {
+            darHint: 'Permitir las 6 acciones en {item}',
+            quitarHint: 'Quitar las 6 acciones de {item}',
+          },
+          quitar: 'Quitar',
+          quitarItem: 'Quitar {item} de la persona',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 6 acciones.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          empty: {
+            title: 'Sin documentos propios',
+            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un tipo de documento cuando necesite algo puntual.',
+          },
+          dialog: {
+            title: 'Agregar documento',
+            subtitle: 'Elige el tipo de documento que sumas a la persona.',
+            search: 'Buscar tipo de documento...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay tipos de documento que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: { title: 'Documento agregado', desc: '{item} quedó en la persona con leer.' },
+            quitado: { title: 'Documento quitado', desc: '{item} ya no está en la persona.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los documentos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
         modelos: {
           count: {
             zero: 'Sin modelos propios',
@@ -8308,16 +8427,16 @@ export const es: AppDict = {
             other: '{n} modelos propios',
           },
           agregar: 'Agregar modelo',
-          modeloHeader: 'Modelo',
+          itemHeader: 'Modelo',
           acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
-          darHint: 'Permitir {accion} en {modelo}',
-          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
           fila: {
-            darHint: 'Permitir las 4 acciones en {modelo}',
-            quitarHint: 'Quitar las 4 acciones de {modelo}',
+            darHint: 'Permitir las 4 acciones en {item}',
+            quitarHint: 'Quitar las 4 acciones de {item}',
           },
           quitar: 'Quitar',
-          quitarModelo: 'Quitar {modelo} de la persona',
+          quitarItem: 'Quitar {item} de la persona',
           hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           empty: {
@@ -8335,8 +8454,8 @@ export const es: AppDict = {
             hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
           },
           toasts: {
-            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en la persona con leer.' },
-            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en la persona.' },
+            agregado: { title: 'Modelo agregado', desc: '{item} quedó en la persona con leer.' },
+            quitado: { title: 'Modelo quitado', desc: '{item} ya no está en la persona.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',

@@ -73,20 +73,29 @@
     </div>
   </section>
 
-  <!-- Lo que el grupo permite: modelos (por acción) y permisos sueltos. -->
+  <!-- Lo que el grupo permite: documentos y modelos (por acción) y permisos sueltos. -->
   <section
     class="overflow-hidden rounded-xl border border-[rgba(19,38,60,0.08)] bg-white shadow-[0_1px_2px_rgba(19,38,60,0.04)]"
   >
     <div class="px-5 pt-3 pb-6">
       <p-tabs [value]="activeTab()" (valueChange)="onTabChange($any($event))" class="detalle-tabs">
         <p-tablist>
+          <p-tab value="documento">{{ det.tabs.documento }}</p-tab>
           <p-tab value="modelo">{{ det.tabs.modelo }}</p-tab>
           <p-tab value="permiso">{{ det.tabs.permiso }}</p-tab>
         </p-tablist>
 
         <p-tabpanels>
-          <p-tabpanel value="modelo">
+          <p-tabpanel value="documento">
             <!-- El aire bajo la tira vive aquí (pt-7): el padding de .p-tabpanels no es confiable. -->
+            <div class="pt-7">
+              @if (activeTab() === 'documento') {
+                <app-grupo-documentos-panel [grupoId]="g.id" />
+              }
+            </div>
+          </p-tabpanel>
+
+          <p-tabpanel value="modelo">
             <div class="pt-7">
               @if (activeTab() === 'modelo') {
                 <app-grupo-modelos-panel [grupoId]="g.id" />

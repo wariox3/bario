@@ -1,8 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { I18nService } from '@reddoc/core';
+import { map } from 'rxjs';
+import { I18nService, fetchAllPages } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { ModelosMatrizComponent } from '../../../../shared/modelos-matriz/modelos-matriz.component';
-import type { ModelosFuente } from '../../../../shared/modelos-matriz/modelos-fuente';
+import { AccionesMatrizComponent } from '../../../../shared/acciones-matriz/acciones-matriz.component';
+import {
+  completarAcciones,
+  filaDeModelo,
+  opcionDeModelo,
+} from '../../../../shared/acciones-matriz/acciones-matriz.fuentes';
+import type { MatrizFuente } from '../../../../shared/acciones-matriz/acciones-matriz.types';
+import { ACCIONES_MODELO } from '../../grupo.model';
 import { SeguridadGruposService } from '../../grupos.service';
 
 /**
@@ -12,9 +19,10 @@ import { SeguridadGruposService } from '../../grupos.service';
 @Component({
   selector: 'app-grupo-modelos-panel',
   standalone: true,
-  imports: [ModelosMatrizComponent],
-  template: `<app-modelos-matriz
+  imports: [AccionesMatrizComponent],
+  template: `<app-acciones-matriz
     [fuente]="fuente()"
+    [acciones]="acciones"
     [textos]="t().seguridad.grupos.detalle.modelos"
   />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,16 +32,25 @@ export class GrupoModelosPanelComponent {
   private readonly i18n = inject<I18nService<AppDict>>(I18nService);
 
   protected readonly t = this.i18n.t;
+  protected readonly acciones = ACCIONES_MODELO;
 
   readonly grupoId = input.required<number>();
 
   /** Una fuente nueva por grupo: la matriz recarga al cambiar. */
-  protected readonly fuente = computed<ModelosFuente>(() => {
+  protected readonly fuente = computed<MatrizFuente>(() => {
     const grupo = this.grupoId();
     return {
-      listar: () => this.service.modelosDelGrupo(grupo),
-      agregar: (modelo, acciones) => this.service.agregarModelo({ grupo, modelo, ...acciones }),
-      actualizar: (id, cambios) => this.service.actualizarModelo(id, cambios),
+      listar: () => this.service.modelosDelGrupo(grupo).pipe(map((f) => f.map(filaDeModelo))),
+      catalogo: () =>
+        fetchAllPages((page) => this.service.seleccionarModelos(page)).pipe(
+          map((modelos) => modelos.map(opcionDeModelo)),
+        ),
+      agregar: (modelo, acciones) =>
+        this.service
+          .agregarModelo({ grupo, modelo, ...completarAcciones(acciones, ACCIONES_MODELO) })
+          .pipe(map(filaDeModelo)),
+      actualizar: (id, cambios) =>
+        this.service.actualizarModelo(id, cambios).pipe(map(filaDeModelo)),
       quitar: (id) => this.service.quitarModelo(id),
     };
   });
