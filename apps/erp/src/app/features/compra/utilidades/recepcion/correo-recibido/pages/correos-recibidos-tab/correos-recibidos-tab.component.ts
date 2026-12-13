@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -9,16 +9,13 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { catchError, debounceTime, distinctUntilChanged, finalize, of, switchMap } from 'rxjs';
-import { I18nService, TenantService, toIsoDate, type SortSpec } from '@reddoc/core';
+import { I18nService, toIsoDate, type SortSpec } from '@reddoc/core';
 import {
   DataTableComponent,
-  ListShellComponent,
-  type BreadcrumbItem,
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import { MascaraFechaDirective } from '@reddoc/ui';
-import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
 import {
   CELL_ACTION_DOCUMENTOS,
@@ -35,6 +32,7 @@ import type {
   CorreoRecibidoQuery,
 } from '../../correo-recibido.model';
 import { CorreoRecibidoService } from '../../correo-recibido.service';
+import { RECEPCION_TAB } from '../../../recepcion.constants';
 
 const PAGE_SIZE = 25;
 /** Orden del backend cuando no se pide otro: los más recientes primero. */
@@ -51,16 +49,17 @@ function finDeMes(): Date {
 }
 
 /**
- * Correos (Compra › Recepción): cada correo que llegó al buzón —o archivo que se
+ * Pestaña **Correos** de Recepción (Compra › Utilidad › Recepción): cada correo que llegó al buzón —o archivo que se
  * cargó a mano—, en qué estado quedó y, si falló, por qué. Es la pantalla de
  * soporte para cuando un proveedor dice que envió la factura y no aparece.
  *
  * Misma barra que Documentos (búsqueda, estado, origen y rango de llegada, que
  * arranca en el mes en curso). La cantidad de documentos de cada correo abre
- * Documentos filtrado por ese correo.
+ * la pestaña Documentos filtrada por ese correo. Migas, título y recuadro los
+ * pone `RecepcionComponent`.
  */
 @Component({
-  selector: 'app-correos-recibidos-list',
+  selector: 'app-correos-recibidos-tab',
   standalone: true,
   imports: [
     FormsModule,
@@ -71,17 +70,17 @@ function finDeMes(): Date {
     InputTextModule,
     SelectModule,
     MascaraFechaDirective,
-    ListShellComponent,
     DataTableComponent,
   ],
-  templateUrl: './correos-recibidos-list.component.html',
+  templateUrl: './correos-recibidos-tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Llena el recuadro de la página: la banda arriba y la tabla, que es lo que scrollea.
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
 })
-export class CorreosRecibidosListComponent {
+export class CorreosRecibidosTabComponent {
   private readonly service = inject(CorreoRecibidoService);
-  private readonly tenant = inject(TenantService);
   private readonly router = inject(Router);
-  private readonly activeModule = inject(ActiveModuleStore);
+  private readonly route = inject(ActivatedRoute);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
 
   protected readonly columns = COLUMNS;
@@ -110,17 +109,6 @@ export class CorreosRecibidosListComponent {
   protected readonly origenOptions = computed(() => {
     const origenes = this.t().entities.correoRecibido.origenes;
     return ORIGENES.map((value) => ({ value, label: origenes[value] }));
-  });
-
-  protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() => {
-    const slug = this.tenant.currentSlug();
-    return [
-      {
-        label: resolveModuleName(this.activeModule, this.t()),
-        routerLink: slug ? ['/t', slug, currentModuleId(this.activeModule)] : undefined,
-      },
-      { label: this.t().entities.correoRecibido.name },
-    ];
   });
 
   private readonly query = computed<CorreoRecibidoQuery>(() => {
@@ -194,7 +182,7 @@ export class CorreosRecibidosListComponent {
   }
 
   /**
-   * Abre Documentos filtrado por el correo. Documentos filtra la emisión y sin
+   * Abre la pestaña Documentos filtrada por el correo. Documentos filtra la emisión y sin
    * fechas cae al mes en curso, así que se le pasa el rango de emisión de los
    * documentos del correo: una factura de septiembre que llegó en octubre
    * también aparece.
@@ -202,18 +190,15 @@ export class CorreosRecibidosListComponent {
   protected onCellAction(event: RowActionInvokedEvent): void {
     if (event.actionId !== CELL_ACTION_DOCUMENTOS) return;
     const correo = event.row as CorreoRecibidoRow;
-    const slug = this.tenant.currentSlug();
-    if (!slug || correo.documentos.length === 0) return;
+    if (correo.documentos.length === 0) return;
     const fechas = correo.documentos.map((d) => d.fecha_emision).sort();
-    void this.router.navigate(
-      ['/t', slug, currentModuleId(this.activeModule), 'recepcion', 'documentos'],
-      {
-        queryParams: {
-          correo: correo.id,
-          desde: fechas[0],
-          hasta: fechas[fechas.length - 1],
-        },
+    void this.router.navigate(['..', RECEPCION_TAB.documentos], {
+      relativeTo: this.route,
+      queryParams: {
+        correo: correo.id,
+        desde: fechas[0],
+        hasta: fechas[fechas.length - 1],
       },
-    );
+    });
   }
 }

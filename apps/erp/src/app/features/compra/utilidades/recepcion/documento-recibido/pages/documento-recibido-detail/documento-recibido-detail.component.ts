@@ -73,6 +73,10 @@ import {
   EventosRadianLineaComponent,
   type EventoRadianAccion,
 } from '../../components/eventos-radian-linea/eventos-radian-linea.component';
+import { RECEPCION_TAB } from '../../../recepcion.constants';
+
+/** Pestaña Documentos de Recepción, relativa al módulo: a donde vuelve la ficha. */
+const RECEPCION_DOCUMENTOS = ['utilidades', 'recepcion', RECEPCION_TAB.documentos] as const;
 
 /** Pill de la verificación DIAN en la barra de título: color e ícono por estado. */
 const VERIFICACION_PILL: Record<
@@ -326,8 +330,8 @@ export class DocumentoRecibidoDetailComponent {
     return [
       { label: resolveModuleName(this.activeModule, this.t()), routerLink: moduleBase },
       {
-        label: d.name,
-        routerLink: moduleBase ? [...moduleBase, 'recepcion', 'documentos'] : undefined,
+        label: this.t().entities.recepcion.name,
+        routerLink: moduleBase ? [...moduleBase, ...RECEPCION_DOCUMENTOS] : undefined,
       },
       { label: this.documento()?.numero ?? d.detalle.title },
     ];
@@ -591,8 +595,7 @@ export class DocumentoRecibidoDetailComponent {
       '/t',
       slug,
       currentModuleId(this.activeModule),
-      'recepcion',
-      'documentos',
+      ...RECEPCION_DOCUMENTOS,
     ]);
   }
 }

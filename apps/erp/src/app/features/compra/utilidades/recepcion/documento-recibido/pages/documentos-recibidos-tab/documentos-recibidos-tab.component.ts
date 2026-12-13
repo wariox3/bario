@@ -19,7 +19,6 @@ import { catchError, finalize, of, switchMap } from 'rxjs';
 import {
   FilterStorageService,
   I18nService,
-  TenantService,
   ToastService,
   fromIsoDate,
   toIsoDate,
@@ -28,13 +27,10 @@ import {
 } from '@reddoc/core';
 import {
   DataTableComponent,
-  ListShellComponent,
-  type BreadcrumbItem,
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import { MascaraFechaDirective } from '@reddoc/ui';
-import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
 import { ACCIONES_RECEPCION_ROW } from '../../documento-recibido.acciones';
 import { RecepcionAccionesComponent } from '../../components/recepcion-acciones/recepcion-acciones.component';
@@ -84,8 +80,10 @@ interface FiltrosRecepcion {
 }
 
 /**
- * Documentos recibidos (Compra › Recepción): la bandeja de lo que los
- * proveedores mandan al buzón del emisor en RedEDoc.
+ * Pestaña **Documentos** de Recepción (Compra › Utilidad › Recepción): la
+ * bandeja de lo que los proveedores mandan al buzón del emisor en RedEDoc.
+ * Migas, título y recuadro los pone `RecepcionComponent`; aquí van la botonera
+ * (como banda) y la tabla.
  *
  * Los filtros van a la vista en la barra —búsqueda, tipo y rango de emisión—
  * porque el endpoint no habla `campo__operador` sino parámetros propios. Se
@@ -99,7 +97,7 @@ interface FiltrosRecepcion {
  * de ese correo, con un chip para quitar el filtro y volver a la bandeja.
  */
 @Component({
-  selector: 'app-documentos-recibidos-list',
+  selector: 'app-documentos-recibidos-tab',
   standalone: true,
   imports: [
     FormsModule,
@@ -110,20 +108,19 @@ interface FiltrosRecepcion {
     InputTextModule,
     SelectModule,
     MascaraFechaDirective,
-    ListShellComponent,
     DataTableComponent,
     CargarDocumentoDialogComponent,
     RecepcionAccionesComponent,
   ],
-  templateUrl: './documentos-recibidos-list.component.html',
+  templateUrl: './documentos-recibidos-tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Llena el recuadro de la página: la banda arriba y la tabla, que es lo que scrollea.
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
 })
-export class DocumentosRecibidosListComponent {
+export class DocumentosRecibidosTabComponent {
   private readonly service = inject(DocumentoRecibidoService);
-  private readonly tenant = inject(TenantService);
   private readonly toast = inject(ToastService);
   private readonly filterStorage = inject(FilterStorageService);
-  private readonly activeModule = inject(ActiveModuleStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly t = inject<I18nService<AppDict>>(I18nService).t;
@@ -185,17 +182,6 @@ export class DocumentosRecibidosListComponent {
   protected readonly registroCompraOptions = computed(() => {
     const estados = this.t().entities.documentoRecibido.filtros.estadosRecepcion;
     return ESTADOS_REGISTRO_COMPRA.map((value) => ({ value, label: estados[value] }));
-  });
-
-  protected readonly breadcrumbItems = computed<readonly BreadcrumbItem[]>(() => {
-    const slug = this.tenant.currentSlug();
-    return [
-      {
-        label: resolveModuleName(this.activeModule, this.t()),
-        routerLink: slug ? ['/t', slug, currentModuleId(this.activeModule)] : undefined,
-      },
-      { label: this.t().entities.documentoRecibido.name },
-    ];
   });
 
   private readonly query = computed<DocumentoRecibidoQuery>(() => {

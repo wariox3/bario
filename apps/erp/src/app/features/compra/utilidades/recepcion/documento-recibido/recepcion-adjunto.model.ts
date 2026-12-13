@@ -4,7 +4,7 @@ import { formatBytes } from '@erp/core/utils/format-bytes';
 /**
  * Archivos que llegaron a la recepción: los de cada documento (`xml`,
  * `xml_documento`, `pdf`) y los demás del correo (`otro`). Salen de
- * `GET /general/electronico/recepcion/adjunto/`, paginado de a 10 (fijo); el
+ * `GET /compra/utilidad/recepcion/adjunto/`, paginado de a 10 (fijo); el
  * emisor lo pone el backend. El OpenAPI no declara la forma de cada adjunto:
  * la de `RecepcionAdjunto` sale de una respuesta real.
  */

@@ -7,6 +7,6 @@ import type { EventoRadianPagina, EventoRadianQuery } from './evento-radian.mode
 @Injectable({ providedIn: 'root' })
 export class EventoRadianService extends BaseHttpService {
   listar(query: EventoRadianQuery = {}): Observable<EventoRadianPagina> {
-    return this.get<EventoRadianPagina>('/general/electronico/recepcion/evento/', { ...query });
+    return this.get<EventoRadianPagina>('/compra/utilidad/recepcion/evento/', { ...query });
   }
 }

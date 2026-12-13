@@ -15,7 +15,7 @@ import type {
 } from './evento-radian.model';
 import type { CompraCreada, CompraPreparada, CrearCompraPayload } from './recepcion-compra.model';
 
-const BASE = '/general/electronico/recepcion/';
+const BASE = '/compra/utilidad/recepcion/';
 
 /**
  * Recepción de documentos de proveedores en RedEDoc: la bandeja y la carga a

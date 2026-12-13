@@ -393,7 +393,6 @@ export interface AppDict
         process: string;
         utility: string;
         report: string;
-        reception: string;
         /** Ciclo de nómina de Humano: programación, aporte y liquidación. */
         payroll: string;
         /** Trámites propios del área contable: exógena. */
@@ -5294,6 +5293,10 @@ export interface AppDict
         pago: string;
         saldo: string;
       };
+    };
+    /** Recepción (Compra › Utilidad): las pestañas Documentos y Correos. */
+    recepcion: {
+      name: string;
     };
     /** Bandeja de documentos que los proveedores mandan al buzón de RedEDoc. */
     documentoRecibido: {

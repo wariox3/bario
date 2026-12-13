@@ -82,19 +82,14 @@ export const COMPRA_ROUTES: Route[] = [
           import('./documentos/nota-ajuste/nota-ajuste.routes').then((m) => m.NOTA_AJUSTE_ROUTES),
       },
       {
-        path: 'recepcion/documentos',
+        path: 'utilidades/recepcion',
         loadChildren: () =>
-          import('./recepcion/documento-recibido/documento-recibido.routes').then(
-            (m) => m.DOCUMENTO_RECIBIDO_ROUTES,
-          ),
+          import('./utilidades/recepcion/recepcion.routes').then((m) => m.RECEPCION_ROUTES),
       },
-      {
-        path: 'recepcion/correos',
-        loadChildren: () =>
-          import('./recepcion/correo-recibido/correo-recibido.routes').then(
-            (m) => m.CORREO_RECIBIDO_ROUTES,
-          ),
-      },
+      // Recepción vivía en `recepcion/documentos` y `recepcion/correos`: los enlaces
+      // guardados (también los de una ficha) siguen llegando. Lo que sigue a
+      // `recepcion` y los query params se conservan al redirigir.
+      { path: 'recepcion', redirectTo: 'utilidades/recepcion' },
       {
         path: 'proceso/regenerar-afectado',
         loadChildren: () =>

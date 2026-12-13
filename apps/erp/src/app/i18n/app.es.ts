@@ -320,7 +320,6 @@ export const es: AppDict = {
         process: 'Proceso',
         utility: 'Utilidades',
         report: 'Informes',
-        reception: 'Recepción',
         payroll: 'Nómina',
         accounting: 'Contabilidad',
       },
@@ -6794,6 +6793,9 @@ export const es: AppDict = {
         pago: 'Pago',
         saldo: 'Saldo',
       },
+    },
+    recepcion: {
+      name: 'Recepción',
     },
     documentoRecibido: {
       name: 'Documentos',

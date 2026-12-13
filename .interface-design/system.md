@@ -382,8 +382,12 @@ tres marcos para una sola pieza (se probó en contactos y pasó a estándar, 202
 - Un contenedor propio en el slot (`div[toolbar]` con filtros + botones de una utilidad, o el panel
   de parámetros de un informe) recibe del shell el divisor; si es un `div`, también el padding. El
   `lib-data-toolbar` que lleve dentro suelta su marco para no duplicarlo.
-- Una página que no pueda usar el shell (Enviar factura electrónica, por su tab-strip) copia el
-  mismo chrome: título suelto + un recuadro, y el tab-strip encabezándolo.
+- Una página que no pueda usar el shell porque lleva pestañas copia el mismo chrome: título suelto
+  - un recuadro, y el tab-strip encabezándolo (`[&_.p-tablist-tab-list]:px-5`). Cada pestaña trae
+    su botonera como banda (`border-b px-5 py-2.5`) y la tabla suelta; el filete de la tira de tabs
+    separa la cabecera, así que no se suma otro. Si las pestañas son rutas hijas, la activa sale de
+    la URL y cambiar de pestaña navega. Ejemplo vivo: Compra › Utilidad › Recepción
+    (`compra/utilidades/recepcion/pages/recepcion`).
 
 ### Filtros activos como píldoras
 

@@ -4,7 +4,7 @@ import { formatFechaCorta, toHora } from '@reddoc/core';
  * Eventos RADIAN de un documento recibido: acuse (030), reclamo (031), recibo
  * del bien o servicio (032) y aceptación expresa (033) que la empresa le manda a
  * la DIAN sobre la factura del proveedor. Salen de
- * `GET /general/electronico/recepcion/evento/`; el emisor lo pone el backend.
+ * `GET /compra/utilidad/recepcion/evento/`; el emisor lo pone el backend.
  * El OpenAPI no declara la forma de cada evento: la de `EventoRadian` sale de
  * una respuesta real.
  */

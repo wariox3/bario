@@ -112,6 +112,10 @@ export const COMPRA_MODULE: ErpModuleDescriptor = {
               labelKey: 'entities.documentoElectronico.name',
               path: 'utilidades/documento-electronico',
             },
+            {
+              labelKey: 'entities.recepcion.name',
+              path: 'utilidades/recepcion',
+            },
           ],
         },
       ],
@@ -128,27 +132,6 @@ export const COMPRA_MODULE: ErpModuleDescriptor = {
             {
               labelKey: 'entities.cuentaPagar.name',
               path: 'informes/cuenta-pagar',
-            },
-          ],
-        },
-      ],
-    },
-    {
-      kind: 'accordion',
-      id: 'compra-recepcion',
-      labelKey: 'layout.nav.sections.reception',
-      iconClass: 'pi pi-inbox',
-      defaultExpanded: true,
-      groups: [
-        {
-          items: [
-            {
-              labelKey: 'entities.documentoRecibido.name',
-              path: 'recepcion/documentos',
-            },
-            {
-              labelKey: 'entities.correoRecibido.name',
-              path: 'recepcion/correos',
             },
           ],
         },

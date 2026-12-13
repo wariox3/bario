@@ -1,6 +1,6 @@
 import { toFiniteNumber, type ItemOption } from '@reddoc/core';
 import type { Ciudad, ErpSelectOption } from '@reddoc/core';
-import type { RecepcionPersona } from '@erp/features/compra/recepcion/documento-recibido/evento-radian.model';
+import type { RecepcionPersona } from '@erp/features/compra/utilidades/recepcion/documento-recibido/evento-radian.model';
 import type { ConfiguracionPayload, ConfiguracionRead } from './configuracion.model';
 
 /** Opción mínima para precargar un select por id (el label lo resuelve el `dataKey`). */

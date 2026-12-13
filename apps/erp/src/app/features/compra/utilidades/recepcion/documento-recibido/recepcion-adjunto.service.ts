@@ -3,7 +3,7 @@ import type { Observable } from 'rxjs';
 import { BaseHttpService, FileDownloadService } from '@reddoc/core';
 import type { RecepcionAdjuntoPagina, RecepcionAdjuntoQuery } from './recepcion-adjunto.model';
 
-const BASE = '/general/electronico/recepcion/';
+const BASE = '/compra/utilidad/recepcion/';
 
 /** Archivos adjuntos de la recepción: el listado y su descarga. */
 @Injectable({ providedIn: 'root' })

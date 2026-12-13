@@ -1,0 +1,31 @@
+<!--
+  Recepción (Compra › Utilidad). Mismo chrome que <lib-list-shell> —migas, título
+  suelto y un solo recuadro— con las pestañas como cabecera del recuadro. Cada
+  pestaña (ruta hija) trae su botonera como banda y su tabla; la tira de tabs ya
+  dibuja el filete que las separa, así que el recuadro no suma otro.
+-->
+<lib-breadcrumb [items]="breadcrumbItems()" />
+
+<h1 class="m-0 text-[1.125rem] font-bold tracking-[-0.02em] text-brand-navy">
+  {{ t().entities.recepcion.name }}
+</h1>
+
+<section
+  class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[rgba(20,48,73,0.12)] bg-white shadow-[0_1px_2px_rgba(19,38,60,0.04)]"
+>
+  <p-tabs
+    [value]="tab()"
+    (valueChange)="onTabChange($event)"
+    class="shrink-0 [&_.p-tablist-tab-list]:px-5 max-[576px]:[&_.p-tablist-tab-list]:px-4"
+  >
+    <p-tablist>
+      @for (item of tabs; track item) {
+        <p-tab [value]="item">{{ etiquetas()[item] }}</p-tab>
+      }
+    </p-tablist>
+  </p-tabs>
+
+  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <router-outlet />
+  </div>
+</section>
