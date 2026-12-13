@@ -169,6 +169,7 @@ export const es: AppDict = {
       historial: 'Historial',
       configuracion: 'Configuración',
     },
+    secciones: { documentos: 'Documentos', administracion: 'Administración' },
     sidebar: { colapsar: 'Colapsar menú', expandir: 'Expandir menú' },
     pestanaOcupada: {
       titulo: 'La caja ya está abierta en otra pestaña',

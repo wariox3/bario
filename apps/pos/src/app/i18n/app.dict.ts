@@ -7,7 +7,7 @@ import type {
   SaludoTranslationsHost,
   SoporteTranslationsHost,
 } from '@reddoc/ui/i18n';
-import type { PosNavKey } from '../layouts/workspace-layout/workspace-menu';
+import type { PosNavKey, PosSeccionKey } from '../layouts/workspace-layout/workspace-menu';
 import type { FaseCobro } from '../features/vender/cobro/cobro.model';
 import type { MedioPagoId } from '../features/vender/cobro/medios-pago';
 
@@ -146,6 +146,8 @@ export interface AppDict
     };
     /** Etiqueta de cada sección del sidebar; las claves salen de `WORKSPACE_MENU`. */
     nav: Record<PosNavKey, string>;
+    /** Título de cada sección del sidebar. */
+    secciones: Record<PosSeccionKey, string>;
     sidebar: { colapsar: string; expandir: string };
     /** Otra pestaña del navegador tiene la caja de esta empresa. */
     pestanaOcupada: { titulo: string; desc: string; esperando: string; cambiarEmpresa: string };

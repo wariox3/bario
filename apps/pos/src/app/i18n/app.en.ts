@@ -169,6 +169,7 @@ export const en: AppDict = {
       historial: 'History',
       configuracion: 'Settings',
     },
+    secciones: { documentos: 'Documents', administracion: 'Administration' },
     sidebar: { colapsar: 'Collapse menu', expandir: 'Expand menu' },
     pestanaOcupada: {
       titulo: 'The register is already open in another tab',

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -15,20 +15,29 @@ import { TurnoChipComponent } from '../../features/turno/components/turno-chip/t
 import { TurnoActualStore } from '../../features/turno/turno-actual.store';
 import { ConfiguracionCajaStore } from '../../features/configuracion/configuracion-caja.store';
 import { TenantBadgeComponent } from '../tenant-badge/tenant-badge.component';
-import { WORKSPACE_MENU, type PosNavItem } from './workspace-menu';
+import {
+  WORKSPACE_MENU,
+  type PosNavAcordeon,
+  type PosNavHoja,
+  type PosSeccionKey,
+} from './workspace-menu';
 
 /**
  * Layout del workspace de un tenant en el POS: header con la empresa activa,
  * sidebar con las secciones de la caja y el `router-outlet`.
  *
  * Mismo esqueleto que el workspace de turnos (header, sidebar fijo, drawer en
- * móvil), con un menú plano: el POS no tiene acordeones ni módulos.
+ * móvil) y el mismo menú que el ERP: ítems sueltos y acordeones, de a uno
+ * abierto, que se abren solos al navegar a una de sus hojas (ver
+ * `WORKSPACE_MENU`). El POS no tiene módulos.
  *
  * El sidebar se **colapsa** a una franja de íconos para darle ancho a la caja:
  *  - En **Caja** arranca colapsado cada vez que se entra; expandirlo ahí vale
  *    solo mientras se está en la caja.
  *  - En las demás secciones manda la preferencia de la persona, recordada en
  *    el dispositivo.
+ *  - Colapsado, un acordeón es solo su ícono: tocarlo expande el sidebar con
+ *    ese acordeón abierto.
  *
  * Además reserva la caja de la empresa para esta pestaña (`PestanaUnicaService`):
  * si otra pestaña ya la tiene, en lugar de las secciones muestra un aviso, y la
@@ -61,7 +70,7 @@ export class WorkspaceLayoutComponent {
   private readonly pestana = inject(PestanaUnicaService);
 
   protected readonly t = this.i18n.t;
-  protected readonly items = WORKSPACE_MENU;
+  protected readonly menu = WORKSPACE_MENU;
   /** Con turno abierto, «Turno» lleva un punto verde en el sidebar. */
   protected readonly conTurno = inject(TurnoActualStore).abierto;
   /**
@@ -81,6 +90,21 @@ export class WorkspaceLayoutComponent {
     ),
     { initialValue: esVender(this.router.url) },
   );
+
+  /**
+   * URL actual como signal: `router.isActive` no es reactivo y el acordeón de
+   * la hoja activa tiene que abrirse venga de donde venga la navegación.
+   */
+  private readonly urlActual = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** El único acordeón abierto, o `null` si están todos cerrados. */
+  private readonly acordeonAbierto = signal<PosSeccionKey | null>(null);
 
   /** Preferencia de la persona fuera de la pantalla de venta, recordada en el dispositivo. */
   private readonly preferenciaColapsado = signal(
@@ -110,6 +134,58 @@ export class WorkspaceLayoutComponent {
       .subscribe((e) => {
         if (esVender(e.urlAfterRedirects)) this.expandidoEnVender.set(false);
       });
+
+    // Al navegar a una hoja se abre su acordeón. Fuera de los acordeones (vender,
+    // configuración) se respeta el que la persona tenga abierto.
+    effect(() => {
+      this.urlActual();
+      const activo = untracked(() =>
+        this.menu.find(
+          (e): e is PosNavAcordeon => e.kind === 'accordion' && this.contieneActiva(e),
+        ),
+      );
+      if (activo) this.acordeonAbierto.set(activo.labelKey);
+    });
+  }
+
+  protected estaAbierto(acordeon: PosNavAcordeon): boolean {
+    return this.acordeonAbierto() === acordeon.labelKey;
+  }
+
+  /**
+   * Abre el acordeón y cierra el que estuviera abierto; re-click lo cierra.
+   * Con el sidebar colapsado lo expande primero: ahí las hojas no se ven.
+   */
+  protected alternarAcordeon(acordeon: PosNavAcordeon, rail: boolean): void {
+    if (rail) {
+      this.alternarSidebar();
+      this.acordeonAbierto.set(acordeon.labelKey);
+      return;
+    }
+    this.acordeonAbierto.update((abierto) =>
+      abierto === acordeon.labelKey ? null : acordeon.labelKey,
+    );
+  }
+
+  /** La ruta actual es una de las hojas del acordeón. */
+  protected contieneActiva(acordeon: PosNavAcordeon): boolean {
+    this.urlActual();
+    return acordeon.items.some((hoja) => this.hojaActiva(hoja));
+  }
+
+  protected hojaActiva(hoja: PosNavHoja): boolean {
+    this.urlActual();
+    return this.router.isActive(this.itemPath(hoja), {
+      paths: 'subset',
+      queryParams: 'ignored',
+      matrixParams: 'ignored',
+      fragment: 'ignored',
+    });
+  }
+
+  /** Con turno abierto, el acordeón cerrado que contiene «Turno» también lleva el punto. */
+  protected acordeonConTurno(acordeon: PosNavAcordeon): boolean {
+    return this.conTurno() && acordeon.items.some((hoja) => hoja.labelKey === 'turno');
   }
 
   protected alternarSidebar(): void {
@@ -127,7 +203,7 @@ export class WorkspaceLayoutComponent {
   }
 
   /** Path absoluto del item: cuelga directo de `/t/<slug>/`. Sin slug, de la raíz. */
-  protected itemPath(item: PosNavItem): string {
+  protected itemPath(item: { readonly path: string }): string {
     const slug = this.tenant.currentSlug();
     return slug ? `/t/${slug}/${item.path}` : `/${item.path}`;
   }

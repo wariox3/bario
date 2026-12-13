@@ -143,13 +143,15 @@
     padding-right: 0.6rem;
 
     .workspace-nav__item,
+    .workspace-nav__module-header,
     .workspace-sidebar__toggle {
       justify-content: center;
       padding-left: 0;
       padding-right: 0;
     }
 
-    .workspace-nav__label {
+    .workspace-nav__label,
+    .workspace-nav__chevron {
       display: none;
     }
   }
@@ -198,6 +200,96 @@
 
   &__label {
     line-height: 1;
+  }
+}
+
+// ─── Sidebar: acordeones (mismos que el ERP) ────────────────────────────────
+
+.workspace-nav {
+  &__module {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.35rem;
+  }
+
+  &__module-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--brand-muted);
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+
+    &:hover {
+      background: rgba(19 38 60 / 0.04);
+      color: var(--brand-text);
+    }
+
+    &--expanded {
+      color: var(--brand-text);
+
+      .workspace-nav__icon {
+        color: var(--brand-blue);
+      }
+    }
+
+    // Colapsado no se ven las hojas: el acordeón se marca como el ítem activo.
+    &--active {
+      background: rgba(19 38 60 / 0.08);
+      color: var(--brand-navy);
+
+      .workspace-nav__icon {
+        color: var(--brand-blue);
+      }
+    }
+  }
+
+  &__chevron {
+    margin-left: auto;
+    font-size: 0.65rem;
+    color: var(--brand-muted);
+  }
+
+  &__module-body {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;
+  }
+
+  &__leaf {
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 0.85rem 0.4rem 2.3rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    color: var(--brand-muted);
+    text-decoration: none;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+
+    &:hover {
+      background: rgba(19 38 60 / 0.04);
+      color: var(--brand-text);
+    }
+
+    &--active {
+      background: rgba(19 38 60 / 0.08);
+      color: var(--brand-navy);
+      font-weight: 600;
+    }
   }
 }
 
