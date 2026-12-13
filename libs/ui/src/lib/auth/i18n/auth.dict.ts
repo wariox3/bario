@@ -97,6 +97,17 @@ export interface AuthDict {
     success: { title: string; desc: string };
     errors: { generic: string };
   };
+  /** Diálogo «Crear clave», para las cuentas que entran con Google y no tienen una. */
+  crearClave: {
+    title: string;
+    subtitle: string;
+    desc: string;
+    destino: string;
+    submit: string;
+    cancel: string;
+    success: { title: string; desc: string; close: string };
+    errors: { generic: string };
+  };
   resetPassword: {
     title: string;
     subtitle: string;

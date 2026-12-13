@@ -14,6 +14,22 @@ export interface BaseUsuario {
   is_staff?: boolean;
   /** ¿Tiene activa la autenticación en varias fases? Abrir soporte la exige. */
   mfa_activo?: boolean;
+  /**
+   * `false` en quien se registró con Google: la cuenta no tiene clave. Las acciones
+   * que la piden (cambiar la clave, desactivar el MFA, transferir un contenedor) no
+   * se pueden completar hasta crear una. Ausente se lee como que sí tiene: ver
+   * `cuentaSinClave`.
+   */
+  tiene_clave?: boolean;
+}
+
+/**
+ * ¿La cuenta entra sin clave (registrada con Google)? Solo un `false` explícito
+ * cuenta: si el backend no manda el campo, se asume que hay clave y la pantalla
+ * pide la de siempre, que es lo que hacía antes.
+ */
+export function cuentaSinClave(usuario: BaseUsuario | null | undefined): boolean {
+  return usuario?.tiene_clave === false;
 }
 
 export interface Usuario extends BaseUsuario {

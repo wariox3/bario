@@ -66,6 +66,31 @@ clave, desactivar el MFA, regenerar los códigos de respaldo, eliminar la cuenta
 empresa piden una clave que esa persona no tiene. Falta mandarla a crear una
 (`POST /seguridad/usuario/recuperar-clave/`).
 
+**Capa 1 hecha el 2026-12-13 (front).** `BaseUsuario.tiene_clave` y `cuentaSinClave()` en
+`libs/core` (solo un `false` explícito cuenta). Diálogo compartido `lib-crear-clave-dialog`
+(`libs/ui`): manda el enlace de `recuperar-clave` al correo de la sesión, con Turnstile, y la persona
+la crea en la página de restablecer clave. Lo usan:
+
+- Seguridad de `cuenta`: «Cambiar contraseña» pasa a «Crear contraseña» (también desde la bitácora
+  de accesos).
+- Desactivar el MFA: sin clave se ofrece crearla **antes** de pedir el código, para no gastarlo.
+- Transferir un contenedor (`libs/feature-contenedores`, cuenta y ERP): el campo de clave se
+  reemplaza por la nota y el botón; transferir queda bloqueado hasta tenerla.
+
+Regenerar los códigos de respaldo y eliminar la cuenta no tienen pantalla en el front todavía:
+cuando la tengan, usan el mismo `cuentaSinClave` y el mismo diálogo.
+
+**Por confirmar con backend:** el enlace se arma con `FRONTEND_URL` + `/auth/restablecer-clave`.
+Esa ruta existe en `cuenta`; hay que confirmar que `FRONTEND_URL` apunte a esa app en cada entorno.
+
+**Capa 2 (pedir a backend):**
+
+- Confirmar las acciones sensibles sin clave: aceptar, si la cuenta no tiene, un código al correo o
+  volver a confirmar con Google (_step-up_), en vez de exigir crear una clave para desactivar el MFA
+  o transferir.
+- Un endpoint autenticado para crear la primera clave (sin Turnstile ni correo tecleado): hoy se
+  reutiliza `recuperar-clave`, que es público.
+
 ### 2.4 Exportar usuarios a Excel no existe
 
 `SEGURIDAD_USUARIOS_EXPORT_URL` (`/seguridad/usuario-cliente/excel/`) sigue siendo un supuesto y el

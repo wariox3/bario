@@ -54,29 +54,45 @@
     }
   </div>
 
-  <!-- Clave del propietario -->
-  <div class="flex flex-col gap-1.5">
-    <label
-      for="transfer-password"
-      class="text-[0.78rem] font-semibold tracking-[-0.01em] text-brand-navy"
+  <!-- Clave del propietario. Sin clave (cuenta de Google) se ofrece crearla. -->
+  @if (sinClave()) {
+    <div
+      class="flex flex-col items-start gap-2.5 rounded-lg border border-[rgba(20,48,73,0.12)] bg-[rgba(20,48,73,0.02)] px-3.5 py-3"
     >
-      {{ tr.passwordLabel }}
-    </label>
-    <p-password
-      inputId="transfer-password"
-      formControlName="password"
-      fluid
-      [feedback]="false"
-      [toggleMask]="true"
-      [placeholder]="tr.passwordPlaceholder"
-      [invalid]="form.controls.password.invalid && form.controls.password.touched"
-      autocomplete="current-password"
-    />
-    <lib-field-error
-      [control]="form.controls.password"
-      [messages]="{ required: tr.validation.passwordRequired }"
-    />
-  </div>
+      <p class="m-0 text-[0.78rem] leading-relaxed text-brand-muted">{{ tr.sinClave.desc }}</p>
+      <p-button
+        type="button"
+        [label]="tr.sinClave.crear"
+        icon="pi pi-key"
+        [outlined]="true"
+        size="small"
+        (onClick)="crearClaveVisible.set(true)"
+      />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-1.5">
+      <label
+        for="transfer-password"
+        class="text-[0.78rem] font-semibold tracking-[-0.01em] text-brand-navy"
+      >
+        {{ tr.passwordLabel }}
+      </label>
+      <p-password
+        inputId="transfer-password"
+        formControlName="password"
+        fluid
+        [feedback]="false"
+        [toggleMask]="true"
+        [placeholder]="tr.passwordPlaceholder"
+        [invalid]="form.controls.password.invalid && form.controls.password.touched"
+        autocomplete="current-password"
+      />
+      <lib-field-error
+        [control]="form.controls.password"
+        [messages]="{ required: tr.validation.passwordRequired }"
+      />
+    </div>
+  }
 
   @if (submitError(); as error) {
     <div
@@ -100,6 +116,17 @@
       [text]="true"
       (onClick)="onCancel()"
     />
-    <p-button type="submit" [label]="tr.submit" [loading]="isSaving()" [disabled]="isSaving()" />
+    <p-button
+      type="submit"
+      [label]="tr.submit"
+      [loading]="isSaving()"
+      [disabled]="isSaving() || sinClave()"
+    />
   </div>
 </form>
+
+<lib-crear-clave-dialog
+  [visible]="crearClaveVisible()"
+  [motivo]="tr.sinClave.motivo"
+  (visibleChange)="crearClaveVisible.set($event)"
+/>

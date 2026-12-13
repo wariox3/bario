@@ -104,6 +104,20 @@ export const authEn: AuthDict = {
     },
     errors: { generic: 'Something went wrong. Try again.' },
   },
+  crearClave: {
+    title: 'Create a password',
+    subtitle: 'Your account signs in with Google',
+    desc: 'Your account does not have a password yet. We will email you a link to create one; then you can use it here and to sign in.',
+    destino: 'We will send it to',
+    submit: 'Send link',
+    cancel: 'Cancel',
+    success: {
+      title: 'Check your email',
+      desc: 'We sent you the link to create your password. Open it in this same browser and come back when you have it.',
+      close: 'Got it',
+    },
+    errors: { generic: 'We could not send the link. Try again.' },
+  },
   resetPassword: {
     title: 'New password',
     subtitle: 'Set a new password for your account.',

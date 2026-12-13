@@ -15,16 +15,26 @@
           <i class="pi pi-shield text-[1.05rem]"></i>
         </span>
         <div class="flex flex-1 flex-col gap-[0.1rem] min-w-0">
-          <h2 class="m-0 text-[0.95rem] font-bold text-brand-text tracking-tight">
-            Tu cuenta está protegida
-          </h2>
-          <p class="m-0 text-[0.75rem] text-brand-muted">
-            Actualiza tu contraseña periódicamente para mantener tu cuenta segura
-          </p>
+          @if (sinClave()) {
+            <h2 class="m-0 text-[0.95rem] font-bold text-brand-text tracking-tight">
+              Entras con Google
+            </h2>
+            <p class="m-0 text-[0.75rem] text-brand-muted">
+              Tu cuenta no tiene contraseña. Créala para entrar sin Google y confirmar acciones
+              sensibles
+            </p>
+          } @else {
+            <h2 class="m-0 text-[0.95rem] font-bold text-brand-text tracking-tight">
+              Tu cuenta está protegida
+            </h2>
+            <p class="m-0 text-[0.75rem] text-brand-muted">
+              Actualiza tu contraseña periódicamente para mantener tu cuenta segura
+            </p>
+          }
         </div>
         <p-button
-          label="Cambiar contraseña"
-          icon="pi pi-lock"
+          [label]="sinClave() ? 'Crear contraseña' : 'Cambiar contraseña'"
+          [icon]="sinClave() ? 'pi pi-key' : 'pi pi-lock'"
           [outlined]="true"
           size="small"
           class="shrink-0 max-[576px]:w-full"
@@ -48,4 +58,9 @@
 <app-cambiar-password-dialog
   [visible]="dialogVisible()"
   (visibleChange)="dialogVisible.set($event)"
+/>
+
+<lib-crear-clave-dialog
+  [visible]="crearClaveVisible()"
+  (visibleChange)="crearClaveVisible.set($event)"
 />

@@ -1,0 +1,89 @@
+@let tr = t().auth.crearClave;
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visibleChange.emit($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!isSending()"
+  [closeOnEscape]="!isSending()"
+  [style]="{ width: '440px' }"
+  [breakpoints]="{ '576px': '92vw' }"
+  appendTo="body"
+>
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3.5">
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-blue/15"
+      >
+        <i class="pi pi-key text-[1.1rem] text-brand-blue"></i>
+      </span>
+      <div class="flex flex-col gap-[0.1rem]">
+        <h2
+          class="m-0 text-[1.05rem] font-extrabold leading-tight tracking-[-0.03em] text-brand-text"
+        >
+          {{ enviado() ? tr.success.title : tr.title }}
+        </h2>
+        <p class="m-0 text-[0.75rem] tracking-[0.01em] text-brand-muted">{{ tr.subtitle }}</p>
+      </div>
+    </div>
+  </ng-template>
+
+  @if (visible()) {
+    @if (enviado()) {
+      <p class="m-0 text-[0.85rem] leading-relaxed text-brand-muted">{{ tr.success.desc }}</p>
+    } @else {
+      <div class="flex flex-col gap-4">
+        @if (motivo(); as motivo) {
+          <p class="m-0 text-[0.85rem] font-semibold leading-relaxed text-brand-text">
+            {{ motivo }}
+          </p>
+        }
+        <p class="m-0 text-[0.85rem] leading-relaxed text-brand-muted">{{ tr.desc }}</p>
+
+        @if (destino(); as destino) {
+          <div
+            class="flex items-center gap-2.5 rounded-[9px] border border-[rgba(20,48,73,0.12)] bg-[rgba(20,48,73,0.02)] px-3.5 py-2.5"
+          >
+            <i class="pi pi-envelope text-[0.8rem] text-brand-navy"></i>
+            <span class="text-[0.78rem] text-brand-muted">{{ tr.destino }}</span>
+            <span class="text-[0.78rem] font-semibold text-brand-text">{{ destino }}</span>
+          </div>
+        }
+
+        <lib-turnstile
+          (verified)="captchaToken.set($event)"
+          (expired)="captchaToken.set(null)"
+          (errored)="captchaToken.set(null)"
+        />
+
+        @if (errorMessage(); as error) {
+          <p class="m-0 text-[0.78rem] text-red-600" role="alert">{{ error }}</p>
+        }
+      </div>
+    }
+  }
+
+  <ng-template pTemplate="footer">
+    <div class="flex items-center justify-end gap-2 pt-2">
+      @if (enviado()) {
+        <p-button [label]="tr.success.close" (onClick)="cerrar()" />
+      } @else {
+        <p-button
+          [label]="tr.cancel"
+          [outlined]="true"
+          severity="secondary"
+          [disabled]="isSending()"
+          (onClick)="cerrar()"
+        />
+        <p-button
+          [label]="tr.submit"
+          icon="pi pi-send"
+          [loading]="isSending()"
+          [disabled]="!captchaToken() || !destino()"
+          (onClick)="enviar()"
+        />
+      }
+    </div>
+  </ng-template>
+</p-dialog>

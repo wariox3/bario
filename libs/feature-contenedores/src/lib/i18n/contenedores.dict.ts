@@ -192,6 +192,8 @@ export interface ContenedoresDict {
     empty: string;
     passwordLabel: string;
     passwordPlaceholder: string;
+    /** Cuenta que entra con Google: no hay clave con qué confirmar. */
+    sinClave: { desc: string; crear: string; motivo: string };
     validation: { memberRequired: string; passwordRequired: string };
     /** Cuando el backend no manda `detail`. */
     genericError: string;

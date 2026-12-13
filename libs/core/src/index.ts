@@ -35,6 +35,7 @@ export type {
   RegisteredUser,
   RegisterResponse,
 } from './lib/models/auth.model';
+export { cuentaSinClave } from './lib/models/auth.model';
 export { BaseHttpService, buildHttpParams } from './lib/services/base-http.service';
 export type { ParamValue, RequestOptions } from './lib/services/base-http.service';
 export { FileDownloadService } from './lib/http/file-download.service';

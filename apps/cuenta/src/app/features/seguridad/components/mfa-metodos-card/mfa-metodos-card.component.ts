@@ -14,7 +14,8 @@ import { CardEstadoComponent } from '../../../../shared/card-estado/card-estado.
 import { MfaCodigosRespaldoDialogComponent } from '../mfa-codigos-respaldo-dialog/mfa-codigos-respaldo-dialog.component';
 import { MfaVerificarDialogComponent } from '../mfa-verificar-dialog/mfa-verificar-dialog.component';
 import { AuthService } from '../../../auth/services/auth.service';
-import { crearRelojMfa } from '@reddoc/core';
+import { crearRelojMfa, cuentaSinClave } from '@reddoc/core';
+import { CrearClaveDialogComponent } from '@reddoc/ui';
 import {
   MfaIntento,
   MfaIntentoModo,
@@ -37,6 +38,7 @@ import {
     CardEstadoComponent,
     MfaVerificarDialogComponent,
     MfaCodigosRespaldoDialogComponent,
+    CrearClaveDialogComponent,
   ],
   templateUrl: './mfa-metodos-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +96,11 @@ export class MfaMetodosCardComponent {
    */
   private readonly usuario = this.authService.currentUser;
   readonly protegida = computed(() => this.usuario()?.mfa_activo === true);
+  /** Cuenta registrada con Google: desactivar pide una clave que todavía no existe. */
+  private readonly sinClave = computed(() => cuentaSinClave(this.usuario()));
+  /** «Crear contraseña», abierto al intentar desactivar sin tener una. */
+  readonly crearClaveVisible = signal(false);
+
   private readonly metodoActivo = computed(() =>
     this.protegida() ? (this.usuario()?.mfa_metodo ?? null) : null,
   );
@@ -209,6 +216,13 @@ export class MfaMetodosCardComponent {
    */
   onDesactivar(fila: MfaMetodoFila): void {
     if (this.pendiente() !== null) return;
+
+    // El backend exige la clave además del código: sin clave, pedir el código solo
+    // gastaría uno que no va a servir. Primero se ofrece crearla.
+    if (this.sinClave()) {
+      this.crearClaveVisible.set(true);
+      return;
+    }
 
     if (this.tieneCodigoVivo(fila, 'desactivar')) {
       this.modalAbierto.set(true);

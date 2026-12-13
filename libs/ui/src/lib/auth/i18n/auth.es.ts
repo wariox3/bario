@@ -105,6 +105,20 @@ export const authEs: AuthDict = {
     },
     errors: { generic: 'Ocurrió un error. Intenta de nuevo.' },
   },
+  crearClave: {
+    title: 'Crear contraseña',
+    subtitle: 'Tu cuenta entra con Google',
+    desc: 'Tu cuenta todavía no tiene contraseña. Te enviamos un enlace a tu correo para crearla; después podrás usarla aquí y también para entrar.',
+    destino: 'Lo enviaremos a',
+    submit: 'Enviar enlace',
+    cancel: 'Cancelar',
+    success: {
+      title: 'Revisa tu correo',
+      desc: 'Te enviamos el enlace para crear tu contraseña. Ábrelo desde este mismo navegador y vuelve aquí cuando la tengas.',
+      close: 'Entendido',
+    },
+    errors: { generic: 'No pudimos enviar el enlace. Inténtalo de nuevo.' },
+  },
   resetPassword: {
     title: 'Nueva contraseña',
     subtitle: 'Establece una nueva contraseña para tu cuenta.',
