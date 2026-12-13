@@ -170,18 +170,18 @@ describe('cuerpoExportacion', () => {
     expect(cuerpoExportacion('nomina', 7)).toEqual({
       filtros: [{ propiedad: 'programacion_detalle__programacion_id', operador: '=', valor: 7 }],
       ordenamientos: ['-fecha'],
-      informe: 'nomina',
+      excel: true,
     });
   });
 
-  it('cada exportación usa su filtro y su reporte (serializador o informe)', () => {
+  it('cada exportación usa su filtro y su reporte (serializador o excel)', () => {
     expect(cuerpoExportacion('renglones', 7).filtros[0].propiedad).toBe('programacion_id');
     expect(cuerpoExportacion('nominaDetalle', 7)).toEqual({
       filtros: [
         { propiedad: 'documento__programacion_detalle__programacion_id', operador: '=', valor: 7 },
       ],
       ordenamientos: [],
-      informe: 'nomina_detalle',
+      excel: true,
     });
   });
 });

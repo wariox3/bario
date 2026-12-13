@@ -9,18 +9,18 @@ import {
 } from '@reddoc/core';
 import type { NominaDetalleInforme } from './nomina-detalle.model';
 
-/** Endpoint de los informes sobre líneas de documento (acciones `lista/`, `excel/`). */
-export const NOMINA_DETALLE_INFORME_ENDPOINT = '/general/documento-detalle-informe/';
-
 /**
- * Discriminador que el backend lee del body para elegir el informe. Él mismo
- * acota a las líneas de nómina, así que no se manda filtro de clase.
+ * Endpoint del informe. Responde la página JSON; con `excel: true` en el body,
+ * el .xlsx de todos los registros filtrados.
  */
-export const NOMINA_DETALLE_INFORME = 'nomina_detalle';
+export const NOMINA_DETALLE_INFORME_ENDPOINT = '/humano/informe/nomina-detalle/';
 
 /**
- * Servicio HTTP del informe de conceptos de nómina: lista y Excel con el mismo
- * `informe`.
+ * Servicio HTTP del informe **Nómina detallada**. Las líneas de todas las nóminas, aprobadas o no.
+ *
+ * `list` (página paginada) y `exportUrl` (descarga, el mismo endpoint con
+ * `excel: true`). Los filtros y el orden viajan en el body del POST; la
+ * paginación, como query params.
  *
  * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
@@ -28,13 +28,13 @@ export const NOMINA_DETALLE_INFORME = 'nomina_detalle';
 export class NominaDetalleInformeService extends BaseHttpService {
   private readonly resourcePath = NOMINA_DETALLE_INFORME_ENDPOINT;
 
-  /** URL de la acción de exportar (la usa `FileDownloadService`). */
-  readonly exportUrl = `${NOMINA_DETALLE_INFORME_ENDPOINT}excel/`;
+  /** URL de la descarga (la usa `FileDownloadService`, con `excel: true` en el body). */
+  readonly exportUrl = NOMINA_DETALLE_INFORME_ENDPOINT;
 
   list(query: ListQuery): Observable<PaginatedResponse<NominaDetalleInforme>> {
     return this.post<PaginatedResponse<NominaDetalleInforme>>(
-      this.resourcePath + 'lista/',
-      { ...buildListBody(query), informe: NOMINA_DETALLE_INFORME },
+      this.resourcePath,
+      buildListBody(query),
       buildListParams(query),
     );
   }

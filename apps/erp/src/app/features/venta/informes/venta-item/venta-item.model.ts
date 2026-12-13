@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Ventas por ítem**
- * (`POST /general/documento-detalle-informe/lista/`, `informe: 'venta_item'`).
+ * (`POST /venta/informe/venta-item/`).
  *
  * Es una línea de `documento-detalle` de documentos de venta, aplanada con
  * datos del documento padre (tipo, número, fecha, contacto) y del ítem.

@@ -9,19 +9,18 @@ import {
 } from '@reddoc/core';
 import type { NominaElectronicaInforme } from './nomina-electronica.model';
 
-/** Endpoint de los informes sobre documentos (acciones `lista/`, `excel/`). */
-export const NOMINA_ELECTRONICA_INFORME_ENDPOINT = '/general/documento-informe/';
-
 /**
- * Discriminador que el backend lee del body para elegir el informe. Él mismo
- * acota a los documentos de nómina electrónica, así que no se manda filtro de
- * clase.
+ * Endpoint del informe. Responde la página JSON; con `excel: true` en el body,
+ * el .xlsx de todos los registros filtrados.
  */
-export const NOMINA_ELECTRONICA_INFORME = 'nomina_electronica';
+export const NOMINA_ELECTRONICA_INFORME_ENDPOINT = '/humano/informe/nomina-electronica/';
 
 /**
- * Servicio HTTP del informe de nómina electrónica: lista y Excel con el mismo
- * `informe`.
+ * Servicio HTTP del informe **Nómina electrónica**. Las nóminas electrónicas con el estado de su envío a la DIAN.
+ *
+ * `list` (página paginada) y `exportUrl` (descarga, el mismo endpoint con
+ * `excel: true`). Los filtros y el orden viajan en el body del POST; la
+ * paginación, como query params.
  *
  * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
@@ -29,13 +28,13 @@ export const NOMINA_ELECTRONICA_INFORME = 'nomina_electronica';
 export class NominaElectronicaInformeService extends BaseHttpService {
   private readonly resourcePath = NOMINA_ELECTRONICA_INFORME_ENDPOINT;
 
-  /** URL de la acción de exportar (la usa `FileDownloadService`). */
-  readonly exportUrl = `${NOMINA_ELECTRONICA_INFORME_ENDPOINT}excel/`;
+  /** URL de la descarga (la usa `FileDownloadService`, con `excel: true` en el body). */
+  readonly exportUrl = NOMINA_ELECTRONICA_INFORME_ENDPOINT;
 
   list(query: ListQuery): Observable<PaginatedResponse<NominaElectronicaInforme>> {
     return this.post<PaginatedResponse<NominaElectronicaInforme>>(
-      this.resourcePath + 'lista/',
-      { ...buildListBody(query), informe: NOMINA_ELECTRONICA_INFORME },
+      this.resourcePath,
+      buildListBody(query),
       buildListParams(query),
     );
   }

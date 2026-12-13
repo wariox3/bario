@@ -69,7 +69,13 @@ export class DocumentoElectronicoEmisionService extends BaseHttpService {
     );
   }
 
-  /** Descarta un documento del envío electrónico (irreversible). */
+  /**
+   * Descarta un documento del envío electrónico (irreversible).
+   *
+   * TODO(backend): `electronico_descartar/` no aparece en el schema del contenedor (revisado el
+   * 2026-12-12) y no tiene equivalente por módulo. Confirmar el endpoint vigente: si se retiró,
+   * Descartar falla en venta, compra y humano. Ver `features/humano/PENDIENTES.md` §1.5.
+   */
   descartar(id: number): Observable<unknown> {
     return this.post<unknown>(`${DOCUMENTO_ENDPOINT}electronico_descartar/`, { id });
   }

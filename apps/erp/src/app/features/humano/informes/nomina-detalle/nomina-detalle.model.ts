@@ -1,7 +1,6 @@
 /**
  * Fila del informe **Nómina detallada**
- * (`POST /general/documento-detalle-informe/lista/` y `excel/`, con
- * `informe: 'nomina_detalle'`).
+ * (`POST /humano/informe/nomina-detalle/`).
  *
  * Es un **concepto liquidado** —una línea de nómina— con los datos de su
  * documento padre aplanados (`documento_fecha`, `documento_tipo_nombre`).
