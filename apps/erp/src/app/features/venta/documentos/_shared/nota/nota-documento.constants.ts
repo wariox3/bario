@@ -104,7 +104,7 @@ export function buildNotaFilters(
   const cols = `entities.${i18nNamespace}.columns`;
   const filters = `entities.${i18nNamespace}.filters`;
   return [
-    { name: 'numero', displayNameKey: `${cols}.numero`, type: 'string' },
+    { name: 'numero', displayNameKey: `${cols}.numero`, type: 'number' },
     { name: 'fecha', displayNameKey: `${cols}.fecha`, type: 'date' },
     {
       name: 'contacto__numero_identificacion',

@@ -154,7 +154,7 @@ export function buildPosFilters(
     : [];
 
   return [
-    { name: 'numero', displayNameKey: `${cols}.numero`, type: 'string' },
+    { name: 'numero', displayNameKey: `${cols}.numero`, type: 'number' },
     { name: 'fecha', displayNameKey: `${cols}.fecha`, type: 'date' },
     {
       name: 'contacto__numero_identificacion',

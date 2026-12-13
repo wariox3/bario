@@ -53,7 +53,7 @@ export const COLUMNS: readonly ColumnDef[] = [
 /** Filtros del usuario (port de `DOCUMENTO_ELECTRONICO_FILTERS`). */
 export const FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: `${I18N}.columns.id`, type: 'number' },
-  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'string' },
+  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'number' },
   {
     name: 'estado_electronico_notificado',
     displayNameKey: `${I18N}.filters.notificado`,

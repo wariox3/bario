@@ -98,7 +98,7 @@ export const NOTA_AJUSTE_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const NOTA_AJUSTE_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.notaAjuste.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.notaAjuste.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.notaAjuste.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

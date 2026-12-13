@@ -101,7 +101,7 @@ export const CIERRE_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const CIERRE_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.cierre.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.cierre.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.cierre.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

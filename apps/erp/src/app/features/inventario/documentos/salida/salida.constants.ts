@@ -74,7 +74,7 @@ export const SALIDA_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const SALIDA_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.salida.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.salida.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.salida.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

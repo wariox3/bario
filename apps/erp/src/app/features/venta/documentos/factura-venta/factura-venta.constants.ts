@@ -109,7 +109,7 @@ export const FACTURA_VENTA_COLUMNS: readonly ColumnDef[] = [
  * aquí solo van los del usuario.
  */
 export const FACTURA_VENTA_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.facturaVenta.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.facturaVenta.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.facturaVenta.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

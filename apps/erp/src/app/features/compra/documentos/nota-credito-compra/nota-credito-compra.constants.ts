@@ -87,7 +87,7 @@ export const NOTA_CREDITO_COMPRA_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const NOTA_CREDITO_COMPRA_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.notaCreditoCompra.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.notaCreditoCompra.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.notaCreditoCompra.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

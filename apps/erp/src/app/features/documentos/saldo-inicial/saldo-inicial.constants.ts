@@ -67,7 +67,7 @@ export const SALDO_INICIAL_COLUMNS: readonly ColumnDef[] = [
 
 /** Filtros del usuario; el `documento_tipo_id` lo inyecta el gateway desde el config. */
 export const SALDO_INICIAL_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.saldoInicial.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.saldoInicial.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.saldoInicial.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

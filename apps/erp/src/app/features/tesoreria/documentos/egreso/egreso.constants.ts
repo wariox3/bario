@@ -88,7 +88,7 @@ export const EGRESO_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const EGRESO_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.egreso.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.egreso.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.egreso.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

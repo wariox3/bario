@@ -114,7 +114,7 @@ export const PENDIENTE_FACTURAR_FILTER_FIELDS: readonly FilterField[] = [
   {
     name: 'documento__numero',
     displayNameKey: 'entities.pendienteFacturar.columns.numero',
-    type: 'string',
+    type: 'number',
   },
   {
     name: 'documento__fecha',

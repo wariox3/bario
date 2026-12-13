@@ -88,7 +88,7 @@ export const PAGO_COLUMNS: readonly ColumnDef[] = [
  * Espeja los filtros genéricos de documento del legacy (`DOCUMENTO_FILTERS`).
  */
 export const PAGO_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.pago.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.pago.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.pago.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

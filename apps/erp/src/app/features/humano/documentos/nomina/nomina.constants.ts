@@ -106,7 +106,7 @@ export const NOMINA_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const NOMINA_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.nomina.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.nomina.columns.numero', type: 'number' },
   { name: 'fecha_desde', displayNameKey: 'entities.nomina.columns.desde', type: 'date' },
   { name: 'fecha_hasta', displayNameKey: 'entities.nomina.columns.hasta', type: 'date' },
   {
