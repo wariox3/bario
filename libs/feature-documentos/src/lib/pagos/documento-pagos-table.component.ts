@@ -1,7 +1,6 @@
 import { Component, inject, input } from '@angular/core';
-import { I18nService, formatCop } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
-import type { PagoFormRawValue } from '../../pago.form';
+import { I18nService, formatCop, type PagoFormRawValue } from '@reddoc/core';
+import type { FichaDocumentoTranslationsHost } from '../i18n';
 
 /**
  * Tabla **tonta** (solo lectura) de los pagos de un documento, para la ficha de detalle.
@@ -12,13 +11,13 @@ import type { PagoFormRawValue } from '../../pago.form';
  * se pintan con su valor tachado y no cuentan en el resumen.
  */
 @Component({
-  selector: 'app-documento-pagos-table',
+  selector: 'lib-documento-pagos-table',
   standalone: true,
   templateUrl: './documento-pagos-table.component.html',
   styleUrl: './documento-pagos-table.component.scss',
 })
 export class DocumentoPagosTableComponent {
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
   protected readonly formatMoney = formatCop;
 

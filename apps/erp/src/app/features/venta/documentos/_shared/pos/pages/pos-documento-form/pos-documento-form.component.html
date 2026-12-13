@@ -316,7 +316,7 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (lines().length > 0 || pagos.length > 0) {
-    <app-comercial-documento-resumen
+    <lib-comercial-documento-resumen
       [resumen]="resumen()"
       [lineas]="totalLineas()"
       [cantidad]="totalCantidad()"

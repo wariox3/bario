@@ -1,4 +1,4 @@
-import type { DocumentoEstados } from '@reddoc/core';
+import type { DocumentoEstados } from '../documento.types';
 import { CAPACIDADES_DOCUMENTO_VACIAS, capacidadesDocumento } from './documento.estado';
 
 const SIN_APROBAR: DocumentoEstados = {

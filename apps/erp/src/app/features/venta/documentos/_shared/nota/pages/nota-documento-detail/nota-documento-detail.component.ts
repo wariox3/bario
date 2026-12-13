@@ -24,10 +24,12 @@ import {
   DocumentoPagoService,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
+  DIAN_DOCUMENT_URL,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, documentoBreadcrumb } from '@erp/core/erp-modules';
-import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
 import { DocumentoElectronicoMenuComponent } from '@erp/features/documentos/electronico/components/documento-electronico-menu/documento-electronico-menu.component';
 import {
   CAPACIDADES_DOCUMENTO_VACIAS,
@@ -37,16 +39,16 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import type { AppDict } from '@erp/i18n';
-import { ComercialDocumentoLineasTableComponent } from '@erp/features/documentos/comercial/components/comercial-documento-lineas-table/comercial-documento-lineas-table.component';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
-import { DocumentoPagosTableComponent } from '@erp/features/documentos/pagos/components/documento-pagos-table/documento-pagos-table.component';
-import type { PagoFormRawValue } from '@erp/features/documentos/pagos/pago.form';
-import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
 import { notaVentaToFormValue } from '../../nota-documento.mapper';
 import type { NotaVentaRead } from '../../nota-documento.model';
+import {
+  ComercialDocumentoLineasTableComponent,
+  ComercialDocumentoResumenComponent,
+  DocumentoPagosTableComponent,
+  DocumentEstadosComponent,
+} from '@reddoc/feature-documentos';
 
 /** Cabecera legible de la nota de venta para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

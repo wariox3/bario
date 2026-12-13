@@ -19,11 +19,13 @@ import {
   catalogoCompartido,
   type PagoRead,
   DocumentoPagoService,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
 } from '@reddoc/core';
 import { ErpApiSelectComponent } from '@reddoc/ui';
 import type { AppDict } from '@erp/i18n';
-import { createPagoGroup, type PagoFormRawValue, type PagoGroup } from '../../pago.form';
-import { pagoReadToFormValue, pagoToPayload } from '../../pago.mapper';
+import { createPagoGroup, type PagoGroup } from '../../pago.form';
+import { pagoToPayload } from '../../pago.mapper';
 import { PagosEnCursoError } from '../../pago.errors';
 
 /**

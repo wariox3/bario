@@ -1,6 +1,5 @@
-@let r = t().entities.comercialDetalle.resumen;
-@let p = t().entities.documentoPago;
-@let rc = t().entities.cuentaDetalle.resumen;
+@let r = t().fichaDocumento.resumen;
+@let p = t().fichaDocumento.pagos;
 
 <div class="flex justify-end">
   <div
@@ -34,13 +33,13 @@
       @if (cuentas(); as cu) {
         @if (cu.creditos > 0) {
           <div class="flex items-baseline justify-between gap-2 text-[0.74rem]">
-            <span class="text-brand-muted">{{ rc.creditos }}</span>
+            <span class="text-brand-muted">{{ r.creditos }}</span>
             <span class="tabular-nums text-brand-text">{{ formatMoney(cu.creditos) }}</span>
           </div>
         }
         @if (cu.debitos > 0) {
           <div class="flex items-baseline justify-between gap-2 text-[0.74rem]">
-            <span class="text-brand-muted">{{ rc.debitos }}</span>
+            <span class="text-brand-muted">{{ r.debitos }}</span>
             <span class="tabular-nums text-brand-text">{{ formatMoney(cu.debitos) }}</span>
           </div>
         }

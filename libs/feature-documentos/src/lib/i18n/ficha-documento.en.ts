@@ -1,0 +1,56 @@
+import type { FichaDocumentoDict } from './ficha-documento.dict';
+
+export const fichaDocumentoEn: FichaDocumentoDict = {
+  lineas: {
+    columns: {
+      linea: '#',
+      ref: 'Ref',
+      item: 'Item',
+      almacen: 'Warehouse',
+      centroCosto: 'Cost center',
+      cantidad: 'Qty.',
+      precio: 'Price',
+      descuento: 'Disc. %',
+      subtotal: 'Subtotal',
+      impuesto: 'Tax',
+      neto: 'Net',
+      detalle: 'Note',
+    },
+    empty: 'No lines yet. Add the first one to start',
+    cargando: 'Loading lines…',
+  },
+  lotes: {
+    vence: 'expires',
+    verMas: 'See {n} more',
+    titulo: '{n} lots on this line',
+    lote: 'Lot',
+    cantidad: 'Quantity',
+    venceColumna: 'Expires',
+  },
+  resumen: {
+    conteo: { linea: 'line', lineas: 'lines', unidad: 'unit', unidades: 'units' },
+    subtotal: 'Subtotal',
+    descuento: 'Discount',
+    totalImpuestos: 'Total taxes',
+    total: 'Total',
+    debitos: 'Debits',
+    creditos: 'Credits',
+  },
+  pagos: {
+    columns: { id: 'ID', cuentaBanco: 'Bank account', monto: 'Amount', estado: 'Status' },
+    anulado: 'Voided',
+    empty: 'No payments registered',
+    totalRecibido: 'Total received',
+    saldo: 'Outstanding balance',
+    excedenHint: 'Payments exceed the total: the document cannot be approved',
+  },
+  estados: {
+    aprobado: 'Approved',
+    contabilizado: 'Posted',
+    electronico: 'Electronic',
+    enviadoDian: 'Sent to DIAN (awaiting response)',
+    notificado: 'Notified',
+    generado: 'Generated',
+    anulado: 'Voided',
+  },
+};

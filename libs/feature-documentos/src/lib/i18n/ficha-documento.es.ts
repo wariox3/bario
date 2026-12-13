@@ -1,0 +1,56 @@
+import type { FichaDocumentoDict } from './ficha-documento.dict';
+
+export const fichaDocumentoEs: FichaDocumentoDict = {
+  lineas: {
+    columns: {
+      linea: '#',
+      ref: 'Ref',
+      item: 'Ítem',
+      almacen: 'Almacén',
+      centroCosto: 'Centro de costo',
+      cantidad: 'Cant.',
+      precio: 'Precio',
+      descuento: 'Desc. %',
+      subtotal: 'Subtotal',
+      impuesto: 'Impuesto',
+      neto: 'Neto',
+      detalle: 'Detalle',
+    },
+    empty: 'Aún no hay líneas. Agrega la primera para empezar',
+    cargando: 'Cargando líneas…',
+  },
+  lotes: {
+    vence: 'vence',
+    verMas: 'Ver {n} más',
+    titulo: '{n} lotes en la línea',
+    lote: 'Lote',
+    cantidad: 'Cantidad',
+    venceColumna: 'Vence',
+  },
+  resumen: {
+    conteo: { linea: 'línea', lineas: 'líneas', unidad: 'unidad', unidades: 'unidades' },
+    subtotal: 'Subtotal',
+    descuento: 'Descuento',
+    totalImpuestos: 'Total impuestos',
+    total: 'Total',
+    debitos: 'Débitos',
+    creditos: 'Créditos',
+  },
+  pagos: {
+    columns: { id: 'ID', cuentaBanco: 'Cuenta de banco', monto: 'Monto', estado: 'Estado' },
+    anulado: 'Anulado',
+    empty: 'No hay pagos registrados',
+    totalRecibido: 'Total recibido',
+    saldo: 'Saldo pendiente',
+    excedenHint: 'Los pagos superan el total: el documento no se podrá aprobar',
+  },
+  estados: {
+    aprobado: 'Aprobado',
+    contabilizado: 'Contabilizado',
+    electronico: 'Electrónico',
+    enviadoDian: 'Enviado DIAN (esperando respuesta)',
+    notificado: 'Notificado',
+    generado: 'Generado',
+    anulado: 'Anulado',
+  },
+};

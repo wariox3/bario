@@ -1,4 +1,5 @@
 import { contenedoresEn } from '@reddoc/feature-contenedores/i18n';
+import { fichaDocumentoEn } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEn,
   appSwitcherEn,
@@ -16,6 +17,7 @@ export const en: AppDict = {
   phoneInput: phoneInputEn,
   saludo: saludoEn,
   contenedores: contenedoresEn,
+  fichaDocumento: fichaDocumentoEn,
   aplicacionesSelector: aplicacionesSelectorEn,
   common: {
     comingSoon: 'Coming soon.',
@@ -602,15 +604,6 @@ export const en: AppDict = {
           desc: 'An error occurred while unposting the document.',
         },
       },
-    },
-    estados: {
-      aprobado: 'Approved',
-      contabilizado: 'Posted',
-      electronico: 'Electronic',
-      enviadoDian: 'Sent to DIAN (awaiting response)',
-      notificado: 'Notified',
-      generado: 'Generated',
-      anulado: 'Voided',
     },
     electronico: {
       action: 'Electronic',
@@ -4510,13 +4503,6 @@ export const en: AppDict = {
         detalle: 'Note',
         acciones: 'Actions',
       },
-      resumen: {
-        subtotal: 'Subtotal',
-        descuento: 'Discount',
-        conteo: { linea: 'line', lineas: 'lines', unidad: 'unit', unidades: 'units' },
-        totalImpuestos: 'Total taxes',
-        total: 'Total',
-      },
       toasts: {
         lineSaveError: {
           title: 'Save failed',
@@ -4741,14 +4727,6 @@ export const en: AppDict = {
           fechasInvertidas: 'Later than expiration',
           maximo: 'Exceeds what the lot has',
         },
-      },
-      resumen: {
-        vence: 'expires',
-        verMas: 'See {n} more',
-        titulo: '{n} lots on this line',
-        lote: 'Lot',
-        cantidad: 'Quantity',
-        venceColumna: 'Expires',
       },
     },
     inventarioDetalle: {

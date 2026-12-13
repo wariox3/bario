@@ -1,19 +1,5 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import type { ErpSelectOption } from '@reddoc/core';
-
-/**
- * Fila de pago del formulario (`form.getRawValue()`).
- *
- * `id` es `null` mientras el pago no existe en el backend; `cuenta_banco` guarda la
- * opción completa (`{ id, nombre }`); `pago` es el monto numérico del
- * `<p-inputnumber>`. Un pago anulado viene del backend y es de solo lectura.
- */
-export interface PagoFormRawValue {
-  readonly id: number | null;
-  readonly cuenta_banco: ErpSelectOption | null;
-  readonly pago: number;
-  readonly estado_anulado: boolean;
-}
+import type { ErpSelectOption, PagoFormRawValue } from '@reddoc/core';
 
 /** `FormGroup` tipado de una fila de pago. */
 export type PagoGroup = FormGroup<{

@@ -1,5 +1,5 @@
 import type { ErpSelectOption, ComercialDetalleFormRawValue } from '@reddoc/core';
-import type { PagoFormRawValue } from '@erp/features/documentos/pagos/pago.form';
+import { type PagoFormRawValue } from '@reddoc/core';
 
 /**
  * Valores crudos del formulario de una nota de venta (`form.getRawValue()`).

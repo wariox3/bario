@@ -6,7 +6,7 @@ import {
   type ResumenDocumento,
   type ResumenPagos,
 } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
+import type { FichaDocumentoTranslationsHost } from '../i18n';
 
 /** Débitos y créditos de las cuentas contables que acompañan a los ítems. */
 export interface ResumenCuentasDocumento {
@@ -23,12 +23,12 @@ export interface ResumenCuentasDocumento {
  * detalle, para que el bloque viva en un solo lugar.
  */
 @Component({
-  selector: 'app-comercial-documento-resumen',
+  selector: 'lib-comercial-documento-resumen',
   standalone: true,
   templateUrl: './comercial-documento-resumen.component.html',
 })
 export class ComercialDocumentoResumenComponent {
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
 
   readonly resumen = input.required<ResumenDocumento>();

@@ -21,13 +21,13 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import type { AppDict } from '@erp/i18n';
 import { DepreciacionLineasTableComponent } from '../../components/depreciacion-lineas-table/depreciacion-lineas-table.component';
 import { depreciacionLineaToView } from '../../depreciacion-linea.mapper';
 import type { DepreciacionLineaRead, DepreciacionLineaView } from '../../depreciacion-linea.model';
 import { depreciacionToFormValue } from '../../depreciacion.mapper';
 import type { DepreciacionRead } from '../../depreciacion.model';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** Cabecera legible de la depreciación para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

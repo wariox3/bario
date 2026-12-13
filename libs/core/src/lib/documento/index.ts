@@ -66,7 +66,8 @@ export {
 export { precioListaDeContacto } from './comercial/precio-lista-contacto';
 
 // Pagos de documento (`documento-pago`): recurso aparte del documento.
-export type { PagoRead, PagoPayload } from './pagos/pago.model';
+export type { PagoRead, PagoPayload, PagoFormRawValue } from './pagos/pago.model';
+export { pagoReadToFormValue } from './pagos/pago.mapper';
 export type { PagoCalculable, ResumenPagos } from './pagos/pago.calculo';
 export { calcularPagos } from './pagos/pago.calculo';
 export {
@@ -75,6 +76,11 @@ export {
   DOCUMENTO_PAGO_ENDPOINT,
 } from './pagos/pago.constants';
 export { DocumentoPagoService } from './pagos/pago.service';
+
+// Qué acciones admite un documento según sus banderas (aprobar, desaprobar, anular…).
+export { capacidadesDocumento, CAPACIDADES_DOCUMENTO_VACIAS } from './estado/documento.estado';
+export type { CapacidadesDocumento } from './estado/documento.estado';
+export { DIAN_DOCUMENT_URL } from './dian-document-url';
 
 // Cabecera de la familia POS (factura POS 27 y POS electrónica 24).
 export type {

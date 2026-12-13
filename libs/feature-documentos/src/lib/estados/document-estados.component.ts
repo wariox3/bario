@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { I18nService } from '@reddoc/core';
 import type { DocumentoEstados } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
+import type { FichaDocumentoTranslationsHost } from '../i18n';
 import { deriveEstadoBadges, type EstadoSeverity } from './document-estados.utils';
 
 /**
@@ -16,14 +16,14 @@ import { deriveEstadoBadges, type EstadoSeverity } from './document-estados.util
  * con el sistema calmado del ERP donde el color se reserva para semántica.
  */
 @Component({
-  selector: 'app-document-estados',
+  selector: 'lib-document-estados',
   standalone: true,
   imports: [],
   templateUrl: './document-estados.component.html',
   styleUrl: './document-estados.component.scss',
 })
 export class DocumentEstadosComponent {
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
 
   /** Banderas de estado del documento; solo se pinta el badge de las verdaderas. */
@@ -31,7 +31,7 @@ export class DocumentEstadosComponent {
 
   /** Badges ya resueltos (texto + severidad) a partir de las banderas. */
   protected readonly badges = computed(() =>
-    deriveEstadoBadges(this.estados(), this.t().documentActions.estados),
+    deriveEstadoBadges(this.estados(), this.t().fichaDocumento.estados),
   );
 
   /** Clases Tailwind del badge según severidad (tintes tenues, sin bordes duros). */

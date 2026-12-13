@@ -33,7 +33,6 @@ import {
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import type { AppDict } from '@erp/i18n';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { ImportDialogComponent } from '@erp/core/components/import-dialog/import-dialog.component';
 import { importState } from '@erp/core/components/import-dialog/import-state';
 import type { ExampleConfig } from '@erp/core/components/import-dialog/import-dialog.types';
@@ -51,6 +50,7 @@ import type {
 import { usaOperacionInventario } from '../../movimiento-documento.constants';
 import { movimientoToFormValue } from '../../movimiento-documento.mapper';
 import type { MovimientoRead } from '../../movimiento-documento.model';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** Cabecera legible del movimiento para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

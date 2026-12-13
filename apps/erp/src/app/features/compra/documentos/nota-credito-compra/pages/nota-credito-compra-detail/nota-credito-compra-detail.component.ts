@@ -32,13 +32,15 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import type { AppDict } from '@erp/i18n';
-import { ComercialDocumentoLineasTableComponent } from '@erp/features/documentos/comercial/components/comercial-documento-lineas-table/comercial-documento-lineas-table.component';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
 import { notaCreditoCompraToFormValue } from '../../nota-credito-compra.mapper';
 import type { NotaCreditoCompraRead } from '../../nota-credito-compra.model';
+import {
+  ComercialDocumentoLineasTableComponent,
+  ComercialDocumentoResumenComponent,
+  DocumentEstadosComponent,
+} from '@reddoc/feature-documentos';
 
 /** Cabecera legible de la nota crédito para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

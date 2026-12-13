@@ -1,7 +1,8 @@
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { PagoSinCuentaBancoError } from './pago.errors';
 import { createPagoGroup } from './pago.form';
-import { pagoReadToFormValue, pagoToPayload } from './pago.mapper';
+import { pagoToPayload } from './pago.mapper';
+import { pagoReadToFormValue } from '@reddoc/core';
 
 const BANCO = { id: 7, nombre: 'Bancolombia' };
 

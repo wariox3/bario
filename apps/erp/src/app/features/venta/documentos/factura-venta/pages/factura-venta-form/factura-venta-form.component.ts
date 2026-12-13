@@ -48,6 +48,8 @@ import {
   sumarCantidades,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, documentoBreadcrumb } from '@erp/core/erp-modules';
@@ -94,7 +96,6 @@ import {
   type ComercialDetalleGroup,
 } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import { reemplazarFilas } from '@erp/features/documentos/form-array-filas';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { DocumentoPagosComponent } from '@erp/features/documentos/pagos/components/documento-pagos/documento-pagos.component';
 import {
   guardarTablasEnSerie,
@@ -103,12 +104,11 @@ import {
   type TablaEnVivoDocumento,
 } from '@erp/features/documentos/tablas-en-vivo';
 import { createPagoGroup, type PagoGroup } from '@erp/features/documentos/pagos/pago.form';
-import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
-import type { PagoFormRawValue } from '@erp/features/documentos/pagos/pago.form';
 import { facturaVentaToFormValue, formValueToPayload } from '../../factura-venta.mapper';
 import type { FacturaVentaRead } from '../../factura-venta.model';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de una Factura de venta.

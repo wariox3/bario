@@ -192,7 +192,7 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (detallesTabla.hayLineas()) {
-    <app-comercial-documento-resumen
+    <lib-comercial-documento-resumen
       [resumen]="detallesTabla.resumen()"
       [cantidad]="totalCantidad()"
     />

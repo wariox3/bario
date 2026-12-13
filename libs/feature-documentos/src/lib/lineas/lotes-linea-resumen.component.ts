@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { PopoverModule } from 'primeng/popover';
 import { I18nService, formatFechaCorta, type LoteLinea } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
+import type { FichaDocumentoTranslationsHost } from '../i18n';
 
 /** Chips que se pintan bajo el ítem antes de resumir el resto en «Ver n más». */
 const LOTES_VISIBLES = 3;
@@ -15,12 +15,12 @@ const LOTES_VISIBLES = 3;
  * la lista se consulta sin salir de la ficha.
  */
 @Component({
-  selector: 'app-lotes-linea-resumen',
+  selector: 'lib-lotes-linea-resumen',
   standalone: true,
   imports: [PopoverModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @let r = t().entities.lotesLinea.resumen;
+    @let r = t().fichaDocumento.lotes;
     @if (lotes().length > 0) {
       <ul class="m-0 mt-1 flex list-none flex-wrap gap-1.5 p-0">
         @for (lote of visibles(); track lote.lote) {
@@ -85,7 +85,7 @@ const LOTES_VISIBLES = 3;
   `,
 })
 export class LotesLineaResumenComponent {
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
 
   readonly lotes = input<readonly LoteLinea[]>([]);

@@ -21,10 +21,10 @@ import {
   toLineaCalculo,
   type ComercialDetalleRead,
   type ComercialDetalleFormRawValue,
+  DIAN_DOCUMENT_URL,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { compraDocumentoBreadcrumb } from '@erp/features/compra/shared/compra-breadcrumb';
-import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
 import { DocumentoElectronicoMenuComponent } from '@erp/features/documentos/electronico/components/documento-electronico-menu/documento-electronico-menu.component';
 import {
   CAPACIDADES_DOCUMENTO_VACIAS,
@@ -34,13 +34,15 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import type { AppDict } from '@erp/i18n';
-import { ComercialDocumentoLineasTableComponent } from '@erp/features/documentos/comercial/components/comercial-documento-lineas-table/comercial-documento-lineas-table.component';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
 import { notaAjusteToFormValue } from '../../nota-ajuste.mapper';
 import type { NotaAjusteRead } from '../../nota-ajuste.model';
+import {
+  ComercialDocumentoLineasTableComponent,
+  ComercialDocumentoResumenComponent,
+  DocumentEstadosComponent,
+} from '@reddoc/feature-documentos';
 
 /** Cabecera legible de la nota ajuste para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

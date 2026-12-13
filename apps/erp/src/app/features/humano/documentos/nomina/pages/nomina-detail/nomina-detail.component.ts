@@ -20,11 +20,11 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { humanoDocumentoBreadcrumb } from '@erp/features/humano/shared/humano-breadcrumb';
 import type { AppDict } from '@erp/i18n';
 import { NominaConceptosTableComponent } from '../../components/nomina-conceptos-table/nomina-conceptos-table.component';
 import type { NominaDetalleRead, NominaRead } from '../../nomina.model';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** URL pública de la DIAN para consultar un documento electrónico por su CUE. */
 const DIAN_DOCUMENT_URL = 'https://catalogo-vpfe.dian.gov.co/document/searchqr?documentkey=';

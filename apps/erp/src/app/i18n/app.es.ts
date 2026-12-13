@@ -1,4 +1,5 @@
 import { contenedoresEs } from '@reddoc/feature-contenedores/i18n';
+import { fichaDocumentoEs } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEs,
   appSwitcherEs,
@@ -16,6 +17,7 @@ export const es: AppDict = {
   phoneInput: phoneInputEs,
   saludo: saludoEs,
   contenedores: contenedoresEs,
+  fichaDocumento: fichaDocumentoEs,
   aplicacionesSelector: aplicacionesSelectorEs,
   common: {
     comingSoon: 'Próximamente disponible.',
@@ -620,15 +622,6 @@ export const es: AppDict = {
           desc: 'Ocurrió un error al descontabilizar el documento.',
         },
       },
-    },
-    estados: {
-      aprobado: 'Aprobado',
-      contabilizado: 'Contabilizado',
-      electronico: 'Electrónico',
-      enviadoDian: 'Enviado DIAN (esperando respuesta)',
-      notificado: 'Notificado',
-      generado: 'Generado',
-      anulado: 'Anulado',
     },
     electronico: {
       action: 'Electrónico',
@@ -4594,13 +4587,6 @@ export const es: AppDict = {
         detalle: 'Detalle',
         acciones: 'Acciones',
       },
-      resumen: {
-        subtotal: 'Subtotal',
-        descuento: 'Descuento',
-        conteo: { linea: 'línea', lineas: 'líneas', unidad: 'unidad', unidades: 'unidades' },
-        totalImpuestos: 'Total impuestos',
-        total: 'Total',
-      },
       toasts: {
         lineSaveError: {
           title: 'Error al guardar',
@@ -4826,14 +4812,6 @@ export const es: AppDict = {
           fechasInvertidas: 'Es posterior al vencimiento',
           maximo: 'Supera lo que tiene el lote',
         },
-      },
-      resumen: {
-        vence: 'vence',
-        verMas: 'Ver {n} más',
-        titulo: '{n} lotes en la línea',
-        lote: 'Lote',
-        cantidad: 'Cantidad',
-        venceColumna: 'Vence',
       },
     },
     inventarioDetalle: {

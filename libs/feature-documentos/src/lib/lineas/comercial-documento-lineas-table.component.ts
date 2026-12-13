@@ -7,8 +7,8 @@ import {
   lineNeto,
   type ComercialDetalleFormRawValue,
 } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
-import { LotesLineaResumenComponent } from '../../../lotes/lotes-linea-resumen/lotes-linea-resumen.component';
+import type { FichaDocumentoTranslationsHost } from '../i18n';
+import { LotesLineaResumenComponent } from './lotes-linea-resumen.component';
 
 /**
  * Tabla **tonta** (solo lectura) de las líneas de un documento comercial.
@@ -19,14 +19,14 @@ import { LotesLineaResumenComponent } from '../../../lotes/lotes-linea-resumen/l
  * editar). El cálculo por línea reusa las funciones puras del mapper comercial.
  */
 @Component({
-  selector: 'app-comercial-documento-lineas-table',
+  selector: 'lib-comercial-documento-lineas-table',
   standalone: true,
   imports: [LotesLineaResumenComponent],
   templateUrl: './comercial-documento-lineas-table.component.html',
   styleUrl: './comercial-documento-lineas-table.component.scss',
 })
 export class ComercialDocumentoLineasTableComponent {
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
 
   /** Líneas a renderizar (read mapeado a la forma del front). */

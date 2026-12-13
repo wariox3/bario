@@ -14,7 +14,7 @@ export interface EstadoBadge {
   readonly severity: EstadoSeverity;
 }
 
-/** Etiquetas i18n de los estados (slice de `documentActions.estados`). */
+/** Etiquetas i18n de los estados (`fichaDocumento.estados`). */
 export interface EstadoLabels {
   readonly aprobado: string;
   readonly contabilizado: string;

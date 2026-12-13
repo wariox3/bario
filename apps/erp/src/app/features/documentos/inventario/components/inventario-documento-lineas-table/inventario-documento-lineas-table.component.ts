@@ -1,9 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { I18nService, formatCop } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { LotesLineaResumenComponent } from '../../../lotes/lotes-linea-resumen/lotes-linea-resumen.component';
 import { lineTotal } from '../../inventario-documento-detalle.mapper';
 import type { InventarioDetalleFormRawValue } from '../../inventario-documento-detalle.types';
+import { LotesLineaResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Tabla **tonta** (solo lectura) de las líneas de un documento de inventario.

@@ -26,7 +26,7 @@
  * tabla: su ciclo es otro —borrador, generada, aprobada, con generar y
  * desgenerar— y vive en `features/humano/proceso/shared/proceso.estado.ts`.
  */
-import type { DocumentoEstados } from '@reddoc/core';
+import type { DocumentoEstados } from '../documento.types';
 
 /**
  * Lo que la ficha puede ofrecer con las banderas actuales. Una por acción del

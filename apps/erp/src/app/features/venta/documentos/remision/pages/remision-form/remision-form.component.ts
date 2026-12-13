@@ -64,11 +64,11 @@ import type { ComercialDetalleGroup } from '@erp/features/documentos/comercial/c
 import { SEDE_ENDPOINT } from '../../remision.constants';
 import { remisionToFormValue, formValueToPayload } from '../../remision.mapper';
 import type { RemisionRead } from '../../remision.model';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
 import { setupAsesorDesdeContacto } from '@erp/features/documentos/comercial/asesor-contacto';
 import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de una Remisión.

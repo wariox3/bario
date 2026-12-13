@@ -1,4 +1,5 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
+import type { FichaDocumentoTranslationsHost } from '@reddoc/feature-documentos/i18n';
 import type {
   AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
@@ -145,6 +146,7 @@ export interface AppDict
     PhoneInputTranslationsHost,
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
+    FichaDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
@@ -561,15 +563,6 @@ export interface AppDict
         descontabilizarSuccess: { title: string; desc: string };
         descontabilizarError: { title: string; desc: string };
       };
-    };
-    estados: {
-      aprobado: string;
-      contabilizado: string;
-      electronico: string;
-      enviadoDian: string;
-      notificado: string;
-      generado: string;
-      anulado: string;
     };
     /** Dropdown "Electrónico" de la ficha de un documento electrónico. */
     electronico: {
@@ -3531,14 +3524,6 @@ export interface AppDict
         detalle: string;
         acciones: string;
       };
-      resumen: {
-        subtotal: string;
-        descuento: string;
-        /** Pie de conteo del resumen («2 líneas · 140 unidades»). */
-        conteo: { linea: string; lineas: string; unidad: string; unidades: string };
-        totalImpuestos: string;
-        total: string;
-      };
       toasts: {
         lineSaveError: { title: string; desc: string };
         loadError: { title: string; desc: string };
@@ -3722,16 +3707,6 @@ export interface AppDict
           fechasInvertidas: string;
           maximo: string;
         };
-      };
-      resumen: {
-        vence: string;
-        /** `{n}`: lotes que no caben bajo el ítem. */
-        verMas: string;
-        /** `{n}`: lotes de la línea. */
-        titulo: string;
-        lote: string;
-        cantidad: string;
-        venceColumna: string;
       };
     };
     inventarioDetalle: {

@@ -21,11 +21,11 @@ import {
   toLineaCalculo,
   type ComercialDetalleRead,
   type PagoRead,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
 } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import type { DocumentoPagosComponent } from '@erp/features/documentos/pagos/components/documento-pagos/documento-pagos.component';
-import type { PagoFormRawValue } from '@erp/features/documentos/pagos/pago.form';
-import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
 import type { ComercialDocumentoDetallesComponent } from '../comercial-documento-detalles/comercial-documento-detalles.component';
 
 /**

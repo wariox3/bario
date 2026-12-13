@@ -25,6 +25,7 @@ import {
   formatFechaCorta,
   formatFechaLarga,
   toHora,
+  DIAN_DOCUMENT_URL,
 } from '@reddoc/core';
 import {
   BreadcrumbComponent,
@@ -34,7 +35,6 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import { extractDocumentoId } from '@erp/core/module-config';
-import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
 import { parseRedEDocError } from '@erp/features/asistente-electronico/rededoc-error';
 import type { AppDict } from '@erp/i18n';
 import {
