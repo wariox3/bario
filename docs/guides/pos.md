@@ -72,7 +72,11 @@
 6. **Consultar.** Sección Documentos del sidebar, `/t/<slug>/documentos/<documento>`: factura
    POS electrónica, factura POS, nota de ajuste POS y devolución POS (antes en Venta del ERP).
    Un listado por documento, todos con `DocumentosListComponent`: búsqueda por cliente,
-   filtros, imprimir (uno, PDF o ZIP), Excel y eliminar los no aprobados. Cada documento se
+   filtros, ver, imprimir (uno, PDF o ZIP), Excel y eliminar los no aprobados. La ficha
+   (`…/detalle/:id`, `DocumentoFichaComponent`) es la misma del ERP: cabecera, líneas y pagos
+   con las piezas de `@reddoc/feature-documentos`, y aprobar, desaprobar, anular (facturas) e
+   imprimir según `capacidadesDocumento`. Contabilidad, archivos y corrección contable quedan
+   en el ERP. Cada documento se
    declara en `documentos.config.ts` con el mismo `DocumentEntityConfig` del ERP y todo va por
    `ENTITY_DATA_GATEWAY`.
 

@@ -1,4 +1,5 @@
 import { contenedoresEn } from '@reddoc/feature-contenedores/i18n';
+import { fichaDocumentoEn } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEn,
   appSwitcherEn,
@@ -16,6 +17,7 @@ export const en: AppDict = {
   phoneInput: phoneInputEn,
   saludo: saludoEn,
   contenedores: contenedoresEn,
+  fichaDocumento: fichaDocumentoEn,
   aplicacionesSelector: aplicacionesSelectorEn,
   common: {
     comingSoon: 'Coming soon.',
@@ -775,6 +777,78 @@ export const en: AppDict = {
       imprimirError: {
         title: 'Could not print',
         desc: 'Try again in a moment.',
+      },
+    },
+    ficha: {
+      sections: { general: 'General information', detalles: 'Details', pagos: 'Payments' },
+      labels: {
+        numero: 'Number',
+        cliente: 'Customer',
+        identificacion: 'ID number',
+        fecha: 'Date',
+        fechaVence: 'Due date',
+        plazoPago: 'Payment terms',
+        metodoPago: 'Payment method',
+        sede: 'Branch',
+        almacen: 'Warehouse',
+        asesor: 'Sales rep',
+        ordenCompra: 'Purchase order',
+        documentoReferencia: 'Reference document',
+        conceptoCorreccion: 'Correction concept',
+        cue: 'CUE',
+        verDian: 'View DIAN document',
+        comentario: 'Comment',
+      },
+      notFound: {
+        title: 'Document not found',
+        desc: 'The document you are looking for does not exist or was deleted.',
+      },
+      acciones: {
+        aprobar: 'Approve',
+        desaprobar: 'Unapprove',
+        anular: 'Void',
+        imprimir: 'Print',
+        acciones: 'Actions',
+      },
+      confirmAprobar: {
+        header: 'Approve document',
+        message: 'Do you confirm the approval of this document?',
+      },
+      confirmDesaprobar: {
+        header: 'Unapprove document',
+        message: 'Do you confirm unapproving this document?',
+      },
+      confirmAnular: {
+        header: 'Void document',
+        message: 'Voiding is irreversible: the document will be frozen. Continue?',
+      },
+      toasts: {
+        loadError: { title: 'Error loading', desc: 'The document could not be retrieved.' },
+        lineasError: { title: 'Error loading', desc: 'The lines could not be retrieved.' },
+        aprobarSuccess: {
+          title: 'Document approved',
+          desc: 'The document was approved successfully.',
+        },
+        aprobarError: {
+          title: 'Could not approve',
+          desc: 'An error occurred while approving the document.',
+        },
+        desaprobarSuccess: {
+          title: 'Document unapproved',
+          desc: 'The document was unapproved successfully.',
+        },
+        desaprobarError: {
+          title: 'Could not unapprove',
+          desc: 'An error occurred while unapproving the document.',
+        },
+        anularSuccess: {
+          title: 'Document voided',
+          desc: 'The document was voided successfully.',
+        },
+        anularError: {
+          title: 'Could not void',
+          desc: 'An error occurred while voiding the document.',
+        },
       },
     },
   },

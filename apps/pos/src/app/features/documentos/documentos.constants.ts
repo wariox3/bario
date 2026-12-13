@@ -125,6 +125,13 @@ export const DOCUMENTOS_ACCIONES_TOOLBAR: readonly ToolbarAction[] = [
   },
 ];
 
+export const ACCION_VER: RowAction = {
+  id: 'ver',
+  labelKey: 'common.actions.view',
+  iconClass: 'pi pi-eye',
+  inline: true,
+};
+
 export const ACCION_IMPRIMIR: RowAction = {
   id: 'imprimir',
   labelKey: 'documentos.acciones.imprimir',

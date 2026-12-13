@@ -1,4 +1,5 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
+import type { FichaDocumentoTranslationsHost } from '@reddoc/feature-documentos/i18n';
 import type {
   AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
@@ -23,6 +24,7 @@ export interface AppDict
     PhoneInputTranslationsHost,
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
+    FichaDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
@@ -600,6 +602,49 @@ export interface AppDict
       generando: { title: string; desc: string };
       sinCriterio: { title: string; desc: string };
       vacio: { title: string; desc: string };
+    };
+    /** Ficha de un documento: cabecera, acciones y avisos. */
+    ficha: {
+      sections: { general: string; detalles: string; pagos: string };
+      labels: {
+        numero: string;
+        cliente: string;
+        identificacion: string;
+        fecha: string;
+        fechaVence: string;
+        plazoPago: string;
+        metodoPago: string;
+        sede: string;
+        almacen: string;
+        asesor: string;
+        ordenCompra: string;
+        documentoReferencia: string;
+        conceptoCorreccion: string;
+        cue: string;
+        verDian: string;
+        comentario: string;
+      };
+      notFound: { title: string; desc: string };
+      acciones: {
+        aprobar: string;
+        desaprobar: string;
+        anular: string;
+        imprimir: string;
+        acciones: string;
+      };
+      confirmAprobar: { header: string; message: string };
+      confirmDesaprobar: { header: string; message: string };
+      confirmAnular: { header: string; message: string };
+      toasts: {
+        loadError: { title: string; desc: string };
+        lineasError: { title: string; desc: string };
+        aprobarSuccess: { title: string; desc: string };
+        aprobarError: { title: string; desc: string };
+        desaprobarSuccess: { title: string; desc: string };
+        desaprobarError: { title: string; desc: string };
+        anularSuccess: { title: string; desc: string };
+        anularError: { title: string; desc: string };
+      };
     };
   };
   configuracion: {

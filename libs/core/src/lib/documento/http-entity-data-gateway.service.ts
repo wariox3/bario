@@ -143,17 +143,23 @@ export class HttpEntityDataGateway implements EntityDataGateway {
   }
 
   /** Aprueba el documento: `POST <endpoint>/<id>/aprobar/` sin body. */
-  aprobar(entity: EntityConfig, id: string | number): Observable<unknown> {
-    return this.http.post(`${entity.endpoint}/aprobar/`, {
-      id,
-    });
+  aprobar(
+    entity: EntityConfig,
+    id: string | number,
+    opts?: { readonly errorToast?: boolean },
+  ): Observable<unknown> {
+    const context = new HttpContext().set(ERROR_TOAST, opts?.errorToast ?? true);
+    return this.http.post(`${entity.endpoint}/aprobar/`, { id }, { context });
   }
 
   /** Desaprueba el documento: `POST <endpoint>/desaprobar/` con `{ id }`. */
-  desaprobar(entity: EntityConfig, id: string | number): Observable<unknown> {
-    return this.http.post(`${entity.endpoint}/desaprobar/`, {
-      id,
-    });
+  desaprobar(
+    entity: EntityConfig,
+    id: string | number,
+    opts?: { readonly errorToast?: boolean },
+  ): Observable<unknown> {
+    const context = new HttpContext().set(ERROR_TOAST, opts?.errorToast ?? true);
+    return this.http.post(`${entity.endpoint}/desaprobar/`, { id }, { context });
   }
 
   /** Anula el documento: `POST <endpoint>/anular/` con `{ id }`. */

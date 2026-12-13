@@ -1,4 +1,5 @@
 import { contenedoresEs } from '@reddoc/feature-contenedores/i18n';
+import { fichaDocumentoEs } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEs,
   appSwitcherEs,
@@ -16,6 +17,7 @@ export const es: AppDict = {
   phoneInput: phoneInputEs,
   saludo: saludoEs,
   contenedores: contenedoresEs,
+  fichaDocumento: fichaDocumentoEs,
   aplicacionesSelector: aplicacionesSelectorEs,
   common: {
     comingSoon: 'Próximamente disponible.',
@@ -782,6 +784,75 @@ export const es: AppDict = {
       imprimirError: {
         title: 'No se pudo imprimir',
         desc: 'Intenta de nuevo en un momento.',
+      },
+    },
+    ficha: {
+      sections: { general: 'Información general', detalles: 'Detalles', pagos: 'Pagos' },
+      labels: {
+        numero: 'Número',
+        cliente: 'Cliente',
+        identificacion: 'Identificación',
+        fecha: 'Fecha',
+        fechaVence: 'Fecha de vencimiento',
+        plazoPago: 'Plazo de pago',
+        metodoPago: 'Método de pago',
+        sede: 'Sede',
+        almacen: 'Almacén',
+        asesor: 'Asesor',
+        ordenCompra: 'Orden de compra',
+        documentoReferencia: 'Documento de referencia',
+        conceptoCorreccion: 'Concepto corrección',
+        cue: 'CUE',
+        verDian: 'Ver documento DIAN',
+        comentario: 'Comentario',
+      },
+      notFound: {
+        title: 'Documento no encontrado',
+        desc: 'El documento que buscas no existe o fue eliminado.',
+      },
+      acciones: {
+        aprobar: 'Aprobar',
+        desaprobar: 'Desaprobar',
+        anular: 'Anular',
+        imprimir: 'Imprimir',
+        acciones: 'Acciones',
+      },
+      confirmAprobar: {
+        header: 'Aprobar documento',
+        message: '¿Confirmas la aprobación de este documento?',
+      },
+      confirmDesaprobar: {
+        header: 'Desaprobar documento',
+        message: '¿Confirmas desaprobar este documento?',
+      },
+      confirmAnular: {
+        header: 'Anular documento',
+        message: 'Anular es irreversible: el documento queda congelado. ¿Continuar?',
+      },
+      toasts: {
+        loadError: { title: 'Error al cargar', desc: 'No se pudo obtener el documento.' },
+        lineasError: { title: 'Error al cargar', desc: 'No se pudieron obtener las líneas.' },
+        aprobarSuccess: {
+          title: 'Documento aprobado',
+          desc: 'El documento se aprobó correctamente.',
+        },
+        aprobarError: {
+          title: 'No se pudo aprobar',
+          desc: 'Ocurrió un error al aprobar el documento.',
+        },
+        desaprobarSuccess: {
+          title: 'Documento desaprobado',
+          desc: 'El documento se desaprobó correctamente.',
+        },
+        desaprobarError: {
+          title: 'No se pudo desaprobar',
+          desc: 'Ocurrió un error al desaprobar el documento.',
+        },
+        anularSuccess: { title: 'Documento anulado', desc: 'El documento se anuló correctamente.' },
+        anularError: {
+          title: 'No se pudo anular',
+          desc: 'Ocurrió un error al anular el documento.',
+        },
       },
     },
   },

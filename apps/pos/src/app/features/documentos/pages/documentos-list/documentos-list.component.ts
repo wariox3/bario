@@ -1,5 +1,6 @@
 import { Component, DestroyRef, type OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { finalize, type Observable } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -7,6 +8,7 @@ import {
   ENTITY_DATA_GATEWAY,
   FilterStorageService,
   I18nService,
+  TenantService,
   ToastService,
   alcanceImpresion,
   extractBlobErrorMessage,
@@ -32,6 +34,7 @@ import type { DocumentoPos } from '../../documentos.config';
 import {
   ACCION_ELIMINAR,
   ACCION_IMPRIMIR,
+  ACCION_VER,
   DOCUMENTOS_ACCIONES_TOOLBAR,
   DOCUMENTOS_BUSQUEDA_CAMPO,
 } from '../../documentos.constants';
@@ -44,8 +47,9 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
  * electrónica, nota de ajuste POS, devolución POS). Uno solo para los cuatro:
  * qué documento es llega por el `data.documento` de la ruta.
  *
- * Búsqueda por cliente, filtros recordados en el dispositivo, imprimir (uno, un
- * PDF o un ZIP con lo que se ve), Excel y eliminar los que no están aprobados.
+ * Búsqueda por cliente, filtros recordados en el dispositivo, ver la ficha,
+ * imprimir (uno, un PDF o un ZIP con lo que se ve), Excel y eliminar los que no
+ * están aprobados.
  * Qué se imprime lo decide `alcanceImpresion`, la misma regla que el ERP: lo
  * marcado, o lo filtrado, o nada.
  *
@@ -68,6 +72,8 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
 })
 export class DocumentosListComponent implements OnInit {
   private readonly gateway = inject(ENTITY_DATA_GATEWAY);
+  private readonly tenant = inject(TenantService);
+  private readonly router = inject(Router);
   private readonly filterStorage = inject(FilterStorageService);
   private readonly toast = inject(ToastService);
   private readonly confirmation = inject(ConfirmationService);
@@ -91,6 +97,7 @@ export class DocumentosListComponent implements OnInit {
   protected readonly rowActions = computed<readonly RowAction[]>(() => {
     const puedeEliminar = this.config().canEditRow;
     return [
+      ACCION_VER,
       ACCION_IMPRIMIR,
       {
         ...ACCION_ELIMINAR,
@@ -168,6 +175,9 @@ export class DocumentosListComponent implements OnInit {
   protected onRowAction(event: RowActionInvokedEvent): void {
     const fila = event.row as FilaDocumento;
     switch (event.actionId) {
+      case 'ver':
+        this.verFicha(fila.id);
+        break;
       case 'imprimir':
         this.descargar(
           () => this.gateway.imprimir(this.config(), fila.id),
@@ -178,6 +188,13 @@ export class DocumentosListComponent implements OnInit {
         this.confirmarEliminar([fila.id]);
         break;
     }
+  }
+
+  private verFicha(id: number): void {
+    const slug = this.tenant.currentSlug();
+    if (!slug) return;
+    const ruta = this.config().routes.detail.split('/');
+    void this.router.navigate(['/t', slug, ...ruta, id]);
   }
 
   protected eliminarSeleccionados(): void {
