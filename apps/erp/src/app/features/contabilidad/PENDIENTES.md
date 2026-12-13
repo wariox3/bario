@@ -66,7 +66,12 @@ depreciación no se ejecutó, porque corrige datos.
 **El PDF del certificado sin datos responde 400 con un mensaje claro** («No hay retenciones con
 tercero para certificar en el rango.»), pero la página lo muestra con el toast genérico de error al
 exportar: `MovimientoInformePageBase.descargar` no lee el cuerpo del error. Mejora pendiente del
-front: usar `extractBlobErrorMessage` para mostrar el motivo del backend.
+front: usar `extractBlobErrorMessage` para mostrar el motivo del backend. Sigue abierto el
+2026-12-13 (el 400 y su mensaje se volvieron a comprobar contra `semantica`).
+
+**Tipo incompleto (menor):** `InformeFilaTipo` (`shared/movimiento-informe.types.ts`) no incluye
+`RETENCION` ni `RESULTADO`, que el backend manda en el certificado y en la presentación base de los
+estados. Sin efecto en pantalla: esas tablas van con `[jerarquia]="false"`.
 
 Los siete de la familia paginada (`INFORME_CONTABLE_ENDPOINT`, en `shared/movimiento-informe.types.ts`)
 sirven con el **mismo body**:
@@ -206,7 +211,10 @@ nombre, su archivo y qué bloques de columnas enciende (`showContacto`, `showMov
       hoy —periodo, rango de cuentas por código y tercero—, y qué movimientos y qué cuentas de
       retención entran lo decide el backend, no la pantalla.
 
-- [ ] **Confirmar la forma de la fila de `auxiliar_general` contra el API real.** El schema solo
+- [x] **Confirmar la forma de la fila de `auxiliar_general` contra el API real.** Resuelto
+      (2026-12-13): `POST /contabilidad/informe/auxiliar-general/` (tenant `semantica`) trae
+      `contacto_id`, `identificacion`, `contacto`, `movimiento_id`, `comprobante`, `numero` y `fecha`,
+      los mismos de `ConMovimientoInformeAuxiliarGeneral` en el backend. Lo que sigue es la nota original. El schema solo
       declara `ConMovimientoInformeBalance` (drf-spectacular emitió únicamente el serializer por
       defecto), así que los nombres `contacto_id`, `identificacion`, `contacto`, `movimiento_id`,
       `comprobante`, `numero` y `fecha` salen de la tabla que pasó backend, no del OpenAPI. Ninguno
@@ -233,7 +241,9 @@ nombre, su archivo y qué bloques de columnas enciende (`showContacto`, `showMov
       Todo vive en `INFORME_FILTER_FIELD` (`shared/movimiento-informe.utils.ts`) y está fijado por
       `movimiento-informe.utils.spec.ts`, que compara el body emitido contra el ejemplo de backend.
 
-- [ ] **Confirmar `centro_costo_id`.** El estado de resultados acota por centro de costo con esa
+- [x] **Confirmar `centro_costo_id`.** Resuelto (2026-12-13): está en `CAMPOS_FILTRABLES` de
+      `contabilidad/servicios/balance.py`, la whitelist de los siete informes y de los dos estados.
+      Lo que sigue es la nota original. El estado de resultados acota por centro de costo con esa
       `propiedad`, deducida de la convención de las otras dos FK del informe (`contacto_id`,
       `comprobante_id`), que backend sí confirmó — pero `centro_costo` no estaba en esa lista. Si no
       está en la whitelist, el informe sale **sin filtrar** y no da error, igual que pasó con
@@ -587,6 +597,12 @@ contenedor**, ni bajo `/general/` ni bajo `/contabilidad/`. Puede que solo falte
 documentación o que nunca hayan existido con esos nombres; si es lo segundo, generar y borrar las
 líneas del cierre fallan. Hay que preguntarle a backend cuáles son los vigentes.
 
+**Confirmado el 2026-12-13 leyendo el código del backend (`api.reddoc`, `main` en `e195758`): no
+existen.** Ninguna vista declara `cargar-cierre` ni `eliminar-todos` (ni con guion bajo), y contra
+`reddocapi.uk` las dos rutas caen en el detalle por id (`GET` 404; el `POST` del front recibe 405).
+No es un hueco de documentación: **generar y borrar las líneas del cierre no funcionan** hasta que
+backend publique las acciones. Sigue abierto.
+
 **La asimetría código/id de `cargar-cierre/` también es del legacy**: el rango viaja por **código**
 de cuenta y el destino por **id**. Confirmar que es intencional y no un accidente heredado.
 
@@ -643,6 +659,12 @@ informe plano de movimientos: `{ filtros, ordenamientos }` en el body, `?page=` 
 fallando contra `/contabilidad/informe/movimiento/`, verificado el 2026-12-13):
 `centro_costo__nombre` y `comprobante__nombre`. Acepta `centro_costo_id` y `comprobante_id`, pero el
 filtro del listado no tiene selector. Pendiente: que el backend sume los de texto o quitarlos.
+Sigue igual el 2026-12-13 (segunda pasada, tenants `semantica` y `demo`); la whitelist está en
+`contabilidad/serializers/movimiento_informe.py`.
+
+**`numero` está declarado `type: 'string'`** (`MOVIMIENTO_FILTER_FIELDS`) sobre un entero: con
+«es» y un texto no numérico el backend responde **500** (misma causa que el 500 de fecha inválida,
+ver `venta/PENDIENTES.md` §2). **Corregido el 2026-12-13:** ya está como `type: 'number'`.
 
 ### 9.1 Por confirmar con backend
 

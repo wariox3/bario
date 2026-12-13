@@ -33,6 +33,11 @@ filtrables o quitarlos del front.
 
 Las columnas de este informe tampoco se pudieron contrastar: `demo` no tiene pendientes por facturar.
 
+Sigue igual el 2026-12-13 (segunda pasada, `semantica` y `demo`). La whitelist está en
+`general/serializers/documento_detalle_informe.py`: del puesto y la modalidad solo acepta el id
+(`puesto_id`, `modalidad_id`), y de las cantidades de la línea solo `afectado` y `pendiente`. Contra
+el serializer, las columnas y el modelo del informe sí coinciden.
+
 ## 2. Observado de paso: fecha inválida en un filtro da 500 (2026-12-13)
 
 Un filtro de fecha con un valor que no es fecha (`{"propiedad": "documento__fecha", "operador": "=",
@@ -40,3 +45,32 @@ Un filtro de fecha con un valor que no es fecha (`{"propiedad": "documento__fech
 cualquier módulo (visto en `venta/informe/venta-item/` y `humano/informe/nomina-detalle/`): es del
 motor de filtros del backend. Desde la pantalla no ocurre, porque el datepicker siempre manda una
 fecha válida; se anota para que backend lo valide.
+
+Sigue igual el 2026-12-13 (segunda pasada). **Y desde la pantalla sí ocurre con el número:** los
+filtros `documento__numero` de `venta-item` y `pendiente-facturar` (y `numero` en las tres utilidades
+de emisión, cuentas por cobrar, cuentas por pagar y movimientos) están declarados `type: 'string'`
+sobre un entero. Con «es» y un texto no numérico (`abc`) el backend responde **500**; «contiene»
+funciona.
+
+**Corregido en el front el 2026-12-13:** todo filtro `numero` / `documento__numero` sobre un
+documento o movimiento pasó a `type: 'number'` (32 listados, informes y utilidades). Con eso la
+pantalla solo deja escribir números y ya no puede provocar el 500. Se exceptúa la resolución, cuyo
+`numero` sí es texto. El 500 del backend con un valor inválido sigue abierto.
+
+## 3. Generar recurrentes sigue en la ruta anterior (2026-12-13)
+
+`core/module-config/actions/generar-recurrente/generar-recurrente.service.ts` pega a
+`POST /general/documento/generar-recurrente/`. El backend la conserva («ruta anterior», mismo
+permiso), pero las vigentes son `POST /venta/proceso/generar-recurrente/` y
+`POST /compra/proceso/generar-recurrente/`, que además rechazan un destino de otro módulo. Mismo
+body y misma respuesta (`{ generados }`). Pendiente del front: elegir la ruta por el módulo del
+documento. No se probó, porque escribe.
+
+Lo mismo pasa en la app de turnos: `/general/documento-detalle/regenerar-horas/` y
+`/general/documento/analitica-horas/` tienen sus vigentes en `/turno/proceso/regenerar-horas/` y
+`/turno/tarjeta/analitica-horas/` (la segunda respondió 200 en `semantica`).
+
+## 4. Descartar en emisión electrónica no existe en el backend (2026-12-13)
+
+Confirmado en el código del backend; el detalle está en `humano/PENDIENTES.md` §1.5. Afecta por
+igual a `utilidades/enviar-factura-electronica`.

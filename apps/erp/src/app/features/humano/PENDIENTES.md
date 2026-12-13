@@ -67,6 +67,24 @@ Las columnas no se pudieron contrastar: ninguno de los tenants de prueba tiene n
 exportaciones de la programación (filtro por programación, orden `-fecha`, `excel: true`) también
 responden.
 
+**Segunda pasada (2026-12-13), contra el serializer del backend:**
+
+- **`nomina-electronica` pinta tres columnas que la fila no trae:** `salario`, `base_cotizacion` y
+  `base_prestacion` (`NOMINA_ELECTRONICA_INFORME_COLUMNS`) no están en
+  `GenDocumentoNominaElectronicaInformeSerializer` (`general/serializers/documento_informe.py`), que
+  devuelve `id`, `numero`, `fecha`, `fecha_hasta`, `contacto_*`, `contrato_id`, `devengado`,
+  `deduccion`, `total`, los `estado_*` y `cue`. Salen siempre vacías. En vivo no se ve porque ningún
+  tenant de prueba tiene nóminas electrónicas. Pendiente: que backend las sume o quitarlas del front
+  (columnas y `nomina-electronica.model.ts`).
+- **Validar créditos sigue pegando a la ruta anterior**, `POST /humano/credito/validar/`
+  (`proceso/validar-creditos/validar-creditos.service.ts`). El backend la conserva como alias con el
+  mismo permiso, pero la vigente es `POST /humano/proceso/validar-creditos/` (misma respuesta
+  `{ ejecutado, corregidos }`). Cambiar la constante antes de que retiren el alias.
+- **`humano/novedad/desaprobar/` sigue sin existir** en el backend (el supuesto ya está anotado en
+  `novedad.service.ts`): el botón recibe 405.
+- `estado_electronico_enviando` (`core/documento-electronico/emision-electronica.types.ts`) no existe
+  en el modelo ni en el serializer del documento: siempre llega `undefined`.
+
 ### 1.2 Nombres de campo del empleado
 
 **Resuelto (2026-09-08), verificado contra la respuesta real de `/humano/contrato/lista/`.** El
@@ -134,6 +152,13 @@ schema** del contenedor (revisado el 2026-12-12), ni hay uno equivalente bajo
 retiró, Descartar falla en las tres utilidades electrónicas (venta, compra y humano), que lo
 comparten desde `DocumentoElectronicoEmisionService.descartar`. Hay que preguntarle a backend cuál
 es el endpoint vigente antes de darlo por bueno.
+
+**Confirmado el 2026-12-13 leyendo el código del backend (`main` en `e195758`): la acción no
+existe.** Ninguna vista declara `electronico_descartar` ni `electronico-descartar`, y nada escribe
+`estado_electronico_descartado`. El `POST` del front cae en el detalle por id y recibe **405**. Las
+tres utilidades (`descartable: true`) ofrecen un botón que no puede funcionar; además la llamada va
+sin `errorToast: false`, así que el único aviso es el toast genérico del interceptor. Sigue abierto:
+que backend publique la acción o quitar `descartable` de las tres configuraciones.
 
 También asumido: las banderas `estado_electronico`, `estado_electronico_enviado`,
 `estado_electronico_notificado` y `estado_electronico_descartado` viajan en la fila del listado.

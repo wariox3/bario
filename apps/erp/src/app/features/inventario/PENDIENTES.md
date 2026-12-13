@@ -57,7 +57,9 @@ filas.
 **Filtro que el backend rechaza**: en `historial-movimiento/`, `documento__contacto__nombre_corto`
 responde 400 («no permitida»). El front lo ofrece en el modal de filtros, así que elegirlo deja la
 tabla vacía con el toast de error. Pendiente: que backend lo sume a los campos filtrables o quitarlo
-del front.
+del front. Sigue igual el 2026-12-13 (segunda pasada, `semantica` y `demo`): la whitelist
+(`inventario/serializers/historial_movimiento_informe.py`) solo acepta el tercero por id
+(`documento__contacto_id` o `contacto_id`), no por nombre.
 
 ### Columnas
 
