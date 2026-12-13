@@ -78,7 +78,16 @@ desplegada. El botón del listado falla siempre. Pedirlo a backend o quitar el b
 `getGrupos`, `getPermisos`, `getMemberGrupos`, `addMemberGrupo`, `removeMemberGrupo`,
 `getMemberPermisos`, `addMemberPermiso` y `removeMemberPermiso` contra `/seguridad/grupo/`,
 `/seguridad/permiso/`, `/seguridad/usuario-cliente-grupo/` y `/seguridad/usuario-cliente-permiso/`,
-que el backend retiró el 2026-12-02. Nadie los llama. Borrarlos con sus tipos.
+que el backend retiró el 2026-12-02. Nadie los llama.
+
+**Corregido el 2026-12-13:** borrados los ocho métodos y los tipos que solo ellos usaban
+(`GrupoSeguridad`, `PermisoSeguridad`, `PermisoCatalogoFiltros`, `UsuarioClienteGrupo`,
+`UsuarioClientePermiso`; el ERP tiene su propio `GrupoSeguridad`). Las aplicaciones de la membresía
+(`/seguridad/usuario-cliente-aplicacion/`) siguen vivas y se quedan.
+
+`SuscripcionPagoService.consultarPago` (`apps/cuenta`, `GET /contenedor/suscripcion/pago/<ref>/`)
+**no** es código muerto: es el endpoint que espera la página de resultado del pago con Wompi y está
+anotado como pendiente de backend en `docs/wompi-integracion-pendientes.md`. Se deja.
 
 ## 3. Por decidir
 

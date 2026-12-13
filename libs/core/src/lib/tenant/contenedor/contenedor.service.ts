@@ -18,16 +18,11 @@ import {
   ContenedorMembersResponse,
   ContenedoresResponse,
   CreateContenedorRequest,
-  GrupoSeguridad,
   MembresiaContenedor,
-  PermisoCatalogoFiltros,
-  PermisoSeguridad,
   SendInviteRequest,
   TransferirContenedorRequest,
   UserSearchResult,
   UsuarioClienteAplicacion,
-  UsuarioClienteGrupo,
-  UsuarioClientePermiso,
 } from './contenedor.model';
 
 export interface UpdateContenedorRequest {
@@ -205,40 +200,6 @@ export class ContenedorService extends BaseHttpService {
   }
 
   /**
-   * Grupos de seguridad disponibles para asignar en la invitación.
-   *
-   * Los grupos son verticales del schema público: globales, no dependen del
-   * contenedor. El endpoint pagina (`PaginatedSegGrupoList`), así que se
-   * recorren todas las páginas: si no, el grupo 26 en adelante no aparecería.
-   */
-  getGrupos(): Observable<readonly GrupoSeguridad[]> {
-    return fetchAllPages((page) =>
-      this.get<PaginatedResponse<GrupoSeguridad>>(`/seguridad/grupo/?page=${page}`),
-    );
-  }
-
-  /**
-   * Una página del catálogo de permisos individuales asignables, con filtros
-   * **y paginación** resueltos en el backend (`app`, `modelo`, `accion`,
-   * `search`, `page` como query params). Devuelve el envelope DRF tal
-   * cual: el caller pagina con `count`.
-   *
-   * Como los grupos, son verticales del schema público: globales, sin
-   * `X-Tenant`.
-   */
-  getPermisos(
-    filtros: PermisoCatalogoFiltros = {},
-  ): Observable<PaginatedResponse<PermisoSeguridad>> {
-    const params: Record<string, ParamValue> = {};
-    if (filtros.app) params['app'] = filtros.app;
-    if (filtros.modelo) params['modelo'] = filtros.modelo;
-    if (filtros.accion) params['accion'] = filtros.accion;
-    if (filtros.search) params['search'] = filtros.search;
-    if (filtros.page) params['page'] = filtros.page;
-    return this.get<PaginatedResponse<PermisoSeguridad>>('/seguridad/permiso/', params);
-  }
-
-  /**
    * Aplicaciones de una membresía (`usuario_cliente_id` = `id` de
    * `lista-usuario`). Schema público: sin `X-Tenant`. Se recorren todas las páginas.
    */
@@ -268,68 +229,6 @@ export class ContenedorService extends BaseHttpService {
   /** Quita una aplicación borrando su fila. */
   removeMemberAplicacion(asignacionId: number, opts?: RequestOptions): Observable<unknown> {
     return this.delete(`/seguridad/usuario-cliente-aplicacion/${asignacionId}/`, opts);
-  }
-
-  /**
-   * Grupos de una membresía (`usuario_cliente_id` = `id` de `lista-usuario`,
-   * no el `usuario_id`). Schema público: sin `X-Tenant`. Pagina de a 25, así
-   * que se recorren todas las páginas.
-   */
-  getMemberGrupos(usuarioClienteId: number): Observable<readonly UsuarioClienteGrupo[]> {
-    return fetchAllPages((page) =>
-      this.get<PaginatedResponse<UsuarioClienteGrupo>>('/seguridad/usuario-cliente-grupo/', {
-        usuario_cliente_id: usuarioClienteId,
-        page,
-      }),
-    );
-  }
-
-  /**
-   * Asigna un grupo a la membresía. `heredarPermisos` decide el nivel: con él
-   * tiene todos los permisos del grupo; sin él, solo el módulo en el menú. Se
-   * manda siempre explícito (no hay PUT: cambiarlo es quitar y volver a agregar).
-   */
-  addMemberGrupo(
-    usuarioClienteId: number,
-    grupoId: number,
-    heredarPermisos: boolean,
-  ): Observable<UsuarioClienteGrupo> {
-    return this.post<UsuarioClienteGrupo>('/seguridad/usuario-cliente-grupo/', {
-      usuario_cliente: usuarioClienteId,
-      grupo: grupoId,
-      heredar_permisos: heredarPermisos,
-    });
-  }
-
-  /** Quita un grupo borrando su fila (`id` de `usuario-cliente-grupo`). */
-  removeMemberGrupo(asignacionId: number): Observable<unknown> {
-    return this.delete(`/seguridad/usuario-cliente-grupo/${asignacionId}/`);
-  }
-
-  /**
-   * Permisos personalizados de una membresía. Schema público, paginado como
-   * los grupos.
-   */
-  getMemberPermisos(usuarioClienteId: number): Observable<readonly UsuarioClientePermiso[]> {
-    return fetchAllPages((page) =>
-      this.get<PaginatedResponse<UsuarioClientePermiso>>('/seguridad/usuario-cliente-permiso/', {
-        usuario_cliente_id: usuarioClienteId,
-        page,
-      }),
-    );
-  }
-
-  /** Asigna un permiso personalizado a la membresía. */
-  addMemberPermiso(usuarioClienteId: number, permisoId: number): Observable<UsuarioClientePermiso> {
-    return this.post<UsuarioClientePermiso>('/seguridad/usuario-cliente-permiso/', {
-      usuario_cliente: usuarioClienteId,
-      permiso: permisoId,
-    });
-  }
-
-  /** Quita un permiso personalizado borrando su fila (`id` de `usuario-cliente-permiso`). */
-  removeMemberPermiso(asignacionId: number): Observable<unknown> {
-    return this.delete(`/seguridad/usuario-cliente-permiso/${asignacionId}/`);
   }
 
   /**
