@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
 import {
+  INVENTARIO_INFORME_ENDPOINT,
   InventarioInformeService,
-  type InventarioInformeId,
 } from '../shared/inventario-informe.service';
 import type { ExistenciaAlmacen } from './existencia-almacen.model';
 
 /**
  * Servicio HTTP del informe **Existencias por almacén**.
  *
- * Toda la mecánica —las dos acciones sobre `/inventario/informe/`, la
- * paginación, la forma de cada body— vive en `InventarioInformeService`; acá
- * solo se declara el discriminador.
+ * Toda la mecánica —la paginación, la forma del body de la lista y del Excel—
+ * vive en `InventarioInformeService`; acá solo se declara el endpoint.
  *
  * Abre el saldo por almacén: una fila por ítem y almacén, sobre
  * `InvExistencia`. El consolidado por ítem es `existencia`.
@@ -19,5 +18,5 @@ import type { ExistenciaAlmacen } from './existencia-almacen.model';
  */
 @Injectable({ providedIn: 'root' })
 export class ExistenciaAlmacenService extends InventarioInformeService<ExistenciaAlmacen> {
-  protected readonly informe: InventarioInformeId = 'existencia_almacen';
+  protected readonly endpoint = INVENTARIO_INFORME_ENDPOINT.existenciaAlmacen;
 }

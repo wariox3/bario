@@ -1,10 +1,12 @@
 <lib-list-shell [breadcrumb]="breadcrumbItems()" [title]="t().entities.historialMovimiento.name">
   <lib-data-toolbar
     toolbar
+    [trailingActions]="trailingActions"
     [searchEnabled]="false"
     [filtersEnabled]="true"
     [activeFilters]="activeFilters()"
     [filterFields]="filterFields"
+    (actionInvoked)="onToolbarAction($event)"
     (filtersToggle)="openFilters()"
     (filterEdit)="openFilters($event)"
     (filterRemove)="removeFilter($event)"

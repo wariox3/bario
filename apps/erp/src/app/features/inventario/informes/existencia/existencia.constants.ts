@@ -7,9 +7,9 @@ export const EXISTENCIA_FILTERS_STORAGE_KEY = 'existencia:filters:v1';
  * Columnas del informe, en el orden del informe original: identificación del
  * ítem (id, código, nombre, referencia) y sus saldos de inventario.
  *
- * **La tabla no ordena.** `excel/` no acepta `ordenamientos`, así que dejar la
- * cabecera ordenable haría que la pantalla y el archivo descargado salieran en
- * órdenes distintos sin que nadie lo avise.
+ * **La tabla no ordena.** El Excel sale sin `ordenamientos` (ver
+ * `InventarioInformeService`), así que dejar la cabecera ordenable haría que la
+ * pantalla y el archivo descargado salieran en órdenes distintos.
  */
 export const EXISTENCIA_COLUMNS: readonly ColumnDef[] = [
   {

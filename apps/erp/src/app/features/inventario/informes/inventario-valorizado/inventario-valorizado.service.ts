@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
 import {
+  INVENTARIO_INFORME_ENDPOINT,
   InventarioInformeService,
-  type InventarioInformeId,
 } from '../shared/inventario-informe.service';
 import type { InventarioValorizado } from './inventario-valorizado.model';
 
 /**
  * Servicio HTTP del informe **Inventario valorizado**.
  *
- * Toda la mecánica —las dos acciones sobre `/inventario/informe/`, la
- * paginación, la forma de cada body— vive en `InventarioInformeService`; acá
- * solo se declara el discriminador.
+ * Toda la mecánica —la paginación, la forma del body de la lista y del Excel—
+ * vive en `InventarioInformeService`; acá solo se declara el endpoint.
  *
  * Es el informe `existencia` con las columnas de costo: mismo saldo consolidado
  * por ítem, más costo promedio y costo total.
@@ -21,5 +20,5 @@ import type { InventarioValorizado } from './inventario-valorizado.model';
  */
 @Injectable({ providedIn: 'root' })
 export class InventarioValorizadoService extends InventarioInformeService<InventarioValorizado> {
-  protected readonly informe: InventarioInformeId = 'inventario_valorizado';
+  protected readonly endpoint = INVENTARIO_INFORME_ENDPOINT.inventarioValorizado;
 }

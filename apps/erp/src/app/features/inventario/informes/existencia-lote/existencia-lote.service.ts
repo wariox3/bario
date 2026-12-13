@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
 import {
+  INVENTARIO_INFORME_ENDPOINT,
   InventarioInformeService,
-  type InventarioInformeId,
 } from '../shared/inventario-informe.service';
 import type {
   CorregirFechasLotePayload,
@@ -16,12 +16,12 @@ const CORREGIR_FECHAS_ENDPOINT = '/inventario/existencia-lote/corregir-fechas/';
  * Servicio HTTP del informe **Existencias por lote**.
  *
  * El listado y el Excel los resuelve `InventarioInformeService`; acá se declara
- * el discriminador y la única escritura del informe: corregir las fechas de un
+ * el endpoint y la única escritura del informe: corregir las fechas de un
  * lote (permiso `change_invexistencialote`, del grupo Inventario).
  */
 @Injectable({ providedIn: 'root' })
 export class ExistenciaLoteService extends InventarioInformeService<ExistenciaLote> {
-  protected readonly informe: InventarioInformeId = 'existencia_lote';
+  protected readonly endpoint = INVENTARIO_INFORME_ENDPOINT.existenciaLote;
 
   /**
    * Corrige vencimiento y/o fabricación del lote en todos sus almacenes. Los

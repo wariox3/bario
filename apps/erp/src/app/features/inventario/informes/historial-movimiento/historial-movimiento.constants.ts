@@ -1,4 +1,5 @@
 import type { ColumnDef, FilterField } from '@reddoc/core';
+import type { ToolbarAction } from '@reddoc/feature-base';
 
 export const HISTORIAL_MOVIMIENTO_FILTERS_STORAGE_KEY = 'historial-movimiento:filters:v1';
 
@@ -11,9 +12,9 @@ export const HISTORIAL_MOVIMIENTO_FILTERS_STORAGE_KEY = 'historial-movimiento:fi
  * lookup de Django del ERP legacy (`documento__numero`) y por eso salían vacías:
  * `<lib-data-table>` resuelve el valor con `row[field]`, no traduce rutas ORM.
  *
- * **La tabla no ordena.** `excel/` no acepta `ordenamientos`, así que dejar la
- * cabecera ordenable haría que la pantalla y el archivo descargado salieran en
- * órdenes distintos sin que nadie lo avise.
+ * **La tabla no ordena.** El Excel sale sin `ordenamientos` (ver
+ * `InventarioInformeService`), así que dejar la cabecera ordenable haría que la
+ * pantalla y el archivo descargado salieran en órdenes distintos.
  */
 export const HISTORIAL_MOVIMIENTO_COLUMNS: readonly ColumnDef[] = [
   {
@@ -145,5 +146,20 @@ export const HISTORIAL_MOVIMIENTO_FILTER_FIELDS: readonly FilterField[] = [
     name: 'cantidad',
     displayNameKey: 'entities.historialMovimiento.columns.cantidad',
     type: 'number',
+  },
+];
+
+/**
+ * Acciones trailing del toolbar: como el resto de informes, el dropdown
+ * "Acciones" solo ofrece descargar el Excel.
+ */
+export const HISTORIAL_MOVIMIENTO_TRAILING_ACTIONS: readonly ToolbarAction[] = [
+  {
+    id: 'actions',
+    labelKey: 'common.actions.actions',
+    iconClass: '',
+    children: [
+      { id: 'export-excel', labelKey: 'common.actions.exportExcel', iconClass: 'pi pi-file-excel' },
+    ],
   },
 ];

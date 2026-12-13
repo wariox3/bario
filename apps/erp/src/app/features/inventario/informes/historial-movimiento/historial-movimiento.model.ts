@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Historial de movimientos**
- * (`POST /inventario/informe/lista/`, `informe: 'historial_movimiento'`).
+ * (`POST /inventario/informe/historial-movimiento/`).
  *
  * Es una línea de documento que movió inventario, aplanada con datos de su
  * documento padre (número, tipo, fecha, contacto) y del ítem. A diferencia de

@@ -7,9 +7,9 @@ export const INVENTARIO_VALORIZADO_FILTERS_STORAGE_KEY = 'inventario-valorizado:
  * Columnas del informe: las de existencias más la valorización (costo promedio
  * de la unidad y costo total de las existencias).
  *
- * **La tabla no ordena.** `excel/` no acepta `ordenamientos`, así que dejar la
- * cabecera ordenable haría que la pantalla y el archivo descargado salieran en
- * órdenes distintos sin que nadie lo avise.
+ * **La tabla no ordena.** El Excel sale sin `ordenamientos` (ver
+ * `InventarioInformeService`), así que dejar la cabecera ordenable haría que la
+ * pantalla y el archivo descargado salieran en órdenes distintos.
  */
 export const INVENTARIO_VALORIZADO_COLUMNS: readonly ColumnDef[] = [
   {

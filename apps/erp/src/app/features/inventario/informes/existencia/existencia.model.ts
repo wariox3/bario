@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Existencias**
- * (`POST /inventario/informe/lista/`, `informe: 'existencia'`).
+ * (`POST /inventario/informe/existencia/`).
  *
  * **Verificado contra el schema** (`InvExistenciaInforme`): una fila por ítem con
  * el saldo consolidado de todos los almacenes.

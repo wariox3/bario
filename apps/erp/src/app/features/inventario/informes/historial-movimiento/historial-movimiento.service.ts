@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
 import {
+  INVENTARIO_INFORME_ENDPOINT,
   InventarioInformeService,
-  type InventarioInformeId,
 } from '../shared/inventario-informe.service';
 import type { HistorialMovimiento } from './historial-movimiento.model';
 
 /**
  * Servicio HTTP del informe **Historial de movimiento**.
  *
- * Toda la mecánica —las dos acciones sobre `/inventario/informe/`, la
- * paginación, la forma de cada body— vive en `InventarioInformeService`; acá
- * solo se declara el discriminador.
+ * Toda la mecánica —la paginación, la forma del body de la lista y del Excel—
+ * vive en `InventarioInformeService`; acá solo se declara el endpoint.
  *
  * El único que no parte del ítem: lista las **líneas de documento** que movieron
  * inventario, sobre `GenDocumentoDetalle`.
@@ -21,5 +20,5 @@ import type { HistorialMovimiento } from './historial-movimiento.model';
  */
 @Injectable({ providedIn: 'root' })
 export class HistorialMovimientoService extends InventarioInformeService<HistorialMovimiento> {
-  protected readonly informe: InventarioInformeId = 'historial_movimiento';
+  protected readonly endpoint = INVENTARIO_INFORME_ENDPOINT.historialMovimiento;
 }

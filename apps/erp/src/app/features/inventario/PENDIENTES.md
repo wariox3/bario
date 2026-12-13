@@ -13,34 +13,42 @@ Estado (2026-07-31): portado el master **almacén** (§4). Es el primer master p
 
 ---
 
-## 0. Informes de inventario — contrato confirmado (2026-09-07)
+## 0. Informes de inventario — contrato confirmado (actualizado 2026-12-12)
 
-Los cuatro informes viven en un **punto único**, `/inventario/informe/`, discriminados por `informe`
-en el body. Antes cada pantalla pegaba a un master distinto con un `serializador` y filtros base
-adivinados; eso se fue.
+Cada informe tiene **su propio endpoint** bajo `/inventario/informe/`. Hasta el 2026-12-12 vivían en
+un punto único (`/inventario/informe/lista/` y `excel/`) discriminados por `informe` en el body;
+el backend lo retiró. Antes de eso cada pantalla pegaba a un master distinto con un `serializador`
+y filtros base adivinados.
 
-| `informe`               | Modelo                | Qué trae                                         |
-| ----------------------- | --------------------- | ------------------------------------------------ |
-| `existencia` (default)  | `GenItem`             | Una fila por ítem, saldo consolidado             |
-| `existencia_almacen`    | `InvExistencia`       | Una fila por ítem y almacén                      |
-| `inventario_valorizado` | `GenItem`             | Igual que existencia, con costo promedio y total |
-| `historial_movimiento`  | `GenDocumentoDetalle` | Las líneas de documento que movieron inventario  |
+| Endpoint                                     | Modelo                | Qué trae                                         |
+| -------------------------------------------- | --------------------- | ------------------------------------------------ |
+| `/inventario/informe/existencia/`            | `GenItem`             | Una fila por ítem, saldo consolidado             |
+| `/inventario/informe/existencia-almacen/`    | `InvExistencia`       | Una fila por ítem y almacén                      |
+| `/inventario/informe/existencia-lote/`       | `InvExistenciaLote`   | Una fila por ítem, almacén y lote                |
+| `/inventario/informe/inventario-valorizado/` | `GenItem`             | Igual que existencia, con costo promedio y total |
+| `/inventario/informe/historial-movimiento/`  | `GenDocumentoDetalle` | Las líneas de documento que movieron inventario  |
 
-Dos acciones, y **no reciben el mismo body**:
+Un solo `POST` por informe, con `?page=` y el mismo body para la lista y el Excel:
 
 ```
-POST /inventario/informe/lista/   { informe, filtros, ordenamientos }
-POST /inventario/informe/excel/   { informe, filtros }
+POST /inventario/informe/<informe>/?page=N   { filtros, ordenamientos }
+POST /inventario/informe/<informe>/          { filtros, excel: true }   → .xlsx sin paginar
 ```
+
+Lo arma `InventarioInformeService` (`informes/shared/`); cada servicio solo declara su endpoint.
 
 Diferencias con los informes de contabilidad, que condicionan el diseño:
 
-- `lista/` **sí acepta `ordenamientos`** (el de contabilidad los rechaza), así que las tablas siguen
-  siendo ordenables.
-- `excel/` **no** los acepta: el archivo sale con el orden que fije el backend. Lo arma
-  `InventarioInformeService.buildExcelBody`, para que ninguna página vuelva a mandarlos.
+- Las tablas **no ordenan**: cuando el Excel era una acción aparte no aceptaba `ordenamientos`, y la
+  pantalla y el archivo habrían salido en órdenes distintos. Con el endpoint único ese motivo ya no
+  existe; volver a ordenar queda como mejora pendiente (marcar las columnas y mandar el orden en
+  `buildExcelBody`).
+- `historial-movimiento` **tiene Excel** desde el 2026-12-12, como los otros cuatro (antes no, ver
+  decisión 5).
 - **No hay acción `totales/`** ni parámetros de periodo. Son **listados**, no reportes que se
   generan: se quedan con `<lib-data-table>` + toolbar, sin nada del andamiaje de contabilidad.
+
+Sin probar todavía contra la respuesta real de los endpoints nuevos.
 
 ### Columnas
 
@@ -135,7 +143,7 @@ Todas deliberadas. Están acá por si alguna hay que revertir.
 | 2   | El Excel de **inventario valorizado** pide `informe_inventario_valorizado`, no `informe_existencia`      | El legacy pisaba el serializador al exportar, así que su archivo salía **sin los costos**. Es un bug suyo, no se portó |
 | 3   | `existencia-almacen` e `inventario-valorizado` **tienen filtros**                                        | El legacy les pasaba `[availableFields]="[]"`, dejándolos sin ningún filtro. Se habilitaron los sensatos               |
 | 4   | `existencia-almacen` **no** lleva filtro implícito `inventario = true`                                   | El recurso ya contiene solo saldos de inventario; sería redundante. El legacy lo tenía comentado                       |
-| 5   | `historial-movimiento` **no** tiene exportación                                                          | El legacy tenía el botón de Excel apagado en este informe (a diferencia de los otros tres)                             |
+| 5   | `historial-movimiento` **no** tenía exportación (revertido el 2026-12-12: ya la tiene)                   | El legacy tenía el botón de Excel apagado; el endpoint nuevo la ofrece, así que se habilitó como en los otros informes |
 | 6   | La columna `disponible` va alineada a la derecha                                                         | Es un número; el legacy la alineaba a la izquierda                                                                     |
 | 7   | No se portó el código muerto de contabilizar/selección que el legacy copiaba en cada servicio de informe | Ninguno de los cuatro lo usaba                                                                                         |
 
