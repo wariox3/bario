@@ -310,8 +310,7 @@ export const en: AppDict = {
         process: 'Process',
         utility: 'Utilities',
         report: 'Reports',
-        payroll: 'Payroll',
-        accounting: 'Accounting',
+        functions: 'Functions',
       },
     },
     userMenu: {

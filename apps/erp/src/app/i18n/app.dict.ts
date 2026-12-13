@@ -393,10 +393,11 @@ export interface AppDict
         process: string;
         utility: string;
         report: string;
-        /** Ciclo de nómina de Humano: programación, aporte y liquidación. */
-        payroll: string;
-        /** Trámites propios del área contable: exógena. */
-        accounting: string;
+        /**
+         * Funciones propias del módulo: en Humano el ciclo de nómina (programación,
+         * aporte, liquidación); en Contabilidad sus trámites (exógena).
+         */
+        functions: string;
       };
     };
     userMenu: {

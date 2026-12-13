@@ -320,8 +320,7 @@ export const es: AppDict = {
         process: 'Proceso',
         utility: 'Utilidades',
         report: 'Informes',
-        payroll: 'Nómina',
-        accounting: 'Contabilidad',
+        functions: 'Funciones',
       },
     },
     userMenu: {

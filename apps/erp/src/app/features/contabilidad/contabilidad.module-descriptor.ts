@@ -19,8 +19,8 @@ export const CONTABILIDAD_MODULE: ErpModuleDescriptor = {
     {
       kind: 'accordion',
       id: 'contabilidad-contabilidad',
-      labelKey: 'layout.nav.sections.accounting',
-      iconClass: 'pi pi-book',
+      labelKey: 'layout.nav.sections.functions',
+      iconClass: 'pi pi-bolt',
       defaultExpanded: true,
       groups: [
         {
@@ -99,7 +99,7 @@ export const CONTABILIDAD_MODULE: ErpModuleDescriptor = {
       kind: 'accordion',
       id: 'contabilidad-utilidades',
       labelKey: 'layout.nav.sections.utility',
-      iconClass: 'pi pi-bolt',
+      iconClass: 'pi pi-wrench',
       defaultExpanded: false,
       groups: [
         {

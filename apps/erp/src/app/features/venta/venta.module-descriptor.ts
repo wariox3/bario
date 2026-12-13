@@ -174,7 +174,7 @@ export const VENTA_MODULE: ErpModuleDescriptor = {
       kind: 'accordion',
       id: 'venta-utilidades',
       labelKey: 'layout.nav.sections.utility',
-      iconClass: 'pi pi-bolt',
+      iconClass: 'pi pi-wrench',
       defaultExpanded: false,
       groups: [
         {

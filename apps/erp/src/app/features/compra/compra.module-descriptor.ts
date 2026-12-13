@@ -103,7 +103,7 @@ export const COMPRA_MODULE: ErpModuleDescriptor = {
       kind: 'accordion',
       id: 'compra-utilidades',
       labelKey: 'layout.nav.sections.utility',
-      iconClass: 'pi pi-bolt',
+      iconClass: 'pi pi-wrench',
       defaultExpanded: false,
       groups: [
         {
