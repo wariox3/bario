@@ -97,6 +97,14 @@ Esa ruta existe en `cuenta`; hay que confirmar que `FRONTEND_URL` apunte a esa a
 backend no lo tiene: `SegUsuarioClienteViewSet` no trae la acción `excel` y la ruta no está
 desplegada. El botón del listado falla siempre. Pedirlo a backend o quitar el botón.
 
+**Resuelto por backend el 2026-12-13** (`28b313d`): `POST /seguridad/usuario-cliente/excel/` con
+`{ cliente_id, filtros }`, sin `X-Tenant`, que es justo lo que ya mandaba el front. Acepta
+`usuario_nombre_corto` y `usuario_email` (`=`, `!=`, `contiene`, `comienza_con`, `termina_con`,
+`is_null`) y `propietario` y `administrador` (`=`, `!=`), los mismos que `lista-cliente/`. Verificado
+en vivo en `lumber`: sin filtros y con filtros responde el `.xlsx`, y una propiedad fuera de la lista
+da 400 con su `detail`. La búsqueda rápida no viaja al Excel: el endpoint no la recibe. El front solo
+quitó los comentarios de supuesto.
+
 ### 2.5 Código muerto contra rutas retiradas
 
 `ContenedorService` (`libs/core/src/lib/tenant/contenedor/contenedor.service.ts`) conserva
