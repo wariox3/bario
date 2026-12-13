@@ -53,7 +53,10 @@ toast. Cubierto con tests del interceptor; sigue sin poder provocarse en vivo.
 `error:` de `onGoogle` (login y registro) pinta el mensaje en la tarjeta. Para 409
 (`google_requiere_clave`: la cuenta existe y hay que entrar con la clave), 403 (cuenta desactivada) y
 503 (Google no responde) el interceptor además muestra su toast. El 401 no, porque la ruta está en
-`AUTH_DEFAULT_SKIP_URLS`. Arreglo: mandar la petición con `ERROR_TOAST` en `false`.
+`AUTH_DEFAULT_SKIP_URLS`.
+
+**Corregido el 2026-12-13:** `loginGoogle` va con `ERROR_TOAST` en `false`; el aviso queda solo en
+la tarjeta, para cualquier status.
 
 ### 2.3 Cuentas sin clave (`tiene_clave`)
 

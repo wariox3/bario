@@ -2,6 +2,7 @@ import { computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TENANT_SCOPED } from '../tenant/tenant-http-context';
+import { ERROR_TOAST } from '../interceptors/error-http-context';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import {
   BaseUsuario,
@@ -130,11 +131,15 @@ export abstract class BaseAuthService<TUser extends BaseUsuario> {
    * Paso 1 del login con Google. Mismo contrato que `login()`: el backend verifica el ID
    * token, crea la cuenta si el correo no existe y responde con cookies o con el desafío
    * MFA. El paso 2 (`loginMfa`) es el mismo para los dos caminos.
+   *
+   * Va sin toast del interceptor: el login y el registro pintan cualquier error en la
+   * tarjeta (409 «entra con tu clave», 403 cuenta desactivada, 503 Google caído, red).
+   * Con el toast, el mismo mensaje salía dos veces.
    */
   loginGoogle(data: LoginGoogleRequest): Observable<LoginResult<TUser>> {
     return this.http
       .post<unknown>(`${this.environment.apiUrl}${this.apiEndpoints.loginGoogle}`, data, {
-        context: this.globalContext(),
+        context: this.globalContext().set(ERROR_TOAST, false),
       })
       .pipe(switchMap((respuesta) => this.resolverLogin(respuesta)));
   }
