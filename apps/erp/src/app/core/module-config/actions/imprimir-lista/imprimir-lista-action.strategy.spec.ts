@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DialogService } from 'primeng/dynamicdialog';
-import { firstValueFrom, of, Subject, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError, type Observable } from 'rxjs';
 import {
   ENTITY_DATA_GATEWAY,
   I18nService,
@@ -33,8 +33,8 @@ function contexto(over: Partial<EntityActionContext> = {}): EntityActionContext 
 
 describe('Imprimir desde el listado', () => {
   const gateway = {
-    imprimirLista: jest.fn(() => of(undefined)),
-    imprimirZip: jest.fn(() => of(undefined)),
+    imprimirLista: jest.fn((): Observable<void> => of(undefined)),
+    imprimirZip: jest.fn((): Observable<void> => of(undefined)),
   };
   const toast = { info: jest.fn(), warn: jest.fn(), error: jest.fn() };
   const dialog = { open: jest.fn() };
