@@ -172,9 +172,8 @@ export class ProgramacionService extends BaseHttpService {
   }
 
   /**
-   * Notifica a los empleados.
-   *
-   * TODO(backend): confirmar si es idempotente (¿reenvía a quien ya se notificó?).
+   * Notifica a los empleados: el backend encola un correo por empleado y
+   * responde 202. No es idempotente: cada llamada reenvía a todos.
    */
   notificar(id: number): Observable<unknown> {
     return this.post<unknown>(`${this.resourcePath}notificar/`, cuerpoDe(id));

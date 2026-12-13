@@ -61,11 +61,7 @@ Es la fuente de verdad de la activación. Verificar con backend que:
 - [ ] Si `DECLINED` / `ERROR`: registra el movimiento con ese estado.
 - [ ] Es idempotente (Wompi puede reenviar el mismo evento varias veces).
 
-## 2. Llave pública de producción
-
-`apps/cuenta/src/environments/environment.prod.ts` tiene `wompiPublicKey: ''`. Hay que pegarle la `pub_prod_*` antes de deploy productivo. El `events_secret` e `integrity_secret` van solo en backend (nunca en el frontend).
-
-## 2.1. `redirect_url`: el WAF de Wompi bloquea `localhost`
+## 2. `redirect_url`: el WAF de Wompi bloquea `localhost`
 
 Wompi rechaza con 403 cualquier `redirect-url` con `localhost`. Acepta cualquier dominio público.
 
@@ -91,14 +87,7 @@ El body del request al endpoint de integridad **no lleva `metodo_pago` ni `auto_
 - Pantalla "Gestionar suscripción / Cancelar" en `cuenta` (fuera de scope del wizard actual).
 - Emails de aviso de vencimiento para suscripciones no-recurrentes.
 
-## 4. Bundle size pre-existente
-
-El initial bundle de `cuenta` está en 1.08 MB, sobre el budget configurado de 1.00 MB (`apps/cuenta/project.json` → `budgets.initial.maximumError`). No fue introducido por la integración de Wompi (los chunks de `planes-component` y `pago-resultado-component` van lazy). Opciones antes de prod:
-
-- Opción a: subir el budget a `1.2mb` y monitorear.
-- Opción b: code-splitting del initial (rutas de auth lazy, evitar imports de PrimeNG en el bootstrap).
-
-## 5. Cosas menores / nice-to-have
+## 4. Cosas menores / nice-to-have
 
 - Link real a Términos y Política de privacidad en `plan-confirm-step.component.html` (hoy son `href="#"`).
 - Pantallas separadas para "pago pendiente" y "pago fallido" más elaboradas.
