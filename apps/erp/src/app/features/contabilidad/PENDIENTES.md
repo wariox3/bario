@@ -54,8 +54,19 @@ rango de fechas, que pasaron a `rango-fechas.validators.ts` porque también los 
 `movimiento-informe/` (hasta 2026-10-29) y `movimiento-informe-personalizado/`.
 
 Confirmado contra el **schema del contenedor**: `GET https://reddocapi.uk/api/contenedor/schema/`
-sirve el OpenAPI con todas las rutas del tenant. Ahí está declarado todo lo de abajo. Sin probar
-todavía contra la respuesta real de los endpoints nuevos.
+sirve el OpenAPI con todas las rutas del tenant. Ahí está declarado todo lo de abajo. Verificado
+contra el backend el 2026-12-13 (tenants `demo`, `semantica` y `bicigengor`, solo lecturas): los
+siete de la familia responden en la lista, `totales/`, el Excel y con los cinco filtros que arma el
+front (rango de cuentas, `contacto_id`, `numero`, `comprobante_id`, `centro_costo_id`). Los dos
+estados financieros responden en formal y base, bajan el Excel de las dos presentaciones, y el
+`encabezado` y las `filas` del formal coinciden campo por campo con sus tipos. Las filas de la
+familia no se pudieron contrastar: ningún tenant de prueba tiene movimientos. El proceso validar
+depreciación no se ejecutó, porque corrige datos.
+
+**El PDF del certificado sin datos responde 400 con un mensaje claro** («No hay retenciones con
+tercero para certificar en el rango.»), pero la página lo muestra con el toast genérico de error al
+exportar: `MovimientoInformePageBase.descargar` no lee el cuerpo del error. Mejora pendiente del
+front: usar `extractBlobErrorMessage` para mostrar el motivo del backend.
 
 Los siete de la familia paginada (`INFORME_CONTABLE_ENDPOINT`, en `shared/movimiento-informe.types.ts`)
 sirven con el **mismo body**:
@@ -628,7 +639,8 @@ informe plano de movimientos: `{ filtros, ordenamientos }` en el body, `?page=` 
 `excel: true` en el mismo endpoint. La importación y su plantilla siguen en
 `/contabilidad/movimiento/`, que es el único que las sirve.
 
-**Filtros que el backend rechaza con 400** (ya fallaban contra `/contabilidad/movimiento/`):
+**Filtros que el backend rechaza con 400** (ya fallaban contra `/contabilidad/movimiento/`; siguen
+fallando contra `/contabilidad/informe/movimiento/`, verificado el 2026-12-13):
 `centro_costo__nombre` y `comprobante__nombre`. Acepta `centro_costo_id` y `comprobante_id`, pero el
 filtro del listado no tiene selector. Pendiente: que el backend sume los de texto o quitarlos.
 

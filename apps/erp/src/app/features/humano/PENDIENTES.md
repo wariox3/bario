@@ -51,19 +51,21 @@ con `?page=` y body `{ filtros, ordenamientos }`; el Excel sale del mismo endpoi
 | `informes/nomina-detalle`     | `humano/informe/nomina-detalle/`     |
 | `informes/nomina-electronica` | `humano/informe/nomina-electronica/` |
 
-Sin probar todavía contra la respuesta real de los endpoints nuevos. Lo de abajo se verificó contra
-los anteriores.
+La verificación de los endpoints nuevos va al final de esta sección. El párrafo que sigue es de la
+verificación anterior, contra los endpoints viejos.
 
 Verificado contra la respuesta real (tenant `temporal_3`) el 2026-10-29: las columnas de nómina y
 de nómina detallada llegan completas. En la detallada cambiaron tres nombres: `documento_id`,
 `documento_tipo_nombre` y `contacto_id`. Nómina electrónica no se pudo validar: el tenant no tiene
 documentos de la clase 702, ni por el endpoint viejo.
 
-**Filtros que el backend rechaza con 400** en `informes/nomina-detalle` (ya fallaban contra
-`documento-detalle/`): `documento__numero`, `documento__fecha_desde`,
-`documento__contacto__numero_identificacion` y `documento__contacto__nombre_corto`. Acepta
-`documento__contacto_id`, `concepto_id` y `documento__contrato_id`, pero el filtro del listado no
-tiene selector. Pendiente: que el backend sume los de texto o quitarlos del front.
+**Verificado contra el backend el 2026-12-13** (tenant `demo`, solo lecturas): los tres
+informes responden, aceptan **todos** los filtros que ofrece el front y bajan el Excel. Los cuatro
+filtros de `nomina-detalle` que antes respondían 400 (`documento__numero`, `documento__fecha_desde`,
+`documento__contacto__numero_identificacion` y `documento__contacto__nombre_corto`) ya los acepta.
+Las columnas no se pudieron contrastar: ninguno de los tenants de prueba tiene nóminas. Las
+exportaciones de la programación (filtro por programación, orden `-fecha`, `excel: true`) también
+responden.
 
 ### 1.2 Nombres de campo del empleado
 

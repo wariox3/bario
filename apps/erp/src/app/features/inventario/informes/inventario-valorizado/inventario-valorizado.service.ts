@@ -14,9 +14,8 @@ import type { InventarioValorizado } from './inventario-valorizado.model';
  * Es el informe `existencia` con las columnas de costo: mismo saldo consolidado
  * por ítem, más costo promedio y costo total.
  *
- * **Columnas sin confirmar**: el schema solo declara el serializer del informe
- * por defecto, así que la fila de este se mantiene como estaba hasta que backend
- * publique sus campos. Ver `PENDIENTES.md`.
+ * Columnas confirmadas contra la respuesta real el 2026-12-13: la fila trae todos
+ * los campos que pinta la tabla.
  */
 @Injectable({ providedIn: 'root' })
 export class InventarioValorizadoService extends InventarioInformeService<InventarioValorizado> {

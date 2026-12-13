@@ -123,6 +123,8 @@ export const HISTORIAL_MOVIMIENTO_FILTER_FIELDS: readonly FilterField[] = [
     type: 'date',
   },
   {
+    // TODO(backend): responde 400 («no permitida»), verificado el 2026-12-13. Ver
+    // `inventario/PENDIENTES.md` §0.
     name: 'documento__contacto__nombre_corto',
     displayNameKey: 'entities.historialMovimiento.columns.contacto',
     type: 'string',

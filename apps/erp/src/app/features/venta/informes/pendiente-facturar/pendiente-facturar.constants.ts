@@ -104,7 +104,12 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
   },
 ];
 
-/** Campos por los que se puede filtrar (columnas descriptivas; no los montos calculados). */
+/**
+ * Campos por los que se puede filtrar (columnas descriptivas; no los montos calculados).
+ *
+ * TODO(backend): `puesto__nombre`, `modalidad__nombre` y `cantidad` responden 400 («no
+ * permitida»), verificado el 2026-12-13. Ver `venta/PENDIENTES.md` §1.1.
+ */
 export const PENDIENTE_FACTURAR_FILTER_FIELDS: readonly FilterField[] = [
   {
     name: 'documento__numero',

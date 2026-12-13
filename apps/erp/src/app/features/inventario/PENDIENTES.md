@@ -48,7 +48,16 @@ Diferencias con los informes de contabilidad, que condicionan el diseño:
 - **No hay acción `totales/`** ni parámetros de periodo. Son **listados**, no reportes que se
   generan: se quedan con `<lib-data-table>` + toolbar, sin nada del andamiaje de contabilidad.
 
-Sin probar todavía contra la respuesta real de los endpoints nuevos.
+**Verificado contra el backend el 2026-12-13** (tenant `demo`, solo lecturas): los cinco
+responden, aceptan los filtros del front y bajan el Excel (también historial de movimientos, que lo
+estrena). Las columnas de existencias e inventario valorizado llegan completas; las de existencias
+por almacén, por lote e historial no se pudieron contrastar porque ningún tenant de prueba tiene
+filas.
+
+**Filtro que el backend rechaza**: en `historial-movimiento/`, `documento__contacto__nombre_corto`
+responde 400 («no permitida»). El front lo ofrece en el modal de filtros, así que elegirlo deja la
+tabla vacía con el toast de error. Pendiente: que backend lo sume a los campos filtrables o quitarlo
+del front.
 
 ### Columnas
 
@@ -92,8 +101,8 @@ son rutas ORM y la respuesta no dice nada de ellos.
       (`1` suma, `-1` resta, `0` no toca ese saldo) y hoy se modelan pero no se pintan: en crudo son
       números sin significado para quien lee. Si vale mostrarlos, hace falta el catálogo de valores
       para etiquetarlos (entrada/salida) en vez de inventarlo.
-- [ ] **Los campos de `inventario_valorizado`.** Ya usa nombres planos, así que es el de menor
-      riesgo; si replica `existencia`, le faltarían `negativo` e `inactivo`.
+- [x] **Los campos de `inventario_valorizado`.** Confirmados el 2026-12-13: la fila real trae
+      todos los que pinta la tabla.
 
 ---
 
