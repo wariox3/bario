@@ -574,12 +574,13 @@ export interface AppDict
       toasts: { exito: { title: string; desc: string }; error: { title: string } };
     };
   };
-  historial: {
+  /** Listados de la sección Documentos (factura POS, notas de ajuste, devoluciones…). */
+  documentos: {
     buscar: string;
     columns: {
+      id: string;
       numero: string;
       fecha: string;
-      tipo: string;
       identificacion: string;
       contacto: string;
       subtotal: string;
@@ -587,11 +588,12 @@ export interface AppDict
       total: string;
       aprobado: string;
       anulado: string;
+      contabilizado: string;
       electronico: string;
     };
-    filtros: { aprobado: string; anulado: string; electronico: string };
+    filtros: { aprobado: string; anulado: string; contabilizado: string; electronico: string };
     acciones: { imprimir: string; imprimirLista: string; imprimirZip: string };
-    /** `message` lleva `{n}`, la cantidad de ventas. */
+    /** `message` lleva `{n}`, la cantidad de documentos. */
     confirmarImpresion: { header: string; message: string; accept: string; reject: string };
     toasts: {
       imprimirError: { title: string; desc: string };

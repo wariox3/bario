@@ -226,6 +226,12 @@ export interface DocumentEntityConfig {
    * Ej: `[{ field: 'venta', operator: 'eq', value: true }]`.
    */
   readonly defaultFilters?: readonly FilterCondition[];
+  /**
+   * `formato_excel` que el gateway suma al body de `<endpoint>/excel/`: el
+   * backend arma un Excel distinto por formato. Sin él sale el genérico.
+   * Ej: `100`, las columnas de venta POS.
+   */
+  readonly formatoExcel?: number;
   readonly routes: EntityRoutes;
   readonly capabilities: DocumentCapabilities;
   /**

@@ -16,9 +16,11 @@ export const POS_ROUTES: Route[] = [
     loadChildren: () => import('./turno/turno.routes').then((m) => m.TURNO_ROUTES),
   },
   {
-    path: 'historial',
-    loadChildren: () => import('./historial/historial.routes').then((m) => m.HISTORIAL_ROUTES),
+    path: 'documentos',
+    loadChildren: () => import('./documentos/documentos.routes').then((m) => m.DOCUMENTOS_ROUTES),
   },
+  // El historial juntaba las dos facturas POS; sus enlaces guardados caen en la electrónica.
+  { path: 'historial', pathMatch: 'full', redirectTo: 'documentos' },
   {
     path: 'configuracion',
     loadChildren: () =>

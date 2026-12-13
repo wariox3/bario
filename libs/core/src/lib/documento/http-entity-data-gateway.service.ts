@@ -89,11 +89,18 @@ export class HttpEntityDataGateway implements EntityDataGateway {
   /**
    * Exporta a Excel vía `POST <endpoint>/excel/`. Reusa el mismo `buildListBody`
    * que el listado: el Excel respeta el filtro implícito `documento_tipo_id`, los
-   * `defaultFilters` y los filtros/orden activos del usuario (sin paginar). El
-   * blob se consume disparando la descarga del navegador.
+   * `defaultFilters` y los filtros/orden activos del usuario (sin paginar), más
+   * el `formatoExcel` del documento si lo declara. El blob se consume disparando
+   * la descarga del navegador.
    */
   exportExcel(entity: EntityConfig, query: ListQuery): Observable<void> {
-    return this.descargar(entity, 'excel', this.buildListBody(entity, query), `${entity.id}.xlsx`);
+    const formato = entity.formatoExcel !== undefined ? { formato_excel: entity.formatoExcel } : {};
+    return this.descargar(
+      entity,
+      'excel',
+      { ...this.buildListBody(entity, query), ...formato },
+      `${entity.id}.xlsx`,
+    );
   }
 
   /**
@@ -188,15 +195,23 @@ export class HttpEntityDataGateway implements EntityDataGateway {
    * `POST <endpoint>/<accion>/` que responde un archivo: valida que no venga
    * vacío, resuelve el nombre del `content-disposition` (o `fallbackFilename`)
    * y dispara la descarga del navegador.
+   *
+   * Sin toast del interceptor: quien descarga avisa el error con su propio
+   * título y el mensaje del backend (que viene dentro del blob); con los dos
+   * salían dos avisos.
    */
   private descargar(
     entity: EntityConfig,
     accion: string,
-    body: Partial<AdvancedListBody>,
+    body: Partial<AdvancedListBody> & { readonly formato_excel?: number },
     fallbackFilename: string,
   ): Observable<void> {
     return this.http
-      .post(`${entity.endpoint}/${accion}/`, body, { observe: 'response', responseType: 'blob' })
+      .post(`${entity.endpoint}/${accion}/`, body, {
+        observe: 'response',
+        responseType: 'blob',
+        context: new HttpContext().set(ERROR_TOAST, false),
+      })
       .pipe(
         map((response) => {
           const blob = response.body;

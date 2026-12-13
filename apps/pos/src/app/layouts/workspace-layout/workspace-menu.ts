@@ -13,7 +13,15 @@
  */
 
 /** Pantallas navegables del POS; cada una tiene su etiqueta en `layout.nav`. */
-export type PosNavKey = 'vender' | 'caja' | 'turno' | 'historial' | 'configuracion';
+export type PosNavKey =
+  | 'vender'
+  | 'caja'
+  | 'turno'
+  | 'configuracion'
+  | 'facturaPosElectronica'
+  | 'facturaPos'
+  | 'notaAjustePos'
+  | 'devolucionPos';
 
 /** Acordeones del sidebar; cada uno tiene su título en `layout.secciones`. */
 export type PosSeccionKey = 'documentos' | 'administracion';
@@ -51,7 +59,12 @@ export const WORKSPACE_MENU: readonly PosNavEntrada[] = [
     kind: 'accordion',
     labelKey: 'documentos',
     iconClass: 'pi pi-file',
-    items: [{ labelKey: 'historial', path: 'historial' }],
+    items: [
+      { labelKey: 'facturaPosElectronica', path: 'documentos/factura-pos-electronica' },
+      { labelKey: 'facturaPos', path: 'documentos/factura-pos' },
+      { labelKey: 'notaAjustePos', path: 'documentos/nota-ajuste-pos' },
+      { labelKey: 'devolucionPos', path: 'documentos/devolucion-pos' },
+    ],
   },
   {
     kind: 'accordion',

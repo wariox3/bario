@@ -166,7 +166,10 @@ export const es: AppDict = {
       vender: 'Vender',
       caja: 'Caja',
       turno: 'Turno',
-      historial: 'Historial',
+      facturaPosElectronica: 'Factura POS electrónica',
+      facturaPos: 'Factura POS',
+      notaAjustePos: 'Nota de ajuste POS',
+      devolucionPos: 'Devolución POS',
       configuracion: 'Configuración',
     },
     secciones: { documentos: 'Documentos', administracion: 'Administración' },
@@ -543,7 +546,7 @@ export const es: AppDict = {
         descartar: 'No se pudo descartar el documento.',
         imprimir: {
           title: 'No se pudo imprimir',
-          desc: 'Puedes imprimir la venta desde el historial.',
+          desc: 'Puedes imprimir la venta desde Documentos.',
         },
         descargar: {
           title: 'No se pudo descargar',
@@ -734,12 +737,12 @@ export const es: AppDict = {
       },
     },
   },
-  historial: {
+  documentos: {
     buscar: 'Buscar por cliente',
     columns: {
+      id: 'ID',
       numero: 'Número',
       fecha: 'Fecha',
-      tipo: 'Tipo',
       identificacion: 'Identificación',
       contacto: 'Cliente',
       subtotal: 'Subtotal',
@@ -747,13 +750,19 @@ export const es: AppDict = {
       total: 'Total',
       aprobado: 'Apr',
       anulado: 'Anu',
+      contabilizado: 'Con',
       electronico: 'Ele',
     },
-    filtros: { aprobado: 'Aprobado', anulado: 'Anulado', electronico: 'Electrónico' },
+    filtros: {
+      aprobado: 'Aprobado',
+      anulado: 'Anulado',
+      contabilizado: 'Contabilizado',
+      electronico: 'Electrónico',
+    },
     acciones: { imprimir: 'Imprimir', imprimirLista: 'Imprimir', imprimirZip: 'Imprimir zip' },
     confirmarImpresion: {
-      header: 'Imprimir ventas',
-      message: 'Se imprimirán {n} ventas. Puede tardar unos minutos.',
+      header: 'Imprimir documentos',
+      message: 'Se imprimirán {n} documentos. Puede tardar unos minutos.',
       accept: 'Imprimir',
       reject: 'Cancelar',
     },
@@ -764,11 +773,11 @@ export const es: AppDict = {
       },
       sinCriterio: {
         title: 'Elige qué imprimir',
-        desc: 'Selecciona ventas o aplica un filtro para imprimir.',
+        desc: 'Selecciona documentos o aplica un filtro para imprimir.',
       },
       vacio: {
         title: 'Nada para imprimir',
-        desc: 'No hay ventas con los filtros actuales.',
+        desc: 'No hay documentos con los filtros actuales.',
       },
       imprimirError: {
         title: 'No se pudo imprimir',

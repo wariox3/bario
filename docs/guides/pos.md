@@ -69,8 +69,12 @@
    con sus líneas, registra el pago y lo aprueba. Al terminar se puede imprimir el PDF del
    backend.
 
-6. **Consultar.** `/t/<slug>/historial`: facturas POS de los dos tipos, con filtros e
-   imprimir.
+6. **Consultar.** Sección Documentos del sidebar, `/t/<slug>/documentos/<documento>`: factura
+   POS electrónica, factura POS, nota de ajuste POS y devolución POS (antes en Venta del ERP).
+   Un listado por documento, todos con `DocumentosListComponent`: búsqueda por cliente,
+   filtros, imprimir (uno, PDF o ZIP), Excel y eliminar los no aprobados. Cada documento se
+   declara en `documentos.config.ts` con el mismo `DocumentEntityConfig` del ERP y todo va por
+   `ENTITY_DATA_GATEWAY`.
 
 ### Atajos
 
@@ -120,7 +124,7 @@ apps/pos/src/app/
 │   │   ├── cliente/       alta rápida de cliente
 │   │   ├── item-rapido/   alta rápida de ítem
 │   │   └── pages/vender/  la pantalla de venta
-│   ├── historial/
+│   ├── documentos/        factura POS (las dos), nota de ajuste y devolución POS
 │   ├── configuracion/     store de la caja + página
 │   ├── caja/              administrador de cajas (lista, form, ficha)
 │   └── turno/             turnos: lista, tablero, abrir/cerrar, TurnoActualStore
