@@ -70,6 +70,13 @@ Lo mismo pasa en la app de turnos: `/general/documento-detalle/regenerar-horas/`
 `/general/documento/analitica-horas/` tienen sus vigentes en `/turno/proceso/regenerar-horas/` y
 `/turno/tarjeta/analitica-horas/` (la segunda respondió 200 en `semantica`).
 
+**Corregido el 2026-12-13.** `GenerarRecurrenteService.generar(modulo, payload)` arma
+`/<modulo>/proceso/generar-recurrente/`; el módulo sale del mismo mapa que ya decide el tipo
+(16 → venta, 32 → compra; en «Recurrente» del listado: factura de venta y cuenta de cobro → venta,
+compra → compra). Turnos pasó a `/turno/proceso/regenerar-horas/` y
+`/turno/tarjeta/analitica-horas/`. Las cuatro rutas están en el OpenAPI desplegado; no se probaron en
+vivo (las de proceso escriben).
+
 ## 4. Descartar en emisión electrónica no existe en el backend (2026-12-13)
 
 Confirmado en el código del backend; el detalle está en `humano/PENDIENTES.md` §1.5. Afecta por

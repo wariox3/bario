@@ -80,7 +80,7 @@ responden.
 - **Validar créditos sigue pegando a la ruta anterior**, `POST /humano/credito/validar/`
   (`proceso/validar-creditos/validar-creditos.service.ts`). El backend la conserva como alias con el
   mismo permiso, pero la vigente es `POST /humano/proceso/validar-creditos/` (misma respuesta
-  `{ ejecutado, corregidos }`). Cambiar la constante antes de que retiren el alias.
+  `{ ejecutado, corregidos }`). **Corregido el 2026-12-13:** la constante ya apunta a la vigente.
 - **`humano/novedad/desaprobar/` sigue sin existir** en el backend (el supuesto ya está anotado en
   `novedad.service.ts`): el botón recibe 405.
 - `estado_electronico_enviando` (`core/documento-electronico/emision-electronica.types.ts`) no existe

@@ -10,24 +10,29 @@ import type {
   GenerarDocumentoModalTexts,
 } from '../generar/generar-documento-modal.component';
 import type { EntityActionContext, EntityActionStrategy } from '../entity-action-strategy';
-import { GenerarRecurrenteService } from './generar-recurrente.service';
+import { GenerarRecurrenteService, type ModuloRecurrente } from './generar-recurrente.service';
 
 /**
  * Tipo de la factura real que nace de cada plantilla recurrente.
  *
  * El backend genera con un par origen → destino: el origen es el documento
- * anfitrión (`ctx.document.documentTypeId`) y el destino sale de este mapa. Un
- * tipo que no esté mapeado no puede generar, y la acción lo dice en vez de
- * mandar un payload a ciegas.
+ * anfitrión (`ctx.document.documentTypeId`) y el destino sale de este mapa,
+ * junto con el módulo cuyo proceso lo genera. Un tipo que no esté mapeado no
+ * puede generar, y la acción lo dice en vez de mandar un payload a ciegas.
  */
-const DESTINO_POR_RECURRENTE: Readonly<Record<number, number>> = {
-  [DOCUMENT_TYPE_ID.FACTURA_COMPRA_RECURRENTE]: DOCUMENT_TYPE_ID.COMPRA,
-  [DOCUMENT_TYPE_ID.FACTURA_VENTA_RECURRENTE]: DOCUMENT_TYPE_ID.FACTURA_VENTA,
+const DESTINO_POR_RECURRENTE: Readonly<
+  Record<number, { readonly tipo: number; readonly modulo: ModuloRecurrente }>
+> = {
+  [DOCUMENT_TYPE_ID.FACTURA_COMPRA_RECURRENTE]: { tipo: DOCUMENT_TYPE_ID.COMPRA, modulo: 'compra' },
+  [DOCUMENT_TYPE_ID.FACTURA_VENTA_RECURRENTE]: {
+    tipo: DOCUMENT_TYPE_ID.FACTURA_VENTA,
+    modulo: 'venta',
+  },
 };
 
 /**
  * Base de las acciones que generan facturas reales desde **plantillas
- * recurrentes** vía `POST general/documento/generar-recurrente/`.
+ * recurrentes** vía `POST /<modulo>/proceso/generar-recurrente/`.
  *
  * Concentra todo lo que las variantes comparten —resolver el destino, abrir el
  * modal de período (lazy), armar el POST, los toasts y el reload— y deja a cada
@@ -105,9 +110,9 @@ export abstract class GenerarRecurrenteBaseStrategy implements EntityActionStrat
       switchMap(({ periodo, validarFechas }) => {
         this.generating = true;
         return this.api
-          .generar({
+          .generar(destino.modulo, {
             documento_tipo_origen: origen,
-            documento_tipo_destino: destino,
+            documento_tipo_destino: destino.tipo,
             // El tipo de origen ya delimita "todas las del tipo"; los ids solo
             // acotan esa selección, así que vacío es justamente el alcance total.
             documento_ids: scope === 'todos' ? [] : scope,

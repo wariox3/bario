@@ -13,7 +13,10 @@ import type { AppDict } from '@erp/i18n';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ENTITY_ACTION_DIALOG_DEFAULTS } from '../entity-action-dialog.defaults';
 import type { EntityActionContext, EntityActionStrategy } from '../entity-action-strategy';
-import { GenerarRecurrenteService } from '../generar-recurrente/generar-recurrente.service';
+import {
+  GenerarRecurrenteService,
+  type ModuloRecurrente,
+} from '../generar-recurrente/generar-recurrente.service';
 import type {
   ContraparteRecurrente,
   ElegirRecurrenteModalData,
@@ -24,6 +27,8 @@ interface OrigenRecurrente {
   readonly tipo: number;
   /** Quién es el contacto del documento, para rotular el modal. */
   readonly contraparte: ContraparteRecurrente;
+  /** Módulo cuyo proceso genera el documento. */
+  readonly modulo: ModuloRecurrente;
 }
 
 /**
@@ -35,15 +40,18 @@ const ORIGEN_POR_DESTINO: Readonly<Record<number, OrigenRecurrente>> = {
   [DOCUMENT_TYPE_ID.COMPRA]: {
     tipo: DOCUMENT_TYPE_ID.FACTURA_COMPRA_RECURRENTE,
     contraparte: 'proveedor',
+    modulo: 'compra',
   },
   [DOCUMENT_TYPE_ID.FACTURA_VENTA]: {
     tipo: DOCUMENT_TYPE_ID.FACTURA_VENTA_RECURRENTE,
     contraparte: 'cliente',
+    modulo: 'venta',
   },
   // La cuenta de cobro no tiene plantilla propia: sale de la factura de venta recurrente.
   [DOCUMENT_TYPE_ID.CUENTA_COBRO]: {
     tipo: DOCUMENT_TYPE_ID.FACTURA_VENTA_RECURRENTE,
     contraparte: 'cliente',
+    modulo: 'venta',
   },
 };
 
@@ -53,7 +61,7 @@ const ORIGEN_POR_DESTINO: Readonly<Record<number, OrigenRecurrente>> = {
  * del ERP anterior.
  *
  * Abre un modal con las plantillas del tipo de origen; al elegir una manda
- * `POST general/documento/generar-recurrente/` con ese id y el mes en curso.
+ * `POST /<modulo>/proceso/generar-recurrente/` con ese id y el mes en curso.
  * El backend copia la plantilla entera con fecha de hoy. Va con
  * `validar_fechas: false`: la fecha de la plantilla no se mira ni se mueve, así
  * que repetir la misma en el mismo mes crea otro documento.
@@ -112,7 +120,7 @@ export class ElegirRecurrenteActionStrategy implements EntityActionStrategy {
         this.generating = true;
         const hoy = startOfToday();
         return this.api
-          .generar({
+          .generar(origen.modulo, {
             documento_tipo_origen: origen.tipo,
             documento_tipo_destino: destino,
             documento_ids: [plantillaId],
