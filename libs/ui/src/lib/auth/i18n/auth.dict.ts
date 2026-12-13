@@ -27,6 +27,13 @@ export interface AuthDict {
     nameRequired: string;
     nameMin2: string;
   };
+  /** «Continuar con Google», compartido por el login y el registro. */
+  google: {
+    divider: string;
+    error: string;
+    /** En el registro el botón espera a que se acepten los términos. */
+    termsRequired: string;
+  };
   login: {
     title: string;
     subtitle: string;

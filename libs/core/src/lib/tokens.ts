@@ -2,6 +2,7 @@ import { InjectionToken, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   BaseUsuario,
+  LoginGoogleRequest,
   LoginMfaRequest,
   LoginRequest,
   LoginResult,
@@ -21,6 +22,13 @@ export type ReddocAppId = 'erp' | 'turnos' | 'pos';
 export interface ReddocEnvironment {
   apiUrl: string;
   turnstileSiteKey: string;
+  /**
+   * Client ID (OAuth, tipo web) de «Iniciar sesión con Google». Es público. Ausente =
+   * el botón no se muestra. Cada origen que lo use (puerto de dev, dominio de staging y
+   * prod) tiene que estar en los *Authorized JavaScript origins* del cliente en Google
+   * Cloud; si no, Google responde `origin_mismatch`.
+   */
+  googleClientId?: string;
   landingUrl?: string;
   cuentaUrl?: string;
   /** URLs de las apps hermanas. Ausente = esa app no se muestra en el switcher. */
@@ -62,6 +70,7 @@ export interface AuthServiceContract {
   refresh: () => Observable<unknown>;
   clearSession: () => void;
   login: (data: LoginRequest) => Observable<LoginResult<BaseUsuario>>;
+  loginGoogle: (data: LoginGoogleRequest) => Observable<LoginResult<BaseUsuario>>;
   loginMfa: (data: LoginMfaRequest) => Observable<BaseUsuario | null>;
   loginMfaReenviar: (mfaToken: string) => Observable<void>;
   register: (data: RegisterRequest) => Observable<RegisterResponse>;

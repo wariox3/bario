@@ -7,16 +7,26 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
-import { APP_BRANDING, AUTH_SERVICE, I18nService, extractErrorMessage } from '@reddoc/core';
+import {
+  APP_BRANDING,
+  AUTH_SERVICE,
+  ENVIRONMENT,
+  I18nService,
+  ROUTE_PATHS_TOKEN,
+  SesionNoConfirmadaError,
+  extractErrorMessage,
+} from '@reddoc/core';
 import { TurnstileComponent } from '../../turnstile/turnstile.component';
 import { AuthSuccessStateComponent } from '../auth-success-state/auth-success-state.component';
+import { GoogleSigninComponent } from '../../google-signin/google-signin.component';
+import { estadoConDesafioMfa } from '../desafio-mfa-navegacion';
 import type { AuthTranslationsHost } from '../i18n';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -42,18 +52,22 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
     DialogModule,
     TurnstileComponent,
     AuthSuccessStateComponent,
+    GoogleSigninComponent,
   ],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AUTH_SERVICE);
+  private readonly router = inject(Router);
+  private readonly routes = inject(ROUTE_PATHS_TOKEN);
   private readonly turnstile = viewChild(TurnstileComponent);
 
   protected readonly branding = inject(APP_BRANDING, { optional: true }) ?? {
     appName: 'Plataforma',
     tagline: 'Gestiona tu empresa desde un solo lugar.',
   };
+  protected readonly env = inject(ENVIRONMENT);
   protected readonly t = inject<I18nService<AuthTranslationsHost>>(I18nService).t;
 
   readonly isLoading = signal(false);
@@ -104,6 +118,48 @@ export class RegisterComponent {
           this.isLoading.set(false);
         },
       });
+  }
+
+  /**
+   * Registro con Google: el backend crea la cuenta (o entra a la que ya existe con ese
+   * correo) y deja la sesión iniciada, así que no hay correo de verificación que esperar.
+   * Si esa cuenta ya tenía MFA, el paso del código vive en el login: se le pasa el desafío.
+   */
+  onGoogle(credencial: string): void {
+    if (this.isLoading() || !this.termsAccepted()) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.authService.loginGoogle({ credencial }).subscribe({
+      next: (resultado) => {
+        if (resultado.estado === 'mfa') {
+          this.router.navigate([this.routes.auth.login], {
+            state: estadoConDesafioMfa(resultado.desafio),
+          });
+          return;
+        }
+        // `null` = 401 en `/me`: Google se aceptó pero las cookies no llegaron.
+        if (resultado.usuario === null) {
+          this.avisarSesionNoConfirmada();
+          return;
+        }
+        this.router.navigateByUrl(this.routes.dashboard.root);
+      },
+      error: (err) => {
+        if (err instanceof SesionNoConfirmadaError) {
+          this.avisarSesionNoConfirmada();
+          return;
+        }
+        this.errorMessage.set(extractErrorMessage(err, this.t().auth.google.error));
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  private avisarSesionNoConfirmada(): void {
+    this.errorMessage.set(this.t().auth.login.mfa.errors.sessionUnconfirmed);
+    this.isLoading.set(false);
   }
 
   get nombreCortoControl() {

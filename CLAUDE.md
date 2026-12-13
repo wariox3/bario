@@ -94,14 +94,14 @@ BaseAuthService<TUser extends BaseUsuario>   (libs/core)
 
 **Injection tokens** that must be provided in each app's `app.config.ts`:
 
-| Token               | Purpose                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `ENVIRONMENT`       | `{ apiUrl, turnstileSiteKey, cuentaUrl?, erpUrl?, turnosUrl?, posUrl? }` — las `<app>Url` alimentan el app-switcher  |
-| `ROUTE_PATHS_TOKEN` | `{ auth: { login, register, forgotPassword, resetPassword, resendVerification, verifyEmail }, dashboard: { root } }` |
-| `AUTH_SERVICE`      | `useExisting: AuthService` — exposes `AuthServiceContract` to interceptors, guards, and shared auth pages            |
-| `AUTH_SKIP_URLS`    | String array of API paths that bypass the 401-refresh logic                                                          |
-| `APP_BRANDING`      | `{ appName, tagline? }` — consumed by the shared auth pages in `@reddoc/ui` to render per-app brand panel            |
-| `CURRENT_APP`       | `ReddocAppId` (`'erp' \| 'turnos' \| 'pos'`) — quién soy; el app-switcher lo usa para excluirse de su propia lista   |
+| Token               | Purpose                                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENVIRONMENT`       | `{ apiUrl, turnstileSiteKey, googleClientId?, cuentaUrl?, erpUrl?, turnosUrl?, posUrl? }` — las `<app>Url` alimentan el app-switcher; sin `googleClientId` no hay botón de Google |
+| `ROUTE_PATHS_TOKEN` | `{ auth: { login, register, forgotPassword, resetPassword, resendVerification, verifyEmail }, dashboard: { root } }`                                                              |
+| `AUTH_SERVICE`      | `useExisting: AuthService` — exposes `AuthServiceContract` to interceptors, guards, and shared auth pages                                                                         |
+| `AUTH_SKIP_URLS`    | String array of API paths that bypass the 401-refresh logic                                                                                                                       |
+| `APP_BRANDING`      | `{ appName, tagline? }` — consumed by the shared auth pages in `@reddoc/ui` to render per-app brand panel                                                                         |
+| `CURRENT_APP`       | `ReddocAppId` (`'erp' \| 'turnos' \| 'pos'`) — quién soy; el app-switcher lo usa para excluirse de su propia lista                                                                |
 
 **Guards** (`authGuard`, `publicGuard`) inject `AUTH_SERVICE` and `ROUTE_PATHS_TOKEN`.
 
@@ -131,6 +131,7 @@ Los formularios (`FormGroup`) y las tablas editables de esas líneas siguen en e
 ### libs/ui — shared standalone components
 
 - `TurnstileComponent` (`lib-turnstile`) — Cloudflare Turnstile widget. Reads `turnstileSiteKey` from `ENVIRONMENT`. Dev key `1x00000000000000000000AA` always passes.
+- `GoogleSigninComponent` (`lib-google-signin`) — botón «Continuar con Google» (Google Identity Services). Solo emite `credencial` (el ID token); el login y el registro lo mandan a `AUTH_SERVICE.loginGoogle`, que responde igual que `login()` (sesión o desafío MFA). Lee `googleClientId` de `ENVIRONMENT`: hoy está en dev y staging, no en prod. Cada origen que lo muestre (puertos de dev, dominios de staging y prod) debe estar en los _Authorized JavaScript origins_ del cliente OAuth en Google Cloud, o Google responde `origin_mismatch`.
 - Auth pages (`LoginComponent`, `RegisterComponent`, `ForgotPasswordComponent`, `ResetPasswordComponent`, `ResendVerificationComponent`, `VerifyEmailComponent`) — fully implemented; each app routes to them via eager `component:` (Nx prohibits mixing lazy + static imports of the same lib).
 - `AppSwitcherComponent` (`lib-app-switcher`) — waffle en el header (`app-header__actions`) que salta entre apps hermanas. Requiere que la app provea `CURRENT_APP` y declare las `<app>Url` de sus hermanas en `ENVIRONMENT`. Trae su propio dict (`AppSwitcherTranslationsHost` + `appSwitcherEs/En`), igual que las auth pages. Lo usan erp, turnos y pos.
 - `SoporteComponent` (`lib-soporte`) — contacto con soporte en el header (`app-header__actions`, antes del app-switcher): despliega WhatsApp y correo, y el mensaje sale con empresa, app y pantalla ya escritas. Los datos viven en `libs/ui/src/lib/soporte/soporte.constants.ts`. Trae su propio dict (`SoporteTranslationsHost` + `soporteEs/En`). Lo usan erp, turnos, pos y cuenta; una app nueva lo suma a su header y a su `AppDict`.

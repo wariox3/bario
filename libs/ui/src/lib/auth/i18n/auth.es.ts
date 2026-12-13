@@ -29,6 +29,11 @@ export const authEs: AuthDict = {
     nameRequired: 'El nombre es requerido.',
     nameMin2: 'Mínimo 2 caracteres.',
   },
+  google: {
+    divider: 'o',
+    error: 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.',
+    termsRequired: 'Acepta los términos para continuar con Google.',
+  },
   login: {
     title: 'Iniciar sesión',
     subtitle: 'Ingresa tus credenciales para continuar',

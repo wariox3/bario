@@ -221,6 +221,22 @@
             [disabled]="isLoading() || !captchaToken()"
           />
 
+          @if (env.googleClientId) {
+            <div class="flex items-center gap-3 text-[0.75rem] text-brand-muted" aria-hidden="true">
+              <span class="h-px flex-1 bg-[rgba(20,48,73,0.12)]"></span>
+              {{ t().auth.google.divider }}
+              <span class="h-px flex-1 bg-[rgba(20,48,73,0.12)]"></span>
+            </div>
+
+            <!-- Lo dibuja Google y no se puede deshabilitar: mientras hay una petición
+                 en vuelo se apaga a mano y `onGoogle` ignora el clic. -->
+            <lib-google-signin
+              [class.pointer-events-none]="isLoading()"
+              [class.opacity-60]="isLoading()"
+              (credencial)="onGoogle($event)"
+            />
+          }
+
           <p class="text-center text-[0.8rem] text-brand-muted m-0">
             {{ t().auth.login.noAccount }}
             <a

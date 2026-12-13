@@ -28,6 +28,7 @@ export type {
   LoginResult,
   MfaDesafio,
   MfaDesafioResponse,
+  LoginGoogleRequest,
   AuthResponse,
   ResendVerificationRequest,
   RegisterRequest,

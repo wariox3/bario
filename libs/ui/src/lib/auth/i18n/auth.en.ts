@@ -29,6 +29,11 @@ export const authEn: AuthDict = {
     nameRequired: 'Name is required.',
     nameMin2: 'Minimum 2 characters.',
   },
+  google: {
+    divider: 'or',
+    error: 'Could not sign in with Google. Try again.',
+    termsRequired: 'Accept the terms to continue with Google.',
+  },
   login: {
     title: 'Sign in',
     subtitle: 'Enter your credentials to continue',

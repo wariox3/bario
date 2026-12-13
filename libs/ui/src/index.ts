@@ -1,4 +1,9 @@
 export { TurnstileComponent } from './lib/turnstile/turnstile.component';
+export {
+  GoogleSigninComponent,
+  ScriptGoogleNoCargoError,
+} from './lib/google-signin/google-signin.component';
+export type { GoogleSigninTexto } from './lib/google-signin/google-signin.component';
 export { MfaCodigoInputComponent } from './lib/mfa/mfa-codigo-input/mfa-codigo-input.component';
 export { AuthSuccessStateComponent } from './lib/auth/auth-success-state/auth-success-state.component';
 export { LoginComponent } from './lib/auth/login/login.component';

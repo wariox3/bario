@@ -88,6 +88,15 @@ export interface LoginRequest {
   turnstile_token?: string;
 }
 
+/**
+ * Cuerpo de `POST /seguridad/login/google/`. `credencial` es el ID token (JWT) que
+ * entrega el botón de Google: el backend lo verifica contra su client ID, crea la cuenta
+ * si el correo no existe y responde igual que `login/` (cookies o desafío MFA).
+ */
+export interface LoginGoogleRequest {
+  credencial: string;
+}
+
 export interface AuthResponse<TUser = BaseUsuario> {
   user: TUser;
 }
