@@ -24,7 +24,7 @@ import {
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
 import type { Movimiento } from '@erp/core/contabilidad';
-import { MOVIMIENTO_INFORME, MovimientoService } from '../../movimiento.service';
+import { MovimientoService } from '../../movimiento.service';
 import {
   MOVIMIENTO_COLUMNS,
   MOVIMIENTO_FILTER_FIELDS,
@@ -158,7 +158,7 @@ export class MovimientosListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: MOVIMIENTO_INFORME,
+          excel: true,
         },
         fallbackFilename: 'movimientos.xlsx',
       })

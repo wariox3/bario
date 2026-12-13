@@ -21,7 +21,7 @@ import {
 
 /**
  * Base de las páginas de los informes contables, los nueve que pegan a
- * `/contabilidad/movimiento-informe-base/`.
+ * `/contabilidad/informe/` (ver `INFORME_CONTABLE_ENDPOINT`).
  *
  * Todas hacen lo mismo —armar los parámetros, generar, paginar y descargar el
  * Excel— y solo cambian el informe, el nombre visible y el nombre del archivo.
@@ -216,14 +216,17 @@ export abstract class MovimientoInformePageBase<TRow> {
     this.consultar();
   }
 
-  /** Excel del informe **completo**: mismo endpoint y mismo body que la consulta. */
+  /** Excel del informe **completo**: mismo endpoint y mismo body que la consulta, más `excel`. */
   protected exportExcel(): void {
-    this.descargar(this.service.exportUrl, `${this.archivo}.xlsx`, this.isExportingExcel);
+    this.descargar(this.service.exportUrl, `${this.archivo}.xlsx`, this.isExportingExcel, {
+      ...this.service.buildBody(this.buildParams()),
+      excel: true,
+    });
   }
 
   /**
-   * PDF del informe **completo**. Misma llamada que el Excel salvo la acción y
-   * la extensión: el backend recibe el mismo body y devuelve otro binario.
+   * PDF del informe **completo**. Va a `<endpoint>pdf/` con el body de la
+   * consulta, sin `excel`.
    */
   protected exportPdf(): void {
     this.descargar(this.service.pdfUrl, `${this.archivo}.pdf`, this.isExportingPdf);

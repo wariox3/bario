@@ -1,5 +1,5 @@
 /**
- * Respuesta de `POST general/documento/depreciacion-validar/`. El proceso recalcula
+ * Respuesta de `POST contabilidad/proceso/depreciacion-validar/`. El proceso recalcula
  * `depreciacion_acumulada` y `depreciacion_saldo` de todos los activos y **corrige**
  * los que no cuadran; solo confirma si corrió: `{"ejecutado":true}`.
  */

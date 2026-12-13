@@ -35,7 +35,7 @@ const CENTRO_COSTO_ENDPOINT = '/contabilidad/centro-costo/seleccionar/';
  * Informe **Estado de situación financiera** del módulo Contabilidad.
  *
  * Gemelo del estado de resultados: endpoint propio sin paginar
- * (`/contabilidad/movimiento-informe-situacion/`) y dos presentaciones.
+ * (`/contabilidad/informe/estado-situacion-financiera/`) y dos presentaciones.
  *
  * - **Formal** (la de entrada): un **corte** a una fecha, no un rango. Por eso
  *   el panel apaga la fecha desde y la banda pasa a llamarse «Corte», con
@@ -216,7 +216,10 @@ export class EstadoSituacionFinancieraComponent extends MovimientoInformePageBas
       this.service.exportUrl,
       `${this.archivo}-${presentacion}.xlsx`,
       this.isExportingExcel,
-      this.service.buildBodySituacion(presentacion, this.buildParams(), this.opciones()),
+      {
+        ...this.service.buildBodySituacion(presentacion, this.buildParams(), this.opciones()),
+        excel: true,
+      },
     );
   }
 
@@ -227,7 +230,7 @@ export class EstadoSituacionFinancieraComponent extends MovimientoInformePageBas
       this.service.pdfUrl,
       `${this.archivo}.pdf`,
       this.isExportingPdf,
-      this.service.buildBodySituacion('formal', this.buildParams(), this.opciones()),
+      this.service.buildBodyPdf(this.buildParams(), this.opciones()),
     );
   }
 }

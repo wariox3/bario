@@ -1,6 +1,7 @@
 /**
- * Contrato de `/contabilidad/movimiento-informe-resultado/`: el estado de
- * resultados en sus dos presentaciones, que se eligen con `informe` en el body.
+ * Contrato de `/contabilidad/informe/estado-resultados/`: el estado de
+ * resultados en sus dos presentaciones, que se eligen con `formal` (booleano)
+ * en el body.
  *
  * - `base`: una fila por cuenta de resultado que movió. Trae los asientos de cierre.
  * - `formal`: secciones, subtotales y utilidades, comparado con el mismo rango

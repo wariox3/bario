@@ -8,9 +8,9 @@ import { MovimientoInformePageBase } from './movimiento-informe-page.base';
 import type { MovimientoInformeService } from './movimiento-informe.service';
 
 const servicio = {
-  exportUrl: '/excel/',
-  pdfUrl: '/pdf/',
-  buildBody: jest.fn(() => ({})),
+  exportUrl: '/informe/',
+  pdfUrl: '/informe/pdf/',
+  buildBody: jest.fn(() => ({ fecha_desde: '2026-01-01' })),
   list: jest.fn(() => of({ results: [], count: 60 })),
   totales: jest.fn(() => of(null)),
 };
@@ -81,5 +81,21 @@ describe('MovimientoInformePageBase · fecha vacía', () => {
 
     expect(servicio.list).toHaveBeenCalledTimes(1);
     expect(descarga.download).toHaveBeenCalledTimes(1);
+  });
+
+  it('el Excel va al endpoint del informe con excel: true; el PDF, sin él', () => {
+    informe['exportExcel']();
+    informe['exportPdf']();
+
+    expect(descarga.download).toHaveBeenNthCalledWith(1, '/informe/', {
+      method: 'POST',
+      body: { fecha_desde: '2026-01-01', excel: true },
+      fallbackFilename: 'informe.xlsx',
+    });
+    expect(descarga.download).toHaveBeenNthCalledWith(2, '/informe/pdf/', {
+      method: 'POST',
+      body: { fecha_desde: '2026-01-01' },
+      fallbackFilename: 'informe.pdf',
+    });
   });
 });

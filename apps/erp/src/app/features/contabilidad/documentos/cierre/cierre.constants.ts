@@ -8,6 +8,9 @@ import type { ColumnDef, FilterField } from '@reddoc/core';
  * (`POST general/documento/cargar-cierre/` con
  * `{ id, cuenta_desde_codigo, cuenta_hasta_codigo, cuenta_cierre_id }`), sin
  * verificar contra el backend.
+ *
+ * TODO(backend): no aparece en el schema del contenedor (revisado el 2026-12-12).
+ * Ver `PENDIENTES.md` §8.1.
  */
 export const CARGAR_CIERRE_ENDPOINT = '/general/documento/cargar-cierre/';
 
@@ -19,6 +22,9 @@ export const CARGAR_CIERRE_ENDPOINT = '/general/documento/cargar-cierre/';
  * framework de documentos.
  *
  * ⚠️ Que la acción `eliminar-todos/` exista sigue siendo un supuesto del legacy.
+ *
+ * TODO(backend): no aparece en el schema del contenedor (revisado el 2026-12-12).
+ * Ver `PENDIENTES.md` §8.1.
  */
 export const ELIMINAR_DETALLES_ENDPOINT = '/general/documento-detalle/eliminar-todos/';
 

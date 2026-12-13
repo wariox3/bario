@@ -46,37 +46,40 @@ rango de fechas, que pasaron a `rango-fechas.validators.ts` porque también los 
 
 ---
 
-## 0. Familia nueva de informes — `/contabilidad/movimiento-informe-personalizado/`
+## 0. Familia de informes — un endpoint por informe bajo `/contabilidad/informe/`
 
-El 2026-10-29 el backend movió esta familia de `/contabilidad/movimiento-informe/` a
-`/contabilidad/movimiento-informe-personalizado/`, con el mismo body y las mismas cuatro acciones.
-La ruta vieja quedó para el listado plano de movimientos (§9).
-
-Luego el backend la renombró a `/contabilidad/movimiento-informe-base/`, y el front ya apunta ahí.
-El estado de resultados salió de esa familia: va por `/contabilidad/movimiento-informe-resultado/`
-(`lista/` y `excel/`, sin paginar ni `totales/`), con la presentación `base` o `formal` en `informe`.
-El estado de situación financiera hizo lo mismo: va por `/contabilidad/movimiento-informe-situacion/`
-(`lista/`, `excel/` y `pdf/`, este solo del formal). El formal es un **corte** (`fecha_hasta`, sin
-`fecha_desde`) con `comparar` y `nivel`, y responde `encabezado` (totales, cuadre y razones de los
-dos cortes) más `filas` tipadas (`SECCION` … `TOTAL_FINAL`).
+**Actualizado el 2026-12-12.** El backend retiró el punto único (`movimiento-informe-base/`,
+`movimiento-informe-resultado/` y `movimiento-informe-situacion/`, con el informe elegido por
+`informe` en el body): cada informe tiene ahora su endpoint. Historia: antes fue
+`movimiento-informe/` (hasta 2026-10-29) y `movimiento-informe-personalizado/`.
 
 Confirmado contra el **schema del contenedor**: `GET https://reddocapi.uk/api/contenedor/schema/`
-sirve el OpenAPI con todas las rutas del tenant. Ahí está declarado todo lo de abajo.
+sirve el OpenAPI con todas las rutas del tenant. Ahí está declarado todo lo de abajo. Sin probar
+todavía contra la respuesta real de los endpoints nuevos.
 
-Es el **punto único de informes agregados** sobre el movimiento contable. Tres acciones con el
-**mismo body**:
+Los siete de la familia paginada (`INFORME_CONTABLE_ENDPOINT`, en `shared/movimiento-informe.types.ts`)
+sirven con el **mismo body**:
 
-| Acción     | Qué devuelve                                   |
-| ---------- | ---------------------------------------------- |
-| `lista/`   | El informe **paginado** (`{ count, results }`) |
-| `excel/`   | El XLSX del informe completo                   |
-| `totales/` | Los totales de cuadre, sin paginar             |
+| Dónde                  | Qué devuelve                                                 |
+| ---------------------- | ------------------------------------------------------------ |
+| `<endpoint>?page=N`    | El informe **paginado** (`{ count, results }`)               |
+| `<endpoint>` + `excel` | Con `"excel": true` en el body, el XLSX del informe completo |
+| `<endpoint>totales/`   | Los totales de cuadre, sin paginar                           |
+| `<endpoint>pdf/`       | Solo `certificado-retencion/`: una hoja por tercero          |
+
+Los endpoints: `balance-prueba/`, `balance-prueba-contacto/`, `auxiliar-cuenta/`,
+`auxiliar-contacto/`, `auxiliar-general/`, `bases/` y `certificado-retencion/`.
+
+Los dos estados financieros no paginan ni tienen `totales/`: `estado-resultados/` y
+`estado-situacion-financiera/` (este con `pdf/`, solo del formal). La presentación va en
+`formal` (booleano, `true` por defecto). El formal de situación es un **corte** (`fecha_hasta`, sin
+`fecha_desde`) con `comparar` y `nivel`, y responde `encabezado` (totales, cuadre y razones de los
+dos cortes) más `filas` tipadas (`SECCION` … `TOTAL_FINAL`).
 
 Body (`InformeContabilidadRequestRequest`):
 
 ```json
 {
-  "informe": "auxiliar_general",
   "fecha_desde": "2026-09-01",
   "fecha_hasta": "2026-09-30",
   "solo_con_saldo": true,
@@ -89,10 +92,8 @@ Body (`InformeContabilidadRequestRequest`):
 
 Lo que dice el backend y define las páginas:
 
-- `informe`, `fecha_desde` y `fecha_hasta` son **obligatorios**. El enum `informe` ya trae los
-  **nueve**: `balance_prueba`, `balance_prueba_contacto`, `auxiliar_cuenta`, `auxiliar_contacto`,
-  `auxiliar_general`, `bases`, `certificado_retencion`, `estado_resultados` y
-  `estado_situacion_financiera`. Los 7 que faltan pueden migrar cuando se quiera.
+- `fecha_desde` y `fecha_hasta` son **obligatorios** (salvo el formal de situación, que es un
+  corte). El informe lo elige el endpoint: el body ya no lleva `informe`.
 - Cinco son **jerárquicos** (los del plan de cuentas) y cuatro son **planos**, sin jerarquía,
   subtotales ni `solo_con_saldo`.
 - Los `filtros` son los **dinámicos genéricos** del ERP y se aplican **antes de agrupar**, así que
@@ -146,14 +147,14 @@ Lo común vive en `shared/movimiento-informe.*` y sirve a los dos informes ya mi
 
 | Pieza                             | Qué aporta                                                      |
 | --------------------------------- | --------------------------------------------------------------- |
-| `movimiento-informe.types.ts`     | `InformeId`, `InformeFilaTipo`, las tres filas, totales, params |
-| `movimiento-informe.service.ts`   | Base: las 3 acciones. Un informe = declarar su `informe`        |
+| `movimiento-informe.types.ts`     | `INFORME_CONTABLE_ENDPOINT`, `InformeFilaTipo`, filas, params   |
+| `movimiento-informe.service.ts`   | Base: página, totales, Excel. Un informe = declarar su endpoint |
 | `movimiento-informe.utils.ts`     | Formulario, filtros del rango de cuentas, body                  |
 | `movimiento-informe-page.base.ts` | Generar, paginar, Excel, `generated`, `paramsStale`, migas      |
 | `<app-movimiento-informe-params>` | Periodo + rango de cuentas + `solo_con_saldo`, con `ng-content` |
 | `<app-movimiento-informe-table>`  | La jerarquía marcada por `tipo`, totales, paginador             |
 
-Un informe de esta familia son ~30 líneas: el servicio con su discriminador y la página con su
+Un informe de esta familia son ~30 líneas: el servicio con su endpoint y la página con su
 nombre, su archivo y qué bloques de columnas enciende (`showContacto`, `showMovimiento`).
 
 ### Decisiones
@@ -332,17 +333,17 @@ No son deudas, son mejoras que el informe original tampoco tenía:
 
 ## 4. Mapa de los informes portados
 
-| Informe                        | Endpoint                                 | Parámetros                | Tabla                         | PDF |
-| ------------------------------ | ---------------------------------------- | ------------------------- | ----------------------------- | --- |
-| Balance de prueba              | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
-| Balance de prueba por contacto | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
-| Auxiliar de cuenta             | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
-| Auxiliar por contacto          | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
-| Auxiliar general               | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
-| Base                           | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | compartida (plana, paginada)  | no  |
-| Certificado de retención       | `movimiento-informe-personalizado/` (§0) | periodo + rango + filtros | compartida (plana, paginada)  | sí  |
-| Estado de resultados           | `movimiento-informe-resultado/`          | periodo + centro de costo | formal propia · base plana    | no  |
-| Estado de situación financiera | `movimiento-informe-situacion/`          | corte + comparar + nivel  | formal propia · base plana    | sí  |
+| Informe                        | Endpoint                                | Parámetros                | Tabla                         | PDF |
+| ------------------------------ | --------------------------------------- | ------------------------- | ----------------------------- | --- |
+| Balance de prueba              | `informe/balance-prueba/` (§0)          | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
+| Balance de prueba por contacto | `informe/balance-prueba-contacto/` (§0) | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
+| Auxiliar de cuenta             | `informe/auxiliar-cuenta/` (§0)         | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
+| Auxiliar por contacto          | `informe/auxiliar-contacto/` (§0)       | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
+| Auxiliar general               | `informe/auxiliar-general/` (§0)        | periodo + rango + filtros | propia (jerárquica, paginada) | no  |
+| Base                           | `informe/bases/` (§0)                   | periodo + rango + filtros | compartida (plana, paginada)  | no  |
+| Certificado de retención       | `informe/certificado-retencion/` (§0)   | periodo + rango + filtros | compartida (plana, paginada)  | sí  |
+| Estado de resultados           | `informe/estado-resultados/`            | periodo + centro de costo | formal propia · base plana    | no  |
+| Estado de situación financiera | `informe/estado-situacion-financiera/`  | corte + comparar + nivel  | formal propia · base plana    | sí  |
 
 > "Completos" = periodo + rango de cuentas + las dos banderas.
 
@@ -570,6 +571,11 @@ La ruta va con **guion** (`documento-detalle`), la convención de endpoints de e
 legacy la nombre con guion bajo. Lo que sigue siendo supuesto es que la acción `eliminar-todos/`
 exista: sale del legacy y no se pudo verificar.
 
+**Riesgo abierto (revisado el 2026-12-12): ninguno de los dos endpoints aparece en el schema del
+contenedor**, ni bajo `/general/` ni bajo `/contabilidad/`. Puede que solo falten en la
+documentación o que nunca hayan existido con esos nombres; si es lo segundo, generar y borrar las
+líneas del cierre fallan. Hay que preguntarle a backend cuáles son los vigentes.
+
 **La asimetría código/id de `cargar-cierre/` también es del legacy**: el rango viaja por **código**
 de cuenta y el destino por **id**. Confirmar que es intencional y no un accidente heredado.
 
@@ -617,10 +623,10 @@ importación y Excel. No es un documento ni un informe de los que se "generan", 
 sección **Movimientos** del sidebar (`layout.nav.sections.movement`, una clave que ya existía en la
 i18n sin que ningún módulo la usara). URL: `/t/<slug>/contabilidad/movimientos`.
 
-Desde el 2026-10-29 la lista y el Excel van contra `POST /contabilidad/movimiento-informe/`
-(`lista/`, `excel/`), el informe plano de movimientos. La importación y su plantilla siguen en
-`/contabilidad/movimiento/`, que es el único que las sirve. El informe exige `informe: 'movimiento'`
-en el body (400 sin él).
+Desde el 2026-12-12 la lista y el Excel van contra `POST /contabilidad/informe/movimiento/`, el
+informe plano de movimientos: `{ filtros, ordenamientos }` en el body, `?page=` y el Excel con
+`excel: true` en el mismo endpoint. La importación y su plantilla siguen en
+`/contabilidad/movimiento/`, que es el único que las sirve.
 
 **Filtros que el backend rechaza con 400** (ya fallaban contra `/contabilidad/movimiento/`):
 `centro_costo__nombre` y `comprobante__nombre`. Acepta `centro_costo_id` y `comprobante_id`, pero el
