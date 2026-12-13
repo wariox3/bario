@@ -53,11 +53,18 @@ export interface GrupoModeloPayload extends GrupoModeloAcciones {
  */
 export const TIPOS_MODELO_CON_PERMISO: readonly string[] = ['A', 'M'];
 
-/** Tipo de un permiso del catálogo (`GenSeguridadPermiso.Tipo`). */
-export type TipoPermiso = 'I' | 'T' | 'U' | 'P';
+/**
+ * Tipo de un permiso del catálogo (`GenSeguridadPermiso.Tipo`). `F` son las
+ * funciones (programación, aporte, conciliación…): se tienen enteras o no, y ya
+ * no se dan por modelo.
+ */
+export type TipoPermiso = 'F' | 'I' | 'T' | 'U' | 'P';
 
-/** Orden de las bandas de tipo dentro de cada app, el mismo del backend. */
-export const TIPOS_PERMISO: readonly TipoPermiso[] = ['I', 'T', 'U', 'P'];
+/**
+ * Orden de las bandas de tipo dentro de cada app. Las funciones van primero: son
+ * lo de más peso de la aplicación. Un tipo que falte acá no se pinta.
+ */
+export const TIPOS_PERMISO: readonly TipoPermiso[] = ['F', 'I', 'T', 'U', 'P'];
 
 /** Entrada del catálogo `gen_seguridad_permiso` (sembrado, solo lectura). */
 export interface PermisoCatalogo {

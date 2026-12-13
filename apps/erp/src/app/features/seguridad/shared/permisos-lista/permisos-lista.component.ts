@@ -31,7 +31,7 @@ import {
 import type { PermisosFuente } from './permisos-fuente';
 
 /**
- * Lista de permisos de Seguridad (informes, tarjetas, utilidades, procesos), la
+ * Lista de permisos de Seguridad (funciones, informes, tarjetas, utilidades, procesos), la
  * misma para un grupo (`gen_seguridad_grupo_permiso`) y para un usuario
  * (`gen_seguridad_usuario_permiso`): el host pasa la `fuente` (el recurso) y
  * los `textos`.
@@ -42,7 +42,7 @@ import type { PermisosFuente } from './permisos-fuente';
  * filtro por tipo y por app y «Agregar» / «Agregado» por fila.
  *
  * Los dos filtros del modal son controles distintos porque son ejes distintos:
- * el tipo es un set fijo de cuatro (segmentado, con su cantidad) y va primero
+ * el tipo es un set fijo de cinco (segmentado, con su cantidad) y va primero
  * porque es lo que más separa; la app crece con el catálogo (pills). El tipo
  * se ve siempre, aun con uno solo; las apps, si hay más de una. Las apps se acotan al tipo elegido
  * para que la combinación nunca dé una lista vacía.

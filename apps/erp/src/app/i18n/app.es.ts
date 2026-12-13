@@ -8168,14 +8168,14 @@ export const es: AppDict = {
         },
         permisos: {
           count: { one: '1 permiso', other: '{n} permisos' },
-          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          tipos: { F: 'Funciones', I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
           agregar: 'Agregar permiso',
           quitarPermiso: 'Quitar {permiso} del grupo',
           hint: 'Toca la papelera de una fila para quitar el permiso.',
           soloLectura: 'Solo lectura.',
           empty: {
             title: 'El grupo aún no tiene permisos',
-            desc: 'Agrega los informes, tarjetas, utilidades y procesos que el grupo permite.',
+            desc: 'Agrega las funciones, informes, tarjetas, utilidades y procesos que el grupo permite.',
           },
           dialog: {
             title: 'Agregar permiso',
@@ -8189,7 +8189,7 @@ export const es: AppDict = {
             noResults: 'No hay permisos que coincidan con la búsqueda.',
             sinCatalogo: {
               title: 'Aún no hay permisos para asignar',
-              desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+              desc: 'Las funciones, informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
             },
           },
           toasts: {
@@ -8353,7 +8353,7 @@ export const es: AppDict = {
         },
         permisos: {
           count: { one: '1 permiso propio', other: '{n} permisos propios' },
-          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          tipos: { F: 'Funciones', I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
           agregar: 'Agregar permiso',
           quitarPermiso: 'Quitar {permiso} de la persona',
           hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos.',
@@ -8374,7 +8374,7 @@ export const es: AppDict = {
             noResults: 'No hay permisos que coincidan con la búsqueda.',
             sinCatalogo: {
               title: 'Aún no hay permisos para asignar',
-              desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+              desc: 'Las funciones, informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
             },
           },
           toasts: {

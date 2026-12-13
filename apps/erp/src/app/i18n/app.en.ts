@@ -8047,14 +8047,14 @@ export const en: AppDict = {
         },
         permisos: {
           count: { one: '1 permission', other: '{n} permissions' },
-          tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
+          tipos: { F: 'Functions', I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
           agregar: 'Add permission',
           quitarPermiso: 'Remove {permiso} from the group',
           hint: 'Use the trash icon on a row to remove the permission.',
           soloLectura: 'Read only.',
           empty: {
             title: 'The group has no permissions yet',
-            desc: 'Add the reports, cards, utilities and processes the group allows.',
+            desc: 'Add the functions, reports, cards, utilities and processes the group allows.',
           },
           dialog: {
             title: 'Add permission',
@@ -8068,7 +8068,7 @@ export const en: AppDict = {
             noResults: 'No permissions match the search.',
             sinCatalogo: {
               title: 'No permissions to assign yet',
-              desc: 'Reports, cards, utilities and processes show up here once available.',
+              desc: 'Functions, reports, cards, utilities and processes show up here once available.',
             },
           },
           toasts: {
@@ -8209,7 +8209,7 @@ export const en: AppDict = {
         },
         permisos: {
           count: { one: '1 own permission', other: '{n} own permissions' },
-          tipos: { I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
+          tipos: { F: 'Functions', I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
           agregar: 'Add permission',
           quitarPermiso: 'Remove {permiso} from the person',
           hint: 'What they have here adds to what their groups give them.',
@@ -8230,7 +8230,7 @@ export const en: AppDict = {
             noResults: 'No permissions match the search.',
             sinCatalogo: {
               title: 'No permissions to assign yet',
-              desc: 'Reports, cards, utilities and processes show up here once available.',
+              desc: 'Functions, reports, cards, utilities and processes show up here once available.',
             },
           },
           toasts: {

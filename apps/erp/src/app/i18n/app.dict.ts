@@ -105,7 +105,7 @@ export interface ModelosMatrizDict {
  */
 export interface PermisosListaDict {
   count: { one: string; other: string };
-  tipos: { I: string; T: string; U: string; P: string };
+  tipos: { F: string; I: string; T: string; U: string; P: string };
   agregar: string;
   quitarPermiso: string;
   hint: string;
