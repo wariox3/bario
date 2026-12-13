@@ -38,6 +38,7 @@ export class CuentaCobrarCorteService extends BaseHttpService {
       this.resourcePath,
       { ...buildListBody(query), fecha },
       buildListParams(query),
+      { pageContent: true },
     );
   }
 }

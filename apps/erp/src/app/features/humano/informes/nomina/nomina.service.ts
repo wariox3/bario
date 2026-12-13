@@ -36,6 +36,7 @@ export class NominaInformeService extends BaseHttpService {
       this.resourcePath,
       buildListBody(query),
       buildListParams(query),
+      { pageContent: true },
     );
   }
 }

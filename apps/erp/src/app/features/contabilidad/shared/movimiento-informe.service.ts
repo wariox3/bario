@@ -68,9 +68,12 @@ export abstract class MovimientoInformeService<TRow> extends BaseHttpService {
 
   /** Una página (0-based) del informe. */
   list(params: MovimientoInformeParams, page: number): Observable<PaginatedResponse<TRow>> {
-    return this.post<PaginatedResponse<TRow>>(this.endpoint, this.buildBody(params), {
-      [LIST_PAGINATION_PARAMS.page]: page + 1,
-    });
+    return this.post<PaginatedResponse<TRow>>(
+      this.endpoint,
+      this.buildBody(params),
+      { [LIST_PAGINATION_PARAMS.page]: page + 1 },
+      { pageContent: true },
+    );
   }
 
   /**
@@ -79,6 +82,13 @@ export abstract class MovimientoInformeService<TRow> extends BaseHttpService {
    * informe. El backend suma solo las filas de tipo `AUXILIAR`.
    */
   totales(params: MovimientoInformeParams): Observable<InformeTotales> {
-    return this.post<InformeTotales>(`${this.endpoint}totales/`, this.buildBody(params));
+    return this.post<InformeTotales>(
+      `${this.endpoint}totales/`,
+      this.buildBody(params),
+      undefined,
+      {
+        pageContent: true,
+      },
+    );
   }
 }

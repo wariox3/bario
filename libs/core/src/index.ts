@@ -16,7 +16,7 @@ export { authGuard } from './lib/guards/auth.guard';
 export { publicGuard } from './lib/guards/public.guard';
 export { authInterceptor } from './lib/interceptors/auth.interceptor';
 export { errorInterceptor } from './lib/interceptors/error.interceptor';
-export { ERROR_TOAST } from './lib/interceptors/error-http-context';
+export { ERROR_TOAST, PAGE_CONTENT } from './lib/interceptors/error-http-context';
 export { tenantInterceptor } from './lib/interceptors/tenant.interceptor';
 export { catalogoCacheInterceptor } from './lib/interceptors/catalogo-cache.interceptor';
 export type { PaginatedResponse } from './lib/models/pagination.model';

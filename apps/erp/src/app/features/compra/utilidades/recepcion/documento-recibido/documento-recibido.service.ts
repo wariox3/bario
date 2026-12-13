@@ -24,7 +24,11 @@ const BASE = '/compra/utilidad/recepcion/';
 @Injectable({ providedIn: 'root' })
 export class DocumentoRecibidoService extends BaseHttpService {
   listar(query: DocumentoRecibidoQuery = {}): Observable<DocumentoRecibidoPagina> {
-    return this.get<DocumentoRecibidoPagina>(`${BASE}documento/`, { ...query });
+    return this.get<DocumentoRecibidoPagina>(
+      `${BASE}documento/`,
+      { ...query },
+      { pageContent: true },
+    );
   }
 
   /**

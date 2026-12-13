@@ -60,6 +60,7 @@ export abstract class InventarioInformeService<TRow> extends BaseHttpService {
       this.endpoint,
       buildListBody(query),
       buildListParams(query),
+      { pageContent: true },
     );
   }
 

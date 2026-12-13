@@ -353,9 +353,21 @@ contenedor, o —hoy— porque el front todavía no filtra nada).
                                                └─ no → toast, el error sigue su camino
 ```
 
-**Qué cuenta como "niega el listado"**: un `POST` a `.../lista/`, la convención
-de listados del monorepo (la usan los 43 servicios y también el gateway de
-documentos). Deliberadamente **no** cuenta cualquier `GET`: los selects y
+**Qué cuenta como "niega el listado"**: primero manda lo que declara la propia
+petición con el `HttpContextToken` `PAGE_CONTENT` (en un servicio,
+`{ pageContent: true }` en las `RequestOptions` de `BaseHttpService`). Sin
+declarar, aplica la convención: un `POST` a `.../lista/` (la usan los masters y
+el gateway de documentos).
+
+Se declara en el servicio todo listado que **no** termine en `lista/`: los
+informes migrados (`/<modulo>/informe/<x>/`, con sus `totales/`), la lista de
+las utilidades de emisión y los listados `GET` de recepción. No se deduce de la
+URL porque el informe responde la página **y** el Excel en el mismo endpoint:
+la descarga no lleva la marca, así que un 403 al exportar solo avisa con toast
+y la pantalla sigue sirviendo. `pageContent: false` fuerza el toast aunque la
+URL termine en `lista/`.
+
+Deliberadamente **no** cuenta cualquier `GET` sin marcar: los selects y
 modales de un formulario también hacen GET, y un 403 en uno de ellos no invalida
 la pantalla entera. Preferimos quedarnos cortos y dejar el toast a bloquear de
 más.

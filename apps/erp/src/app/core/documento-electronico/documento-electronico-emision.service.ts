@@ -36,6 +36,7 @@ export class DocumentoElectronicoEmisionService extends BaseHttpService {
       rutas.lista,
       buildListBody(query, { baseFilters }),
       buildListParams(query),
+      { pageContent: true },
     );
   }
 

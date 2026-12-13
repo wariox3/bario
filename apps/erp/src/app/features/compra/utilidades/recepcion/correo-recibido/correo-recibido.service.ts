@@ -7,6 +7,10 @@ import type { CorreoRecibidoPagina, CorreoRecibidoQuery } from './correo-recibid
 @Injectable({ providedIn: 'root' })
 export class CorreoRecibidoService extends BaseHttpService {
   listar(query: CorreoRecibidoQuery = {}): Observable<CorreoRecibidoPagina> {
-    return this.get<CorreoRecibidoPagina>('/compra/utilidad/recepcion/correo/', { ...query });
+    return this.get<CorreoRecibidoPagina>(
+      '/compra/utilidad/recepcion/correo/',
+      { ...query },
+      { pageContent: true },
+    );
   }
 }

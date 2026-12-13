@@ -40,9 +40,12 @@ Las rutas nuevas (`/<modulo>/informe/<informe>/`, `/<modulo>/utilidad/emitir-ele
 `GET /compra/utilidad/recepcion/documento/`) no terminan en `lista/`, así que cae en el toast
 «Acceso denegado» y, encima, la página suma su «No se pudo cargar».
 
-Arreglo propuesto: que `isPageContentRequest` también reconozca el `POST` a `/informe/<x>/` y a
-`/utilidad/emitir-electronico/` cuando el body no lleva `excel: true` (el Excel es el mismo endpoint
-y no debe tumbar la pantalla). Leído en el código; no se pudo provocar en vivo.
+**Corregido el 2026-12-13.** En vez de adivinar por la URL, la petición declara si trae el
+contenido de la pantalla con el `HttpContextToken` `PAGE_CONTENT` (`{ pageContent: true }` en
+`BaseHttpService`); sin declarar sigue valiendo `POST …/lista/`. Llevan la marca el `list()` de los
+informes (y `totales/` de los contables), la lista de las utilidades de emisión y los listados de
+recepción. El Excel sale del mismo endpoint sin la marca, así que un 403 al exportar sigue siendo un
+toast. Cubierto con tests del interceptor; sigue sin poder provocarse en vivo.
 
 ### 2.2 El error del ingreso con Google se avisa dos veces
 

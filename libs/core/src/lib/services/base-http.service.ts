@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ENVIRONMENT } from '../tokens';
-import { ERROR_TOAST } from '../interceptors/error-http-context';
+import { ERROR_TOAST, PAGE_CONTENT } from '../interceptors/error-http-context';
 import { TENANT_SCOPED } from '../tenant/tenant-http-context';
 
 export type ParamValue = string | number | boolean | null | undefined;
@@ -22,6 +22,12 @@ export interface RequestOptions {
    * `tenantScoped` de la clase.
    */
   readonly tenantScoped?: boolean;
+  /**
+   * `true` = la respuesta es el contenido de la pantalla (la página de un
+   * informe o un listado fuera de `…/lista/`): un 403 la reemplaza por el estado
+   * de acceso denegado en vez de un toast. Ver `PAGE_CONTENT`.
+   */
+  readonly pageContent?: boolean;
 }
 
 export function buildHttpParams(params: Record<string, ParamValue>): HttpParams {
@@ -50,11 +56,14 @@ export abstract class BaseHttpService {
 
   /**
    * Context HTTP con el scope de tenant del servicio y, si el llamador lo pide,
-   * el opt-out del toast de error (cuando la pantalla muestra el error ella).
+   * el opt-out del toast de error (cuando la pantalla muestra el error ella) y
+   * la marca de contenido de pantalla.
    */
   private context(opts?: RequestOptions): HttpContext {
     const context = new HttpContext().set(TENANT_SCOPED, opts?.tenantScoped ?? this.tenantScoped);
-    return opts?.errorToast === false ? context.set(ERROR_TOAST, false) : context;
+    if (opts?.errorToast === false) context.set(ERROR_TOAST, false);
+    if (opts?.pageContent !== undefined) context.set(PAGE_CONTENT, opts.pageContent);
+    return context;
   }
 
   protected get<T>(

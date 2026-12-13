@@ -24,8 +24,9 @@ import {
  * - network (0)          → toast.error (interceptor)
  * - validation (400/422) → SIN toast; lo renderiza el formulario/banner inline
  * - unauthorized (401)   → refresh de token; si falla, toast de sesión vencida
- * - forbidden (403)      → si niega el listado de la pantalla, la reemplaza por
- *                          el estado de acceso denegado (`ForbiddenPageStore`);
+ * - forbidden (403)      → si niega el contenido de la pantalla (`PAGE_CONTENT`
+ *                          o, sin declarar, un `POST …/lista/`), la reemplaza
+ *                          por el estado de acceso denegado (`ForbiddenPageStore`);
  *                          si no, toast.error (salvo cuenta sin verificar)
  * - notFound (404)       → toast.error
  * - conflict (409)       → toast.error
