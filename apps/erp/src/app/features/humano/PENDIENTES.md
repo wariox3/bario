@@ -74,8 +74,9 @@ responden.
   `GenDocumentoNominaElectronicaInformeSerializer` (`general/serializers/documento_informe.py`), que
   devuelve `id`, `numero`, `fecha`, `fecha_hasta`, `contacto_*`, `contrato_id`, `devengado`,
   `deduccion`, `total`, los `estado_*` y `cue`. Salen siempre vacías. En vivo no se ve porque ningún
-  tenant de prueba tiene nóminas electrónicas. Pendiente: que backend las sume o quitarlas del front
-  (columnas y `nomina-electronica.model.ts`).
+  tenant de prueba tiene nóminas electrónicas. **Resuelto por backend el 2026-12-13** (`806aa80`):
+  el serializer de la fila y el del Excel las devuelven, y el OpenAPI desplegado ya las lista. El
+  front no cambia: columnas y modelo ya las esperaban con esos nombres.
 - **Validar créditos sigue pegando a la ruta anterior**, `POST /humano/credito/validar/`
   (`proceso/validar-creditos/validar-creditos.service.ts`). El backend la conserva como alias con el
   mismo permiso, pero la vigente es `POST /humano/proceso/validar-creditos/` (misma respuesta
