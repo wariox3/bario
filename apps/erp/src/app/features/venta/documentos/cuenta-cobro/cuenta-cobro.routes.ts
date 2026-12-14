@@ -7,9 +7,8 @@ import { unsavedChangesGuard } from '@erp/core/guards/unsaved-changes.guard';
  * Rutas de **Cuenta de cobro** (tipo 17).
  *
  * Este documento aporta solo su config y sus rutas: las páginas las pone la
- * familia POS (`documentos/_shared/pos/`), que comparte con la factura POS y la
- * factura POS electrónica. Lo único que los distingue es el `documento_tipo` del
- * config.
+ * familia POS (`documentos/_shared/pos/`). La factura POS y la POS electrónica,
+ * que también la usaban, se gestionan ahora en el POS.
  *
  * El `activeDocumentResolver('cuenta-cobro')` deja la config en
  * `ModuleNavigationStore` (y la inyecta como `document` por herencia a los

@@ -70,26 +70,6 @@ export const VENTA_MODULE: ErpModuleDescriptor = {
               path: 'nota-debito/list',
               activeMatch: 'nota-debito',
             },
-            {
-              labelKey: 'entities.facturaPosElectronica.name',
-              path: 'factura-pos-electronica/list',
-              activeMatch: 'factura-pos-electronica',
-            },
-            {
-              labelKey: 'entities.facturaPos.name',
-              path: 'factura-pos/list',
-              activeMatch: 'factura-pos',
-            },
-            {
-              labelKey: 'entities.notaAjustePos.name',
-              path: 'nota-ajuste-pos/list',
-              activeMatch: 'nota-ajuste-pos',
-            },
-            {
-              labelKey: 'entities.devolucionPos.name',
-              path: 'devolucion-pos/list',
-              activeMatch: 'devolucion-pos',
-            },
             // Contrato y pedido de servicio quedan fuera del menú por ahora: sus rutas
             // siguen vivas (`venta.routes.ts`) para enlaces guardados.
           ],

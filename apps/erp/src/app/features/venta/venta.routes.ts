@@ -65,18 +65,6 @@ export const VENTA_ROUTES: Route[] = [
           ),
       },
       {
-        path: 'factura-pos',
-        loadChildren: () =>
-          import('./documentos/factura-pos/factura-pos.routes').then((m) => m.FACTURA_POS_ROUTES),
-      },
-      {
-        path: 'factura-pos-electronica',
-        loadChildren: () =>
-          import('./documentos/factura-pos-electronica/factura-pos-electronica.routes').then(
-            (m) => m.FACTURA_POS_ELECTRONICA_ROUTES,
-          ),
-      },
-      {
         path: 'cuenta-cobro',
         loadChildren: () =>
           import('./documentos/cuenta-cobro/cuenta-cobro.routes').then(
@@ -101,20 +89,6 @@ export const VENTA_ROUTES: Route[] = [
         path: 'nota-debito',
         loadChildren: () =>
           import('./documentos/nota-debito/nota-debito.routes').then((m) => m.NOTA_DEBITO_ROUTES),
-      },
-      {
-        path: 'nota-ajuste-pos',
-        loadChildren: () =>
-          import('./documentos/nota-ajuste-pos/nota-ajuste-pos.routes').then(
-            (m) => m.NOTA_AJUSTE_POS_ROUTES,
-          ),
-      },
-      {
-        path: 'devolucion-pos',
-        loadChildren: () =>
-          import('./documentos/devolucion-pos/devolucion-pos.routes').then(
-            (m) => m.DEVOLUCION_POS_ROUTES,
-          ),
       },
       {
         path: 'contrato-servicio',

@@ -2257,56 +2257,6 @@ export interface AppDict
         notice: string;
       };
     };
-    facturaPos: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-      };
-      filters: {
-        aprobado: string;
-        anulado: string;
-        electronico: string;
-        contabilizado: string;
-      };
-    };
-    /**
-     * Factura POS electrónica (tipo 24). Mismo listado que la factura POS: las
-     * páginas (form y detalle) las comparte la familia y viven en
-     * `posDocumento`; acá solo van el nombre visible y las etiquetas del listado.
-     */
-    facturaPosElectronica: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-        electronico: string;
-      };
-      filters: {
-        aprobado: string;
-        anulado: string;
-        electronico: string;
-        contabilizado: string;
-      };
-    };
     /**
      * Cuenta de cobro (tipo 17). Documento de la familia POS (cabecera + detalles
      * + pagos) pero sin efecto de inventario ni transmisión electrónica; las
@@ -2376,43 +2326,6 @@ export interface AppDict
         electronico: string;
       };
       filters: { aprobado: string; anulado: string; electronico: string; contabilizado: string };
-    };
-    /** Nota de ajuste POS (tipo 36). Listado; form/ficha en `notaVenta`. */
-    notaAjustePos: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-        electronico: string;
-      };
-      filters: { aprobado: string; anulado: string; electronico: string; contabilizado: string };
-    };
-    /** Devolución POS (tipo 37). Listado sin «Ele»: no se emite. Form/ficha en `notaVenta`. */
-    devolucionPos: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-      };
-      filters: { aprobado: string; anulado: string; contabilizado: string };
     };
     /**
      * Textos del **form y la ficha compartidos por las notas de venta** (nota

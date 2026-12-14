@@ -423,7 +423,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
       concepto.addValidators(Validators.required);
       concepto.updateValueAndValidity({ emitEvent: false });
     }
-    // Igual con la referencia: la nota de ajuste POS no existe sin la factura que ajusta.
+    // Igual con la referencia, en la nota que la declare obligatoria (`referencia.requerida`).
     if (this.referenciaRequerida()) {
       const referencia = this.form.controls.documento_referencia;
       referencia.addValidators(Validators.required);

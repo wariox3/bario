@@ -1,14 +1,13 @@
 import type { ColumnDef, FilterField } from '@reddoc/core';
 
 /**
- * Constantes compartidas por las **notas de venta**: nota crédito (2), nota
- * débito (3), nota de ajuste POS (36) y devolución POS (37). Todas menos la
- * devolución POS se emiten a la DIAN.
+ * Constantes compartidas por las **notas de venta**: nota crédito (2) y nota
+ * débito (3). La nota de ajuste POS y la devolución POS se gestionan en el POS.
  */
 
 /** Opciones de las factories de columnas y filtros de una nota de venta. */
 export interface NotaListOptions {
-  /** Columna «Ele» y filtro Electrónico. Se omite ⇒ `true`; la devolución POS no se emite. */
+  /** Columna «Ele» y filtro Electrónico. Se omite ⇒ `true`. */
   readonly electronico?: boolean;
 }
 

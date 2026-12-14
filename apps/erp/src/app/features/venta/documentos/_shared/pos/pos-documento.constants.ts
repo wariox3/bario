@@ -1,8 +1,8 @@
 import type { ColumnDef, FilterField } from '@reddoc/core';
 
 /**
- * Constantes compartidas por los **documentos POS** (punto de venta): factura
- * POS, factura POS electrónica y futuros de la misma familia.
+ * Constantes compartidas por los **documentos POS** del ERP: hoy la cuenta de
+ * cobro. La factura POS y la POS electrónica se gestionan en el POS.
  */
 
 /** Endpoint `seleccionar` de sedes. */
@@ -23,7 +23,7 @@ export interface PosColumnsOptions {
 
 /**
  * Construye las columnas del listado de un documento POS para el namespace i18n
- * dado (`'facturaPos'`, `'facturaPosElectronica'`…). La estructura es idéntica
+ * dado (`'cuentaCobro'`…). La estructura es idéntica
  * entre documentos de la familia; solo cambian las claves i18n. Si un documento
  * necesita divergir, deja de usar la factory para esa columna.
  *

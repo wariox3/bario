@@ -109,9 +109,8 @@ import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de un documento POS (punto de
- * venta). Lo comparten todos los documentos de la familia (factura POS, factura
- * POS electrónica…): la cabecera es idéntica entre ellos y lo único que los
- * distingue —el `documento_tipo`— sale de la config inyectada.
+ * venta). Lo usa la cuenta de cobro; el `documento_tipo` sale de la config
+ * inyectada. La factura POS y la POS electrónica tienen su copia en el POS.
  *
  * Camino A del enfoque híbrido: el documento vive sobre el endpoint genérico
  * `/api/general/documento` (discriminado por `documento_tipo`). El form recibe el
@@ -295,7 +294,7 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
   protected readonly pagosExceden = computed(() => this.pagosResumen().excede);
 
   /**
-   * Nombre del documento activo (Factura POS, Factura POS electrónica…). La
+   * Nombre del documento activo (Cuenta de cobro…). La
    * página la comparte toda la familia POS: el título sale de la config, no de
    * un literal i18n propio de un documento.
    */
