@@ -1,25 +1,19 @@
 <lib-list-shell [breadcrumb]="breadcrumbItems()" [title]="titulo()">
   <lib-data-toolbar
     toolbar
-    [searchEnabled]="true"
-    [searchPlaceholderKey]="'documentos.buscar'"
-    [searchValue]="searchValue()"
     [filtersEnabled]="true"
     [activeFilters]="activeFilters()"
     [filterFields]="filterFields()"
-    [refreshEnabled]="true"
     [deleteSelectedEnabled]="selectedRows().length > 0"
     [deleteSelectedCount]="selectedRows().length"
     [primaryAction]="accionNuevo"
     [trailingActions]="toolbarActions"
     (actionInvoked)="onToolbarAction($event)"
-    (searched)="onSearch($event)"
     (filtersToggle)="openFilters()"
     (filterEdit)="openFilters($event)"
     (filterRemove)="removeFilter($event)"
     (filtersClear)="clearFilters()"
     (deleteSelected)="eliminarSeleccionados()"
-    (refresh)="cargar()"
   />
 
   <lib-data-table

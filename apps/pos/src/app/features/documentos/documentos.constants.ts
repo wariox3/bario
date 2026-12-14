@@ -13,9 +13,6 @@ import type { RowAction, ToolbarAction } from '@reddoc/feature-base';
 const COL = 'documentos.columns';
 const FIL = 'documentos.filtros';
 
-/** La búsqueda rápida busca por nombre del cliente. */
-export const DOCUMENTOS_BUSQUEDA_CAMPO = 'contacto__nombre_corto';
-
 /** Más recientes primero; los documentos que no declaran otro orden. */
 export const DOCUMENTOS_ORDEN_DEFAULT: readonly SortSpec[] = [
   { field: 'fecha', direction: 'desc' },
@@ -143,13 +140,6 @@ export const ACCION_VER: RowAction = {
   id: 'ver',
   labelKey: 'common.actions.view',
   iconClass: 'pi pi-eye',
-  inline: true,
-};
-
-export const ACCION_IMPRIMIR: RowAction = {
-  id: 'imprimir',
-  labelKey: 'documentos.acciones.imprimir',
-  iconClass: 'pi pi-print',
   inline: true,
 };
 

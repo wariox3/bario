@@ -582,7 +582,6 @@ export interface AppDict
   };
   /** Listados de la sección Documentos (factura POS, notas de ajuste, devoluciones…). */
   documentos: {
-    buscar: string;
     columns: {
       id: string;
       numero: string;
@@ -600,7 +599,6 @@ export interface AppDict
     filtros: { aprobado: string; anulado: string; contabilizado: string; electronico: string };
     acciones: {
       devolver: string;
-      imprimir: string;
       imprimirLista: string;
       imprimirZip: string;
     };

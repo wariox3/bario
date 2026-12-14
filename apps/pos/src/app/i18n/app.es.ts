@@ -741,7 +741,6 @@ export const es: AppDict = {
     },
   },
   documentos: {
-    buscar: 'Buscar por cliente',
     columns: {
       id: 'ID',
       numero: 'Número',
@@ -764,7 +763,6 @@ export const es: AppDict = {
     },
     acciones: {
       devolver: 'Devolver',
-      imprimir: 'Imprimir',
       imprimirLista: 'Imprimir',
       imprimirZip: 'Imprimir zip',
     },

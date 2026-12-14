@@ -13,7 +13,6 @@ import {
   alcanceImpresion,
   extractBlobErrorMessage,
   extractErrorMessage,
-  quickSearchCondition,
   type DocumentoListRowBase,
   type FilterCondition,
   type ListQuery,
@@ -34,11 +33,9 @@ import type { DocumentoPos } from '../../documentos.config';
 import {
   ACCION_EDITAR,
   ACCION_ELIMINAR,
-  ACCION_IMPRIMIR,
   ACCION_NUEVO,
   ACCION_VER,
   DOCUMENTOS_ACCIONES_TOOLBAR,
-  DOCUMENTOS_BUSQUEDA_CAMPO,
 } from '../../documentos.constants';
 
 /** Fila del listado: la canónica de `documento/lista/`, más el flag electrónico. */
@@ -49,9 +46,9 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
  * electrónica, nota de ajuste POS, devolución POS). Uno solo para los cuatro:
  * qué documento es llega por el `data.documento` de la ruta.
  *
- * Búsqueda por cliente, filtros recordados en el dispositivo, crear, ver la ficha,
- * editar los no aprobados, imprimir (uno, un PDF o un ZIP con lo que se ve), Excel
- * y eliminar los no aprobados.
+ * Igual que el listado del ERP: filtros recordados en el dispositivo, crear, ver
+ * la ficha, editar los no aprobados, eliminar (menú «⋮» o lo marcado) y, en
+ * «Acciones», imprimir lo que se ve (un PDF o un ZIP) y exportar a Excel.
  * Qué se imprime lo decide `alcanceImpresion`, la misma regla que el ERP: lo
  * marcado, o lo filtrado, o nada.
  *
@@ -97,17 +94,20 @@ export class DocumentosListComponent implements OnInit {
 
   protected readonly accionNuevo = ACCION_NUEVO;
 
-  /** Editar y eliminar solo se ofrecen en los que no están aprobados. */
+  /**
+   * Como en el ERP: editar y ver en la fila (editar solo en los no aprobados) y
+   * eliminar en el menú «⋮», siempre; el backend rechaza borrar un aprobado y el
+   * error se avisa.
+   */
   protected readonly rowActions = computed<readonly RowAction[]>(() => {
-    const puedeEliminar = this.config().canEditRow;
-    const soloNoAprobados = puedeEliminar
-      ? (row: unknown) => puedeEliminar(row as FilaDocumento)
-      : undefined;
+    const editable = this.config().canEditRow;
     return [
-      { ...ACCION_EDITAR, visibleFor: soloNoAprobados },
+      {
+        ...ACCION_EDITAR,
+        visibleFor: editable ? (row: unknown) => editable(row as FilaDocumento) : undefined,
+      },
       ACCION_VER,
-      ACCION_IMPRIMIR,
-      { ...ACCION_ELIMINAR, visibleFor: soloNoAprobados },
+      ACCION_ELIMINAR,
     ];
   });
   protected readonly toolbarActions = DOCUMENTOS_ACCIONES_TOOLBAR;
@@ -118,7 +118,6 @@ export class DocumentosListComponent implements OnInit {
   protected readonly currentPage = signal(0);
   /** Vacío = el orden por defecto del documento, que aplica el gateway. */
   protected readonly sort = signal<readonly SortSpec[]>([]);
-  protected readonly searchValue = signal('');
   protected readonly activeFilters = signal<readonly FilterCondition[]>([]);
   protected readonly filtersVisible = signal(false);
   /** Fila del modal a enfocar al abrirlo desde una píldora; `null` desde el botón. */
@@ -129,12 +128,6 @@ export class DocumentosListComponent implements OnInit {
 
   ngOnInit(): void {
     this.activeFilters.set(this.filterStorage.read(this.documento().filtrosStorageKey));
-    this.cargar();
-  }
-
-  protected onSearch(valor: string): void {
-    this.searchValue.set(valor);
-    this.currentPage.set(0);
     this.cargar();
   }
 
@@ -186,12 +179,6 @@ export class DocumentosListComponent implements OnInit {
       case 'editar':
         this.irA(this.config().routes.edit, fila.id);
         break;
-      case 'imprimir':
-        this.descargar(
-          () => this.gateway.imprimir(this.config(), fila.id),
-          () => this.t().documentos.toasts.imprimirError,
-        );
-        break;
       case 'eliminar':
         this.confirmarEliminar([fila.id]);
         break;
@@ -229,11 +216,9 @@ export class DocumentosListComponent implements OnInit {
     }
   }
 
-  /** La búsqueda rápida cuenta como filtro: acota lo que se ve igual que uno. */
   private query(): ListQuery {
-    const busqueda = quickSearchCondition(DOCUMENTOS_BUSQUEDA_CAMPO, this.searchValue());
     return {
-      filters: busqueda ? [...this.activeFilters(), busqueda] : this.activeFilters(),
+      filters: this.activeFilters(),
       sort: this.sort(),
       page: this.currentPage(),
     };

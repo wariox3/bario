@@ -73,8 +73,9 @@
    POS electrónica, factura POS, nota de ajuste POS y devolución POS. Viven solo en el POS: el
    ERP ya no los tiene en Venta. Cada uno se declara en `documentos.config.ts` con el mismo
    `DocumentEntityConfig` del ERP y todo va por `ENTITY_DATA_GATEWAY`.
-   - **Listado** (`DocumentosListComponent`, uno para los cuatro): búsqueda por cliente,
-     filtros, «Nuevo», ver, editar y eliminar los no aprobados, imprimir (uno, PDF o ZIP) y Excel.
+   - **Listado** (`DocumentosListComponent`, uno para los cuatro), igual al del ERP: filtros,
+     «Nuevo», ver y editar (los no aprobados) en la fila, eliminar en el menú «⋮» o lo marcado,
+     y en «Acciones» imprimir lo que se ve (PDF o ZIP) y Excel.
    - **Ficha** (`…/detalle/:id`, `DocumentoFichaComponent`): cabecera, líneas y pagos con las
      piezas de `@reddoc/feature-documentos`; aprobar, desaprobar, anular (facturas), editar e
      imprimir según `capacidadesDocumento`. Las electrónicas suman el menú Electrónico: emitir,
