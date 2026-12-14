@@ -14,7 +14,7 @@ import { documentoEditableResolver } from './documento-editable.resolver';
 const AVISO = { title: 'No se puede editar', desc: 'Ya está aprobado.' };
 
 function setup(getById: () => Observable<unknown>) {
-  const toast = { warn: jest.fn() };
+  const toast = { warn: jest.fn(), error: jest.fn() };
   TestBed.configureTestingModule({
     providers: [
       { provide: ENTITY_DATA_GATEWAY, useValue: { getById: jest.fn(getById) } },
@@ -60,11 +60,16 @@ describe('documentoEditableResolver', () => {
     expect(toast.warn).toHaveBeenCalledWith(AVISO.title, AVISO.desc);
   });
 
-  it('deja pasar con null si la lectura falla: el formulario carga y avisa por su cuenta', async () => {
-    const { toast } = setup(() => throwError(() => new Error('500')));
+  it('si la lectura falla vuelve al listado sin avisar: el error ya lo avisó el interceptor', async () => {
+    const { toast } = setup(() => throwError(() => new Error('404')));
 
-    await expect(resolver({ documento: FACTURA_POS })).resolves.toBeNull();
+    const result = await resolver({ documento: FACTURA_POS });
+
+    expect(result).toBeInstanceOf(RedirectCommand);
+    const url = TestBed.inject(Router).serializeUrl((result as RedirectCommand).redirectTo);
+    expect(url).toBe(`/t/acme/${FACTURA_POS.config.routes.list}`);
     expect(toast.warn).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
   });
 
   it('sin documento en la ruta o sin id no consulta nada', async () => {

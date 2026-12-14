@@ -93,6 +93,7 @@ import {
   MasInformacionComponent,
   VencimientoHintComponent,
 } from '@reddoc/feature-documentos';
+import { TurnoActualStore } from '../../../turno/turno-actual.store';
 import type { AppDict } from '@pos/i18n';
 import type { DocumentoPos } from '../../documentos.config';
 import { METODO_PAGO_NO_DEFINIDO } from '../../documentos.constants';
@@ -155,6 +156,7 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
   private readonly pagoService = inject(DocumentoPagoService);
   private readonly selectData = inject(ErpSelectDataService);
   private readonly toast = inject(ToastService);
+  private readonly turnoActual = inject(TurnoActualStore);
   private readonly formErrors = inject(FormErrorService);
   private readonly tenant = inject(TenantService);
   private readonly router = inject(Router);
@@ -383,6 +385,15 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
     }
 
     const id = this.id();
+    // Toda factura POS nace en el turno abierto de quien la crea: sin él el
+    // backend la rechaza. Se avisa antes de mandar nada.
+    if (!id && !this.turnoActual.abierto()) {
+      const toasts = this.t().documentos.formulario.toasts;
+      const aviso =
+        this.turnoActual.estado() === 'listo' ? toasts.sinTurno : toasts.turnoDesconocido;
+      this.toast.warn(aviso.title, aviso.desc);
+      return;
+    }
     this.isSaving.set(true);
     if (!id) {
       // Alta: las líneas viajan embebidas; los pagos se registran al crear.
@@ -425,7 +436,7 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
     );
     const operation = id
       ? this.gateway.update(config, Number(id), payload)
-      : this.gateway.create(config, payload);
+      : this.gateway.create(config, { ...payload, turno: this.turnoActual.turno()?.id ?? null });
 
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (saved) => {
@@ -505,7 +516,7 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
           this.populatePagos(pagos);
           if (!this.paginada()) this.loadTodasLasLineas(id);
         },
-        error: () => this.notifyLoadError(),
+        error: () => this.alFallarCarga(),
       });
   }
 
@@ -527,7 +538,7 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
           if (lineas) this.populateLineas(lineas);
           this.populatePagos(pagos);
         },
-        error: () => this.notifyLoadError(),
+        error: () => this.alFallarCarga(),
       });
   }
 
@@ -541,7 +552,7 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
       )
       .subscribe({
         next: (lineas) => this.populateLineas(lineas),
-        error: () => this.notifyLoadError(),
+        error: () => this.alFallarCarga(),
       });
   }
 
@@ -569,9 +580,14 @@ export class FacturaFormComponent implements OnInit, CanComponentDeactivate {
     this.lines.set(detalles.getRawValue());
   }
 
-  private notifyLoadError(): void {
-    const { loadError } = this.t().documentos.formulario.toasts;
-    this.toast.error(loadError.title, loadError.desc);
+  /**
+   * Si no se pudo leer lo que se edita, el interceptor ya avisó el error (404, 5xx,
+   * red…): aquí no se repite. Se vuelve al listado para no dejar un formulario
+   * vacío con «Guardar» activo.
+   */
+  private alFallarCarga(): void {
+    this.form.markAsPristine();
+    this.navegar(this.config().routes.list);
   }
 
   private navegar(ruta: string, id?: string): void {

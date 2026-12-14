@@ -646,7 +646,6 @@ export interface AppDict
       confirmDesaprobar: { header: string; message: string };
       confirmAnular: { header: string; message: string };
       toasts: {
-        loadError: { title: string; desc: string };
         lineasError: { title: string; desc: string };
         aprobarSuccess: { title: string; desc: string };
         aprobarError: { title: string; desc: string };
@@ -689,11 +688,12 @@ export interface AppDict
       };
       validation: { required: string; ordenCompraMax: string; comentarioMax: string };
       toasts: {
+        sinTurno: { title: string; desc: string };
+        turnoDesconocido: { title: string; desc: string };
         createSuccess: { title: string; desc: string };
         createError: { title: string; desc: string };
         editSuccess: { title: string; desc: string };
         editError: { title: string; desc: string };
-        loadError: { title: string; desc: string };
       };
       editBloqueado: { title: string; desc: string };
       salir: {
@@ -753,7 +753,6 @@ export interface AppDict
       };
       toasts: {
         lineSaveError: { title: string; desc: string };
-        loadError: { title: string; desc: string };
       };
     };
   };

@@ -20,8 +20,8 @@ import type { DocumentoPos } from './documentos.config';
  *  2. **Pre-fetch:** si es editable, entrega la cabecera ya leída para que el
  *     formulario no la vuelva a pedir (input `documentoEdit`).
  *
- * Si la lectura falla devuelve `null`: el formulario carga por su cuenta (y avisa
- * su error) y el backend sigue siendo la autoridad al guardar.
+ * Si la lectura falla vuelve al listado: el error ya lo avisó el interceptor y el
+ * formulario tampoco podría cargar el documento.
  */
 export const documentoEditableResolver: ResolveFn<unknown> = (
   route,
@@ -47,6 +47,13 @@ export const documentoEditableResolver: ResolveFn<unknown> = (
         router.createUrlTree(['/t', slug, ...config.routes.detail.split('/'), id]),
       );
     }),
-    catchError(() => of(null)),
+    // Si no se pudo leer, el interceptor ya avisó (404, 5xx, red…): se vuelve al
+    // listado en vez de abrir un formulario que tampoco podría cargarlo.
+    catchError(() => {
+      const slug = tenant.currentSlug() ?? '';
+      return of(
+        new RedirectCommand(router.createUrlTree(['/t', slug, ...config.routes.list.split('/')])),
+      );
+    }),
   );
 };

@@ -453,11 +453,11 @@ export class DocumentoFichaComponent implements OnInit {
           this.pagos.set(pagos.map((pago) => pagoReadToFormValue(pago)));
           this.isLoading.set(false);
         },
+        // El interceptor ya avisó el error (404, 5xx, red…): aquí solo se muestra
+        // el estado vacío de la ficha, sin repetir el toast.
         error: () => {
           this.isLoading.set(false);
           this.notFound.set(true);
-          const tx = this.t().documentos.ficha.toasts.loadError;
-          this.toast.error(tx.title, tx.desc);
         },
       });
   }

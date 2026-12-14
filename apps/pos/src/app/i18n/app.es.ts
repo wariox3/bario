@@ -837,7 +837,6 @@ export const es: AppDict = {
         message: 'Anular es irreversible: el documento queda congelado. ¿Continuar?',
       },
       toasts: {
-        loadError: { title: 'Error al cargar', desc: 'No se pudo obtener el documento.' },
         lineasError: { title: 'Error al cargar', desc: 'No se pudieron obtener las líneas.' },
         aprobarSuccess: {
           title: 'Documento aprobado',
@@ -899,6 +898,14 @@ export const es: AppDict = {
         comentarioMax: 'Máximo 500 caracteres',
       },
       toasts: {
+        sinTurno: {
+          title: 'No tienes un turno abierto',
+          desc: 'Abre un turno en la sección Turno para crear la factura.',
+        },
+        turnoDesconocido: {
+          title: 'Todavía no se sabe si tienes turno',
+          desc: 'Espera un momento o reintenta la consulta del turno.',
+        },
         createSuccess: {
           title: 'Documento creado',
           desc: 'El documento se creó correctamente',
@@ -914,10 +921,6 @@ export const es: AppDict = {
         editError: {
           title: 'Error al actualizar',
           desc: 'No se pudieron guardar los cambios',
-        },
-        loadError: {
-          title: 'Error al cargar',
-          desc: 'No se pudo cargar el documento',
         },
       },
       editBloqueado: {
@@ -998,10 +1001,6 @@ export const es: AppDict = {
         lineSaveError: {
           title: 'Error al guardar',
           desc: 'No se pudieron guardar las líneas',
-        },
-        loadError: {
-          title: 'Error al cargar',
-          desc: 'No se pudieron cargar las líneas',
         },
       },
     },

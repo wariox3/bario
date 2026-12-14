@@ -830,7 +830,6 @@ export const en: AppDict = {
         message: 'Voiding is irreversible: the document will be frozen. Continue?',
       },
       toasts: {
-        loadError: { title: 'Error loading', desc: 'The document could not be retrieved.' },
         lineasError: { title: 'Error loading', desc: 'The lines could not be retrieved.' },
         aprobarSuccess: {
           title: 'Document approved',
@@ -895,6 +894,14 @@ export const en: AppDict = {
         comentarioMax: 'Max 500 characters',
       },
       toasts: {
+        sinTurno: {
+          title: 'You have no open shift',
+          desc: 'Open a shift in the Shift section to create the invoice.',
+        },
+        turnoDesconocido: {
+          title: 'Your shift is still being checked',
+          desc: 'Wait a moment or retry the shift check.',
+        },
         createSuccess: {
           title: 'Document created',
           desc: 'The document was created successfully',
@@ -910,10 +917,6 @@ export const en: AppDict = {
         editError: {
           title: 'Update failed',
           desc: 'Changes could not be saved',
-        },
-        loadError: {
-          title: 'Load failed',
-          desc: 'The document could not be loaded',
         },
       },
       editBloqueado: {
@@ -991,10 +994,6 @@ export const en: AppDict = {
         lineSaveError: {
           title: 'Save failed',
           desc: 'The lines could not be saved',
-        },
-        loadError: {
-          title: 'Load failed',
-          desc: 'The lines could not be loaded',
         },
       },
     },

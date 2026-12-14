@@ -55,7 +55,6 @@ import {
   tasasDelItem,
   toItemOption,
   toLineaCalculo,
-  ToastService,
   type ComercialDetalleFormRawValue,
   type ComercialDetalleRead,
   type ErpSelectOption,
@@ -150,7 +149,6 @@ export class LineasDocumentoComponent {
   private readonly precioDetalleService = inject(PrecioDetalleService);
   private readonly selectData = inject(ErpSelectDataService);
   private readonly confirmation = inject(ConfirmationService);
-  private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly t = this.i18n.t;
@@ -440,10 +438,8 @@ export class LineasDocumentoComponent {
           this.marcadas.set(new Set());
           this.lineas.mostrarPagina(leidas);
         },
-        error: () => {
-          const toast = this.t().documentos.lineas.toasts.loadError;
-          this.toast.error(toast.title, toast.desc);
-        },
+        // El interceptor ya avisó el error: no se repite.
+        error: () => undefined,
       });
   }
 
@@ -556,10 +552,8 @@ export class LineasDocumentoComponent {
             values.map((value) => createComercialDetalleGroup(value)),
           );
         },
-        error: () => {
-          const toast = this.t().documentos.lineas.toasts.loadError;
-          this.toast.error(toast.title, toast.desc);
-        },
+        // El interceptor ya avisó el error: no se repite.
+        error: () => undefined,
       });
   }
 
