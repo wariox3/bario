@@ -3,6 +3,7 @@ import { rutaContactos, rutaCuentasBanco } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
 import { TESORERIA_MODULE } from './tesoreria.module-descriptor';
+import { PROCESO, withProceso } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Tesorería.
@@ -45,13 +46,13 @@ export const TESORERIA_ROUTES: Route[] = [
       // Masters compartidos (ver `masters-compartidos.routes.ts`).
       ...rutaContactos(),
       ...rutaCuentasBanco(),
-      {
+      ...withProceso(PROCESO.validarTesoreria, {
         path: 'proceso/validar-saldos',
         loadChildren: () =>
           import('@erp/features/documentos/validar-saldos/validar-saldos.routes').then((m) =>
             m.validarSaldosRoutes('pagar'),
           ),
-      },
+      }),
       {
         path: 'informes/cuenta-pagar',
         loadChildren: () =>

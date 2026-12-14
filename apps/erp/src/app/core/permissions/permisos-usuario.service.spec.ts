@@ -2,7 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT, TenantService } from '@reddoc/core';
-import { PermisosUsuarioService, TARJETA, type PermisosUsuario } from './permisos-usuario.service';
+import {
+  PermisosUsuarioService,
+  PROCESO,
+  TARJETA,
+  type PermisosUsuario,
+} from './permisos-usuario.service';
 
 const URL = '/api/general/seguridad-permiso/usuario/';
 
@@ -94,5 +99,22 @@ describe('PermisosUsuarioService', () => {
     expect(cartera()).toBeNull();
     http.expectOne(URL).flush(permisos(false));
     expect(cartera()).toBe(false);
+  });
+
+  it('para un proceso espera la respuesta y mira su tipo y su app', () => {
+    const respuestas: boolean[] = [];
+    entrar('acme');
+    service.puedeEjecutar(PROCESO.regenerarAfectadoVenta).subscribe((r) => respuestas.push(r));
+    service.puedeEjecutar(PROCESO.regenerarAfectadoCompra).subscribe((r) => respuestas.push(r));
+    TestBed.tick();
+    expect(respuestas).toEqual([]);
+
+    http.expectOne(URL).flush({
+      todo: false,
+      permisos: [{ permiso_id: 1, app: 'venta', tipo: 'P', codigo: 'regenerar_afectado' }],
+    });
+    TestBed.tick();
+
+    expect(respuestas).toEqual([true, false]);
   });
 });

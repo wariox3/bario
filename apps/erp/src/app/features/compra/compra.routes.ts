@@ -9,6 +9,7 @@ import {
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
 import { COMPRA_MODULE } from './compra.module-descriptor';
+import { PROCESO, withProceso } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Compra.
@@ -90,13 +91,13 @@ export const COMPRA_ROUTES: Route[] = [
       // guardados (también los de una ficha) siguen llegando. Lo que sigue a
       // `recepcion` y los query params se conservan al redirigir.
       { path: 'recepcion', redirectTo: 'utilidades/recepcion' },
-      {
+      ...withProceso(PROCESO.regenerarAfectadoCompra, {
         path: 'proceso/regenerar-afectado',
         loadChildren: () =>
           import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(
             (m) => m.regenerarAfectadoRoutes('compra'),
           ),
-      },
+      }),
       {
         path: 'utilidades/documento-electronico',
         loadChildren: () =>

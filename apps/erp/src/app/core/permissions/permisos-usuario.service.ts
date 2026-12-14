@@ -1,6 +1,16 @@
 import { Injectable, computed, inject, type Signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import {
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  of,
+  startWith,
+  switchMap,
+  take,
+  type Observable,
+} from 'rxjs';
 import { BaseHttpService, TenantService } from '@reddoc/core';
 
 export const PERMISOS_USUARIO_ENDPOINT = '/general/seguridad-permiso/usuario/';
@@ -10,7 +20,7 @@ export interface PermisoUsuario {
   readonly permiso_id: number;
   /** App del backend: `general`, `cartera`, `contabilidad`… */
   readonly app: string;
-  /** `T` tarjeta; el resto (informes, utilidades, procesos) todavía no se lee. */
+  /** `T` tarjeta y `P` proceso; informes, utilidades y funciones todavía no se leen. */
   readonly tipo: string;
   readonly codigo: string;
 }
@@ -47,24 +57,47 @@ export const TARJETA = {
   tesoreria: { app: 'tesoreria', codigo: 'resumen' },
 } as const satisfies Record<string, Tarjeta>;
 
-/** Tarjetas permitidas del tenant activo: `'todas'` o el set de `app:codigo`. */
-type Tarjetas = 'todas' | ReadonlySet<string>;
+/** Un proceso del catálogo del backend (`GenSeguridadPermiso` tipo `P`). */
+export interface Proceso {
+  readonly app: string;
+  readonly codigo: string;
+}
+
+/**
+ * Procesos con pantalla propia, espejo del mismo catálogo. Cada
+ * `<app>/proceso/<codigo>/` exige el suyo.
+ */
+export const PROCESO = {
+  regenerarAfectadoVenta: { app: 'venta', codigo: 'regenerar_afectado' },
+  regenerarAfectadoCompra: { app: 'compra', codigo: 'regenerar_afectado' },
+  validarCartera: { app: 'cartera', codigo: 'validar_cartera' },
+  validarTesoreria: { app: 'tesoreria', codigo: 'validar_cartera' },
+  validarDepreciacion: { app: 'contabilidad', codigo: 'depreciacion_validar' },
+  validarCreditos: { app: 'humano', codigo: 'validar_creditos' },
+} as const satisfies Record<string, Proceso>;
+
+/** Permisos del tenant activo: `'todos'` o el set de `tipo:app:codigo`. */
+type Permitidos = 'todos' | ReadonlySet<string>;
 
 interface Cargado {
   readonly slug: string;
-  readonly tarjetas: Tarjetas;
+  readonly permitidos: Permitidos;
 }
 
-const clave = ({ app, codigo }: Tarjeta): string => `${app}:${codigo}`;
+const clave = (tipo: string, app: string, codigo: string): string => `${tipo}:${app}:${codigo}`;
+
+const permite = (permitidos: Permitidos, tipo: string, { app, codigo }: Tarjeta | Proceso) =>
+  permitidos === 'todos' || permitidos.has(clave(tipo, app, codigo));
 
 /**
- * Permisos propios del usuario en el tenant activo: hoy, las **tarjetas** de los
- * inicios (`GenSeguridadPermiso` tipo `T`). Cada tarjeta del backend exige la
- * suya y responde 403 sin ella; preguntar antes evita pedir lo que va a rebotar.
+ * Permisos propios del usuario en el tenant activo: las **tarjetas** de los
+ * inicios y los **procesos** (`GenSeguridadPermiso` tipos `T` y `P`). El backend
+ * exige el suyo a cada uno y responde 403 sin él; preguntar antes evita ofrecer
+ * lo que va a rebotar.
  *
  * Se pide una vez por tenant y se vuelve a pedir al cambiar de tenant. Si la
- * consulta falla, el interceptor ya avisó y se muestran todas: el backend sigue
- * decidiendo, y esconder los inicios por un error de red sería peor.
+ * consulta falla, el interceptor ya avisó y se permite todo: el backend sigue
+ * decidiendo, y esconder pantallas por un error de red sería peor.
  *
  * Como el resto de la capa de permisos, esto es UX, no seguridad.
  */
@@ -78,8 +111,8 @@ export class PermisosUsuarioService extends BaseHttpService {
       switchMap((slug) => {
         if (!slug) return of(null);
         return this.get<PermisosUsuario>(PERMISOS_USUARIO_ENDPOINT).pipe(
-          map((res): Cargado => ({ slug, tarjetas: tarjetasDe(res) })),
-          catchError(() => of<Cargado>({ slug, tarjetas: 'todas' })),
+          map((res): Cargado => ({ slug, permitidos: permitidosDe(res) })),
+          catchError(() => of<Cargado>({ slug, permitidos: 'todos' })),
           // Al cambiar de tenant no vale lo del anterior: vuelve a "no sé".
           startWith(null),
         );
@@ -87,6 +120,8 @@ export class PermisosUsuarioService extends BaseHttpService {
     ),
     { initialValue: null },
   );
+
+  private readonly cargado$ = toObservable(this.cargado);
 
   /**
    * ¿Puede ver la tarjeta? `null` mientras no se sabe: quien la pinta no
@@ -96,12 +131,24 @@ export class PermisosUsuarioService extends BaseHttpService {
     return computed(() => {
       const cargado = this.cargado();
       if (!cargado || cargado.slug !== this.tenant.currentSlug()) return null;
-      return cargado.tarjetas === 'todas' || cargado.tarjetas.has(clave(tarjeta));
+      return permite(cargado.permitidos, 'T', tarjeta);
     });
+  }
+
+  /**
+   * ¿Puede ejecutar el proceso? Emite una vez, cuando ya se sabe: lo usa el guard
+   * de su ruta.
+   */
+  puedeEjecutar(proceso: Proceso): Observable<boolean> {
+    return this.cargado$.pipe(
+      filter((c): c is Cargado => c !== null && c.slug === this.tenant.currentSlug()),
+      take(1),
+      map((c) => permite(c.permitidos, 'P', proceso)),
+    );
   }
 }
 
-function tarjetasDe(res: PermisosUsuario): Tarjetas {
-  if (res.todo) return 'todas';
-  return new Set(res.permisos.filter((p) => p.tipo === 'T').map(clave));
+function permitidosDe(res: PermisosUsuario): Permitidos {
+  if (res.todo) return 'todos';
+  return new Set(res.permisos.map((p) => clave(p.tipo, p.app, p.codigo)));
 }

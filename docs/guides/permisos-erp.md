@@ -492,3 +492,12 @@ adopción gradual), así que se puede migrar de a uno sin romper nada.
 `PermissionsService` → `ERP_MODULES` → los descriptores, y ese ciclo revienta al
 arrancar en vez de al compilar. Hay una regla de ESLint que lo impide, con el
 reemplazo en el mensaje.
+
+## Pantallas de procesos (`withProceso`)
+
+La pantalla de un proceso no consulta nada al entrar, así que no hay un 403 que la bloquee. Su ruta
+se envuelve con `withProceso(PROCESO.<nombre>, { path, loadChildren })`, igual que `withPermission`:
+el guard pregunta a `GET general/seguridad-permiso/usuario/` (permisos tipo `P`) y sin el permiso
+muestra el acceso denegado en la misma URL. Un proceso nuevo suma su entrada a `PROCESO`, espejo del
+catálogo `23_seguridad_permiso.json` del backend. Si la consulta falla se deja pasar: el backend
+sigue decidiendo.

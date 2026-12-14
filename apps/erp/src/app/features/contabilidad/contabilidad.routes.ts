@@ -1,5 +1,5 @@
 import type { Route } from '@angular/router';
-import { MODELO, withPermission } from '@erp/core/permissions';
+import { MODELO, withPermission, PROCESO, withProceso } from '@erp/core/permissions';
 import { rutaContactos } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
@@ -83,13 +83,13 @@ export const CONTABILIDAD_ROUTES: Route[] = [
             (m) => m.MOVIMIENTO_UTILIDAD_ROUTES,
           ),
       },
-      {
+      ...withProceso(PROCESO.validarDepreciacion, {
         path: 'proceso/validar-depreciacion',
         loadChildren: () =>
           import('./procesos/validar-depreciacion/validar-depreciacion.routes').then(
             (m) => m.VALIDAR_DEPRECIACION_ROUTES,
           ),
-      },
+      }),
       {
         path: 'informes/movimientos',
         loadChildren: () =>

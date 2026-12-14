@@ -14,6 +14,7 @@ import {
 } from '../masters-compartidos.routes';
 import { DOCUMENTOS_EN_POS_ROUTES } from './documentos/documentos-en-pos';
 import { VENTA_MODULE } from './venta.module-descriptor';
+import { PROCESO, withProceso } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Venta.
@@ -108,13 +109,13 @@ export const VENTA_ROUTES: Route[] = [
             (m) => m.PEDIDO_SERVICIO_ROUTES,
           ),
       },
-      {
+      ...withProceso(PROCESO.regenerarAfectadoVenta, {
         path: 'proceso/regenerar-afectado',
         loadChildren: () =>
           import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(
             (m) => m.regenerarAfectadoRoutes('venta'),
           ),
-      },
+      }),
       {
         path: 'utilidades/enviar-factura-electronica',
         loadChildren: () =>
