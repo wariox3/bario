@@ -1,5 +1,8 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
-import type { FichaDocumentoTranslationsHost } from '@reddoc/feature-documentos/i18n';
+import type {
+  FichaDocumentoTranslationsHost,
+  FormularioDocumentoTranslationsHost,
+} from '@reddoc/feature-documentos/i18n';
 import type {
   AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
@@ -25,6 +28,7 @@ export interface AppDict
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
     FichaDocumentoTranslationsHost,
+    FormularioDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
@@ -665,7 +669,7 @@ export interface AppDict
         devolver: string;
         total: string;
       };
-      acciones: { devolver: string; editar: string; todo: string; nada: string; guardar: string };
+      acciones: { devolver: string; todo: string; nada: string; guardar: string };
       reintegroHint: string;
       sinPagos: string;
       /** Lleva `{n}`: las líneas de la nota que no están en la factura. */
@@ -682,6 +686,87 @@ export interface AppDict
         pagosError: { title: string; desc: string };
         editSuccess: { title: string; desc: string };
         editError: { title: string; desc: string };
+      };
+    };
+    formulario: {
+      createHint: string;
+      editHint: string;
+      pagosHint: string;
+      tabs: { detalles: string; pagos: string };
+      fields: {
+        cliente: string;
+        clientePlaceholder: string;
+        fecha: string;
+        fechaVence: string;
+        plazoPago: string;
+        plazoPagoPlaceholder: string;
+        sede: string;
+        sedePlaceholder: string;
+        almacen: string;
+        almacenPlaceholder: string;
+        metodoPago: string;
+        metodoPagoPlaceholder: string;
+        asesor: string;
+        asesorPlaceholder: string;
+        ordenCompra: string;
+        ordenCompraPlaceholder: string;
+        comentario: string;
+        comentarioPlaceholder: string;
+      };
+      validation: { required: string; ordenCompraMax: string; comentarioMax: string };
+      toasts: {
+        createSuccess: { title: string; desc: string };
+        createError: { title: string; desc: string };
+        editSuccess: { title: string; desc: string };
+        editError: { title: string; desc: string };
+        loadError: { title: string; desc: string };
+      };
+      editBloqueado: { title: string; desc: string };
+      salir: {
+        leaveHeader: string;
+        leaveMessage: string;
+        leaveConfirm: string;
+      };
+    };
+    lineas: {
+      empty: string;
+      cargando: string;
+      addLine: string;
+      removeLine: string;
+      pendingSuffix: string;
+      impuestosTitle: string;
+      impuestosAdd: string;
+      impuestosRemove: string;
+      impuestosBuscar: string;
+      itemPlaceholder: string;
+      detallePlaceholder: string;
+      almacenPlaceholder: string;
+      confirmDeleteLine: string;
+      confirmDeleteLines: string;
+      removeSelected: string;
+      selectLine: string;
+      selectAllLines: string;
+      createItem: string;
+      extraerIva: { title: string; baseLabel: string; apply: string };
+      columns: {
+        linea: string;
+        ref: string;
+        item: string;
+        almacen: string;
+        centroCosto: string;
+        cantidad: string;
+        lotes: string;
+        precio: string;
+        descuento: string;
+        subtotal: string;
+        impuesto: string;
+        neto: string;
+        detalle: string;
+        acciones: string;
+      };
+      toasts: {
+        lineSaveError: { title: string; desc: string };
+        loadError: { title: string; desc: string };
       };
     };
   };

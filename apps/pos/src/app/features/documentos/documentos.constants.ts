@@ -125,6 +125,20 @@ export const DOCUMENTOS_ACCIONES_TOOLBAR: readonly ToolbarAction[] = [
   },
 ];
 
+/** Botón destacado «Nuevo» del toolbar, como en el ERP. */
+export const ACCION_NUEVO: ToolbarAction = {
+  id: 'nuevo',
+  labelKey: 'common.actions.new',
+  iconClass: 'pi pi-plus',
+};
+
+export const ACCION_EDITAR: RowAction = {
+  id: 'editar',
+  labelKey: 'common.actions.edit',
+  iconClass: 'pi pi-pencil',
+  inline: true,
+};
+
 export const ACCION_VER: RowAction = {
   id: 'ver',
   labelKey: 'common.actions.view',
@@ -145,3 +159,10 @@ export const ACCION_ELIMINAR: RowAction = {
   iconClass: 'pi pi-trash',
   severity: 'danger',
 };
+
+/**
+ * Código DIAN del método de pago «Instrumento no definido»: el que sugiere el
+ * formulario de una factura en alta. Se busca por código, no por posición: el
+ * catálogo no llega en ese orden.
+ */
+export const METODO_PAGO_NO_DEFINIDO = '1';

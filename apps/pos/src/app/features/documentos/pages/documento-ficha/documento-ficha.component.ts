@@ -248,8 +248,7 @@ export class DocumentoFichaComponent implements OnInit {
     if (id !== null) this.cargar(id);
   }
 
-  /** Las notas se editan mientras no estén aprobadas; las facturas, desde Vender (aún no). */
-  protected readonly editable = computed(() => this.config().referencia != null);
+  /** Se edita mientras no esté aprobado ni anulado, en su formulario. */
   protected readonly puedeEditar = computed(() => {
     const estados = this.cabecera()?.estados;
     return !!estados && !estados.estado_aprobado && !estados.estado_anulado;

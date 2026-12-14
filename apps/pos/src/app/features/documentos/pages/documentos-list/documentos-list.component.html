@@ -10,6 +10,7 @@
     [refreshEnabled]="true"
     [deleteSelectedEnabled]="selectedRows().length > 0"
     [deleteSelectedCount]="selectedRows().length"
+    [primaryAction]="accionNuevo()"
     [trailingActions]="toolbarActions"
     (actionInvoked)="onToolbarAction($event)"
     (searched)="onSearch($event)"

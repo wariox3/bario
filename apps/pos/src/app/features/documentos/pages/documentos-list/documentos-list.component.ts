@@ -32,8 +32,10 @@ import {
 import type { AppDict } from '@pos/i18n';
 import type { DocumentoPos } from '../../documentos.config';
 import {
+  ACCION_EDITAR,
   ACCION_ELIMINAR,
   ACCION_IMPRIMIR,
+  ACCION_NUEVO,
   ACCION_VER,
   DOCUMENTOS_ACCIONES_TOOLBAR,
   DOCUMENTOS_BUSQUEDA_CAMPO,
@@ -47,9 +49,9 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
  * electrónica, nota de ajuste POS, devolución POS). Uno solo para los cuatro:
  * qué documento es llega por el `data.documento` de la ruta.
  *
- * Búsqueda por cliente, filtros recordados en el dispositivo, ver la ficha,
- * imprimir (uno, un PDF o un ZIP con lo que se ve), Excel y eliminar los que no
- * están aprobados.
+ * Búsqueda por cliente, filtros recordados en el dispositivo, ver la ficha, crear
+ * y editar las facturas (las no aprobadas), imprimir (uno, un PDF o un ZIP con lo
+ * que se ve), Excel y eliminar los que no están aprobados.
  * Qué se imprime lo decide `alcanceImpresion`, la misma regla que el ERP: lo
  * marcado, o lo filtrado, o nada.
  *
@@ -93,16 +95,25 @@ export class DocumentosListComponent implements OnInit {
     { label: this.titulo() },
   ]);
 
-  /** Eliminar solo se ofrece en los que no están aprobados. */
+  /**
+   * Las facturas se crean y editan desde aquí, con su formulario. Las notas nacen
+   * devolviendo una factura desde su ficha.
+   */
+  private readonly conFormulario = computed(() => this.config().referencia == null);
+
+  protected readonly accionNuevo = computed(() => (this.conFormulario() ? ACCION_NUEVO : null));
+
+  /** Editar y eliminar solo se ofrecen en los que no están aprobados. */
   protected readonly rowActions = computed<readonly RowAction[]>(() => {
     const puedeEliminar = this.config().canEditRow;
+    const soloNoAprobados = puedeEliminar
+      ? (row: unknown) => puedeEliminar(row as FilaDocumento)
+      : undefined;
     return [
+      ...(this.conFormulario() ? [{ ...ACCION_EDITAR, visibleFor: soloNoAprobados }] : []),
       ACCION_VER,
       ACCION_IMPRIMIR,
-      {
-        ...ACCION_ELIMINAR,
-        visibleFor: puedeEliminar ? (row) => puedeEliminar(row as FilaDocumento) : undefined,
-      },
+      { ...ACCION_ELIMINAR, visibleFor: soloNoAprobados },
     ];
   });
   protected readonly toolbarActions = DOCUMENTOS_ACCIONES_TOOLBAR;
@@ -176,7 +187,10 @@ export class DocumentosListComponent implements OnInit {
     const fila = event.row as FilaDocumento;
     switch (event.actionId) {
       case 'ver':
-        this.verFicha(fila.id);
+        this.irA(this.config().routes.detail, fila.id);
+        break;
+      case 'editar':
+        this.irA(this.config().routes.edit, fila.id);
         break;
       case 'imprimir':
         this.descargar(
@@ -190,11 +204,10 @@ export class DocumentosListComponent implements OnInit {
     }
   }
 
-  private verFicha(id: number): void {
+  private irA(ruta: string, id?: number): void {
     const slug = this.tenant.currentSlug();
     if (!slug) return;
-    const ruta = this.config().routes.detail.split('/');
-    void this.router.navigate(['/t', slug, ...ruta, id]);
+    void this.router.navigate(['/t', slug, ...ruta.split('/'), ...(id != null ? [id] : [])]);
   }
 
   protected eliminarSeleccionados(): void {
@@ -204,6 +217,9 @@ export class DocumentosListComponent implements OnInit {
   protected onToolbarAction(actionId: string): void {
     const config = this.config();
     switch (actionId) {
+      case 'nuevo':
+        this.irA(config.routes.new);
+        break;
       case 'imprimir-lista':
         this.imprimir((q) => this.gateway.imprimirLista(config, q));
         break;
