@@ -29,7 +29,7 @@
       [disabled]="isSaving() || tablasOcupadas()"
     />
     @if (hayCambios()) {
-      <app-cambios-sin-guardar />
+      <lib-cambios-sin-guardar />
     }
   </lib-page-actions>
 
@@ -116,10 +116,10 @@
               [control]="form.controls.fecha_vence"
               [messages]="{
                 required: f.validation.required,
-                vencimientoAnterior: t().entities.vencimiento.anteriorAFecha,
+                vencimientoAnterior: t().formularioDocumento.vencimiento.anteriorAFecha,
               }"
             />
-            <app-vencimiento-hint
+            <lib-vencimiento-hint
               [dias]="vencimiento.diasPlazo()"
               [sugerido]="vencimiento.sugerido()"
               [desvio]="vencimiento.desvio()"
@@ -127,7 +127,9 @@
               (restablecer)="vencimiento.restablecer()"
             />
             @if (vencimiento.bloqueado()) {
-              <p class="text-[0.72rem] text-slate-500">{{ t().entities.vencimiento.contado }}</p>
+              <p class="text-[0.72rem] text-slate-500">
+                {{ t().formularioDocumento.vencimiento.contado }}
+              </p>
             }
           </div>
         </div>
@@ -229,7 +231,7 @@
     </div>
 
     <!-- Más información: los opcionales que menos se tocan (como en el ERP anterior). -->
-    <app-mas-informacion [campos]="['comentario']">
+    <lib-mas-informacion [campos]="['comentario']">
       <div class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
         <!-- Comentario -->
         <div class="flex flex-col gap-1.5">
@@ -251,7 +253,7 @@
           />
         </div>
       </div>
-    </app-mas-informacion>
+    </lib-mas-informacion>
   </section>
 
   <!-- Líneas: card propia; las tabs y la botonera de la tabla son su cabecera -->
@@ -303,7 +305,7 @@
         </p-tabpanel>
 
         <p-tabpanel value="pagos">
-          <app-documento-pagos
+          <lib-documento-pagos
             [pagos]="form.controls.pagos"
             [documentTotal]="totalGeneral()"
             [documentId]="documentId()"

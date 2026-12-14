@@ -1,5 +1,5 @@
 import { contenedoresEn } from '@reddoc/feature-contenedores/i18n';
-import { fichaDocumentoEn } from '@reddoc/feature-documentos/i18n';
+import { fichaDocumentoEn, formularioDocumentoEn } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEn,
   appSwitcherEn,
@@ -18,10 +18,10 @@ export const en: AppDict = {
   saludo: saludoEn,
   contenedores: contenedoresEn,
   fichaDocumento: fichaDocumentoEn,
+  formularioDocumento: formularioDocumentoEn,
   aplicacionesSelector: aplicacionesSelectorEn,
   common: {
     comingSoon: 'Coming soon.',
-    masInformacion: { title: 'More information', hint: 'optional' },
     accessDenied: {
       title: 'You do not have access',
       sub: 'This section is only for container administrators. Ask the company owner for access.',
@@ -3112,41 +3112,6 @@ export const en: AppDict = {
         },
       },
     },
-    documentoPago: {
-      hint: 'Payments received for the document',
-      add: 'Add payment',
-      empty: 'No payments registered',
-      removePago: 'Remove payment',
-      pendingSuffix: 'unsaved',
-      anulado: 'Voided',
-      confirmDelete: 'Remove this payment?',
-      columns: {
-        id: 'ID',
-        cuentaBanco: 'Bank account',
-        monto: 'Amount',
-        acciones: 'Actions',
-        estado: 'Status',
-      },
-      cuentaBancoPlaceholder: 'Select…',
-      totalRecibido: 'Total received',
-      saldo: 'Outstanding balance',
-      excedenHint: 'Payments exceed the total: the document cannot be approved',
-      toasts: {
-        sinDetalles: {
-          title: 'Nothing to collect',
-          desc: 'Add details with a value before registering payments',
-        },
-        sinSaldo: {
-          title: 'Nothing left to collect',
-          desc: 'Payments already cover the document total',
-        },
-        saveError: { title: 'Save failed', desc: 'The payment could not be saved' },
-        noRegistrados: {
-          title: 'Payments not registered',
-          desc: 'The document was saved, but some payments were not registered. Edit it to add them',
-        },
-      },
-    },
     posDocumento: {
       form: {
         createHint: 'Main details of the new document',
@@ -4270,22 +4235,6 @@ export const en: AppDict = {
         },
       },
     },
-    vencimiento: {
-      desvio: {
-        mas: {
-          one: '1 day later than the term ({dias} d)',
-          other: '{n} days later than the term ({dias} d)',
-        },
-        menos: {
-          one: '1 day earlier than the term ({dias} d)',
-          other: '{n} days earlier than the term ({dias} d)',
-        },
-      },
-      usar: 'Use {fecha}',
-      usarTitle: 'Go back to the due date set by the payment term',
-      anteriorAFecha: 'The due date cannot be earlier than the date.',
-      contado: 'Cash payment: due on the same date.',
-    },
     comercialDetalle: {
       cargarReferencia: {
         button: 'Load lines',
@@ -4569,55 +4518,6 @@ export const en: AppDict = {
         subtitle: 'Upload an Excel file with the lines to add to this document',
         notice:
           'The lines in the file are added to the ones the document already has; nothing is replaced. If any row fails, none are saved.',
-      },
-    },
-    lotesLinea: {
-      boton: {
-        tooltip: 'Line lots',
-        faltan: 'No lots',
-        noCuadra: 'Mismatch',
-        varios: '{n} lots',
-      },
-      dialog: {
-        title: 'Line lots',
-        hintEntrada:
-          'Enter each lot as printed on the package and split the line quantity among them. If the lot is already in stock, its dates fill in on their own.',
-        loteExistente: 'In stock: uses its dates',
-        loteExistenteHint:
-          'This lot already has stock and its dates are fixed. To change them, use “Fix dates” in the lot stock report.',
-        hintSalida:
-          'Choose which lots the quantity comes from. The earliest to expire is suggested first; you can change the split.',
-        hintAfectado:
-          'This line affects an approved line: it can only take from its lots, up to what is still pending.',
-        cargando: 'Loading lots…',
-        errorCarga: 'Could not load the lots. Close the dialog and try again.',
-        sinDisponibles: 'The item has no lots with available stock in this warehouse.',
-        sinPendientes: 'The affected line has no pending lots.',
-        sugerir: 'Suggest by expiration',
-        sugerirHint: 'Split the quantity starting with the lot that expires first',
-        columns: {
-          lote: 'Lot',
-          cantidad: 'Quantity',
-          fechaVence: 'Expiration',
-          fechaFabricacion: 'Manufactured',
-          almacen: 'Warehouse',
-          disponible: 'Available',
-          pendiente: 'Pending',
-        },
-        lotePlaceholder: 'Lot code',
-        agregar: 'Add lot',
-        quitar: 'Remove lot',
-        empty: 'No lots. Add the first one',
-        suma: 'Lots total',
-        noCuadra: 'The lots must add up to the line quantity before the document can be approved.',
-        aplicar: 'Apply',
-        validation: {
-          required: 'Required',
-          cantidad: 'Must be greater than zero',
-          repetidos: 'Some lots are repeated: each code goes once per line.',
-          fechasInvertidas: 'Later than expiration',
-          maximo: 'Exceeds what the lot has',
-        },
       },
     },
     inventarioDetalle: {

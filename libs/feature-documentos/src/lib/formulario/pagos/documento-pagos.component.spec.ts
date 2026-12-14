@@ -3,9 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormArray } from '@angular/forms';
 import { ENVIRONMENT, I18nService, ToastService, type PagoRead } from '@reddoc/core';
-import { dictionaries } from '@erp/i18n';
-import { PagosEnCursoError } from '../../pago.errors';
-import { createPagoGroup, type PagoGroup } from '../../pago.form';
+import { createPagoGroup, PagosEnCursoError, type PagoGroup } from '@reddoc/core/formulario';
+import { formularioDocumentoEs } from '../../i18n';
 import { DocumentoPagosComponent } from './documento-pagos.component';
 import { ConfirmationService } from 'primeng/api';
 
@@ -55,7 +54,10 @@ describe('DocumentoPagosComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ENVIRONMENT, useValue: { apiUrl: '/api', turnstileSiteKey: '' } },
-        { provide: I18nService, useValue: { t: () => dictionaries.es } },
+        {
+          provide: I18nService,
+          useValue: { t: () => ({ formularioDocumento: formularioDocumentoEs }) },
+        },
         { provide: ToastService, useValue: toast },
       ],
     });
@@ -140,8 +142,8 @@ describe('DocumentoPagosComponent', () => {
     component['addPago']();
 
     expect(toast.warn).toHaveBeenCalledWith(
-      dictionaries.es.entities.documentoPago.toasts.sinSaldo.title,
-      dictionaries.es.entities.documentoPago.toasts.sinSaldo.desc,
+      formularioDocumentoEs.documentoPago.toasts.sinSaldo.title,
+      formularioDocumentoEs.documentoPago.toasts.sinSaldo.desc,
     );
     expect(component.pagos().length).toBe(1);
   });

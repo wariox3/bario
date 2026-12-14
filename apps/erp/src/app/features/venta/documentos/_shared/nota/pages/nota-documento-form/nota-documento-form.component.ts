@@ -478,7 +478,8 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
 
   /** Tablas que se guardan aparte del documento, en el orden en que se guardan. */
   private tablasEnVivo(): readonly TablaEnVivoDocumento[] {
-    const { comercialDetalle, documentoPago } = this.t().entities;
+    const { comercialDetalle } = this.t().entities;
+    const { documentoPago } = this.t().formularioDocumento;
     return [
       { tabla: this.detallesTable(), errorAlGuardar: comercialDetalle.toasts.lineSaveError },
       {
@@ -526,7 +527,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
           id || !this.conPagos() ? undefined : this.pagosTable(),
           Number(savedId),
           this.toast,
-          this.t().entities.documentoPago.toasts.noRegistrados,
+          this.t().formularioDocumento.documentoPago.toasts.noRegistrados,
         )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({

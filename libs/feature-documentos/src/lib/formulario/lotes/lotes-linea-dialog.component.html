@@ -1,4 +1,4 @@
-@let m = t().entities.lotesLinea.dialog;
+@let m = t().formularioDocumento.lotesLinea.dialog;
 
 <p-dialog
   [visible]="visible()"
@@ -274,7 +274,7 @@
     <p-button
       severity="secondary"
       [text]="true"
-      [label]="t().common.actions.cancel"
+      [label]="t().formularioDocumento.acciones.cancelar"
       (onClick)="visible.set(false)"
     />
     <p-button icon="pi pi-check" [label]="m.aplicar" (onClick)="confirmar()" />

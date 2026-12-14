@@ -1,5 +1,5 @@
 import { contenedoresEs } from '@reddoc/feature-contenedores/i18n';
-import { fichaDocumentoEs } from '@reddoc/feature-documentos/i18n';
+import { fichaDocumentoEs, formularioDocumentoEs } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEs,
   appSwitcherEs,
@@ -18,10 +18,10 @@ export const es: AppDict = {
   saludo: saludoEs,
   contenedores: contenedoresEs,
   fichaDocumento: fichaDocumentoEs,
+  formularioDocumento: formularioDocumentoEs,
   aplicacionesSelector: aplicacionesSelectorEs,
   common: {
     comingSoon: 'Próximamente disponible.',
-    masInformacion: { title: 'Más información', hint: 'opcional' },
     accessDenied: {
       title: 'No tienes acceso',
       sub: 'Esta sección es solo para administradores del contenedor. Pídele acceso al propietario de la empresa.',
@@ -3184,41 +3184,6 @@ export const es: AppDict = {
         },
       },
     },
-    documentoPago: {
-      hint: 'Pagos recibidos del documento',
-      add: 'Agregar pago',
-      empty: 'No hay pagos registrados',
-      removePago: 'Eliminar pago',
-      pendingSuffix: 'sin guardar',
-      anulado: 'Anulado',
-      confirmDelete: '¿Eliminar este pago?',
-      columns: {
-        id: 'ID',
-        cuentaBanco: 'Cuenta de banco',
-        monto: 'Monto',
-        acciones: 'Acciones',
-        estado: 'Estado',
-      },
-      cuentaBancoPlaceholder: 'Selecciona…',
-      totalRecibido: 'Total recibido',
-      saldo: 'Saldo pendiente',
-      excedenHint: 'Los pagos superan el total: el documento no se podrá aprobar',
-      toasts: {
-        sinDetalles: {
-          title: 'Sin valor por cobrar',
-          desc: 'Agrega detalles con valor antes de registrar pagos',
-        },
-        sinSaldo: {
-          title: 'Sin saldo por cobrar',
-          desc: 'Los pagos ya cubren el total del documento',
-        },
-        saveError: { title: 'Error al guardar', desc: 'No se pudo guardar el pago' },
-        noRegistrados: {
-          title: 'Pagos sin registrar',
-          desc: 'El documento se guardó, pero algunos pagos no se registraron. Edítalo para agregarlos',
-        },
-      },
-    },
     posDocumento: {
       form: {
         createHint: 'Datos principales del nuevo documento',
@@ -4348,22 +4313,6 @@ export const es: AppDict = {
         },
       },
     },
-    vencimiento: {
-      desvio: {
-        mas: {
-          one: '1 día más que el plazo ({dias} d)',
-          other: '{n} días más que el plazo ({dias} d)',
-        },
-        menos: {
-          one: '1 día menos que el plazo ({dias} d)',
-          other: '{n} días menos que el plazo ({dias} d)',
-        },
-      },
-      usar: 'Usar {fecha}',
-      usarTitle: 'Volver al vencimiento que dicta el plazo de pago',
-      anteriorAFecha: 'El vencimiento no puede ser anterior a la fecha.',
-      contado: 'De contado: vence el mismo día de la fecha.',
-    },
     comercialDetalle: {
       cargarReferencia: {
         button: 'Cargar líneas',
@@ -4653,56 +4602,6 @@ export const es: AppDict = {
         subtitle: 'Sube un Excel con las líneas a cargar en este documento',
         notice:
           'Las líneas del archivo se agregan a las que el documento ya tiene; no reemplazan nada. Si alguna fila falla no se guarda ninguna.',
-      },
-    },
-    lotesLinea: {
-      boton: {
-        tooltip: 'Lotes de la línea',
-        faltan: 'Sin lotes',
-        noCuadra: 'No cuadra',
-        varios: '{n} lotes',
-      },
-      dialog: {
-        title: 'Lotes de la línea',
-        hintEntrada:
-          'Digita cada lote como viene en el empaque y reparte en ellos la cantidad de la línea. Si el lote ya está en inventario, sus fechas se llenan solas.',
-        loteExistente: 'En inventario: usa sus fechas',
-        loteExistenteHint:
-          'Este lote ya tiene saldo y sus fechas están fijadas. Para cambiarlas, usa «Corregir fechas» en el informe de existencia por lote.',
-        hintSalida:
-          'Elige de qué lotes sale la cantidad. Se propone primero el que vence antes; puedes cambiar el reparto.',
-        hintAfectado:
-          'La línea afecta a otra ya aprobada: solo puede tomar de sus lotes, hasta lo que le queda pendiente.',
-        cargando: 'Cargando lotes…',
-        errorCarga: 'No se pudieron cargar los lotes. Cierra el diálogo e intenta de nuevo.',
-        sinDisponibles: 'El ítem no tiene lotes con disponible en este almacén.',
-        sinPendientes: 'La línea afectada no tiene lotes pendientes.',
-        sugerir: 'Sugerir por vencimiento',
-        sugerirHint: 'Reparte la cantidad empezando por el lote que vence antes',
-        columns: {
-          lote: 'Lote',
-          cantidad: 'Cantidad',
-          fechaVence: 'Vencimiento',
-          fechaFabricacion: 'Fabricación',
-          almacen: 'Almacén',
-          disponible: 'Disponible',
-          pendiente: 'Pendiente',
-        },
-        lotePlaceholder: 'Código del lote',
-        agregar: 'Agregar lote',
-        quitar: 'Quitar lote',
-        empty: 'Sin lotes. Agrega el primero',
-        suma: 'Suma de los lotes',
-        noCuadra:
-          'La suma de los lotes debe ser igual a la cantidad de la línea para poder aprobar el documento.',
-        aplicar: 'Aplicar',
-        validation: {
-          required: 'Obligatorio',
-          cantidad: 'Debe ser mayor que cero',
-          repetidos: 'Hay lotes repetidos: cada código va una sola vez por línea.',
-          fechasInvertidas: 'Es posterior al vencimiento',
-          maximo: 'Supera lo que tiene el lote',
-        },
       },
     },
     inventarioDetalle: {

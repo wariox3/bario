@@ -315,7 +315,7 @@ export class FacturaCompraFormComponent implements OnInit, CanComponentDeactivat
 
   /**
    * Estado del vencimiento (días del plazo, fecha que dicta y desvío), para que
-   * `<app-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
+   * `<lib-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
    */
   protected readonly vencimiento: VencimientoAutocompute;
 

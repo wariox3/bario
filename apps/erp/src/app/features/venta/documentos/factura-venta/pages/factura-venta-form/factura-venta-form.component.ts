@@ -327,7 +327,7 @@ export class FacturaVentaFormComponent implements OnInit, CanComponentDeactivate
 
   /**
    * Estado del vencimiento (días del plazo, fecha que dicta y desvío), para que
-   * `<app-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
+   * `<lib-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
    */
   protected readonly vencimiento: VencimientoAutocompute;
 
@@ -468,7 +468,8 @@ export class FacturaVentaFormComponent implements OnInit, CanComponentDeactivate
 
   /** Tablas que se guardan aparte del documento, en el orden en que se guardan. */
   private tablasEnVivo(): readonly TablaEnVivoDocumento[] {
-    const { comercialDetalle, documentoPago } = this.t().entities;
+    const { comercialDetalle } = this.t().entities;
+    const { documentoPago } = this.t().formularioDocumento;
     return [
       { tabla: this.detallesTable(), errorAlGuardar: comercialDetalle.toasts.lineSaveError },
       {
@@ -516,7 +517,7 @@ export class FacturaVentaFormComponent implements OnInit, CanComponentDeactivate
           id ? undefined : this.pagosTable(),
           Number(savedId),
           this.toast,
-          this.t().entities.documentoPago.toasts.noRegistrados,
+          this.t().formularioDocumento.documentoPago.toasts.noRegistrados,
         )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({

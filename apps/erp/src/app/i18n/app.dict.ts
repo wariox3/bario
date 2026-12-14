@@ -1,5 +1,8 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
-import type { FichaDocumentoTranslationsHost } from '@reddoc/feature-documentos/i18n';
+import type {
+  FichaDocumentoTranslationsHost,
+  FormularioDocumentoTranslationsHost,
+} from '@reddoc/feature-documentos/i18n';
 import type {
   AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
@@ -147,11 +150,11 @@ export interface AppDict
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
     FichaDocumentoTranslationsHost,
+    FormularioDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
     /** Colapsable de los documentos con los campos opcionales que menos se tocan. */
-    masInformacion: { title: string; hint: string };
     accessDenied: {
       title: string;
       sub: string;
@@ -2469,35 +2472,9 @@ export interface AppDict
       };
     };
     /**
-     * Sección de pagos compartida (`<app-documento-pagos>`): factura POS, nota
+     * Sección de pagos compartida (`<lib-documento-pagos>`): factura POS, nota
      * crédito de venta y demás documentos que se cobran en el acto.
      */
-    documentoPago: {
-      hint: string;
-      add: string;
-      empty: string;
-      removePago: string;
-      pendingSuffix: string;
-      anulado: string;
-      confirmDelete: string;
-      columns: {
-        id: string;
-        cuentaBanco: string;
-        monto: string;
-        acciones: string;
-        estado: string;
-      };
-      cuentaBancoPlaceholder: string;
-      totalRecibido: string;
-      saldo: string;
-      excedenHint: string;
-      toasts: {
-        sinDetalles: { title: string; desc: string };
-        sinSaldo: { title: string; desc: string };
-        saveError: { title: string; desc: string };
-        noRegistrados: { title: string; desc: string };
-      };
-    };
     posDocumento: {
       form: {
         createHint: string;
@@ -3361,16 +3338,6 @@ export interface AppDict
         notFound: { title: string; desc: string };
       };
     };
-    vencimiento: {
-      desvio: {
-        mas: { one: string; other: string };
-        menos: { one: string; other: string };
-      };
-      usar: string;
-      usarTitle: string;
-      anteriorAFecha: string;
-      contado: string;
-    };
     comercialDetalle: {
       cargarReferencia: {
         button: string;
@@ -3592,52 +3559,6 @@ export interface AppDict
       };
     };
     /** Lotes de una línea de documento (ítems que manejan lote). */
-    lotesLinea: {
-      boton: {
-        tooltip: string;
-        faltan: string;
-        noCuadra: string;
-        /** `{n}`: cantidad de lotes. */
-        varios: string;
-      };
-      dialog: {
-        title: string;
-        hintEntrada: string;
-        loteExistente: string;
-        loteExistenteHint: string;
-        hintSalida: string;
-        hintAfectado: string;
-        cargando: string;
-        errorCarga: string;
-        sinDisponibles: string;
-        sinPendientes: string;
-        sugerir: string;
-        sugerirHint: string;
-        columns: {
-          lote: string;
-          cantidad: string;
-          fechaVence: string;
-          fechaFabricacion: string;
-          almacen: string;
-          disponible: string;
-          pendiente: string;
-        };
-        lotePlaceholder: string;
-        agregar: string;
-        quitar: string;
-        empty: string;
-        suma: string;
-        noCuadra: string;
-        aplicar: string;
-        validation: {
-          required: string;
-          cantidad: string;
-          repetidos: string;
-          fechasInvertidas: string;
-          maximo: string;
-        };
-      };
-    };
     inventarioDetalle: {
       title: string;
       hint: string;

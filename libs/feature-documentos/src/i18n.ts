@@ -6,3 +6,5 @@
  */
 export type { FichaDocumentoDict, FichaDocumentoTranslationsHost } from './lib/i18n';
 export { fichaDocumentoEs, fichaDocumentoEn } from './lib/i18n';
+export type { FormularioDocumentoDict, FormularioDocumentoTranslationsHost } from './lib/i18n';
+export { formularioDocumentoEs, formularioDocumentoEn } from './lib/i18n';

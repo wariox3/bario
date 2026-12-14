@@ -35,7 +35,7 @@
         <label for="m-item" class="detalle-modal__label">
           {{ d.fields.item }}<span class="ml-px text-red-500">*</span>
         </label>
-        <app-item-autocomplete
+        <lib-item-autocomplete
           inputId="m-item"
           formControlName="item"
           [placeholder]="d.fields.itemPlaceholder"
@@ -407,7 +407,7 @@
             <!-- Impuestos -->
             <div class="flex flex-1 flex-col gap-1.5">
               <label for="m-impuestos" class="detalle-modal__label">{{ d.fields.impuestos }}</label>
-              <app-impuesto-select
+              <lib-impuesto-select
                 inputId="m-impuestos"
                 formControlName="impuestos_ids"
                 [placeholder]="d.fields.impuestosPlaceholder"
