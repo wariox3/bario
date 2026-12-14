@@ -48,3 +48,9 @@ export {
   DocumentoReferenciaService,
   type DocumentoReferenciaApi,
 } from './lib/formulario/documento-referencia-select/documento-referencia.service';
+
+// Diálogos de la ficha: archivos adjuntos y corrección contable.
+export { ArchivosDialogComponent } from './lib/archivos/archivos-dialog.component';
+export { ARCHIVO_TIPO, ArchivoService } from './lib/archivos/archivo.service';
+export type { Archivo, ArchivoOwner } from './lib/archivos/archivo.types';
+export { CorregirDocumentoDialogComponent } from './lib/corregir/corregir-documento-dialog.component';

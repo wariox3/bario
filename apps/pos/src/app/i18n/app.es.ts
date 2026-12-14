@@ -822,6 +822,7 @@ export const es: AppDict = {
         anular: 'Anular',
         imprimir: 'Imprimir',
         acciones: 'Acciones',
+        opciones: 'Opciones',
       },
       confirmAprobar: {
         header: 'Aprobar documento',

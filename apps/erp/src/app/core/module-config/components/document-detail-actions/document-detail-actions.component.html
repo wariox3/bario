@@ -81,7 +81,7 @@
   <p-menu #accionesMenu [popup]="true" [model]="accionesItems()" appendTo="body" />
 }
 <p-menu #opcionesMenu [popup]="true" [model]="opcionesItems()" appendTo="body" />
-<app-archivos-dialog [(visible)]="archivosVisible" [owner]="archivosOwner()" />
+<lib-archivos-dialog [(visible)]="archivosVisible" [owner]="archivosOwner()" />
 @if (showContabilidad()) {
   <app-contabilidad-dialog
     [(visible)]="contabilidadVisible"
@@ -92,7 +92,7 @@
   />
 }
 @if (document().capabilities.canCorregir) {
-  <app-corregir-documento-dialog
+  <lib-corregir-documento-dialog
     [(visible)]="corregirVisible"
     [documentoId]="documentoId()"
     [corrigeFecha]="document().capabilities.canCorregirFecha ?? false"

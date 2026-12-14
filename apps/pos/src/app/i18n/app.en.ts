@@ -815,6 +815,7 @@ export const en: AppDict = {
         anular: 'Void',
         imprimir: 'Print',
         acciones: 'Actions',
+        opciones: 'Options',
       },
       confirmAprobar: {
         header: 'Approve document',

@@ -65,7 +65,7 @@
           </button>
         </app-file-card>
       } @else {
-        <app-file-dropzone
+        <lib-file-dropzone
           [accept]="accept()"
           [maxSizeMB]="maxSizeMB()"
           [disabled]="importing()"
@@ -89,7 +89,7 @@
           <p class="m-0 mt-3 text-[0.72rem] text-brand-muted">
             {{ hintText() }}
           </p>
-        </app-file-dropzone>
+        </lib-file-dropzone>
 
         @if (errorMessage(); as msg) {
           <p class="m-0 text-[0.78rem] font-medium text-red-700">

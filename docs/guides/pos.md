@@ -78,7 +78,9 @@
    - **Ficha** (`…/detalle/:id`, `DocumentoFichaComponent`): cabecera, líneas y pagos con las
      piezas de `@reddoc/feature-documentos`; aprobar, desaprobar, anular (facturas), editar e
      imprimir según `capacidadesDocumento`. Las electrónicas suman el menú Electrónico: emitir,
-     corregir la cabecera electrónica e información de envíos.
+     corregir la cabecera electrónica e información de envíos. «Opciones» abre los archivos
+     adjuntos y, en las notas, la corrección contable (sede, centro de costo, base y contacto
+     sin desaprobar), con los mismos diálogos del ERP.
    - **Formularios** (`…/nuevo` y `…/editar/:id`): son los del ERP, copiados con la navegación
      del POS. `FacturaFormComponent` para las facturas y `NotaFormComponent` para las notas
      (factura de referencia con «Cargar líneas» y concepto de corrección en la de ajuste). Las
@@ -91,8 +93,7 @@
      con `…/nuevo?factura=<id>`: cliente, sede, almacén, método de pago, factura, líneas y pagos
      ya cargados. Desde ahí se ajusta como cualquier nota.
    - **Fuera del POS:** contabilizar y descontabilizar se hacen en lote desde el ERP
-     (Contabilidad → Utilidades → Contabilizar). Los archivos adjuntos y la corrección contable
-     de estos documentos, que el ERP ofrecía en su ficha, hoy no están en ningún lado.
+     (Contabilidad → Utilidades → Contabilizar).
 
 ### Atajos
 

@@ -640,6 +640,7 @@ export interface AppDict
         anular: string;
         imprimir: string;
         acciones: string;
+        opciones: string;
       };
       confirmAprobar: { header: string; message: string };
       confirmDesaprobar: { header: string; message: string };

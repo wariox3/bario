@@ -31,7 +31,7 @@
         </button>
       </app-file-card>
     } @else {
-      <app-file-dropzone
+      <lib-file-dropzone
         [accept]="accept"
         [maxSizeMB]="maxMb"
         [invalid]="errores().length > 0"
@@ -47,7 +47,7 @@
         </span>
         <p class="m-0 mt-3 text-[0.9rem] font-semibold text-brand-text">{{ c.soltar }}</p>
         <p class="m-0 mt-1 text-[0.72rem] text-brand-muted">{{ c.formatos }}</p>
-      </app-file-dropzone>
+      </lib-file-dropzone>
     }
 
     @if (errores().length > 0) {

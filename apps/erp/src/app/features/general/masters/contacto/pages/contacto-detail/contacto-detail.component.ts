@@ -92,7 +92,7 @@ export class ContactoDetailComponent implements OnInit {
    */
   protected readonly opcionesItems = computed<MenuItem[]>(() => [
     {
-      label: this.t().common.archivos.title,
+      label: this.t().fichaDocumento.archivos.title,
       icon: 'pi pi-folder',
       command: () => this.archivosVisible.set(true),
     },

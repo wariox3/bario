@@ -17,6 +17,11 @@ export { CiudadAutocompleteComponent } from './lib/components/ciudad-autocomplet
 export { IdentificacionSelectComponent } from './lib/components/identificacion-select/identificacion-select.component';
 export { LanguageToggleComponent } from './lib/components/language-toggle/language-toggle.component';
 export { UserAvatarComponent } from './lib/components/user-avatar/user-avatar.component';
+export { FileDropzoneComponent } from './lib/components/file-dropzone/file-dropzone.component';
+export {
+  validarArchivo,
+  type ArchivoRechazo,
+} from './lib/components/file-dropzone/validar-archivo';
 export { ErpApiSelectComponent } from './lib/components/api-select/erp-api-select.component';
 export { ErpApiAutocompleteComponent } from './lib/components/api-autocomplete/erp-api-autocomplete.component';
 export { ErpContactoSelectComponent } from './lib/components/contacto-select/erp-contacto-select.component';

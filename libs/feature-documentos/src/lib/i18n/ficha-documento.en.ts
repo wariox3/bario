@@ -167,4 +167,98 @@ export const fichaDocumentoEn: FichaDocumentoDict = {
       },
     },
   },
+  archivos: {
+    cerrar: 'Close',
+    cancelar: 'Cancel',
+    title: 'Files',
+    subtitle: 'Documents attached to this record',
+    empty: 'No files attached yet.',
+    columns: { fecha: 'Date', nombre: 'Name', tamano: 'Size', acciones: 'Actions' },
+    dropzone: {
+      primary: 'Drag a file here or click to select one',
+      hint: 'Up to {max} MB',
+      invalidType: 'The file format is not valid.',
+      tooLarge: 'The file exceeds the maximum allowed size.',
+    },
+    uploading: 'Uploading file…',
+    download: 'Download',
+    delete: 'Delete',
+    confirmDelete: {
+      header: 'Confirm deletion',
+      message: 'Delete “{nombre}”? This action cannot be undone.',
+    },
+    toasts: {
+      loadError: {
+        title: 'Loading error',
+        desc: 'The files could not be retrieved. Try again.',
+      },
+      uploadSuccess: {
+        title: 'File uploaded',
+        desc: 'The file was attached successfully.',
+      },
+      uploadError: {
+        title: 'Could not upload',
+        desc: 'Check the file and try again.',
+      },
+      deleteSuccess: {
+        title: 'File deleted',
+        desc: 'The file was deleted successfully.',
+      },
+      deleteError: {
+        title: 'Could not delete',
+        desc: 'Try again in a few seconds.',
+      },
+      downloadError: {
+        title: 'Could not download',
+        desc: 'Try again in a few seconds.',
+      },
+    },
+  },
+  corregir: {
+    action: 'Correct',
+    cancelar: 'Cancel',
+    guardar: 'Save',
+    title: 'Correct document',
+    subtitle: 'Adjust the branch and accounting data without unapproving',
+    empty: 'The document has no lines',
+    notaCuenta:
+      'Base and contact can be corrected on account and payroll lines when their account requires them; on payroll lines the account is the concept one. Item lines take them from the document header, and payroll lines take the cost center from the contract.',
+    fields: {
+      sede: 'Branch',
+      fecha: 'Date',
+      seleccionar: 'Select…',
+      buscar: 'Search…',
+    },
+    cols: {
+      id: 'ID',
+      descripcion: 'Item or account',
+      cantidad: 'Quantity',
+      precio: 'Price',
+      subtotal: 'Subtotal',
+      base: 'Base',
+      centroCosto: 'Cost center',
+      contacto: 'Contact',
+    },
+    validation: {
+      fechaRequerida: 'The date is required',
+      centroCostoExigido: 'Its account requires a cost center',
+      baseExigida: 'Its account requires a base greater than zero',
+      contactoExigido: 'Its account requires a contact',
+    },
+    toasts: {
+      success: { title: 'Document corrected', desc: 'The corrections were saved.' },
+      error: { title: 'Could not correct', desc: 'The document could not be corrected.' },
+      fechaError: { title: 'Could not change the date', desc: 'The other changes were saved.' },
+      sinCambios: { title: 'No changes', desc: 'There was nothing to correct.' },
+      revisaLineas: 'Check the lines marked in red.',
+      exigidos: {
+        title: 'Account data missing',
+        desc: 'Some accounts require a cost center, base or contact. Fill in the highlighted cells.',
+      },
+      loadError: {
+        title: 'Could not load',
+        desc: 'The document could not be loaded for correction.',
+      },
+    },
+  },
 };

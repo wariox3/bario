@@ -68,6 +68,16 @@
         size="small"
         (onClick)="accionesMenu.toggle($event)"
       />
+      <p-button
+        type="button"
+        [label]="f.acciones.opciones"
+        icon="pi pi-chevron-down"
+        iconPos="right"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        (onClick)="opcionesMenu.toggle($event)"
+      />
       @if (esElectronico()) {
         <p-button
           type="button"
@@ -83,6 +93,7 @@
       }
     </p-buttongroup>
     <p-menu #accionesMenu [popup]="true" [model]="accionesItems()" appendTo="body" />
+    <p-menu #opcionesMenu [popup]="true" [model]="opcionesItems()" appendTo="body" />
     <!-- Emitir a la DIAN, corregir la cabecera electrónica y ver la información. -->
     <lib-documento-electronico-menu
       #electronico
@@ -233,3 +244,11 @@
 }
 
 <p-confirmdialog libAceptarConEnter />
+
+<lib-archivos-dialog [(visible)]="archivosVisible" [owner]="archivosOwner()" />
+<lib-corregir-documento-dialog
+  [(visible)]="corregirVisible"
+  [documentoId]="documentoId()"
+  [corrigeFecha]="documento().config.capabilities.canCorregirFecha ?? false"
+  (corregido)="recargar()"
+/>

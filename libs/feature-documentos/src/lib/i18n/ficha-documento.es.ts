@@ -167,4 +167,101 @@ export const fichaDocumentoEs: FichaDocumentoDict = {
       },
     },
   },
+  archivos: {
+    cerrar: 'Cerrar',
+    cancelar: 'Cancelar',
+    title: 'Archivos',
+    subtitle: 'Documentos adjuntos a este registro',
+    empty: 'Todavía no hay archivos adjuntos.',
+    columns: { fecha: 'Fecha', nombre: 'Nombre', tamano: 'Tamaño', acciones: 'Acciones' },
+    dropzone: {
+      primary: 'Arrastra un archivo o haz clic para elegirlo',
+      hint: 'Hasta {max} MB',
+      invalidType: 'El archivo no tiene un formato válido.',
+      tooLarge: 'El archivo supera el tamaño máximo permitido.',
+    },
+    uploading: 'Subiendo archivo…',
+    download: 'Descargar',
+    delete: 'Eliminar',
+    confirmDelete: {
+      header: 'Confirmar eliminación',
+      message: '¿Quieres eliminar «{nombre}»? Esta acción no se puede revertir.',
+    },
+    toasts: {
+      loadError: {
+        title: 'Error al cargar',
+        desc: 'No se pudieron obtener los archivos. Intenta de nuevo.',
+      },
+      uploadSuccess: {
+        title: 'Archivo cargado',
+        desc: 'El archivo se adjuntó correctamente.',
+      },
+      uploadError: {
+        title: 'No se pudo cargar',
+        desc: 'Revisa el archivo y vuelve a intentarlo.',
+      },
+      deleteSuccess: {
+        title: 'Archivo eliminado',
+        desc: 'El archivo se eliminó correctamente.',
+      },
+      deleteError: {
+        title: 'No se pudo eliminar',
+        desc: 'Intenta de nuevo en unos segundos.',
+      },
+      downloadError: {
+        title: 'No se pudo descargar',
+        desc: 'Intenta de nuevo en unos segundos.',
+      },
+    },
+  },
+  corregir: {
+    action: 'Corregir',
+    cancelar: 'Cancelar',
+    guardar: 'Guardar',
+    title: 'Corregir documento',
+    subtitle: 'Ajusta la sede y los datos contables sin desaprobar',
+    empty: 'El documento no tiene líneas',
+    notaCuenta:
+      'La base y el contacto se corrigen en las líneas de cuenta y de nómina, si su cuenta los exige; en nómina la cuenta es la del concepto. Las líneas de ítem los toman de la cabecera del documento, y las de nómina el centro de costo del contrato.',
+    fields: {
+      sede: 'Sede',
+      fecha: 'Fecha',
+      seleccionar: 'Selecciona…',
+      buscar: 'Buscar…',
+    },
+    cols: {
+      id: 'ID',
+      descripcion: 'Ítem o cuenta',
+      cantidad: 'Cantidad',
+      precio: 'Precio',
+      subtotal: 'Subtotal',
+      base: 'Base',
+      centroCosto: 'Centro de costo',
+      contacto: 'Contacto',
+    },
+    validation: {
+      fechaRequerida: 'La fecha es obligatoria',
+      centroCostoExigido: 'Su cuenta exige centro de costo',
+      baseExigida: 'Su cuenta exige base mayor a cero',
+      contactoExigido: 'Su cuenta exige contacto',
+    },
+    toasts: {
+      success: { title: 'Documento corregido', desc: 'Se guardaron las correcciones.' },
+      error: { title: 'No se pudo corregir', desc: 'El documento no se pudo corregir.' },
+      fechaError: {
+        title: 'No se pudo cambiar la fecha',
+        desc: 'Los demás cambios sí se guardaron.',
+      },
+      sinCambios: { title: 'Sin cambios', desc: 'No había nada que corregir.' },
+      revisaLineas: 'Revisa las líneas marcadas en rojo.',
+      exigidos: {
+        title: 'Faltan datos de la cuenta',
+        desc: 'Algunas cuentas exigen centro de costo, base o contacto. Completa las celdas marcadas.',
+      },
+      loadError: {
+        title: 'No se pudo cargar',
+        desc: 'No se pudo cargar el documento para corregirlo.',
+      },
+    },
+  },
 };

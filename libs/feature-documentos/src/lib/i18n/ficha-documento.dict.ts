@@ -130,6 +130,82 @@ export interface FichaDocumentoDict {
       };
     };
   };
+  /** Diálogo «Archivos» de la ficha: adjuntos del documento (o de un registro). */
+  archivos: {
+    cerrar: string;
+    cancelar: string;
+    title: string;
+    subtitle: string;
+    empty: string;
+    columns: { fecha: string; nombre: string; tamano: string; acciones: string };
+    dropzone: {
+      primary: string;
+      /** Soporta el placeholder `{max}` (tamaño máximo en MB). */
+      hint: string;
+      invalidType: string;
+      tooLarge: string;
+    };
+    uploading: string;
+    download: string;
+    delete: string;
+    confirmDelete: {
+      header: string;
+      /** Soporta el placeholder `{nombre}`. */
+      message: string;
+    };
+    toasts: {
+      loadError: { title: string; desc: string };
+      uploadSuccess: { title: string; desc: string };
+      uploadError: { title: string; desc: string };
+      deleteSuccess: { title: string; desc: string };
+      deleteError: { title: string; desc: string };
+      downloadError: { title: string; desc: string };
+    };
+  };
+  /** Diálogo «Corregir» de la ficha: la corrección contable, sin desaprobar. */
+  corregir: {
+    action: string;
+    cancelar: string;
+    guardar: string;
+    title: string;
+    subtitle: string;
+    empty: string;
+    /** Por qué base y contacto solo aparecen en las líneas de cuenta. */
+    notaCuenta: string;
+    fields: {
+      sede: string;
+      fecha: string;
+      seleccionar: string;
+      buscar: string;
+    };
+    cols: {
+      id: string;
+      descripcion: string;
+      cantidad: string;
+      precio: string;
+      subtotal: string;
+      base: string;
+      centroCosto: string;
+      contacto: string;
+    };
+    validation: {
+      fechaRequerida: string;
+      centroCostoExigido: string;
+      baseExigida: string;
+      contactoExigido: string;
+    };
+    toasts: {
+      success: { title: string; desc: string };
+      error: { title: string; desc: string };
+      /** Se guardó lo demás, pero no la fecha: `desc` se suma al motivo. */
+      fechaError: { title: string; desc: string };
+      sinCambios: { title: string; desc: string };
+      /** Se suma al `detail` cuando el backend rechaza líneas puntuales. */
+      revisaLineas: string;
+      exigidos: { title: string; desc: string };
+      loadError: { title: string; desc: string };
+    };
+  };
 }
 
 export interface FichaDocumentoTranslationsHost {

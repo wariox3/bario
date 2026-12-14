@@ -1,4 +1,4 @@
-@let dict = t().common.archivos;
+@let dict = t().fichaDocumento.archivos;
 
 <p-dialog
   [visible]="visible()"
@@ -36,7 +36,7 @@
   @if (visible()) {
     <div class="flex flex-col gap-4">
       <!-- Zona de carga -->
-      <app-file-dropzone
+      <lib-file-dropzone
         size="sm"
         [accept]="accept()"
         [maxSizeMB]="maxSizeMB()"
@@ -56,7 +56,7 @@
           </span>
           <span class="text-[0.75rem] text-brand-muted">{{ dropzoneHint() }}</span>
         }
-      </app-file-dropzone>
+      </lib-file-dropzone>
 
       @if (errorMessage(); as msg) {
         <p class="m-0 text-[0.78rem] font-medium text-red-700">
@@ -151,7 +151,7 @@
     <div class="flex justify-end border-t border-[rgba(20,48,73,0.08)] pt-4">
       <p-button
         type="button"
-        [label]="t().common.actions.close"
+        [label]="t().fichaDocumento.archivos.cerrar"
         [outlined]="true"
         severity="secondary"
         [disabled]="isBusy()"

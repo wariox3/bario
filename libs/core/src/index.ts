@@ -115,6 +115,7 @@ export {
 } from './lib/celular';
 export { formatCiudad } from './lib/utils/ciudad.utils';
 export { formatCantidad, formatCop, toFiniteNumber } from './lib/utils/currency.utils';
+export { formatBytes } from './lib/utils/format-bytes';
 export {
   iniciarObservabilidad,
   provideObservabilidad,

@@ -35,7 +35,7 @@
   <!-- ── Body ─────────────────────────────────────────────────────────────── -->
   @if (visible()) {
     <div class="flex flex-col gap-4">
-      <app-file-dropzone
+      <lib-file-dropzone
         size="sm"
         [accept]="accept()"
         [maxSizeMB]="maxSizeMB()"
@@ -55,7 +55,7 @@
           </span>
           <span class="text-[0.75rem] text-brand-muted">{{ dropzoneHint() }}</span>
         }
-      </app-file-dropzone>
+      </lib-file-dropzone>
 
       @if (errorMessage(); as msg) {
         <p class="m-0 text-[0.78rem] font-medium text-red-700">

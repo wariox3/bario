@@ -17,6 +17,7 @@ import {
   ENTITY_DATA_GATEWAY,
   I18nService,
   LIST_PAGE_SIZE,
+  MODELO,
   TenantService,
   ToastService,
   calcularPagos,
@@ -38,11 +39,14 @@ import {
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import {
+  ArchivosDialogComponent,
   ComercialDocumentoLineasTableComponent,
+  CorregirDocumentoDialogComponent,
   DocumentoElectronicoMenuComponent,
   ComercialDocumentoResumenComponent,
   DocumentEstadosComponent,
   DocumentoPagosTableComponent,
+  type ArchivoOwner,
 } from '@reddoc/feature-documentos';
 import { AceptarConEnterDirective } from '@reddoc/ui';
 import type { AppDict } from '@pos/i18n';
@@ -73,7 +77,9 @@ const CONFIRMACION = {
  * Las acciones van por `ENTITY_DATA_GATEWAY` sin el toast del interceptor: esta
  * ficha avisa cada error, de cualquier status, con el mensaje del backend.
  * Las electrónicas suman el menú Electrónico (emitir, corregir e información),
- * el mismo del ERP. Contabilidad, archivos y corrección contable quedan en el ERP.
+ * el mismo del ERP. «Opciones» abre los archivos adjuntos y, en las notas, la
+ * corrección contable, con los diálogos del ERP. Contabilizar se hace en lote
+ * desde el ERP (Contabilidad → Utilidades → Contabilizar).
  */
 @Component({
   selector: 'app-documento-ficha',
@@ -93,6 +99,8 @@ const CONFIRMACION = {
     ComercialDocumentoResumenComponent,
     DocumentEstadosComponent,
     DocumentoPagosTableComponent,
+    ArchivosDialogComponent,
+    CorregirDocumentoDialogComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './documento-ficha.component.html',
@@ -216,6 +224,43 @@ export class DocumentoFichaComponent implements OnInit {
         disabled: !caps.puedeAnular || ocupado,
         command: () => this.confirmar('anular'),
       });
+    }
+    return items;
+  });
+
+  protected readonly archivosVisible = signal(false);
+  protected readonly corregirVisible = signal(false);
+
+  /** Dueño de los archivos: el documento abierto. */
+  protected readonly archivosOwner = computed<ArchivoOwner | null>(() => {
+    const id = this.documentoId();
+    return id === null ? null : { modelo: MODELO.general.documento, objetoId: id };
+  });
+
+  /**
+   * Dropdown "Opciones", como en el ERP: archivos y, si el documento lo admite
+   * (`capabilities.canCorregir`, las notas), la corrección contable, que solo se
+   * habilita en un documento aprobado y sin contabilizar (`puedeCorregir`).
+   */
+  protected readonly opcionesItems = computed<MenuItem[]>(() => {
+    const { archivos, corregir } = this.t().fichaDocumento;
+    const items: MenuItem[] = [
+      {
+        label: archivos.title,
+        icon: 'pi pi-folder',
+        command: () => this.archivosVisible.set(true),
+      },
+    ];
+    if (this.config().capabilities.canCorregir) {
+      items.push(
+        { separator: true },
+        {
+          label: corregir.action,
+          icon: 'pi pi-wrench',
+          disabled: !this.capacidades().puedeCorregir,
+          command: () => this.corregirVisible.set(true),
+        },
+      );
     }
     return items;
   });
