@@ -31,6 +31,7 @@ export interface AppDict
     FormularioDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
+    accessDenied: { title: string; sub: string; back: string };
     comingSoon: string;
     actions: {
       new: string;

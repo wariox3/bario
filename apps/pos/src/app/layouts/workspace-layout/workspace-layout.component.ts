@@ -5,8 +5,8 @@ import { filter, map } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { DrawerModule } from 'primeng/drawer';
 import { TooltipModule } from 'primeng/tooltip';
-import { I18nService, TenantService } from '@reddoc/core';
-import { AppSwitcherComponent, SoporteComponent } from '@reddoc/ui';
+import { ForbiddenPageStore, I18nService, TenantService } from '@reddoc/core';
+import { AccessDeniedComponent, AppSwitcherComponent, SoporteComponent } from '@reddoc/ui';
 import type { AppDict } from '@pos/i18n';
 import { PestanaUnicaService } from '../../core/pestana/pestana-unica.service';
 import { PosStorageService } from '../../core/storage/pos-storage.service';
@@ -58,6 +58,7 @@ import {
     SoporteComponent,
     TenantBadgeComponent,
     TurnoChipComponent,
+    AccessDeniedComponent,
   ],
   templateUrl: './workspace-layout.component.html',
   styleUrl: './workspace-layout.component.scss',
@@ -113,6 +114,18 @@ export class WorkspaceLayoutComponent {
 
   /** En la pantalla de venta: la persona lo expandió en esta visita. Se reinicia al volver a entrar. */
   private readonly expandidoEnVender = signal(false);
+
+  private readonly forbiddenPage = inject(ForbiddenPageStore);
+
+  /**
+   * Motivo del 403 que dejó la pantalla sin contenido, o `null`. Vender no se
+   * bloquea: es la pantalla principal y avisa por su cuenta lo que le falta.
+   */
+  protected readonly motivoBloqueo = computed(() =>
+    this.enVender() ? null : this.forbiddenPage.message(),
+  );
+
+  protected readonly inicio = computed(() => ['/t', this.tenant.currentSlug() ?? '', 'vender']);
 
   protected readonly colapsado = computed(() =>
     this.enVender() ? !this.expandidoEnVender() : this.preferenciaColapsado(),

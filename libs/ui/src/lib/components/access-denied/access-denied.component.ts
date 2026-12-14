@@ -1,7 +1,17 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18nService } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
+
+/** Textos que cada app declara en su diccionario. */
+export interface AccesoDenegadoTranslationsHost {
+  readonly common: {
+    readonly accessDenied: {
+      readonly title: string;
+      readonly sub: string;
+      readonly back: string;
+    };
+  };
+}
 
 /**
  * Estado de **acceso denegado** (403) para renderizar en el lugar del contenido.
@@ -19,7 +29,7 @@ import type { AppDict } from '@erp/i18n';
  * sidebar intactos: el usuario sigue ubicado y puede irse sin usar el back.
  */
 @Component({
-  selector: 'app-access-denied',
+  selector: 'lib-access-denied',
   standalone: true,
   imports: [RouterLink],
   template: `
@@ -50,7 +60,7 @@ import type { AppDict } from '@erp/i18n';
   host: { class: 'flex flex-1 items-center justify-center' },
 })
 export class AccessDeniedComponent {
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<AccesoDenegadoTranslationsHost>>(I18nService);
 
   /** Motivo tal como lo mandó el backend. Vacío → texto genérico. */
   readonly message = input<string>('');

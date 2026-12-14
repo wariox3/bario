@@ -1,7 +1,7 @@
 @let m = t().configuracion.humano.provision;
 
 @if (!puedeVer()) {
-  <app-access-denied [message]="t().common.accessDenied.subPermission" />
+  <lib-access-denied [message]="t().common.accessDenied.subPermission" />
 } @else if (isLoading()) {
   <div class="h-52 animate-pulse rounded-lg bg-[rgba(20,48,73,0.06)]"></div>
 } @else if (loadFailed()) {

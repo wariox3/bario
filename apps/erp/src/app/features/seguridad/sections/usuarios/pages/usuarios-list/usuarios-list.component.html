@@ -34,7 +34,7 @@
   }
 
   @if (forbiddenMessage(); as motivo) {
-    <app-access-denied table [message]="motivo" [backLink]="inicioLink()" />
+    <lib-access-denied table [message]="motivo" [backLink]="inicioLink()" />
   } @else {
     <lib-data-table
       table

@@ -6,7 +6,6 @@ import { finalize, type Subscription } from 'rxjs';
 import { I18nService, ToastService, type ErpSelectOption } from '@reddoc/core';
 import { ErpCuentaSelectComponent } from '@erp/core/components/cuenta-select/erp-cuenta-select.component';
 import { MODELO, ModelPermissionsService } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { ConfiguracionProvisionService } from '../../../configuracion-provision/configuracion-provision.service';
 import type {
@@ -15,6 +14,7 @@ import type {
 } from '../../../configuracion-provision/configuracion-provision.model';
 import { toConfiguracionProvisionRow } from '../../../configuracion-provision/configuracion-provision.mapper';
 import { copiaCuentaOption } from '../../../cuenta.mapper';
+import { AccessDeniedComponent } from '@reddoc/ui';
 
 /**
  * Tabla de provisiones dentro del área Humano de la configuración: cuentas

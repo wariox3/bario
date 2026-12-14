@@ -14,7 +14,6 @@ import {
   type FilterCondition,
   extractErrorMessage,
 } from '@reddoc/core';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import {
   DataFilterModalComponent,
   DataTableComponent,
@@ -38,6 +37,7 @@ import {
 } from '../../usuarios.constants';
 import { SeguridadUsuariosService } from '../../usuarios.service';
 import type { UsuarioFila } from '../../usuarios.utils';
+import { AccessDeniedComponent } from '@reddoc/ui';
 
 /**
  * Usuarios con acceso al contenedor activo.

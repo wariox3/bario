@@ -130,7 +130,8 @@ export class TurnosListComponent {
     });
 
     effect(() => {
-      if (this.actual.estado() !== 'error') return;
+      // Sin permiso, la pantalla entera se reemplaza por el acceso denegado.
+      if (this.actual.estado() !== 'error' || untracked(() => this.actual.sinPermiso())) return;
       const tx = untracked(() => this.t().turno.error);
       this.toast.error(tx.title, untracked(() => this.actual.motivo()) ?? tx.desc);
     });

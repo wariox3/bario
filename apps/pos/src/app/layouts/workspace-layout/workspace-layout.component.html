@@ -46,7 +46,13 @@
   <main class="workspace-main">
     @switch (estadoPestana()) {
       @case ('activa') {
-        <router-outlet />
+        <!-- El contenido sigue montado, oculto: al navegar el bloqueo se limpia solo. -->
+        @if (motivoBloqueo(); as motivo) {
+          <lib-access-denied [message]="motivo" [backLink]="inicio()" />
+        }
+        <div [class]="motivoBloqueo() ? 'hidden' : 'contents'">
+          <router-outlet />
+        </div>
       }
       @case ('ocupada') {
         @let tx = t().layout.pestanaOcupada;

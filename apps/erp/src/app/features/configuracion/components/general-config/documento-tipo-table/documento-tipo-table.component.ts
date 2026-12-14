@@ -9,7 +9,6 @@ import {
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import { MODELO, ModelPermissionsService, masterActions } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { DocumentoTipoService } from '../../../documento-tipo/documento-tipo.service';
 import type { DocumentoTipo, DocumentoTipoRow } from '../../../documento-tipo/documento-tipo.model';
@@ -20,6 +19,7 @@ import {
   DOCUMENTO_TIPO_TABLE_HEIGHT,
 } from '../../../documento-tipo/documento-tipo.constants';
 import { DocumentoTipoEditDialogComponent } from '../documento-tipo-edit-dialog/documento-tipo-edit-dialog.component';
+import { AccessDeniedComponent } from '@reddoc/ui';
 
 /** Tamaño de página inicial. El backend devuelve todo; se pagina en el cliente. */
 const PAGE_SIZE_INICIAL = 25;

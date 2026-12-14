@@ -69,3 +69,5 @@ export { soporteEs, soporteEn } from './lib/soporte/i18n';
 export { SaludoComponent } from './lib/components/saludo/saludo.component';
 export type { SaludoDict, SaludoTranslationsHost } from './lib/components/saludo/i18n';
 export { saludoEs, saludoEn } from './lib/components/saludo/i18n';
+export { AccessDeniedComponent } from './lib/components/access-denied/access-denied.component';
+export type { AccesoDenegadoTranslationsHost } from './lib/components/access-denied/access-denied.component';

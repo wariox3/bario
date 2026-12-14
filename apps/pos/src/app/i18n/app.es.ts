@@ -21,6 +21,11 @@ export const es: AppDict = {
   formularioDocumento: formularioDocumentoEs,
   aplicacionesSelector: aplicacionesSelectorEs,
   common: {
+    accessDenied: {
+      title: 'No tienes acceso',
+      sub: 'No tienes permiso para ver esta sección. Pídele acceso al administrador del contenedor.',
+      back: 'Volver a Vender',
+    },
     comingSoon: 'Próximamente disponible.',
     actions: {
       new: 'Nuevo',

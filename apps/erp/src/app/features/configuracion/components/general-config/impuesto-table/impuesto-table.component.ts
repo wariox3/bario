@@ -9,7 +9,6 @@ import {
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import { MODELO, ModelPermissionsService, masterActions } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { ImpuestoService } from '../../../impuesto/impuesto.service';
 import type { Impuesto, ImpuestoRow } from '../../../impuesto/impuesto.model';
@@ -20,6 +19,7 @@ import {
   IMPUESTO_TABLE_HEIGHT,
 } from '../../../impuesto/impuesto.constants';
 import { ImpuestoEditDialogComponent } from '../impuesto-edit-dialog/impuesto-edit-dialog.component';
+import { AccessDeniedComponent } from '@reddoc/ui';
 
 /** Tamaño de página inicial. El backend devuelve todo; se pagina en el cliente. */
 const PAGE_SIZE_INICIAL = 25;

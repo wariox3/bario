@@ -7,7 +7,7 @@ import {
   type AccessDeniedVariant,
 } from '@erp/core/permissions/access-denied-route';
 import type { AppDict } from '@erp/i18n';
-import { AccessDeniedComponent } from './access-denied.component';
+import { AccessDeniedComponent } from '@reddoc/ui';
 
 /**
  * Página de acceso denegado, montada por las rutas gemelas de `withPermission`
@@ -27,7 +27,7 @@ import { AccessDeniedComponent } from './access-denied.component';
   selector: 'app-access-denied-page',
   standalone: true,
   imports: [AccessDeniedComponent],
-  template: `<app-access-denied [message]="resolvedMessage()" [backLink]="backLink()" />`,
+  template: `<lib-access-denied [message]="resolvedMessage()" [backLink]="backLink()" />`,
   host: { class: 'flex flex-1' },
 })
 export class AccessDeniedPageComponent {
