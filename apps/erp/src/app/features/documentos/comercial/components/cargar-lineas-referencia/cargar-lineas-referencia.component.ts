@@ -20,9 +20,7 @@ import {
   lineaReferenciaToFormValue,
   toLineaCalculo,
   type ComercialDetalleRead,
-  type PagoRead,
-  type PagoFormRawValue,
-  pagoReadToFormValue,
+  recortarPagos,
 } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import type { DocumentoPagosComponent } from '@erp/features/documentos/pagos/components/documento-pagos/documento-pagos.component';
@@ -157,23 +155,4 @@ export class CargarLineasReferenciaComponent {
         error: () => this.toast.error(toasts.error.title, toasts.error.desc),
       });
   }
-}
-
-/**
- * Pagos vigentes del documento referenciado como filas nuevas, sin pasar de
- * `total`: se toman en orden y el que cruza el total se recorta; los que sobran no
- * entran. Así una devolución parcial no nace con pagos que exceden la nota.
- */
-function recortarPagos(pagos: readonly PagoRead[], total: number): readonly PagoFormRawValue[] {
-  const filas: PagoFormRawValue[] = [];
-  let restante = Math.round(total * 100) / 100;
-  for (const pago of pagos) {
-    if (pago.estado_anulado || restante <= 0) continue;
-    const fila = pagoReadToFormValue(pago);
-    const monto = Math.min(fila.pago, restante);
-    if (monto <= 0) continue;
-    filas.push({ ...fila, id: null, pago: monto });
-    restante = Math.round((restante - monto) * 100) / 100;
-  }
-  return filas;
 }

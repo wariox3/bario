@@ -175,6 +175,7 @@ export {
   DOCUMENTO_PAGO_ENDPOINT,
   DocumentoPagoService,
   pagoReadToFormValue,
+  recortarPagos,
   capacidadesDocumento,
   CAPACIDADES_DOCUMENTO_VACIAS,
   DIAN_DOCUMENT_URL,
@@ -239,6 +240,7 @@ export {
   DocumentoElectronicoErrorService,
   RUTAS_EMISION_GENERAL,
   vencimientoAnteriorAFecha,
+  extractDocumentoId,
 } from './lib/documento';
 export type {
   DocumentoElectronicoError,

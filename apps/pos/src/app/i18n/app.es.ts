@@ -855,6 +855,53 @@ export const es: AppDict = {
         },
       },
     },
+    devolucion: {
+      nueva: 'Nueva',
+      titulo: 'Devolución de la factura {numero}',
+      subtitulo: 'Indica cuánto se devuelve de cada línea.',
+      sections: { lineas: 'Líneas', reintegro: 'Reintegro' },
+      labels: {
+        fecha: 'Fecha',
+        conceptoCorreccion: 'Concepto corrección',
+        conceptoPlaceholder: 'Selecciona el concepto',
+        comentario: 'Comentario',
+        comentarioPlaceholder: 'Motivo de la devolución',
+        item: 'Ítem',
+        precio: 'Precio',
+        facturado: 'Facturado',
+        devolver: 'Devolver',
+        total: 'Total',
+      },
+      acciones: {
+        devolver: 'Devolver',
+        todo: 'Devolver todo',
+        nada: 'Ninguna',
+        guardar: 'Guardar',
+      },
+      reintegroHint: 'Se reintegra por los mismos medios con que se cobró la factura.',
+      sinPagos: 'La factura no tiene pagos para reintegrar.',
+      validation: {
+        required: 'Este campo es obligatorio',
+        comentarioMax: 'Máximo 500 caracteres',
+      },
+      noDisponible: {
+        title: 'No se puede devolver',
+        desc: 'La factura no existe, no está aprobada o fue anulada.',
+      },
+      toasts: {
+        loadError: { title: 'Error al cargar', desc: 'No se pudo obtener la factura.' },
+        sinLineas: {
+          title: 'Nada que devolver',
+          desc: 'Indica al menos una cantidad a devolver.',
+        },
+        createSuccess: { title: 'Devolución creada', desc: 'Revisa la nota y apruébala.' },
+        createError: { title: 'No se pudo crear', desc: 'Ocurrió un error al crear la nota.' },
+        pagosError: {
+          title: 'Reintegro sin registrar',
+          desc: 'La nota se creó, pero no se registraron sus pagos.',
+        },
+      },
+    },
   },
   configuracion: {
     title: 'Configuración de la caja',

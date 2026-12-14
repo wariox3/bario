@@ -90,7 +90,7 @@ export { ENTITY_ACTION_STRATEGY } from './actions/entity-action.token';
 export { ENTITY_ACTION_PROVIDERS } from './actions/entity-action.providers';
 
 // Navegación tras guardar (id del documento en la respuesta del gateway)
-export { extractDocumentoId } from './navigation/extract-documento-id';
+export { extractDocumentoId } from '@reddoc/core';
 
 // Estado del documento (eje de aprobación). Módulo puro, sin Angular.
 export { capacidadesDocumento, CAPACIDADES_DOCUMENTO_VACIAS } from '@reddoc/core';

@@ -46,7 +46,7 @@ import {
 } from '@reddoc/feature-documentos';
 import { AceptarConEnterDirective } from '@reddoc/ui';
 import type { AppDict } from '@pos/i18n';
-import type { DocumentoPos } from '../../documentos.config';
+import { documentoDeDevolucion, type DocumentoPos } from '../../documentos.config';
 import { cabeceraDesdeRead } from './documento-ficha.mapper';
 import type { CabeceraFicha, DocumentoPosRead } from './documento-ficha.model';
 
@@ -185,6 +185,14 @@ export class DocumentoFichaComponent implements OnInit {
   });
   protected readonly puedeAprobar = computed(() => this.capacidades().puedeAprobar);
 
+  /** Con qué se devuelve esta factura (nota de ajuste o devolución); `null` en las notas. */
+  protected readonly devolucion = computed(() => documentoDeDevolucion(this.config()));
+  /** Solo se devuelve lo que se vendió: una factura aprobada y no anulada. */
+  protected readonly puedeDevolver = computed(() => {
+    const estados = this.cabecera()?.estados;
+    return !!estados?.estado_aprobado && !estados.estado_anulado;
+  });
+
   /**
    * Dropdown "Acciones": desaprobar y, si el documento se anula (facturas),
    * anular. Anular no va como botón propio: es irreversible.
@@ -238,6 +246,17 @@ export class DocumentoFichaComponent implements OnInit {
   protected recargar(): void {
     const id = this.documentoId();
     if (id !== null) this.cargar(id);
+  }
+
+  /** Abre la pantalla de devolución con esta factura como referencia. */
+  protected devolver(): void {
+    const slug = this.tenant.currentSlug();
+    const destino = this.devolucion();
+    const id = this.documentoId();
+    if (!slug || !destino || id === null) return;
+    void this.router.navigate(['/t', slug, ...destino.config.routes.new.split('/')], {
+      queryParams: { factura: id },
+    });
   }
 
   protected volver(): void {

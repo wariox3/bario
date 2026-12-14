@@ -646,6 +646,38 @@ export interface AppDict
         anularError: { title: string; desc: string };
       };
     };
+    /** Devolver una factura: crea la nota de ajuste o la devolución POS. */
+    devolucion: {
+      nueva: string;
+      /** Lleva `{numero}`: el número de la factura. */
+      titulo: string;
+      subtitulo: string;
+      sections: { lineas: string; reintegro: string };
+      labels: {
+        fecha: string;
+        conceptoCorreccion: string;
+        conceptoPlaceholder: string;
+        comentario: string;
+        comentarioPlaceholder: string;
+        item: string;
+        precio: string;
+        facturado: string;
+        devolver: string;
+        total: string;
+      };
+      acciones: { devolver: string; todo: string; nada: string; guardar: string };
+      reintegroHint: string;
+      sinPagos: string;
+      validation: { required: string; comentarioMax: string };
+      noDisponible: { title: string; desc: string };
+      toasts: {
+        loadError: { title: string; desc: string };
+        sinLineas: { title: string; desc: string };
+        createSuccess: { title: string; desc: string };
+        createError: { title: string; desc: string };
+        pagosError: { title: string; desc: string };
+      };
+    };
   };
   configuracion: {
     title: string;

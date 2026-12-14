@@ -183,3 +183,22 @@ export const DOCUMENTOS_POS: readonly DocumentoPos[] = [
   NOTA_AJUSTE_POS,
   DEVOLUCION_POS,
 ];
+
+/**
+ * El documento con que se devuelve una factura: la nota de ajuste POS para la
+ * electrónica, la devolución POS para la que no se envía. Sale de la
+ * `referencia` de cada nota, no de una tabla aparte. `null` si no hay ninguno
+ * (las notas no se devuelven).
+ */
+export function documentoDeDevolucion(factura: DocumentEntityConfig): DocumentoPos | null {
+  return (
+    DOCUMENTOS_POS.find(
+      (documento) => documento.config.referencia?.documentoTipoId === factura.documentTypeId,
+    ) ?? null
+  );
+}
+
+/** El documento de la sección con ese `documento_tipo`. */
+export function documentoPorTipo(tipoId: number): DocumentoPos | null {
+  return DOCUMENTOS_POS.find((documento) => documento.config.documentTypeId === tipoId) ?? null;
+}

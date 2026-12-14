@@ -30,9 +30,12 @@ export class DocumentoPagoService extends BaseHttpService {
     );
   }
 
-  /** Registra un pago; el backend recalcula `documento.pago`. */
-  crear(payload: PagoPayload): Observable<PagoRead> {
-    return this.post<PagoRead>(DOCUMENTO_PAGO_ENDPOINT, payload);
+  /**
+   * Registra un pago; el backend recalcula `documento.pago`. Con `errorToast:
+   * false` el interceptor no avisa el error: lo avisa quien llama.
+   */
+  crear(payload: PagoPayload, opts?: { readonly errorToast?: boolean }): Observable<PagoRead> {
+    return this.post<PagoRead>(DOCUMENTO_PAGO_ENDPOINT, payload, undefined, opts);
   }
 
   /** Edita un pago de un documento modificable. */

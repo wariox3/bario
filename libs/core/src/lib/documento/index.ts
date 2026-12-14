@@ -67,7 +67,7 @@ export { precioListaDeContacto } from './comercial/precio-lista-contacto';
 
 // Pagos de documento (`documento-pago`): recurso aparte del documento.
 export type { PagoRead, PagoPayload, PagoFormRawValue } from './pagos/pago.model';
-export { pagoReadToFormValue } from './pagos/pago.mapper';
+export { pagoReadToFormValue, recortarPagos } from './pagos/pago.mapper';
 export type { PagoCalculable, ResumenPagos } from './pagos/pago.calculo';
 export { calcularPagos } from './pagos/pago.calculo';
 export {
@@ -133,3 +133,4 @@ export type {
   RutasEmision,
 } from './electronico';
 export { vencimientoAnteriorAFecha } from './vencimiento.validators';
+export { extractDocumentoId } from './extract-documento-id';

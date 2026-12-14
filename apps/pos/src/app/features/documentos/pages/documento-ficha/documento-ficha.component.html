@@ -25,6 +25,18 @@
         [disabled]="!puedeAprobar() || enCurso() !== null"
         (onClick)="confirmar('aprobar')"
       />
+      @if (devolucion()) {
+        <p-button
+          type="button"
+          [label]="t().documentos.devolucion.acciones.devolver"
+          icon="pi pi-replay"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="!puedeDevolver() || enCurso() !== null"
+          (onClick)="devolver()"
+        />
+      }
       <p-button
         type="button"
         [label]="f.acciones.imprimir"
