@@ -175,7 +175,11 @@ export const es: AppDict = {
       devolucionPos: 'Devolución POS',
       configuracion: 'Configuración',
     },
-    secciones: { documentos: 'Documentos', administracion: 'Administración' },
+    secciones: {
+      funciones: 'Funciones',
+      documentos: 'Documentos',
+      administracion: 'Administración',
+    },
     sidebar: { colapsar: 'Colapsar menú', expandir: 'Expandir menú' },
     pestanaOcupada: {
       titulo: 'La caja ya está abierta en otra pestaña',

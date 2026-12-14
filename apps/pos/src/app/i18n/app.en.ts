@@ -175,7 +175,11 @@ export const en: AppDict = {
       devolucionPos: 'POS return',
       configuracion: 'Settings',
     },
-    secciones: { documentos: 'Documents', administracion: 'Administration' },
+    secciones: {
+      funciones: 'Functions',
+      documentos: 'Documents',
+      administracion: 'Administration',
+    },
     sidebar: { colapsar: 'Collapse menu', expandir: 'Expand menu' },
     pestanaOcupada: {
       titulo: 'The register is already open in another tab',

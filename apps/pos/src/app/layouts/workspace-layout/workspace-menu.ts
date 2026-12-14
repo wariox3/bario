@@ -2,8 +2,8 @@
  * Menú del sidebar del POS.
  *
  * Misma estructura visual que el sidebar del ERP: ítems sueltos con ícono
- * (Vender, Configuración) y acordeones (Documentos, Administración) cuyas hojas
- * van sin ícono y con sangría. Como en el ERP, solo un acordeón está abierto a
+ * (Vender, Configuración) y acordeones (Funciones, Documentos, Administración)
+ * cuyas hojas van sin ícono y con sangría. Como en el ERP, solo un acordeón está abierto a
  * la vez y se abre solo el que contiene la ruta actual.
  *
  * A diferencia del ERP no hay módulos ni grupos dentro del acordeón: el POS es
@@ -24,7 +24,7 @@ export type PosNavKey =
   | 'devolucionPos';
 
 /** Acordeones del sidebar; cada uno tiene su título en `layout.secciones`. */
-export type PosSeccionKey = 'documentos' | 'administracion';
+export type PosSeccionKey = 'funciones' | 'documentos' | 'administracion';
 
 /** Enlace de primer nivel, con ícono. */
 export interface PosNavItem {
@@ -57,6 +57,12 @@ export const WORKSPACE_MENU: readonly PosNavEntrada[] = [
   { kind: 'item', labelKey: 'vender', iconClass: 'pi pi-shopping-cart', path: 'vender' },
   {
     kind: 'accordion',
+    labelKey: 'funciones',
+    iconClass: 'pi pi-bolt',
+    items: [{ labelKey: 'turno', path: 'turno' }],
+  },
+  {
+    kind: 'accordion',
     labelKey: 'documentos',
     iconClass: 'pi pi-file',
     items: [
@@ -70,10 +76,7 @@ export const WORKSPACE_MENU: readonly PosNavEntrada[] = [
     kind: 'accordion',
     labelKey: 'administracion',
     iconClass: 'pi pi-folder',
-    items: [
-      { labelKey: 'caja', path: 'caja' },
-      { labelKey: 'turno', path: 'turno' },
-    ],
+    items: [{ labelKey: 'caja', path: 'caja' }],
   },
   { kind: 'item', labelKey: 'configuracion', iconClass: 'pi pi-cog', path: 'configuracion' },
 ];
