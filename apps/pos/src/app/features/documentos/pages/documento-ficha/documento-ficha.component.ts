@@ -248,6 +248,20 @@ export class DocumentoFichaComponent implements OnInit {
     if (id !== null) this.cargar(id);
   }
 
+  /** Las notas se editan mientras no estén aprobadas; las facturas, desde Vender (aún no). */
+  protected readonly editable = computed(() => this.config().referencia != null);
+  protected readonly puedeEditar = computed(() => {
+    const estados = this.cabecera()?.estados;
+    return !!estados && !estados.estado_aprobado && !estados.estado_anulado;
+  });
+
+  protected editar(): void {
+    const slug = this.tenant.currentSlug();
+    const id = this.documentoId();
+    if (!slug || id === null) return;
+    void this.router.navigate(['/t', slug, ...this.config().routes.edit.split('/'), id]);
+  }
+
   /** Abre la pantalla de devolución con esta factura como referencia. */
   protected devolver(): void {
     const slug = this.tenant.currentSlug();

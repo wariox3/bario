@@ -11,6 +11,7 @@ import {
   type LoteLinea,
   type PagoFormRawValue,
   type PagoPayload,
+  type PagoRead,
 } from '@reddoc/core';
 import type { DocumentoPosRead } from '../documento-ficha/documento-ficha.model';
 
@@ -38,14 +39,18 @@ export interface ValoresDevolucion {
   readonly comentario: string | null;
 }
 
-/** Cuerpo del `POST /general/documento/` de la nota. */
-export interface DevolucionPayload extends DocumentoPayloadBase {
+/** Cabecera de la nota: el cuerpo del `PATCH` al editarla. */
+export interface DevolucionCabeceraPayload extends DocumentoPayloadBase {
   readonly documento_referencia: number;
   readonly sede: number | null;
   readonly almacen: number | null;
   readonly metodo_pago: number | null;
   readonly documento_concepto_correccion: number | null;
   readonly comentario: string | null;
+}
+
+/** Cuerpo del `POST /general/documento/`: la cabecera con sus líneas. */
+export interface DevolucionPayload extends DevolucionCabeceraPayload {
   readonly detalles: readonly ComercialDetallePayload[];
 }
 
@@ -104,13 +109,15 @@ export function recortarLotes(lotes: readonly LoteLinea[], cantidad: number): Lo
   return salida;
 }
 
-/** La nota completa: la cabecera de la factura con las líneas que se devuelven. */
-export function devolucionToPayload(
+/**
+ * La cabecera de la nota: la de la factura, con lo que se decidió en pantalla.
+ * Al editar es todo lo que viaja; las líneas van aparte (`cambiosLineas`).
+ */
+export function devolucionCabeceraToPayload(
   factura: DocumentoPosRead,
   config: DocumentEntityConfig,
   valores: ValoresDevolucion,
-  lineas: readonly ComercialDetalleFormRawValue[],
-): DevolucionPayload {
+): DevolucionCabeceraPayload {
   const comentario = valores.comentario?.trim() ?? '';
   return {
     documento_tipo: config.documentTypeId,
@@ -123,6 +130,18 @@ export function devolucionToPayload(
     documento_concepto_correccion:
       config.conceptoCorreccionClaseId != null ? (valores.concepto?.id ?? null) : null,
     comentario: comentario || null,
+  };
+}
+
+/** La nota completa al crearla: la cabecera con las líneas que se devuelven. */
+export function devolucionToPayload(
+  factura: DocumentoPosRead,
+  config: DocumentEntityConfig,
+  valores: ValoresDevolucion,
+  lineas: readonly ComercialDetalleFormRawValue[],
+): DevolucionPayload {
+  return {
+    ...devolucionCabeceraToPayload(factura, config, valores),
     detalles: lineas
       .filter((linea) => (linea.cantidad ?? 0) > 0)
       .map((linea) => comercialDetalleToPayload(linea, config.lotes != null)),
@@ -138,5 +157,108 @@ export function reintegroToPayload(
     pago.cuenta_banco != null && pago.pago > 0
       ? [{ documento: documentoId, cuenta_banco: pago.cuenta_banco.id, pago: pago.pago.toFixed(2) }]
       : [],
+  );
+}
+
+// ── Edición de una nota sin aprobar ─────────────────────────────────────────
+
+/** Lo que la pantalla necesita para editar: cantidades y qué línea de la nota es cuál. */
+export interface NotaEnFactura {
+  /** Cantidad devuelta por cada línea de la factura, en su orden. */
+  readonly cantidades: readonly number[];
+  /** Id de la línea de la nota que corresponde a cada línea de la factura (`null` si ninguna). */
+  readonly lineasNota: readonly (number | null)[];
+  /**
+   * Líneas de la nota sin pareja en la factura (otro ítem, o más líneas de un
+   * ítem que las facturadas). La pantalla no las toca: no se pierden al guardar.
+   */
+  readonly sinPareja: number;
+}
+
+/**
+ * Ubica las líneas de la nota sobre las de la factura. La nota no guarda de qué
+ * línea vino cada una (`documento_detalle_afectado` va vacío, como en el ERP),
+ * así que se emparejan por ítem en orden: la primera línea de la nota con ese
+ * ítem va con la primera de la factura, y así.
+ */
+export function notaSobreFactura(
+  lineas: readonly LineaDevolucion[],
+  nota: readonly ComercialDetalleRead[],
+): NotaEnFactura {
+  const usadas = new Set<number>();
+  const cantidades: number[] = [];
+  const lineasNota: (number | null)[] = [];
+  for (const linea of lineas) {
+    const pareja = nota.find(
+      (detalle, i) =>
+        !usadas.has(i) && detalle.id != null && detalle.item === linea.origen.item?.id,
+    );
+    if (!pareja) {
+      cantidades.push(0);
+      lineasNota.push(null);
+      continue;
+    }
+    usadas.add(nota.indexOf(pareja));
+    cantidades.push(acotarCantidad(Number(pareja.cantidad ?? 0), linea.facturado));
+    lineasNota.push(pareja.id ?? null);
+  }
+  return { cantidades, lineasNota, sinPareja: nota.length - usadas.size };
+}
+
+/** Lo que hay que hacer con las líneas de la nota para dejarlas como en pantalla. */
+export interface CambiosLineas {
+  readonly crear: readonly ComercialDetallePayload[];
+  readonly actualizar: readonly {
+    readonly id: number;
+    readonly payload: ComercialDetallePayload;
+  }[];
+  readonly eliminar: readonly number[];
+}
+
+/**
+ * Diff entre la nota guardada y la pantalla: una línea con pareja se actualiza
+ * si cambió su cantidad o se elimina si quedó en cero; una sin pareja se crea si
+ * ahora se devuelve algo. Lo demás no se toca.
+ */
+export function cambiosLineas(
+  lineas: readonly LineaDevolucion[],
+  cantidades: readonly number[],
+  guardada: NotaEnFactura,
+  capturaLotes: boolean,
+): CambiosLineas {
+  const crear: ComercialDetallePayload[] = [];
+  const actualizar: { id: number; payload: ComercialDetallePayload }[] = [];
+  const eliminar: number[] = [];
+  lineas.forEach((linea, i) => {
+    const cantidad = acotarCantidad(cantidades[i] ?? 0, linea.facturado);
+    const id = guardada.lineasNota[i] ?? null;
+    const payload = () => comercialDetalleToPayload(lineaDevuelta(linea, cantidad), capturaLotes);
+    if (id == null) {
+      if (cantidad > 0) crear.push(payload());
+    } else if (cantidad === 0) {
+      eliminar.push(id);
+    } else if (cantidad !== guardada.cantidades[i]) {
+      actualizar.push({ id, payload: payload() });
+    }
+  });
+  return { crear, actualizar, eliminar };
+}
+
+/**
+ * ¿El reintegro guardado ya es el de la pantalla? Mismas cuentas y montos, en
+ * el mismo orden, sin contar los anulados. Si no, se reemplaza entero.
+ */
+export function mismoReintegro(
+  guardados: readonly PagoRead[],
+  nuevos: readonly PagoFormRawValue[],
+): boolean {
+  const vigentes = guardados.filter((pago) => !pago.estado_anulado);
+  return (
+    vigentes.length === nuevos.length &&
+    vigentes.every(
+      (pago, i) =>
+        pago.cuenta_banco === nuevos[i].cuenta_banco?.id &&
+        redondear(Number(pago.pago ?? 0)) === redondear(nuevos[i].pago),
+    )
   );
 }

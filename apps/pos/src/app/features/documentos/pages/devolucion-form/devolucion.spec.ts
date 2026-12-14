@@ -3,7 +3,11 @@ import { DEVOLUCION_POS, NOTA_AJUSTE_POS } from '../../documentos.config';
 import type { DocumentoPosRead } from '../documento-ficha/documento-ficha.model';
 import {
   acotarCantidad,
+  cambiosLineas,
+  devolucionCabeceraToPayload,
   devolucionToPayload,
+  mismoReintegro,
+  notaSobreFactura,
   lineaDevuelta,
   lineasDesdeFactura,
   recortarLotes,
@@ -110,5 +114,82 @@ describe('devolución de una factura POS', () => {
         { id: null, cuenta_banco: { id: 6, nombre: 'Banco' }, pago: 0, estado_anulado: false },
       ]),
     ).toEqual([{ documento: 90, cuenta_banco: 5, pago: '1500.00' }]);
+  });
+
+  describe('edición de una nota', () => {
+    const PAN = {
+      ...LINEA,
+      id: 503,
+      item: 9,
+      item_nombre: 'Pan',
+      cantidad: '2',
+    } as ComercialDetalleRead;
+    const lineas = lineasDesdeFactura([LINEA, PAN]);
+
+    it('empareja las líneas de la nota con las de la factura por ítem', () => {
+      const nota = [
+        { ...PAN, id: 901, cantidad: '1' },
+        { ...LINEA, id: 902, item: 7, cantidad: '1' },
+      ] as ComercialDetalleRead[];
+      expect(notaSobreFactura(lineas, nota)).toEqual({
+        cantidades: [0, 1],
+        lineasNota: [null, 901],
+        sinPareja: 1,
+      });
+    });
+
+    it('crea, actualiza y elimina solo lo que cambió', () => {
+      const guardada = { cantidades: [0, 1], lineasNota: [null, 901], sinPareja: 0 };
+      const sinCambios = cambiosLineas(lineas, [0, 1], guardada, true);
+      expect(sinCambios).toEqual({ crear: [], actualizar: [], eliminar: [] });
+
+      const cambios = cambiosLineas(lineas, [3, 2], guardada, true);
+      expect(cambios.crear).toHaveLength(1);
+      expect(cambios.crear[0]).toMatchObject({ item: 8, cantidad: 3 });
+      expect(cambios.actualizar).toEqual([
+        { id: 901, payload: expect.objectContaining({ item: 9, cantidad: 2 }) },
+      ]);
+      expect(cambiosLineas(lineas, [0, 0], guardada, true).eliminar).toEqual([901]);
+    });
+
+    it('la cabecera de la edición no lleva líneas', () => {
+      const cabecera = devolucionCabeceraToPayload(FACTURA, DEVOLUCION_POS.config, {
+        fecha: new Date(2026, 7, 5),
+        concepto: null,
+        comentario: 'Cliente cambió de idea',
+      });
+      expect(cabecera).not.toHaveProperty('detalles');
+      expect(cabecera.comentario).toBe('Cliente cambió de idea');
+    });
+
+    it('el reintegro se reemplaza solo si cambió, sin contar los anulados', () => {
+      const guardados = [
+        {
+          id: 1,
+          documento: 90,
+          cuenta_banco: 5,
+          cuenta_banco_nombre: 'Caja',
+          pago: '1500.000000',
+          estado_anulado: false,
+        },
+        {
+          id: 2,
+          documento: 90,
+          cuenta_banco: 6,
+          cuenta_banco_nombre: 'Banco',
+          pago: '10',
+          estado_anulado: true,
+        },
+      ];
+      const caja = {
+        id: null,
+        cuenta_banco: { id: 5, nombre: 'Caja' },
+        pago: 1500,
+        estado_anulado: false,
+      };
+      expect(mismoReintegro(guardados, [caja])).toBe(true);
+      expect(mismoReintegro(guardados, [{ ...caja, pago: 1000 }])).toBe(false);
+      expect(mismoReintegro(guardados, [])).toBe(false);
+    });
   });
 });

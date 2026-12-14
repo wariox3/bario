@@ -3,7 +3,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { catchError, concat, forkJoin, map, of, toArray, type Observable } from 'rxjs';
+import {
+  catchError,
+  concat,
+  forkJoin,
+  ignoreElements,
+  map,
+  of,
+  switchMap,
+  toArray,
+  type Observable,
+} from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -21,6 +31,7 @@ import {
   calcularResumen,
   extractDocumentoId,
   extractErrorMessage,
+  fromIsoDate,
   formatFechaCorta,
   recortarPagos,
   startOfToday,
@@ -49,7 +60,12 @@ import { documentoPorTipo, type DocumentoPos } from '../../documentos.config';
 import type { DocumentoPosRead } from '../documento-ficha/documento-ficha.model';
 import {
   acotarCantidad,
+  cambiosLineas,
+  devolucionCabeceraToPayload,
   devolucionToPayload,
+  mismoReintegro,
+  notaSobreFactura,
+  type NotaEnFactura,
   lineaDevuelta,
   lineasDesdeFactura,
   reintegroToPayload,
@@ -70,6 +86,9 @@ import {
  *
  * Al guardar se crea la nota con sus líneas, se registran los pagos y se abre su
  * ficha, donde se aprueba (y se emite si es electrónica).
+ *
+ * La misma pantalla edita una nota sin aprobar (`…/<nota>/editar/:id`): parte de
+ * lo que la nota ya devuelve y guarda solo lo que cambió (`cambiosLineas`).
  */
 @Component({
   selector: 'app-devolucion-form',
@@ -110,8 +129,10 @@ export class DevolucionFormComponent implements OnInit {
 
   /** El documento que se crea (nota de ajuste o devolución), desde el `data` de la ruta. */
   readonly documento = input.required<DocumentoPos>();
-  /** Id de la factura que se devuelve (query param `factura`). */
+  /** Id de la factura que se devuelve (query param `factura`): alta. */
   readonly factura = input<string>();
+  /** Id de la nota (parámetro `:id` de `editar/:id`): edición de una sin aprobar. */
+  readonly id = input<string>();
 
   private readonly config = computed(() => this.documento().config);
   protected readonly conConcepto = computed(() => this.config().conceptoCorreccionClaseId != null);
@@ -126,6 +147,14 @@ export class DevolucionFormComponent implements OnInit {
   protected readonly cantidades = signal<readonly number[]>([]);
   private readonly pagosFactura = signal<readonly PagoRead[]>([]);
 
+  /** Nota en edición: su id, cómo quedó guardada y sus pagos. `null` en alta. */
+  protected readonly notaId = signal<number | null>(null);
+  private readonly guardada = signal<NotaEnFactura | null>(null);
+  private readonly pagosNota = signal<readonly PagoRead[]>([]);
+  /** Líneas de la nota que no están en la factura: se conservan sin tocarlas. */
+  protected readonly sinPareja = computed(() => this.guardada()?.sinPareja ?? 0);
+  protected readonly isEditMode = computed(() => this.notaId() !== null);
+
   protected readonly isLoading = signal(true);
   protected readonly noDisponible = signal(false);
   protected readonly isSaving = signal(false);
@@ -137,8 +166,19 @@ export class DevolucionFormComponent implements OnInit {
   });
 
   protected readonly titulo = computed(() => this.t().layout.nav[this.documento().navKey]);
-  protected readonly encabezado = computed(() =>
+  /** Número de la nota en edición, para el título. */
+  private readonly notaNumero = signal<string | null>(null);
+  /** «Devolución de la factura X»: el título del alta y el subtítulo de la edición. */
+  protected readonly deLaFactura = computed(() =>
     this.t().documentos.devolucion.titulo.replace('{numero}', this.cabecera()?.numero ?? ''),
+  );
+  protected readonly encabezado = computed(() =>
+    this.isEditMode()
+      ? this.t().documentos.devolucion.tituloEdicion.replace('{numero}', this.notaNumero() ?? '')
+      : this.deLaFactura(),
+  );
+  protected readonly avisoSinPareja = computed(() =>
+    this.t().documentos.devolucion.sinPareja.replace('{n}', String(this.sinPareja())),
   );
   /** Cliente, fecha y sede de la factura, para que se sepa qué se devuelve. */
   protected readonly resumenFactura = computed(() => {
@@ -180,7 +220,11 @@ export class DevolucionFormComponent implements OnInit {
         label: this.titulo(),
         routerLink: slug ? ['/t', slug, ...this.config().routes.list.split('/')] : undefined,
       },
-      { label: this.t().documentos.devolucion.nueva },
+      {
+        label: this.isEditMode()
+          ? `ID ${this.notaId() ?? ''}`
+          : this.t().documentos.devolucion.nueva,
+      },
     ];
   });
 
@@ -189,12 +233,21 @@ export class DevolucionFormComponent implements OnInit {
       this.form.controls.concepto.addValidators(Validators.required);
       this.form.controls.concepto.updateValueAndValidity({ emitEvent: false });
     }
-    const id = Number(this.factura());
-    if (!Number.isFinite(id) || id <= 0 || !this.config().referencia) {
+    if (!this.config().referencia) {
       this.marcarNoDisponible();
       return;
     }
-    this.cargar(id);
+    const notaId = aId(this.id());
+    if (notaId !== null) {
+      this.cargarNota(notaId);
+      return;
+    }
+    const facturaId = aId(this.factura());
+    if (facturaId === null) {
+      this.marcarNoDisponible();
+      return;
+    }
+    this.cargarFactura(facturaId);
   }
 
   protected cambiarCantidad(indice: number, valor: number | null): void {
@@ -216,6 +269,11 @@ export class DevolucionFormComponent implements OnInit {
   }
 
   protected onCancel(): void {
+    const notaId = this.notaId();
+    if (notaId !== null) {
+      this.navegar(this.config().routes.detail, notaId);
+      return;
+    }
     const id = this.cabecera()?.id;
     const factura = this.facturaConfig();
     if (id != null && factura) {
@@ -229,9 +287,15 @@ export class DevolucionFormComponent implements OnInit {
     const factura = this.cabecera();
     if (this.isSaving() || !factura) return;
     if (this.form.invalid) return;
-    if (this.lineasDevueltas() === 0) {
+    if (this.lineasDevueltas() + this.sinPareja() === 0) {
       const tx = this.t().documentos.devolucion.toasts.sinLineas;
       this.toast.warn(tx.title, tx.desc);
+      return;
+    }
+
+    const notaId = this.notaId();
+    if (notaId !== null) {
+      this.guardarEdicion(notaId, factura);
       return;
     }
 
@@ -276,6 +340,60 @@ export class DevolucionFormComponent implements OnInit {
   }
 
   /**
+   * Guarda una nota existente: primero las líneas (solo lo que cambió), luego la
+   * cabecera y por último el reintegro, si dejó de cuadrar con lo devuelto. Va en
+   * serie y se detiene en el primer error: lo ya guardado queda, y la validación
+   * la avisa `FormErrorService` (el resto, el interceptor).
+   */
+  private guardarEdicion(notaId: number, factura: DocumentoPosRead): void {
+    const guardada = this.guardada();
+    if (!guardada) return;
+    const raw = this.form.getRawValue();
+    const config = this.config();
+    const lineas = cambiosLineas(this.lineas(), this.cantidades(), guardada, config.lotes != null);
+    const cabecera = devolucionCabeceraToPayload(factura, config, {
+      fecha: raw.fecha,
+      concepto: raw.concepto,
+      comentario: raw.comentario,
+    });
+    const reintegro = this.reintegro();
+    const pagos$ = mismoReintegro(this.pagosNota(), reintegro)
+      ? []
+      : [
+          ...this.pagosNota()
+            .filter((pago) => !pago.estado_anulado)
+            .map((pago) => this.pagoService.eliminar(pago.id)),
+          ...reintegroToPayload(notaId, reintegro).map((pago) => this.pagoService.crear(pago)),
+        ];
+    const pasos: Observable<unknown>[] = [
+      ...lineas.eliminar.map((id) => this.detalleService.eliminar(id)),
+      ...lineas.actualizar.map(({ id, payload }) => this.detalleService.actualizar(id, payload)),
+      ...lineas.crear.map((payload) => this.detalleService.crear(notaId, payload)),
+      this.gateway.update(config, notaId, cabecera),
+      ...pagos$,
+    ];
+    const tx = this.t().documentos.devolucion.toasts;
+
+    this.isSaving.set(true);
+    concat(...pasos)
+      .pipe(ignoreElements(), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        complete: () => {
+          this.isSaving.set(false);
+          this.toast.success(tx.editSuccess.title, tx.editSuccess.desc);
+          this.navegar(config.routes.detail, notaId);
+        },
+        error: (err: unknown) => {
+          this.isSaving.set(false);
+          this.formErrors.handle(this.form, err, tx.editError.title);
+          // Lo que alcanzó a guardarse ya está en el backend: se relee la nota para
+          // que la pantalla no ofrezca crear de nuevo una línea ya creada.
+          this.cargarNota(notaId);
+        },
+      });
+  }
+
+  /**
    * Registra los pagos del reintegro, uno tras otro. Si alguno falla la nota ya
    * existe: se avisa con el motivo del backend y se abre igual su ficha.
    */
@@ -295,39 +413,103 @@ export class DevolucionFormComponent implements OnInit {
     );
   }
 
-  /** Cabecera, líneas y pagos de la factura. Solo se devuelve una aprobada y no anulada. */
-  private cargar(id: number): void {
-    const facturaConfig = this.facturaConfig();
-    if (!facturaConfig) {
+  /** Alta: la factura que se devuelve, con todo lo facturado como punto de partida. */
+  private cargarFactura(id: number): void {
+    const factura$ = this.leerFactura(id);
+    if (!factura$) {
       this.marcarNoDisponible();
       return;
     }
-    forkJoin({
-      cabecera: this.gateway.getById(facturaConfig, id),
-      lineas: this.detalleService.itemsDelDocumento<ComercialDetalleRead>(id),
-      pagos: this.pagoService.listarPorDocumento(id),
-    })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    factura$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ cabecera, lineas, pagos }) => {
+        if (!cabecera.estado_aprobado || cabecera.estado_anulado) {
+          this.marcarNoDisponible();
+          return;
+        }
+        const devolvibles = lineasDesdeFactura(lineas);
+        this.cabecera.set(cabecera);
+        this.lineas.set(devolvibles);
+        this.cantidades.set(devolvibles.map((linea) => linea.facturado));
+        this.pagosFactura.set(pagos);
+        this.isLoading.set(false);
+      },
+      error: () => this.avisarErrorCarga(),
+    });
+  }
+
+  /**
+   * Edición: la nota (sin aprobar), su factura, sus líneas y sus pagos. Las
+   * cantidades arrancan en lo que la nota ya devuelve.
+   */
+  private cargarNota(notaId: number): void {
+    this.gateway
+      .getById(this.config(), notaId)
+      .pipe(
+        switchMap((leida) => {
+          const nota = leida as DocumentoNotaRead;
+          const factura$ =
+            nota.documento_referencia != null ? this.leerFactura(nota.documento_referencia) : null;
+          if (nota.estado_aprobado || !factura$) return of(null);
+          return forkJoin({
+            nota: of(nota),
+            factura: factura$,
+            lineasNota: this.detalleService.itemsDelDocumento<ComercialDetalleRead>(notaId),
+            pagosNota: this.pagoService.listarPorDocumento(notaId),
+          });
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: ({ cabecera, lineas, pagos }) => {
-          const read = cabecera as DocumentoPosRead;
-          if (!read.estado_aprobado || read.estado_anulado) {
+        next: (datos) => {
+          if (!datos) {
             this.marcarNoDisponible();
             return;
           }
-          const devolvibles = lineasDesdeFactura(lineas);
-          this.cabecera.set(read);
+          const { nota, factura, lineasNota, pagosNota } = datos;
+          const devolvibles = lineasDesdeFactura(factura.lineas);
+          const guardada = notaSobreFactura(devolvibles, lineasNota);
+          this.notaId.set(notaId);
+          this.notaNumero.set(nota.numero);
+          this.guardada.set(guardada);
+          this.pagosNota.set(pagosNota);
+          this.cabecera.set(factura.cabecera);
           this.lineas.set(devolvibles);
-          this.cantidades.set(devolvibles.map((linea) => linea.facturado));
-          this.pagosFactura.set(pagos);
+          this.cantidades.set(guardada.cantidades);
+          this.pagosFactura.set(factura.pagos);
+          this.form.reset({
+            fecha: fromIsoDate(nota.fecha),
+            concepto:
+              nota.documento_concepto_correccion != null
+                ? {
+                    id: nota.documento_concepto_correccion,
+                    nombre: nota.documento_concepto_correccion_nombre ?? '',
+                  }
+                : null,
+            comentario: nota.comentario,
+          });
           this.isLoading.set(false);
         },
-        error: () => {
-          this.marcarNoDisponible();
-          const tx = this.t().documentos.devolucion.toasts.loadError;
-          this.toast.error(tx.title, tx.desc);
-        },
+        error: () => this.avisarErrorCarga(),
       });
+  }
+
+  /** Cabecera, líneas y pagos de la factura; `null` si la nota no declara de qué tipo es. */
+  private leerFactura(id: number): Observable<FacturaLeida> | null {
+    const facturaConfig = this.facturaConfig();
+    if (!facturaConfig) return null;
+    return forkJoin({
+      cabecera: this.gateway
+        .getById(facturaConfig, id)
+        .pipe(map((leida) => leida as DocumentoPosRead)),
+      lineas: this.detalleService.itemsDelDocumento<ComercialDetalleRead>(id),
+      pagos: this.pagoService.listarPorDocumento(id),
+    });
+  }
+
+  private avisarErrorCarga(): void {
+    this.marcarNoDisponible();
+    const tx = this.t().documentos.devolucion.toasts.loadError;
+    this.toast.error(tx.title, tx.desc);
   }
 
   /**
@@ -349,4 +531,23 @@ export class DevolucionFormComponent implements OnInit {
     if (!slug) return;
     void this.router.navigate(['/t', slug, ...ruta.split('/'), ...(id != null ? [id] : [])]);
   }
+}
+
+/** La factura que se devuelve, leída de una vez. */
+interface FacturaLeida {
+  readonly cabecera: DocumentoPosRead;
+  readonly lineas: ComercialDetalleRead[];
+  readonly pagos: PagoRead[];
+}
+
+/** Lo que la edición lee de la nota, además de la cabecera común. */
+interface DocumentoNotaRead extends DocumentoPosRead {
+  readonly documento_referencia?: number | null;
+  readonly documento_concepto_correccion?: number | null;
+}
+
+/** Id de un parámetro de ruta; `null` si no es un id utilizable. */
+function aId(valor: string | undefined): number | null {
+  const id = Number(valor);
+  return valor && Number.isFinite(id) && id > 0 ? id : null;
 }

@@ -665,9 +665,13 @@ export interface AppDict
         devolver: string;
         total: string;
       };
-      acciones: { devolver: string; todo: string; nada: string; guardar: string };
+      acciones: { devolver: string; editar: string; todo: string; nada: string; guardar: string };
       reintegroHint: string;
       sinPagos: string;
+      /** Lleva `{n}`: las líneas de la nota que no están en la factura. */
+      sinPareja: string;
+      /** Lleva `{numero}`: el número de la nota. */
+      tituloEdicion: string;
       validation: { required: string; comentarioMax: string };
       noDisponible: { title: string; desc: string };
       toasts: {
@@ -676,6 +680,8 @@ export interface AppDict
         createSuccess: { title: string; desc: string };
         createError: { title: string; desc: string };
         pagosError: { title: string; desc: string };
+        editSuccess: { title: string; desc: string };
+        editError: { title: string; desc: string };
       };
     };
   };

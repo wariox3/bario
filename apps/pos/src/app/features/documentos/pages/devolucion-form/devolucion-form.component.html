@@ -70,7 +70,7 @@
             {{ encabezado() }}
           </h1>
           <p class="m-0 truncate text-[0.75rem] text-brand-muted">
-            {{ titulo() }} · {{ resumenFactura() }}
+            {{ isEditMode() ? deLaFactura() : titulo() }} · {{ resumenFactura() }}
           </p>
         </div>
       </div>
@@ -172,6 +172,14 @@
           />
         </div>
       </div>
+      @if (sinPareja() > 0) {
+        <p
+          class="m-0 flex items-center gap-2 border-b border-[rgba(20,48,73,0.08)] bg-amber-50 px-5 py-2 text-[0.75rem] text-amber-800"
+        >
+          <i class="pi pi-info-circle"></i>
+          {{ avisoSinPareja() }}
+        </p>
+      }
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-[0.85rem]">
           <thead>

@@ -25,6 +25,18 @@
         [disabled]="!puedeAprobar() || enCurso() !== null"
         (onClick)="confirmar('aprobar')"
       />
+      @if (editable()) {
+        <p-button
+          type="button"
+          [label]="t().documentos.devolucion.acciones.editar"
+          icon="pi pi-pencil"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="!puedeEditar() || enCurso() !== null"
+          (onClick)="editar()"
+        />
+      }
       @if (devolucion()) {
         <p-button
           type="button"

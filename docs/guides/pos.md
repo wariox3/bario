@@ -79,7 +79,9 @@
    ajuste) suman el menú Electrónico del lib: emitir, corregir e información. La ficha de una factura
    aprobada ofrece «Devolver» (`DevolucionFormComponent`, `…/<nota>/nuevo?factura=<id>`): crea
    la nota de ajuste POS (factura electrónica) o la devolución POS con la cabecera de la factura;
-   se elige cuánto devolver de cada línea y el reintegro sale de sus pagos, recortados al total. Contabilidad,
+   se elige cuánto devolver de cada línea y el reintegro sale de sus pagos, recortados al total. La misma pantalla edita
+   una nota sin aprobar (`…/editar/:id`, botón «Editar» de su ficha): empareja sus líneas con las
+   de la factura por ítem y guarda solo lo que cambió. Contabilidad,
    archivos y corrección contable quedan en el ERP. Cada documento se
    declara en `documentos.config.ts` con el mismo `DocumentEntityConfig` del ERP y todo va por
    `ENTITY_DATA_GATEWAY`.
