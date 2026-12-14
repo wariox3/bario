@@ -95,6 +95,9 @@
      ya cargados. Desde ahí se ajusta como cualquier nota.
    - **En lote, desde el ERP:** contabilizar y descontabilizar muchos documentos a la vez
      (Contabilidad → Utilidades → Contabilizar).
+   - **Enlaces viejos del ERP:** `/t/:slug/venta/<documento>/…` de estos cuatro documentos
+     lleva al mismo documento y pantalla en el POS (`documentos-en-pos.ts`, en Venta del ERP,
+     con la `posUrl` del entorno). Sin `posUrl` cae al inicio de Venta.
 
 ### Atajos
 

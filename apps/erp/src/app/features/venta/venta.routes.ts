@@ -12,6 +12,7 @@ import {
   rutaResoluciones,
   rutaSedes,
 } from '../masters-compartidos.routes';
+import { DOCUMENTOS_EN_POS_ROUTES } from './documentos/documentos-en-pos';
 import { VENTA_MODULE } from './venta.module-descriptor';
 
 /**
@@ -45,6 +46,9 @@ export const VENTA_ROUTES: Route[] = [
         loadComponent: () =>
           import('./inicio/venta-inicio.component').then((m) => m.VentaInicioComponent),
       },
+      // Factura POS, factura POS electrónica, nota de ajuste y devolución POS se
+      // gestionan en el POS: sus enlaces viejos llevan al mismo documento allí.
+      ...DOCUMENTOS_EN_POS_ROUTES,
       {
         path: 'pedido-cliente',
         loadChildren: () =>
