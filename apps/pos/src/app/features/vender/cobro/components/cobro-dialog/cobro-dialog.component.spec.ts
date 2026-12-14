@@ -1,7 +1,7 @@
 import { type Signal, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { FormGroup } from '@angular/forms';
-import { Subject, of, throwError } from 'rxjs';
+import { type Observable, Subject, of, throwError } from 'rxjs';
 import { ConfirmationService, type Confirmation } from 'primeng/api';
 import { I18nService, ToastService } from '@reddoc/core';
 import { es } from '../../../../../i18n/app.es';
@@ -95,11 +95,11 @@ function preparar(
     limpiarCobro: jest.fn(() => pendiente.set(null)),
   };
   const cobro = {
-    cobrar: jest.fn((solicitud: SolicitudCobro) => {
+    cobrar: jest.fn((solicitud: SolicitudCobro): Observable<EventoCobro> => {
       void solicitud;
-      return of<EventoCobro>(
-        { tipo: 'fase', fase: 'guardando' },
-        { tipo: 'listo', documentoId: 55, total: null },
+      return of(
+        { tipo: 'fase', fase: 'guardando' } as const,
+        { tipo: 'listo', documentoId: 55, total: null } as const,
       );
     }),
   };

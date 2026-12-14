@@ -27,6 +27,13 @@ const READ: DocumentoPosRead = {
   documento_concepto_correccion_nombre: 'Devolución parcial',
   estado_aprobado: true,
   estado_anulado: false,
+  subtotal: '1000',
+  descuento: '0',
+  total_bruto: '1190',
+  base_impuesto: '1000',
+  impuesto: '190',
+  impuesto_retencion: '0',
+  total: '1190',
 };
 
 const campos = (c: ReturnType<typeof cabeceraDesdeRead>) => c.datos.map((d) => d.campo);
