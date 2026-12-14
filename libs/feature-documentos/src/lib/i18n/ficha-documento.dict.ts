@@ -1,6 +1,6 @@
 /**
  * Textos de las piezas de la ficha de un documento (líneas, lotes, resumen,
- * pagos y estados). Viven en el lib para que el ERP y el POS compartan una sola
+ * pagos, estados y el menú Electrónico). Viven en el lib para que el ERP y el POS compartan una sola
  * copia, igual que `ContenedoresDict`.
  */
 export interface FichaDocumentoDict {
@@ -56,6 +56,79 @@ export interface FichaDocumentoDict {
     notificado: string;
     generado: string;
     anulado: string;
+  };
+  /** Dropdown "Electrónico" de la ficha de un documento electrónico. */
+  electronico: {
+    action: string;
+    emitir: string;
+    informacion: string;
+    toasts: {
+      emitirSuccess: { title: string; desc: string };
+      emitirError: { title: string; desc: string };
+    };
+    /** Diálogo "Corregir": la cabecera que viaja a la DIAN. */
+    corregir: {
+      action: string;
+      title: string;
+      subtitle: string;
+      fields: {
+        numero: string;
+        resolucion: string;
+        fecha: string;
+        fechaVence: string;
+        conceptoCorreccion: string;
+        seleccionar: string;
+      };
+      validation: { required: string; vencimientoAnterior: string };
+      cancel: string;
+      save: string;
+      toasts: {
+        success: { title: string; desc: string };
+        error: { title: string; desc: string };
+        sinCambios: { title: string; desc: string };
+        loadError: { title: string; desc: string };
+      };
+    };
+  };
+  electronicoLog: {
+    title: string;
+    subtitle: string;
+    close: string;
+    loadError: { title: string; desc: string };
+    envios: {
+      title: string;
+      envio: string;
+      copia: string;
+      empty: string;
+      sinEventos: string;
+      cols: {
+        destinatario: string;
+        estado: string;
+        enviado: string;
+        entregado: string;
+        abierto: string;
+      };
+    };
+    /** Mapa abierto: un evento que no esté acá se muestra con su clave. */
+    eventos: Readonly<Record<string, string>>;
+    validaciones: { title: string; empty: string; cols: { fecha: string; detalle: string } };
+    vista: { label: string; resumen: string; eventos: string };
+    eventosCols: {
+      fecha: string;
+      destinatario: string;
+      evento: string;
+      envio: string;
+      ip: string;
+    };
+    acciones: {
+      renotificar: string;
+      descargarXml: string;
+      toasts: {
+        renotificarSuccess: { title: string; desc: string };
+        renotificarError: { title: string; desc: string };
+        xmlError: { title: string; desc: string };
+      };
+    };
   };
 }
 

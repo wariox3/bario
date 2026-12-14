@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
-import {
-  BaseHttpService,
-  buildListBody,
-  buildListParams,
-  type FilterCondition,
-  type ListQuery,
-  type PaginatedResponse,
-} from '@reddoc/core';
-import type { EmitirResultado } from './documento-electronico.types';
-import type { DocumentoPorEmitir, RutasEmision } from './emision-electronica.types';
+import { BaseHttpService } from '../../services/base-http.service';
+import { buildListBody, buildListParams } from '../../data-list/data/build-list-body';
+import type { FilterCondition, ListQuery } from '../../data-list/data/list-query.types';
+import type { PaginatedResponse } from '../../models/pagination.model';
+import type {
+  DocumentoPorEmitir,
+  EmitirResultado,
+  RutasEmision,
+} from './documento-electronico.types';
 
 const DOCUMENTO_ENDPOINT = '/general/documento/';
 

@@ -5,6 +5,8 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { finalize, forkJoin } from 'rxjs';
 import {
+  clasificarEmision,
+  DocumentoElectronicoEmisionService,
   FilterStorageService,
   I18nService,
   TenantService,
@@ -25,8 +27,6 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import { DocumentoElectronicoEmisionService } from '../../documento-electronico-emision.service';
-import { clasificarEmision } from '../../documento-electronico.types';
 import type {
   DocumentoPorEmitirFila,
   EmitirDocumentoElectronicoConfig,

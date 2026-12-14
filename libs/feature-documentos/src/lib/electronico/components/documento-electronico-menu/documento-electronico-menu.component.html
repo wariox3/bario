@@ -1,7 +1,7 @@
 <p-menu #menu [popup]="true" [model]="items()" appendTo="body" />
-<app-electronico-log-modal [(visible)]="logVisible" [documentoId]="documentoId()" />
+<lib-electronico-log-modal [(visible)]="logVisible" [documentoId]="documentoId()" />
 @if (document().electronico) {
-  <app-corregir-electronico-dialog
+  <lib-corregir-electronico-dialog
     [(visible)]="corregirVisible"
     [documentoId]="documentoId()"
     [document]="document()"

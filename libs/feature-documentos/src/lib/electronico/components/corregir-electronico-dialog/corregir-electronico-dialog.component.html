@@ -1,4 +1,4 @@
-@let dict = t().documentActions.electronico.corregir;
+@let dict = t().fichaDocumento.electronico.corregir;
 
 <p-dialog
   [visible]="visible()"
@@ -127,7 +127,7 @@
             />
             <lib-field-error
               [control]="form.controls.fechaVence"
-              [messages]="{ vencimientoAnterior: t().entities.vencimiento.anteriorAFecha }"
+              [messages]="{ vencimientoAnterior: dict.validation.vencimientoAnterior }"
             />
           </div>
 
@@ -164,7 +164,7 @@
         <div class="flex items-center justify-end gap-3 border-t border-[rgba(20,48,73,0.08)] pt-4">
           <p-button
             type="button"
-            [label]="t().common.actions.cancel"
+            [label]="dict.cancel"
             [outlined]="true"
             severity="secondary"
             [disabled]="isSaving()"
@@ -172,7 +172,7 @@
           />
           <p-button
             type="submit"
-            [label]="t().common.actions.save"
+            [label]="dict.save"
             icon="pi pi-check"
             [loading]="isSaving()"
             [disabled]="isSaving()"

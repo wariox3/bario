@@ -14,10 +14,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { finalize } from 'rxjs';
-import { FORMATO_FECHA, I18nService } from '@reddoc/core';
+import {
+  DocumentoElectronicoErrorService,
+  FORMATO_FECHA,
+  I18nService,
+  type DocumentoElectronicoError,
+} from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { DocumentoElectronicoErrorService } from '../../documento-electronico-error.service';
-import type { DocumentoElectronicoError } from '../../documento-electronico.types';
 
 /** Lo que el modal necesita del documento: su id para pedir y su número para el título. */
 export interface DocumentoConError {

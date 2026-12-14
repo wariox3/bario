@@ -13,18 +13,16 @@ import { finalize } from 'rxjs';
 import type { MenuItem } from 'primeng/api';
 import { Menu, MenuModule } from 'primeng/menu';
 import {
+  capacidadesDocumento,
+  DocumentoElectronicoEmisionService,
+  DocumentoElectronicoErrorService,
   extractErrorMessage,
   I18nService,
   ToastService,
   type DocumentEntityConfig,
   type DocumentoEstados,
 } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
-import {
-  DocumentoElectronicoEmisionService,
-  DocumentoElectronicoErrorService,
-} from '@erp/core/documento-electronico';
-import { capacidadesDocumento } from '@erp/core/module-config';
+import type { FichaDocumentoTranslationsHost } from '../../../i18n';
 import { ElectronicoLogModalComponent } from '../electronico-log-modal/electronico-log-modal.component';
 import { CorregirElectronicoDialogComponent } from '../corregir-electronico-dialog/corregir-electronico-dialog.component';
 
@@ -47,14 +45,14 @@ import { CorregirElectronicoDialogComponent } from '../corregir-electronico-dial
  * patrón que Utilidades: botón en el grupo, menú fuera.
  *
  * ```html
- * <p-button actionsEnd [label]="t().documentActions.electronico.action"
+ * <p-button actionsEnd [label]="t().fichaDocumento.electronico.action"
  *   [loading]="electronico.isEmitiendo()" (onClick)="electronico.toggle($event)" … />
  * …
- * <app-documento-electronico-menu #electronico [documentoId]="…" [estados]="…" [document]="…" />
+ * <lib-documento-electronico-menu #electronico [documentoId]="…" [estados]="…" [document]="…" />
  * ```
  */
 @Component({
-  selector: 'app-documento-electronico-menu',
+  selector: 'lib-documento-electronico-menu',
   standalone: true,
   imports: [MenuModule, ElectronicoLogModalComponent, CorregirElectronicoDialogComponent],
   templateUrl: './documento-electronico-menu.component.html',
@@ -64,7 +62,7 @@ export class DocumentoElectronicoMenuComponent {
   private readonly errores = inject(DocumentoElectronicoErrorService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
 
   protected readonly t = this.i18n.t;
 
@@ -106,7 +104,7 @@ export class DocumentoElectronicoMenuComponent {
    * responde error ("nunca ha sido notificado").
    */
   protected readonly items = computed<MenuItem[]>(() => {
-    const e = this.t().documentActions.electronico;
+    const e = this.t().fichaDocumento.electronico;
     const items: MenuItem[] = [
       {
         label: e.emitir,
@@ -159,11 +157,11 @@ export class DocumentoElectronicoMenuComponent {
             this.avisarErrorEmision(id);
             return;
           }
-          const ts = this.t().documentActions.electronico.toasts.emitirSuccess;
+          const ts = this.t().fichaDocumento.electronico.toasts.emitirSuccess;
           this.toast.success(ts.title, ts.desc);
         },
         error: (err: unknown) => {
-          const ts = this.t().documentActions.electronico.toasts.emitirError;
+          const ts = this.t().fichaDocumento.electronico.toasts.emitirError;
           this.toast.error(ts.title, extractErrorMessage(err, ts.desc));
         },
       });
@@ -171,7 +169,7 @@ export class DocumentoElectronicoMenuComponent {
 
   /** El documento no se emitió: avisa con los mensajes de su último intento. */
   private avisarErrorEmision(id: number): void {
-    const ts = this.t().documentActions.electronico.toasts.emitirError;
+    const ts = this.t().fichaDocumento.electronico.toasts.emitirError;
     this.errores
       .errores(id)
       .pipe(takeUntilDestroyed(this.destroyRef))

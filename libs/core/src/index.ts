@@ -233,6 +233,20 @@ export type {
   PosDocumentoPayload,
   PosDocumentoValores,
 } from './lib/documento';
+export {
+  clasificarEmision,
+  DocumentoElectronicoEmisionService,
+  DocumentoElectronicoErrorService,
+  RUTAS_EMISION_GENERAL,
+  vencimientoAnteriorAFecha,
+} from './lib/documento';
+export type {
+  DocumentoElectronicoError,
+  DocumentoPorEmitir,
+  EmitirResultado,
+  ResultadoEmision,
+  RutasEmision,
+} from './lib/documento';
 export type { Item, ItemImpuesto, ItemPayload, ItemOption, ItemApiRow } from './lib/item';
 export { ITEM_SELECCIONAR_ENDPOINT, toItemOption, ItemService } from './lib/item';
 export type { PrecioDetalle, PrecioDetalleApi, PrecioDetallePayload } from './lib/precio';

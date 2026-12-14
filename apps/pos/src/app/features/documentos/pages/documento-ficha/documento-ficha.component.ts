@@ -39,6 +39,7 @@ import {
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import {
   ComercialDocumentoLineasTableComponent,
+  DocumentoElectronicoMenuComponent,
   ComercialDocumentoResumenComponent,
   DocumentEstadosComponent,
   DocumentoPagosTableComponent,
@@ -71,7 +72,8 @@ const CONFIRMACION = {
  *
  * Las acciones van por `ENTITY_DATA_GATEWAY` sin el toast del interceptor: esta
  * ficha avisa cada error, de cualquier status, con el mensaje del backend.
- * Contabilidad, archivos y corrección contable quedan en el ERP.
+ * Las electrónicas suman el menú Electrónico (emitir, corregir e información),
+ * el mismo del ERP. Contabilidad, archivos y corrección contable quedan en el ERP.
  */
 @Component({
   selector: 'app-documento-ficha',
@@ -87,6 +89,7 @@ const CONFIRMACION = {
     BreadcrumbComponent,
     AceptarConEnterDirective,
     ComercialDocumentoLineasTableComponent,
+    DocumentoElectronicoMenuComponent,
     ComercialDocumentoResumenComponent,
     DocumentEstadosComponent,
     DocumentoPagosTableComponent,
@@ -113,7 +116,7 @@ export class DocumentoFichaComponent implements OnInit {
   readonly id = input<string>();
 
   private readonly config = computed(() => this.documento().config);
-  private readonly documentoId = computed(() => {
+  protected readonly documentoId = computed(() => {
     const id = Number(this.id());
     return Number.isFinite(id) && id > 0 ? id : null;
   });
@@ -229,6 +232,12 @@ export class DocumentoFichaComponent implements OnInit {
       return;
     }
     this.cargar(id);
+  }
+
+  /** Tras emitir o corregir a la DIAN: el estado electrónico y el CUE cambian en el backend. */
+  protected recargar(): void {
+    const id = this.documentoId();
+    if (id !== null) this.cargar(id);
   }
 
   protected volver(): void {

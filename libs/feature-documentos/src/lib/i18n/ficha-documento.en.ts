@@ -53,4 +53,118 @@ export const fichaDocumentoEn: FichaDocumentoDict = {
     generado: 'Generated',
     anulado: 'Voided',
   },
+  electronico: {
+    action: 'Electronic',
+    emitir: 'Issue',
+    informacion: 'Information',
+    toasts: {
+      emitirSuccess: {
+        title: 'Document issued',
+        desc: 'The document was sent to the DIAN.',
+      },
+      emitirError: {
+        title: 'Could not issue',
+        desc: 'The document could not be sent to the DIAN.',
+      },
+    },
+    corregir: {
+      action: 'Correct',
+      title: 'Correct for the DIAN',
+      subtitle: 'Number, resolution and dates before issuing',
+      fields: {
+        numero: 'Number',
+        resolucion: 'Resolution',
+        fecha: 'Date',
+        fechaVence: 'Due date',
+        conceptoCorreccion: 'Correction concept',
+        seleccionar: 'Select…',
+      },
+      validation: {
+        required: 'This field is required',
+        vencimientoAnterior: 'The due date cannot be earlier than the date.',
+      },
+      cancel: 'Cancel',
+      save: 'Save',
+      toasts: {
+        success: { title: 'Document corrected', desc: 'You can issue it again now.' },
+        error: { title: 'Could not correct', desc: 'The document could not be corrected.' },
+        sinCambios: { title: 'No changes', desc: 'There was nothing to correct.' },
+        loadError: {
+          title: 'Could not load',
+          desc: 'The document could not be loaded for correction.',
+        },
+      },
+    },
+  },
+  electronicoLog: {
+    title: 'Electronic information',
+    subtitle: 'Emails to the customer and DIAN validations',
+    close: 'Close',
+    loadError: {
+      title: 'Could not load the information',
+      desc: 'Try again in a few seconds.',
+    },
+    envios: {
+      title: 'Emails to the customer',
+      envio: 'Email',
+      copia: 'Cc',
+      empty: 'The document has not been emailed yet.',
+      sinEventos: 'No reports',
+      cols: {
+        destinatario: 'Recipient',
+        estado: 'Status',
+        enviado: 'Sent',
+        entregado: 'Delivered',
+        abierto: 'Opened',
+      },
+    },
+    eventos: {
+      enviado: 'Sent',
+      entregado: 'Delivered',
+      abierto: 'Opened',
+      abierto_primera: 'Opened',
+      clic: 'Link clicked',
+      diferido: 'Deferred',
+      rebote_suave: 'Soft bounce',
+      rebote_duro: 'Bounced',
+      rebote: 'Bounced',
+      correo_invalido: 'Invalid email',
+      invalido: 'Invalid email',
+      bloqueado: 'Blocked',
+      queja: 'Marked as spam',
+      spam: 'Marked as spam',
+      error: 'Error',
+    },
+    validaciones: {
+      title: 'DIAN validations',
+      empty: 'The DIAN reported no validations.',
+      cols: { fecha: 'Date', detalle: 'Detail' },
+    },
+    vista: { label: 'Emails view', resumen: 'Summary', eventos: 'Events' },
+    eventosCols: {
+      fecha: 'Date',
+      destinatario: 'Recipient',
+      evento: 'Event',
+      envio: 'Email',
+      ip: 'IP',
+    },
+    acciones: {
+      renotificar: 'Notify again',
+      descargarXml: 'Download XML',
+      toasts: {
+        renotificarSuccess: {
+          title: 'Document notified again',
+          desc: 'The email was sent to the customer again.',
+        },
+        renotificarError: {
+          title: 'Could not notify again',
+          desc: 'Try again in a few seconds.',
+        },
+        xmlError: {
+          title: 'Could not download the XML',
+          desc: 'Try again in a few seconds.',
+        },
+      },
+    },
+  },
 };

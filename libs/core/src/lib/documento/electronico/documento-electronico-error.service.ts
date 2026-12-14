@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
-import { BaseHttpService, buildFiltros, type PaginatedResponse } from '@reddoc/core';
+import { BaseHttpService } from '../../services/base-http.service';
+import { buildFiltros } from '../../data-list/data/build-list-body';
+import type { PaginatedResponse } from '../../models/pagination.model';
 import type { DocumentoElectronicoError } from './documento-electronico.types';
 
 /**

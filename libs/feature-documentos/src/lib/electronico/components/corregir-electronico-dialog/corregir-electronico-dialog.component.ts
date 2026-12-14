@@ -19,6 +19,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import {
+  DocumentoElectronicoEmisionService,
   ENTITY_DATA_GATEWAY,
   I18nService,
   RESOLUCION_ACTIVA_PARAMS,
@@ -28,6 +29,7 @@ import {
   resolucionLabel,
   type DocumentEntityConfig,
   type ErpSelectOption,
+  vencimientoAnteriorAFecha,
 } from '@reddoc/core';
 import {
   ErpApiSelectComponent,
@@ -35,9 +37,7 @@ import {
   FocusInvalidDirective,
   MascaraFechaDirective,
 } from '@reddoc/ui';
-import type { AppDict } from '@erp/i18n';
-import { DocumentoElectronicoEmisionService } from '@erp/core/documento-electronico';
-import { vencimientoAnteriorAFecha } from '@erp/features/documentos/comercial/vencimiento-autocompute';
+import type { FichaDocumentoTranslationsHost } from '../../../i18n';
 import {
   aCabeceraElectronica,
   cambiosCabeceraElectronica,
@@ -59,7 +59,7 @@ const RESOLUCION_ENDPOINT = '/general/resolucion/seleccionar/';
  * documento) y guarda con un solo `actualizar-electronico/` con lo que cambió.
  */
 @Component({
-  selector: 'app-corregir-electronico-dialog',
+  selector: 'lib-corregir-electronico-dialog',
   standalone: true,
   imports: [
     ReactiveFormsModule,
@@ -82,7 +82,7 @@ export class CorregirElectronicoDialogComponent {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
 
   /** Visibilidad two-way: la abre el dropdown "Electrónico". */
@@ -160,7 +160,7 @@ export class CorregirElectronicoDialogComponent {
     if (id == null || !original || this.isSaving()) return;
     if (this.form.invalid) return;
 
-    const ts = this.t().documentActions.electronico.corregir.toasts;
+    const ts = this.t().fichaDocumento.electronico.corregir.toasts;
     const patch = cambiosCabeceraElectronica(original, this.form.getRawValue());
     if (!patch) {
       this.toast.info(ts.sinCambios.title, ts.sinCambios.desc);
@@ -209,7 +209,7 @@ export class CorregirElectronicoDialogComponent {
         },
         error: () => {
           this.loadFailed.set(true);
-          const ts = this.t().documentActions.electronico.corregir.toasts.loadError;
+          const ts = this.t().fichaDocumento.electronico.corregir.toasts.loadError;
           this.toast.error(ts.title, ts.desc);
         },
       });

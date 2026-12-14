@@ -30,7 +30,6 @@ import {
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, documentoBreadcrumb } from '@erp/core/erp-modules';
-import { DocumentoElectronicoMenuComponent } from '@erp/features/documentos/electronico/components/documento-electronico-menu/documento-electronico-menu.component';
 import {
   CAPACIDADES_DOCUMENTO_VACIAS,
   DocumentoDetalleService,
@@ -44,6 +43,7 @@ import { AfectacionModalComponent } from '@erp/core/module-config/components/afe
 import { notaVentaToFormValue } from '../../nota-documento.mapper';
 import type { NotaVentaRead } from '../../nota-documento.model';
 import {
+  DocumentoElectronicoMenuComponent,
   ComercialDocumentoLineasTableComponent,
   ComercialDocumentoResumenComponent,
   DocumentoPagosTableComponent,

@@ -117,3 +117,19 @@ export {
   sumaLotes,
 } from './lote/lote.mapper';
 export { LoteService } from './lote/lote.service';
+
+// Emisión electrónica (DIAN): emitir, corregir la cabecera y leer los errores.
+export {
+  clasificarEmision,
+  DocumentoElectronicoEmisionService,
+  DocumentoElectronicoErrorService,
+  RUTAS_EMISION_GENERAL,
+} from './electronico';
+export type {
+  DocumentoElectronicoError,
+  DocumentoPorEmitir,
+  EmitirResultado,
+  ResultadoEmision,
+  RutasEmision,
+} from './electronico';
+export { vencimientoAnteriorAFecha } from './vencimiento.validators';

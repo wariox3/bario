@@ -50,7 +50,7 @@ libs/
   core/         Auth, tokens, theme, i18n, tenant + data-list building blocks (cross-app)
   ui/           Shared standalone components: TurnstileComponent + auth pages + AppSwitcherComponent
   feature-base/ DataTableComponent (tonto, cross-app)
-  feature-documentos/ Piezas de solo lectura de la ficha de un documento (líneas, resumen, pagos, estados) — erp y pos
+  feature-documentos/ Piezas de la ficha de un documento (líneas, resumen, pagos, estados, menú Electrónico) — erp y pos
   styles/       SCSS design tokens + Tailwind @theme (brand colors, animations)
 ```
 
@@ -142,6 +142,7 @@ Los formularios (`FormGroup`) y las tablas editables de esas líneas siguen en e
 ### libs/feature-documentos — piezas de la ficha de un documento
 
 - `lib-comercial-documento-lineas-table`, `lib-lotes-linea-resumen`, `lib-comercial-documento-resumen`, `lib-documento-pagos-table` y `lib-document-estados`: componentes tontos de solo lectura que comparten las fichas del ERP y del POS.
+- `lib-documento-electronico-menu`: el menú «Electrónico» de la ficha (emitir a la DIAN, corregir la cabecera electrónica, información de envíos). El botón lo pone la ficha en su `p-buttongroup` y abre el menú con `toggle($event)`; el menú va fuera del grupo. Los servicios de emisión (`DocumentoElectronicoEmisionService`, `DocumentoElectronicoErrorService`) viven en `@reddoc/core`; la pantalla de emisión por lotes sigue en el ERP (`@erp/core/documento-electronico`).
 - Traen su propio dict (`FichaDocumentoTranslationsHost` + `fichaDocumentoEs/En`, desde `@reddoc/feature-documentos/i18n`); cada app lo suma a su `AppDict` como `fichaDocumento`.
 - Las reglas de qué acciones admite un documento según sus banderas (`capacidadesDocumento`), `DIAN_DOCUMENT_URL`, `PagoFormRawValue` y `pagoReadToFormValue` viven en `@reddoc/core`.
 

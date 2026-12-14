@@ -1,26 +1,14 @@
-import type { ColumnDef, FilterCondition, FilterField } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
+import type {
+  ColumnDef,
+  DocumentoPorEmitir,
+  FilterCondition,
+  FilterField,
+  RutasEmision,
+} from '@reddoc/core';
 
-/**
- * Fila de `general/documento/lista/` tal como la usa la pantalla de emisión.
- * Solo se tipan los campos que la pantalla lee; las columnas de cada módulo
- * leen el resto por `field`.
- */
-export interface DocumentoPorEmitir {
-  readonly id: number;
-  readonly numero: string | number | null;
-  readonly resolucion_prefijo?: string | null;
-  readonly resolucion_numero?: string | null;
-  readonly estado_electronico_enviado: boolean;
-  /**
-   * Ya salió hacia la DIAN y espera su respuesta: no se puede volver a emitir.
-   * Opcional hasta que el backend lo serialice en `lista/`.
-   */
-  readonly estado_electronico_enviando?: boolean;
-  /** El último intento de emitir falló; los motivos están en `documento-electronico-error/`. */
-  readonly estado_electronico_error?: boolean;
-  readonly [campo: string]: unknown;
-}
+/** Viven en `@reddoc/core`: el POS también emite. */
+export type { DocumentoPorEmitir, RutasEmision } from '@reddoc/core';
+import type { AppDict } from '@erp/i18n';
 
 /**
  * Estado electrónico visible. No hay "descartado": el filtro fijo de las tres
@@ -54,16 +42,6 @@ export interface EmisionElectronicaTextos {
 interface AvisoAccion {
   readonly success: { readonly title: string; readonly desc: string };
   readonly error: { readonly title: string; readonly desc: string };
-}
-
-/**
- * Dónde se lista lo que hay por emitir y dónde se emite. Por defecto los
- * endpoints generales de `/general/documento/`; un módulo con utilidad propia en
- * el backend (Venta: `venta/utilidad/emitir-electronico/`) pasa los suyos.
- */
-export interface RutasEmision {
-  readonly lista: string;
-  readonly emitir: string;
 }
 
 /**

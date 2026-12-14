@@ -57,8 +57,8 @@ import type { ExampleConfig } from '@erp/core/components/import-dialog/import-di
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
 import { facturaVentaToFormValue } from '../../factura-venta.mapper';
 import type { FacturaVentaRead } from '../../factura-venta.model';
-import { DocumentoElectronicoMenuComponent } from '@erp/features/documentos/electronico/components/documento-electronico-menu/documento-electronico-menu.component';
 import {
+  DocumentoElectronicoMenuComponent,
   ComercialDocumentoLineasTableComponent,
   ComercialDocumentoResumenComponent,
   DocumentoPagosTableComponent,

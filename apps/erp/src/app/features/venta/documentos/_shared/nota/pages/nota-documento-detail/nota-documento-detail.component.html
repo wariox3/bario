@@ -50,7 +50,7 @@
         <p-button
           actionsEnd
           type="button"
-          [label]="t().documentActions.electronico.action"
+          [label]="t().fichaDocumento.electronico.action"
           icon="pi pi-chevron-down"
           iconPos="right"
           severity="secondary"
@@ -62,7 +62,7 @@
       }
     </app-document-detail-actions>
     <!-- Dropdown Electrónico: emitir a la DIAN, corregir y ver la información electrónica. -->
-    <app-documento-electronico-menu
+    <lib-documento-electronico-menu
       #electronico
       [documentoId]="documentoIdNumero()"
       [estados]="cab.estados"

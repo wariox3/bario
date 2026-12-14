@@ -21,7 +21,7 @@ import {
   toHora,
   ToastService,
 } from '@reddoc/core';
-import type { AppDict } from '@erp/i18n';
+import type { FichaDocumentoTranslationsHost } from '../../../i18n';
 import { ElectronicoLogService } from '../../electronico-log.service';
 import type { ElectronicoLog } from '../../electronico-log.model';
 import {
@@ -46,7 +46,7 @@ import {
  * Agnóstico del tipo de documento: recibe solo el id.
  */
 @Component({
-  selector: 'app-electronico-log-modal',
+  selector: 'lib-electronico-log-modal',
   standalone: true,
   imports: [DialogModule, ButtonModule],
   templateUrl: './electronico-log-modal.component.html',
@@ -56,7 +56,7 @@ export class ElectronicoLogModalComponent {
   private readonly service = inject(ElectronicoLogService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject<I18nService<AppDict>>(I18nService);
+  private readonly i18n = inject<I18nService<FichaDocumentoTranslationsHost>>(I18nService);
   protected readonly t = this.i18n.t;
 
   /** Visibilidad two-way: la ficha la abre seteándola en `true`. */
@@ -111,7 +111,7 @@ export class ElectronicoLogModalComponent {
 
   /** Nombre legible del evento; uno que el dict no conoce cae a su clave sin guiones. */
   protected etiqueta(evento: string): string {
-    const conocido = this.t().documentActions.electronicoLog.eventos[evento];
+    const conocido = this.t().fichaDocumento.electronicoLog.eventos[evento];
     if (conocido) return conocido;
     const plano = evento.replace(/_/g, ' ');
     return plano.charAt(0).toUpperCase() + plano.slice(1);
@@ -149,7 +149,7 @@ export class ElectronicoLogModalComponent {
   protected onRenotificar(): void {
     const id = this.documentoId();
     if (id == null || this.isRenotificando()) return;
-    const ts = this.t().documentActions.electronicoLog.acciones.toasts;
+    const ts = this.t().fichaDocumento.electronicoLog.acciones.toasts;
     this.isRenotificando.set(true);
     this.service
       .renotificar(id)
@@ -174,7 +174,7 @@ export class ElectronicoLogModalComponent {
   protected onDescargarXml(): void {
     const id = this.documentoId();
     if (id == null || this.isDescargandoXml()) return;
-    const ts = this.t().documentActions.electronicoLog.acciones.toasts;
+    const ts = this.t().fichaDocumento.electronicoLog.acciones.toasts;
     this.isDescargandoXml.set(true);
     this.service
       .descargarXml(id)
@@ -207,7 +207,7 @@ export class ElectronicoLogModalComponent {
         error: (err: unknown) => {
           this.loading.set(false);
           this.error.set(
-            extractErrorMessage(err, this.t().documentActions.electronicoLog.loadError.desc),
+            extractErrorMessage(err, this.t().fichaDocumento.electronicoLog.loadError.desc),
           );
         },
       });

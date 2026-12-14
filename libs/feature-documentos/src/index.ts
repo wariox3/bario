@@ -19,3 +19,7 @@ export {
   type EstadoLabels,
   type EstadoSeverity,
 } from './lib/estados/document-estados.utils';
+
+// Menú "Electrónico" (emitir a la DIAN, corregir la cabecera, información). El
+// botón lo pone la ficha en su botonera y abre el menú con `toggle($event)`.
+export { DocumentoElectronicoMenuComponent } from './lib/electronico/components/documento-electronico-menu/documento-electronico-menu.component';

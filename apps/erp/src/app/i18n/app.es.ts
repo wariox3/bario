@@ -623,44 +623,6 @@ export const es: AppDict = {
         },
       },
     },
-    electronico: {
-      action: 'Electrónico',
-      emitir: 'Emitir',
-      informacion: 'Información',
-      toasts: {
-        emitirSuccess: {
-          title: 'Documento emitido',
-          desc: 'El documento se envió a la DIAN.',
-        },
-        emitirError: {
-          title: 'No se pudo emitir',
-          desc: 'El documento no se pudo enviar a la DIAN.',
-        },
-      },
-      corregir: {
-        action: 'Corregir',
-        title: 'Corregir para la DIAN',
-        subtitle: 'Número, resolución y fechas antes de emitir',
-        fields: {
-          numero: 'Número',
-          resolucion: 'Resolución',
-          fecha: 'Fecha',
-          fechaVence: 'Fecha de vencimiento',
-          conceptoCorreccion: 'Concepto corrección',
-          seleccionar: 'Selecciona…',
-        },
-        validation: { required: 'Este campo es obligatorio' },
-        toasts: {
-          success: { title: 'Documento corregido', desc: 'Ya puedes volver a emitirlo.' },
-          error: { title: 'No se pudo corregir', desc: 'El documento no se pudo corregir.' },
-          sinCambios: { title: 'Sin cambios', desc: 'No había nada que corregir.' },
-          loadError: {
-            title: 'No se pudo cargar',
-            desc: 'No se pudo cargar el documento para corregirlo.',
-          },
-        },
-      },
-    },
     corregir: {
       title: 'Corregir documento',
       subtitle: 'Ajusta la sede y los datos contables sin desaprobar',
@@ -705,77 +667,6 @@ export const es: AppDict = {
         loadError: {
           title: 'No se pudo cargar',
           desc: 'No se pudo cargar el documento para corregirlo.',
-        },
-      },
-    },
-    electronicoLog: {
-      title: 'Información electrónica',
-      subtitle: 'Envíos al cliente y validaciones de la DIAN',
-      close: 'Cerrar',
-      loadError: {
-        title: 'No se pudo cargar la información',
-        desc: 'Intenta de nuevo en unos segundos.',
-      },
-      envios: {
-        title: 'Envíos al cliente',
-        envio: 'Envío',
-        copia: 'Copia',
-        empty: 'El documento aún no se ha enviado por correo.',
-        sinEventos: 'Sin reportes',
-        cols: {
-          destinatario: 'Destinatario',
-          estado: 'Estado',
-          enviado: 'Enviado',
-          entregado: 'Entregado',
-          abierto: 'Abierto',
-        },
-      },
-      eventos: {
-        enviado: 'Enviado',
-        entregado: 'Entregado',
-        abierto: 'Abierto',
-        abierto_primera: 'Abierto',
-        clic: 'Clic en el enlace',
-        diferido: 'Diferido',
-        rebote_suave: 'Rebote temporal',
-        rebote_duro: 'Rebote',
-        rebote: 'Rebote',
-        correo_invalido: 'Correo inválido',
-        invalido: 'Correo inválido',
-        bloqueado: 'Bloqueado',
-        queja: 'Marcado como spam',
-        spam: 'Marcado como spam',
-        error: 'Error',
-      },
-      validaciones: {
-        title: 'Validaciones DIAN',
-        empty: 'La DIAN no reportó validaciones.',
-        cols: { fecha: 'Fecha', detalle: 'Detalle' },
-      },
-      vista: { label: 'Vista de los envíos', resumen: 'Resumen', eventos: 'Eventos' },
-      eventosCols: {
-        fecha: 'Fecha',
-        destinatario: 'Destinatario',
-        evento: 'Evento',
-        envio: 'Envío',
-        ip: 'IP',
-      },
-      acciones: {
-        renotificar: 'Renotificar',
-        descargarXml: 'Descargar XML',
-        toasts: {
-          renotificarSuccess: {
-            title: 'Documento renotificado',
-            desc: 'Se reenvió el correo al cliente.',
-          },
-          renotificarError: {
-            title: 'No se pudo renotificar',
-            desc: 'Intenta de nuevo en unos segundos.',
-          },
-          xmlError: {
-            title: 'No se pudo descargar el XML',
-            desc: 'Intenta de nuevo en unos segundos.',
-          },
         },
       },
     },

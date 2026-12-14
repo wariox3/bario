@@ -75,8 +75,9 @@
    filtros, ver, imprimir (uno, PDF o ZIP), Excel y eliminar los no aprobados. La ficha
    (`…/detalle/:id`, `DocumentoFichaComponent`) es la misma del ERP: cabecera, líneas y pagos
    con las piezas de `@reddoc/feature-documentos`, y aprobar, desaprobar, anular (facturas) e
-   imprimir según `capacidadesDocumento`. Contabilidad, archivos y corrección contable quedan
-   en el ERP. Cada documento se
+   imprimir según `capacidadesDocumento`. Las electrónicas (factura POS electrónica, nota de
+   ajuste) suman el menú Electrónico del lib: emitir, corregir e información. Contabilidad,
+   archivos y corrección contable quedan en el ERP. Cada documento se
    declara en `documentos.config.ts` con el mismo `DocumentEntityConfig` del ERP y todo va por
    `ENTITY_DATA_GATEWAY`.
 

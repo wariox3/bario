@@ -36,10 +36,10 @@ import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/modul
 import type { AppDict } from '@erp/i18n';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
-import { DocumentoElectronicoMenuComponent } from '@erp/features/documentos/electronico/components/documento-electronico-menu/documento-electronico-menu.component';
 import { documentoSoporteToFormValue } from '../../documento-soporte.mapper';
 import type { DocumentoSoporteRead } from '../../documento-soporte.model';
 import {
+  DocumentoElectronicoMenuComponent,
   ComercialDocumentoLineasTableComponent,
   ComercialDocumentoResumenComponent,
   DocumentEstadosComponent,
