@@ -7855,7 +7855,7 @@ export const es: AppDict = {
         eyebrow: 'Usuario del contenedor',
         tabs: {
           documentos: 'Documentos',
-          modelos: 'Modelos',
+          modelos: 'Administradores',
           permisos: 'Permisos',
           grupos: 'Grupos',
         },
@@ -7975,12 +7975,12 @@ export const es: AppDict = {
         },
         modelos: {
           count: {
-            zero: 'Sin modelos propios',
-            one: '1 modelo propio',
-            other: '{n} modelos propios',
+            zero: 'Sin administradores propios',
+            one: '1 administrador propio',
+            other: '{n} administradores propios',
           },
-          agregar: 'Agregar modelo',
-          itemHeader: 'Modelo',
+          agregar: 'Agregar administrador',
+          itemHeader: 'Administrador',
           acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
           darHint: 'Permitir {accion} en {item}',
           quitarHint: 'Dejar de permitir {accion} en {item}',
@@ -7993,28 +7993,31 @@ export const es: AppDict = {
           hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           empty: {
-            title: 'Sin modelos propios',
-            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un modelo cuando necesite algo puntual.',
+            title: 'Sin administradores propios',
+            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un administrador cuando necesite algo puntual.',
           },
           dialog: {
-            title: 'Agregar modelo',
-            subtitle: 'Elige el modelo que sumas a la persona.',
-            search: 'Buscar modelo...',
+            title: 'Agregar administrador',
+            subtitle: 'Elige el administrador que sumas a la persona.',
+            search: 'Buscar administrador...',
             todas: 'Todas',
             agregar: 'Agregar',
             agregado: 'Agregado',
-            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            noResults: 'No hay administradores que coincidan con la búsqueda.',
             hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
           },
           toasts: {
-            agregado: { title: 'Modelo agregado', desc: '{item} quedó en la persona con leer.' },
-            quitado: { title: 'Modelo quitado', desc: '{item} ya no está en la persona.' },
+            agregado: {
+              title: 'Administrador agregado',
+              desc: '{item} quedó en la persona con leer.',
+            },
+            quitado: { title: 'Administrador quitado', desc: '{item} ya no está en la persona.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los modelos',
+              title: 'No se pudieron cargar los administradores',
               desc: 'Intenta de nuevo en unos segundos.',
             },
             catalogoError: {
@@ -8071,7 +8074,7 @@ export const es: AppDict = {
             title: 'Todavía no pertenece a ningún grupo',
             desc: 'Agrégalo a los grupos de la empresa y tendrá lo que cada uno permite.',
           },
-          hint: 'Lo que permite cada grupo se suma a los modelos y permisos propios de la persona.',
+          hint: 'Lo que permite cada grupo se suma a los administradores y permisos propios de la persona.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           dialog: {
             title: 'Agregar grupos',
