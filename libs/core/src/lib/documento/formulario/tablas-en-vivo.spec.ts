@@ -1,6 +1,6 @@
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Subject, of, throwError } from 'rxjs';
-import type { ToastService } from '@reddoc/core';
+import type { ToastService } from '../../services/toast.service';
 import {
   guardarTablasEnSerie,
   pestanaConPrimerError,

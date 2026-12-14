@@ -1,6 +1,6 @@
 import type { DestroyRef } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import type { ErpSelectDataService, ErpSelectOption } from '@reddoc/core';
+import type { ErpSelectDataService, ErpSelectOption } from '../../data/erp-select-data.service';
 import { Subject } from 'rxjs';
 import {
   setupVencimientoAutocompute,

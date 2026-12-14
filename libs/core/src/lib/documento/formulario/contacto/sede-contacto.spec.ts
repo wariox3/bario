@@ -1,7 +1,7 @@
 import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import type { ErpSelectOption } from '@reddoc/core';
+import type { ErpSelectOption } from '../../../data/erp-select-data.service';
 import { setupSedeDesdeContacto } from './sede-contacto';
 
 const conSede = (id: number, sedeId: number, nombre: string): ErpSelectOption => ({

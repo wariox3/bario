@@ -20,6 +20,7 @@
       "@erp/*": ["./apps/erp/src/app/*"],
       "@pos/*": ["./apps/pos/src/app/*"],
       "@reddoc/core": ["./libs/core/src/index.ts"],
+      "@reddoc/core/formulario": ["./libs/core/src/formulario.ts"],
       "@reddoc/feature-base": ["./libs/feature-base/src/index.ts"],
       "@reddoc/feature-contenedores": ["./libs/feature-contenedores/src/index.ts"],
       "@reddoc/feature-contenedores/i18n": ["./libs/feature-contenedores/src/i18n.ts"],

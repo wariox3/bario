@@ -84,7 +84,7 @@ import {
   type TablaEnVivoDocumento,
 } from '@erp/features/documentos/tablas-en-vivo';
 import { createPagoGroup, type PagoGroup } from '@erp/features/documentos/pagos/pago.form';
-import { notaVentaToFormValue, formValueToPayload } from '../../nota-documento.mapper';
+import { notaVentaToFormValue, notaVentaFormToPayload } from '../../nota-documento.mapper';
 import type { NotaVentaRead } from '../../nota-documento.model';
 import {
   METODO_PAGO_ENDPOINT,
@@ -493,7 +493,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
     const toasts = this.t().entities.notaVenta.form.toasts;
     // En edición se omiten los detalles del payload: van por `documento-detalle` y ya
     // los guardó `saveAll()` de la tabla.
-    const payload = formValueToPayload(
+    const payload = notaVentaFormToPayload(
       this.form.getRawValue(),
       this.document().documentTypeId,
       !id,
