@@ -14,7 +14,7 @@ import {
   MOVIMIENTO_ENDPOINT,
   MOVIMIENTO_SERIALIZADOR,
   type Movimiento,
-} from '@erp/core/contabilidad';
+} from './movimiento-contable.model';
 
 /**
  * Lee el **libro contable de un documento**: los movimientos que generó su

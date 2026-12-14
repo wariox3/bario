@@ -246,6 +246,12 @@
 <p-confirmdialog libAceptarConEnter />
 
 <lib-archivos-dialog [(visible)]="archivosVisible" [owner]="archivosOwner()" />
+<lib-contabilidad-dialog
+  [(visible)]="contabilidadVisible"
+  [documentoId]="documentoId()"
+  [contabilizado]="!!cabecera()?.estados?.estado_contabilizado"
+  (contabilizacionChanged)="recargar()"
+/>
 <lib-corregir-documento-dialog
   [(visible)]="corregirVisible"
   [documentoId]="documentoId()"

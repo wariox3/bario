@@ -83,7 +83,7 @@
 <p-menu #opcionesMenu [popup]="true" [model]="opcionesItems()" appendTo="body" />
 <lib-archivos-dialog [(visible)]="archivosVisible" [owner]="archivosOwner()" />
 @if (showContabilidad()) {
-  <app-contabilidad-dialog
+  <lib-contabilidad-dialog
     [(visible)]="contabilidadVisible"
     [documentoId]="documentoId()"
     [contabilizado]="contabilizado()"

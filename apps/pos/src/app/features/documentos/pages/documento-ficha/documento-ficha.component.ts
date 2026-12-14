@@ -41,6 +41,7 @@ import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import {
   ArchivosDialogComponent,
   ComercialDocumentoLineasTableComponent,
+  ContabilidadDialogComponent,
   CorregirDocumentoDialogComponent,
   DocumentoElectronicoMenuComponent,
   ComercialDocumentoResumenComponent,
@@ -77,9 +78,9 @@ const CONFIRMACION = {
  * Las acciones van por `ENTITY_DATA_GATEWAY` sin el toast del interceptor: esta
  * ficha avisa cada error, de cualquier status, con el mensaje del backend.
  * Las electrónicas suman el menú Electrónico (emitir, corregir e información),
- * el mismo del ERP. «Opciones» abre los archivos adjuntos y, en las notas, la
- * corrección contable, con los diálogos del ERP. Contabilizar se hace en lote
- * desde el ERP (Contabilidad → Utilidades → Contabilizar).
+ * el mismo del ERP. «Opciones» abre los archivos adjuntos, la contabilidad del
+ * documento (su libro, contabilizar y descontabilizar) y, en las notas, la
+ * corrección contable, con los mismos diálogos del ERP.
  */
 @Component({
   selector: 'app-documento-ficha',
@@ -100,6 +101,7 @@ const CONFIRMACION = {
     DocumentEstadosComponent,
     DocumentoPagosTableComponent,
     ArchivosDialogComponent,
+    ContabilidadDialogComponent,
     CorregirDocumentoDialogComponent,
   ],
   providers: [ConfirmationService],
@@ -229,6 +231,7 @@ export class DocumentoFichaComponent implements OnInit {
   });
 
   protected readonly archivosVisible = signal(false);
+  protected readonly contabilidadVisible = signal(false);
   protected readonly corregirVisible = signal(false);
 
   /** Dueño de los archivos: el documento abierto. */
@@ -238,12 +241,14 @@ export class DocumentoFichaComponent implements OnInit {
   });
 
   /**
-   * Dropdown "Opciones", como en el ERP: archivos y, si el documento lo admite
-   * (`capabilities.canCorregir`, las notas), la corrección contable, que solo se
-   * habilita en un documento aprobado y sin contabilizar (`puedeCorregir`).
+   * Dropdown "Opciones", como en el ERP: archivos y, apartadas por una línea, la
+   * contabilidad del documento y, si lo admite (`capabilities.canCorregir`, las
+   * notas), la corrección contable, que solo se habilita en un documento aprobado
+   * y sin contabilizar (`puedeCorregir`). El permiso de (des)contabilizar lo
+   * decide el backend: el libro se consulta igual.
    */
   protected readonly opcionesItems = computed<MenuItem[]>(() => {
-    const { archivos, corregir } = this.t().fichaDocumento;
+    const { archivos, contabilidad, corregir } = this.t().fichaDocumento;
     const items: MenuItem[] = [
       {
         label: archivos.title,
@@ -251,16 +256,21 @@ export class DocumentoFichaComponent implements OnInit {
         command: () => this.archivosVisible.set(true),
       },
     ];
+    items.push(
+      { separator: true },
+      {
+        label: contabilidad.title,
+        icon: 'pi pi-book',
+        command: () => this.contabilidadVisible.set(true),
+      },
+    );
     if (this.config().capabilities.canCorregir) {
-      items.push(
-        { separator: true },
-        {
-          label: corregir.action,
-          icon: 'pi pi-wrench',
-          disabled: !this.capacidades().puedeCorregir,
-          command: () => this.corregirVisible.set(true),
-        },
-      );
+      items.push({
+        label: corregir.action,
+        icon: 'pi pi-wrench',
+        disabled: !this.capacidades().puedeCorregir,
+        command: () => this.corregirVisible.set(true),
+      });
     }
     return items;
   });

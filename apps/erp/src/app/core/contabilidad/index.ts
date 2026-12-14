@@ -1,7 +1,10 @@
+// La contabilización de un documento vive en `@reddoc/feature-documentos` (la
+// comparten la ficha del ERP, la del POS y la utilidad Contabilizar del ERP).
 export {
   MOVIMIENTO_ENDPOINT,
   MOVIMIENTO_SERIALIZADOR,
+  DocumentoContabilizacionService,
+  parseContabilizarError,
   type Movimiento,
-} from './movimiento-contable.model';
-export { DocumentoContabilizacionService } from './documento-contabilizacion.service';
-export { parseContabilizarError, type ContabilizarError } from './contabilizar-error';
+  type ContabilizarError,
+} from '@reddoc/feature-documentos';

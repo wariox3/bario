@@ -54,3 +54,14 @@ export { ArchivosDialogComponent } from './lib/archivos/archivos-dialog.componen
 export { ARCHIVO_TIPO, ArchivoService } from './lib/archivos/archivo.service';
 export type { Archivo, ArchivoOwner } from './lib/archivos/archivo.types';
 export { CorregirDocumentoDialogComponent } from './lib/corregir/corregir-documento-dialog.component';
+export { ContabilidadDialogComponent } from './lib/contabilidad/contabilidad-dialog.component';
+export {
+  MOVIMIENTO_ENDPOINT,
+  MOVIMIENTO_SERIALIZADOR,
+  type Movimiento,
+} from './lib/contabilidad/movimiento-contable.model';
+export { DocumentoContabilizacionService } from './lib/contabilidad/documento-contabilizacion.service';
+export {
+  parseContabilizarError,
+  type ContabilizarError,
+} from './lib/contabilidad/contabilizar-error';

@@ -1,4 +1,4 @@
-@let dict = t().documentActions.contabilidad;
+@let dict = t().fichaDocumento.contabilidad;
 
 <p-dialog
   [visible]="visible()"
@@ -70,8 +70,8 @@
           [loading]="isLoading()"
           [currentPage]="currentPage()"
           scrollHeight="380px"
-          emptyTitleKey="documentActions.contabilidad.empty.title"
-          emptySubKey="documentActions.contabilidad.empty.desc"
+          emptyTitleKey="fichaDocumento.contabilidad.empty.title"
+          emptySubKey="fichaDocumento.contabilidad.empty.desc"
           (pageChange)="onPageChange($event)"
         />
       </div>
@@ -106,7 +106,7 @@
     <div class="flex items-center gap-3 border-t border-[rgba(20,48,73,0.08)] pt-4">
       <p-button
         type="button"
-        [label]="t().common.actions.exportExcel"
+        [label]="t().fichaDocumento.contabilidad.exportExcel"
         icon="pi pi-file-excel"
         [outlined]="true"
         severity="secondary"
@@ -117,7 +117,7 @@
       <div class="ml-auto flex items-center gap-3">
         <p-button
           type="button"
-          [label]="t().common.actions.close"
+          [label]="t().fichaDocumento.contabilidad.cerrar"
           [outlined]="true"
           severity="secondary"
           [disabled]="isBusy()"

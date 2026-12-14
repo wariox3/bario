@@ -206,6 +206,39 @@ export interface FichaDocumentoDict {
       loadError: { title: string; desc: string };
     };
   };
+  /** Diálogo «Contabilidad» de la ficha: el libro contable del documento. */
+  contabilidad: {
+    columns: {
+      id: string;
+      fecha: string;
+      comprobante: string;
+      contacto: string;
+      cuenta: string;
+      centroCosto: string;
+      debito: string;
+      credito: string;
+      base: string;
+      detalle: string;
+    };
+    exportExcel: string;
+    cerrar: string;
+    exportError: { title: string; desc: string };
+    title: string;
+    subtitle: string;
+    contabilizar: string;
+    descontabilizar: string;
+    /** Alerta cuando débitos y créditos no coinciden. */
+    descuadre: string;
+    totales: { debitos: string; creditos: string };
+    empty: { title: string; desc: string };
+    toasts: {
+      loadError: { title: string; desc: string };
+      contabilizarSuccess: { title: string; desc: string };
+      contabilizarError: { title: string; desc: string };
+      descontabilizarSuccess: { title: string; desc: string };
+      descontabilizarError: { title: string; desc: string };
+    };
+  };
 }
 
 export interface FichaDocumentoTranslationsHost {
