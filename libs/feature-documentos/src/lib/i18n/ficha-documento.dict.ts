@@ -208,6 +208,7 @@ export interface FichaDocumentoDict {
   };
   /** Diálogo «Contabilidad» de la ficha: el libro contable del documento. */
   contabilidad: {
+    sinPermiso: { title: string; desc: string };
     columns: {
       id: string;
       fecha: string;

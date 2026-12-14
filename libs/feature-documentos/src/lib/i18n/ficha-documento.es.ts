@@ -265,6 +265,10 @@ export const fichaDocumentoEs: FichaDocumentoDict = {
     },
   },
   contabilidad: {
+    sinPermiso: {
+      title: 'No tienes permiso para ver los movimientos',
+      desc: 'Pide el informe Movimientos al administrador del contenedor.',
+    },
     columns: {
       id: 'ID',
       fecha: 'Fecha',

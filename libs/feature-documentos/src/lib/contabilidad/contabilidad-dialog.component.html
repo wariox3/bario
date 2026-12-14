@@ -62,19 +62,29 @@
         </p>
       }
 
-      <div class="cp-contabilidad-dialog__table">
-        <lib-data-table
-          [columns]="columns"
-          [items]="items()"
-          [totalCount]="totalCount()"
-          [loading]="isLoading()"
-          [currentPage]="currentPage()"
-          scrollHeight="380px"
-          emptyTitleKey="fichaDocumento.contabilidad.empty.title"
-          emptySubKey="fichaDocumento.contabilidad.empty.desc"
-          (pageChange)="onPageChange($event)"
-        />
-      </div>
+      @if (sinPermiso()) {
+        <div class="flex flex-col items-center gap-3 px-4 py-12 text-center" role="status">
+          <i class="pi pi-lock text-xl text-brand-muted opacity-60" aria-hidden="true"></i>
+          <div class="flex flex-col gap-1">
+            <p class="m-0 text-[0.9rem] font-bold text-brand-text">{{ dict.sinPermiso.title }}</p>
+            <p class="m-0 text-[0.8rem] text-brand-muted">{{ dict.sinPermiso.desc }}</p>
+          </div>
+        </div>
+      } @else {
+        <div class="cp-contabilidad-dialog__table">
+          <lib-data-table
+            [columns]="columns"
+            [items]="items()"
+            [totalCount]="totalCount()"
+            [loading]="isLoading()"
+            [currentPage]="currentPage()"
+            scrollHeight="380px"
+            emptyTitleKey="fichaDocumento.contabilidad.empty.title"
+            emptySubKey="fichaDocumento.contabilidad.empty.desc"
+            (pageChange)="onPageChange($event)"
+          />
+        </div>
+      }
 
       @if (showTotales()) {
         <div class="flex justify-end">
@@ -111,7 +121,7 @@
         [outlined]="true"
         severity="secondary"
         [loading]="isExporting()"
-        [disabled]="isExporting() || documentoId() === null"
+        [disabled]="isExporting() || sinPermiso() || documentoId() === null"
         (onClick)="exportarExcel()"
       />
       <div class="ml-auto flex items-center gap-3">

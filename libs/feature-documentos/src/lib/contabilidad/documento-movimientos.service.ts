@@ -30,7 +30,11 @@ import {
 export class DocumentoMovimientosService extends BaseHttpService {
   private readonly fileDownload = inject(FileDownloadService);
 
-  /** Una página (0-based) del libro del documento. */
+  /**
+   * Una página (0-based) del libro del documento. Exige el informe Movimientos:
+   * sin él, la negativa es solo de esta tabla y no de la ficha que está detrás
+   * (`pageContent: false`). Quien llama avisa cualquier error.
+   */
   listar(documentoId: number, page: number): Observable<PaginatedResponse<Movimiento>> {
     const query: ListQuery = {
       filters: filtroDocumento(documentoId),
@@ -41,6 +45,7 @@ export class DocumentoMovimientosService extends BaseHttpService {
       `${MOVIMIENTO_ENDPOINT}lista/`,
       buildListBody(query),
       buildListParams(query),
+      { errorToast: false, pageContent: false },
     );
   }
 

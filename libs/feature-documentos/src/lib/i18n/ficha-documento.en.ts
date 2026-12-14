@@ -262,6 +262,10 @@ export const fichaDocumentoEn: FichaDocumentoDict = {
     },
   },
   contabilidad: {
+    sinPermiso: {
+      title: 'You don’t have permission to view the entries',
+      desc: 'Ask the workspace administrator for the Movements report.',
+    },
     columns: {
       id: 'ID',
       fecha: 'Date',

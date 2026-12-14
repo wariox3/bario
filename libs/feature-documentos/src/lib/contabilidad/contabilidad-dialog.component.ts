@@ -11,6 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -135,6 +136,8 @@ export class ContabilidadDialogComponent {
   /** Contabilizar o descontabilizar en curso. */
   protected readonly isProcessing = signal(false);
   protected readonly isExporting = signal(false);
+  /** El backend negó el libro (403): falta el permiso, las acciones siguen. */
+  protected readonly sinPermiso = signal(false);
   /** Motivos del último (des)contabilizar rechazado; `null` si no falló. */
   protected readonly fallo = signal<FalloContabilizacion | null>(null);
 
@@ -256,6 +259,7 @@ export class ContabilidadDialogComponent {
 
   private cargar(documentoId: number): void {
     this.isLoading.set(true);
+    this.sinPermiso.set(false);
     this.movimientos
       .listar(documentoId, this.currentPage())
       .pipe(
@@ -267,9 +271,14 @@ export class ContabilidadDialogComponent {
           this.items.set(response.results ?? []);
           this.totalCount.set(response.count ?? 0);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.items.set([]);
           this.totalCount.set(0);
+          // Sin permiso no es un fallo: la tabla lo dice en su lugar.
+          if (err instanceof HttpErrorResponse && err.status === HttpStatusCode.Forbidden) {
+            this.sinPermiso.set(true);
+            return;
+          }
           const toast = this.t().fichaDocumento.contabilidad.toasts.loadError;
           this.toast.error(toast.title, toast.desc);
         },
