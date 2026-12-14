@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { I18nService } from '@reddoc/core';
+import { I18nService, TenantService } from '@reddoc/core';
 import { InicioSinTarjetasComponent } from '@erp/core/components/inicio-sin-tarjetas/inicio-sin-tarjetas.component';
 import { PermisosUsuarioService, TARJETA } from '@erp/core/permissions';
 import { InicioInvitacionComponent } from '@erp/core/components/inicio-invitacion/inicio-invitacion.component';
@@ -28,8 +28,8 @@ type AccionEnVuelo = 'cargar' | 'descartar' | null;
 /**
  * Inicio del módulo General: el resumen del negocio.
  *
- * Arriba, cuando corresponde, la tira del asistente de datos iniciales —la
- * misma de `venta-inicio`—; debajo, la grilla de fichas: las de cartera
+ * Arriba, cuando corresponde y solo para el propietario, la tira del asistente
+ * de datos iniciales —la misma de `venta-inicio`—; debajo, la grilla de fichas: las de cartera
  * (cobrar y pagar, compartidas con sus inicios) y la gráfica de ingresos
  * contra egresos. Las tres salen de una sola petición,
  * `general/tarjeta/resumen-negocio/`, que se repite al cambiar el período.
@@ -59,6 +59,7 @@ export class GeneralInicioComponent {
   private readonly plantilla = inject(PlantillaService);
   private readonly resumenNegocio = inject(ResumenNegocioService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly tenant = inject(TenantService);
 
   protected readonly t = this.i18n.t;
 
@@ -75,8 +76,13 @@ export class GeneralInicioComponent {
   /** Lo que devolvió `cargar/`. Mientras no sea `null`, el modal está abierto. */
   protected readonly resultado = signal<PlantillaCargarResponse | null>(null);
 
-  /** Solo con un `true` confirmado del contenedor ofrecemos el asistente. */
-  protected readonly mostrarAsistente = computed(() => this.pendiente() === true);
+  /**
+   * Solo con un `true` confirmado del contenedor, y solo al propietario: la
+   * puesta a punto de la empresa no le toca a quien fue invitado a ella.
+   */
+  protected readonly mostrarAsistente = computed(
+    () => this.tenant.currentContenedor()?.propietario === true && this.pendiente() === true,
+  );
 
   protected readonly enVuelo = signal<AccionEnVuelo>(null);
 
