@@ -1,19 +1,18 @@
 import type { Route } from '@angular/router';
 import { configuracionUsuarioResolver } from '@reddoc/core';
 import { unsavedChangesGuard } from '@reddoc/core/formulario';
-import { DOCUMENTOS_POS } from './documentos.config';
+import { DOCUMENTOS_POS, type DocumentoPos } from './documentos.config';
 import { documentoEditableResolver } from './documento-editable.resolver';
 
 /**
- * Sección Documentos del POS. URL: `/t/:tenantSlug/documentos/<documento>` (listado)
- * y `…/<documento>/detalle/:id` (ficha). Las facturas suman `…/nuevo` y
- * `…/editar/:id` con el formulario de factura (el del ERP); las notas,
- * `…/nuevo?factura=<id>` (se crean devolviendo una factura desde su ficha) y
- * `…/editar/:id`.
+ * Sección Documentos del POS. URL: `/t/:tenantSlug/documentos/<documento>`
+ * (listado), `…/nuevo`, `…/editar/:id` y `…/detalle/:id` (ficha).
  *
  * Los cuatro documentos usan el mismo listado y la misma ficha: el documento
  * llega por `data.documento`, que los hijos heredan (input del componente,
- * `withComponentInputBinding`).
+ * `withComponentInputBinding`). El formulario es el del ERP para cada familia:
+ * el de factura para las facturas y el de notas para la nota de ajuste y la
+ * devolución, que además se abre desde «Devolver» con `nuevo?factura=<id>`.
  */
 export const DOCUMENTOS_ROUTES: Route[] = [
   { path: '', pathMatch: 'full', redirectTo: DOCUMENTOS_POS[0].config.id },
@@ -29,44 +28,19 @@ export const DOCUMENTOS_ROUTES: Route[] = [
               (m) => m.DocumentosListComponent,
             ),
         },
-        // Facturas: alta y edición con su formulario, como en el ERP. Editar solo
-        // mientras no esté aprobada (el resolver redirige a la ficha) y avisando al
-        // salir sin guardar.
-        ...(documento.config.referencia
-          ? []
-          : [
-              {
-                path: 'nuevo',
-                // Sede y almacén por defecto del usuario; casi siempre ya en memoria.
-                resolve: { _configuracionUsuario: configuracionUsuarioResolver },
-                loadComponent: () =>
-                  import('./pages/factura-form/factura-form.component').then(
-                    (m) => m.FacturaFormComponent,
-                  ),
-              },
-              {
-                path: 'editar/:id',
-                resolve: { documentoEdit: documentoEditableResolver },
-                canDeactivate: [unsavedChangesGuard],
-                loadComponent: () =>
-                  import('./pages/factura-form/factura-form.component').then(
-                    (m) => m.FacturaFormComponent,
-                  ),
-              },
-            ]),
-        // Solo las notas: nacen de una factura (`nuevo?factura=<id>`) y se editan
-        // mientras no estén aprobadas. Las dos rutas usan la misma pantalla.
-        ...(documento.config.referencia
-          ? ['nuevo', 'editar/:id'].map(
-              (path): Route => ({
-                path,
-                loadComponent: () =>
-                  import('./pages/devolucion-form/devolucion-form.component').then(
-                    (m) => m.DevolucionFormComponent,
-                  ),
-              }),
-            )
-          : []),
+        {
+          path: 'nuevo',
+          // Sede y almacén por defecto del usuario; casi siempre ya en memoria.
+          resolve: { _configuracionUsuario: configuracionUsuarioResolver },
+          loadComponent: formulario(documento),
+        },
+        {
+          path: 'editar/:id',
+          // Un documento aprobado no se edita: el resolver avisa y lleva a la ficha.
+          resolve: { documentoEdit: documentoEditableResolver },
+          canDeactivate: [unsavedChangesGuard],
+          loadComponent: formulario(documento),
+        },
         {
           path: 'detalle/:id',
           loadComponent: () =>
@@ -78,3 +52,11 @@ export const DOCUMENTOS_ROUTES: Route[] = [
     }),
   ),
 ];
+
+/** El formulario de su familia: las notas (con `referencia`) o las facturas. */
+function formulario(documento: DocumentoPos): NonNullable<Route['loadComponent']> {
+  return documento.config.referencia
+    ? () => import('./pages/nota-form/nota-form.component').then((m) => m.NotaFormComponent)
+    : () =>
+        import('./pages/factura-form/factura-form.component').then((m) => m.FacturaFormComponent);
+}

@@ -755,7 +755,12 @@ export const en: AppDict = {
       contabilizado: 'Posted',
       electronico: 'Electronic',
     },
-    acciones: { imprimir: 'Print', imprimirLista: 'Print', imprimirZip: 'Print zip' },
+    acciones: {
+      devolver: 'Return',
+      imprimir: 'Print',
+      imprimirLista: 'Print',
+      imprimirZip: 'Print zip',
+    },
     confirmarImpresion: {
       header: 'Print documents',
       message: '{n} documents will be printed. It may take a few minutes.',
@@ -852,54 +857,6 @@ export const en: AppDict = {
         },
       },
     },
-    devolucion: {
-      nueva: 'New',
-      titulo: 'Return of invoice {numero}',
-      subtitulo: 'Enter how much of each line is returned.',
-      sections: { lineas: 'Lines', reintegro: 'Refund' },
-      labels: {
-        fecha: 'Date',
-        conceptoCorreccion: 'Correction concept',
-        conceptoPlaceholder: 'Select the concept',
-        comentario: 'Comment',
-        comentarioPlaceholder: 'Reason for the return',
-        item: 'Item',
-        precio: 'Price',
-        facturado: 'Invoiced',
-        devolver: 'Return',
-        total: 'Total',
-      },
-      acciones: {
-        devolver: 'Return',
-        todo: 'Return all',
-        nada: 'None',
-        guardar: 'Save',
-      },
-      reintegroHint: 'The refund goes back through the same methods the invoice was paid with.',
-      sinPagos: 'The invoice has no payments to refund.',
-      sinPareja: 'The note has {n} line(s) that are not on the invoice: they are kept as they are.',
-      tituloEdicion: 'Edit {numero}',
-      validation: { required: 'This field is required', comentarioMax: 'Maximum 500 characters' },
-      noDisponible: {
-        title: 'Cannot be returned',
-        desc: 'The invoice does not exist, is not approved or was voided.',
-      },
-      toasts: {
-        loadError: { title: 'Error loading', desc: 'The invoice could not be retrieved.' },
-        sinLineas: { title: 'Nothing to return', desc: 'Enter at least one quantity to return.' },
-        createSuccess: { title: 'Return created', desc: 'Review the note and approve it.' },
-        createError: {
-          title: 'Could not create',
-          desc: 'An error occurred while creating the note.',
-        },
-        pagosError: {
-          title: 'Refund not recorded',
-          desc: 'The note was created, but its payments were not recorded.',
-        },
-        editSuccess: { title: 'Return updated', desc: 'The changes were saved.' },
-        editError: { title: 'Could not save', desc: 'An error occurred while saving the note.' },
-      },
-    },
     formulario: {
       createHint: 'Main details of the new document',
       editHint: 'Update the document details',
@@ -924,6 +881,12 @@ export const en: AppDict = {
         ordenCompraPlaceholder: 'Order number',
         comentario: 'Comment',
         comentarioPlaceholder: 'Document notes',
+        documentoReferencia: 'Reference document',
+        documentoReferenciaPlaceholder: 'Select the invoice…',
+        documentoReferenciaDisabled: 'Select a customer first',
+        documentoReferenciaEmpty: 'The customer has no matching invoices.',
+        conceptoCorreccion: 'Correction concept',
+        conceptoCorreccionPlaceholder: 'Select…',
       },
       validation: {
         required: 'This field is required',
@@ -960,6 +923,27 @@ export const en: AppDict = {
         leaveHeader: 'Unsaved changes',
         leaveMessage: 'There are unsaved changes that will be lost. Leave anyway?',
         leaveConfirm: 'Leave without saving',
+      },
+      cargarReferencia: {
+        button: 'Load lines',
+        confirmHeader: 'Replace lines',
+        confirmMessage:
+          'The current lines will be replaced by those of the reference document. Continue?',
+        confirmMessageConPagos:
+          'The current lines and payments will be replaced by those of the reference document. Continue?',
+        confirmAccept: 'Replace',
+        toasts: {
+          success: {
+            title: 'Lines loaded',
+            desc: 'The document now has the reference document lines',
+          },
+          successConPagos: {
+            title: 'Lines and payments loaded',
+            desc: 'The document now has the reference document lines and payments',
+          },
+          sinLineas: { title: 'No lines', desc: 'The reference document has no lines' },
+          error: { title: 'Load error', desc: 'The reference document lines could not be loaded' },
+        },
       },
     },
     lineas: {

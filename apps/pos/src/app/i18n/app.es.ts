@@ -762,7 +762,12 @@ export const es: AppDict = {
       contabilizado: 'Contabilizado',
       electronico: 'Electrónico',
     },
-    acciones: { imprimir: 'Imprimir', imprimirLista: 'Imprimir', imprimirZip: 'Imprimir zip' },
+    acciones: {
+      devolver: 'Devolver',
+      imprimir: 'Imprimir',
+      imprimirLista: 'Imprimir',
+      imprimirZip: 'Imprimir zip',
+    },
     confirmarImpresion: {
       header: 'Imprimir documentos',
       message: 'Se imprimirán {n} documentos. Puede tardar unos minutos.',
@@ -856,57 +861,6 @@ export const es: AppDict = {
         },
       },
     },
-    devolucion: {
-      nueva: 'Nueva',
-      titulo: 'Devolución de la factura {numero}',
-      subtitulo: 'Indica cuánto se devuelve de cada línea.',
-      sections: { lineas: 'Líneas', reintegro: 'Reintegro' },
-      labels: {
-        fecha: 'Fecha',
-        conceptoCorreccion: 'Concepto corrección',
-        conceptoPlaceholder: 'Selecciona el concepto',
-        comentario: 'Comentario',
-        comentarioPlaceholder: 'Motivo de la devolución',
-        item: 'Ítem',
-        precio: 'Precio',
-        facturado: 'Facturado',
-        devolver: 'Devolver',
-        total: 'Total',
-      },
-      acciones: {
-        devolver: 'Devolver',
-        todo: 'Devolver todo',
-        nada: 'Ninguna',
-        guardar: 'Guardar',
-      },
-      reintegroHint: 'Se reintegra por los mismos medios con que se cobró la factura.',
-      sinPagos: 'La factura no tiene pagos para reintegrar.',
-      sinPareja: 'La nota tiene {n} línea(s) que no están en la factura: se conservan sin cambios.',
-      tituloEdicion: 'Editar {numero}',
-      validation: {
-        required: 'Este campo es obligatorio',
-        comentarioMax: 'Máximo 500 caracteres',
-      },
-      noDisponible: {
-        title: 'No se puede devolver',
-        desc: 'La factura no existe, no está aprobada o fue anulada.',
-      },
-      toasts: {
-        loadError: { title: 'Error al cargar', desc: 'No se pudo obtener la factura.' },
-        sinLineas: {
-          title: 'Nada que devolver',
-          desc: 'Indica al menos una cantidad a devolver.',
-        },
-        createSuccess: { title: 'Devolución creada', desc: 'Revisa la nota y apruébala.' },
-        createError: { title: 'No se pudo crear', desc: 'Ocurrió un error al crear la nota.' },
-        pagosError: {
-          title: 'Reintegro sin registrar',
-          desc: 'La nota se creó, pero no se registraron sus pagos.',
-        },
-        editSuccess: { title: 'Devolución actualizada', desc: 'Los cambios se guardaron.' },
-        editError: { title: 'No se pudo guardar', desc: 'Ocurrió un error al guardar la nota.' },
-      },
-    },
     formulario: {
       createHint: 'Datos principales del nuevo documento',
       editHint: 'Actualiza los datos del documento',
@@ -931,6 +885,12 @@ export const es: AppDict = {
         ordenCompraPlaceholder: 'Número de la orden',
         comentario: 'Comentario',
         comentarioPlaceholder: 'Observaciones del documento',
+        documentoReferencia: 'Documento de referencia',
+        documentoReferenciaPlaceholder: 'Selecciona la factura…',
+        documentoReferenciaDisabled: 'Selecciona primero un cliente',
+        documentoReferenciaEmpty: 'El cliente no tiene facturas que coincidan.',
+        conceptoCorreccion: 'Concepto corrección',
+        conceptoCorreccionPlaceholder: 'Selecciona…',
       },
       validation: {
         required: 'Este campo es requerido',
@@ -967,6 +927,30 @@ export const es: AppDict = {
         leaveHeader: 'Cambios sin guardar',
         leaveMessage: 'Hay cambios sin guardar que se perderán. ¿Salir de todos modos?',
         leaveConfirm: 'Salir sin guardar',
+      },
+      cargarReferencia: {
+        button: 'Cargar líneas',
+        confirmHeader: 'Reemplazar líneas',
+        confirmMessage:
+          'Las líneas actuales se reemplazarán por las del documento de referencia. ¿Continuar?',
+        confirmMessageConPagos:
+          'Las líneas y los pagos actuales se reemplazarán por los del documento de referencia. ¿Continuar?',
+        confirmAccept: 'Reemplazar',
+        toasts: {
+          success: {
+            title: 'Líneas cargadas',
+            desc: 'El documento tiene ahora las líneas del documento de referencia',
+          },
+          successConPagos: {
+            title: 'Líneas y pagos cargados',
+            desc: 'El documento tiene ahora las líneas y los pagos del documento de referencia',
+          },
+          sinLineas: { title: 'Sin líneas', desc: 'El documento de referencia no tiene líneas' },
+          error: {
+            title: 'Error al cargar',
+            desc: 'No se pudieron cargar las líneas del documento de referencia',
+          },
+        },
       },
     },
     lineas: {

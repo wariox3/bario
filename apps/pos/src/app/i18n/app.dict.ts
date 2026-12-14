@@ -598,7 +598,12 @@ export interface AppDict
       electronico: string;
     };
     filtros: { aprobado: string; anulado: string; contabilizado: string; electronico: string };
-    acciones: { imprimir: string; imprimirLista: string; imprimirZip: string };
+    acciones: {
+      devolver: string;
+      imprimir: string;
+      imprimirLista: string;
+      imprimirZip: string;
+    };
     /** `message` lleva `{n}`, la cantidad de documentos. */
     confirmarImpresion: { header: string; message: string; accept: string; reject: string };
     toasts: {
@@ -650,44 +655,6 @@ export interface AppDict
         anularError: { title: string; desc: string };
       };
     };
-    /** Devolver una factura: crea la nota de ajuste o la devolución POS. */
-    devolucion: {
-      nueva: string;
-      /** Lleva `{numero}`: el número de la factura. */
-      titulo: string;
-      subtitulo: string;
-      sections: { lineas: string; reintegro: string };
-      labels: {
-        fecha: string;
-        conceptoCorreccion: string;
-        conceptoPlaceholder: string;
-        comentario: string;
-        comentarioPlaceholder: string;
-        item: string;
-        precio: string;
-        facturado: string;
-        devolver: string;
-        total: string;
-      };
-      acciones: { devolver: string; todo: string; nada: string; guardar: string };
-      reintegroHint: string;
-      sinPagos: string;
-      /** Lleva `{n}`: las líneas de la nota que no están en la factura. */
-      sinPareja: string;
-      /** Lleva `{numero}`: el número de la nota. */
-      tituloEdicion: string;
-      validation: { required: string; comentarioMax: string };
-      noDisponible: { title: string; desc: string };
-      toasts: {
-        loadError: { title: string; desc: string };
-        sinLineas: { title: string; desc: string };
-        createSuccess: { title: string; desc: string };
-        createError: { title: string; desc: string };
-        pagosError: { title: string; desc: string };
-        editSuccess: { title: string; desc: string };
-        editError: { title: string; desc: string };
-      };
-    };
     formulario: {
       createHint: string;
       editHint: string;
@@ -712,6 +679,12 @@ export interface AppDict
         ordenCompraPlaceholder: string;
         comentario: string;
         comentarioPlaceholder: string;
+        documentoReferencia: string;
+        documentoReferenciaPlaceholder: string;
+        documentoReferenciaDisabled: string;
+        documentoReferenciaEmpty: string;
+        conceptoCorreccion: string;
+        conceptoCorreccionPlaceholder: string;
       };
       validation: { required: string; ordenCompraMax: string; comentarioMax: string };
       toasts: {
@@ -726,6 +699,19 @@ export interface AppDict
         leaveHeader: string;
         leaveMessage: string;
         leaveConfirm: string;
+      };
+      cargarReferencia: {
+        button: string;
+        confirmHeader: string;
+        confirmMessage: string;
+        confirmMessageConPagos: string;
+        confirmAccept: string;
+        toasts: {
+          success: { title: string; desc: string };
+          successConPagos: { title: string; desc: string };
+          sinLineas: { title: string; desc: string };
+          error: { title: string; desc: string };
+        };
       };
     };
     lineas: {

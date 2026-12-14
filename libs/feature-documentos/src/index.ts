@@ -43,3 +43,8 @@ export { ErpItemAutocompleteComponent } from './lib/formulario/item-autocomplete
 export { CambiosSinGuardarComponent } from './lib/formulario/cambios-sin-guardar/cambios-sin-guardar.component';
 export { MasInformacionComponent } from './lib/formulario/mas-informacion/mas-informacion.component';
 export { VencimientoHintComponent } from './lib/formulario/vencimiento-hint/vencimiento-hint.component';
+export { ErpDocumentoReferenciaSelectComponent } from './lib/formulario/documento-referencia-select/documento-referencia-select.component';
+export {
+  DocumentoReferenciaService,
+  type DocumentoReferenciaApi,
+} from './lib/formulario/documento-referencia-select/documento-referencia.service';

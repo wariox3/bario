@@ -49,9 +49,9 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
  * electrónica, nota de ajuste POS, devolución POS). Uno solo para los cuatro:
  * qué documento es llega por el `data.documento` de la ruta.
  *
- * Búsqueda por cliente, filtros recordados en el dispositivo, ver la ficha, crear
- * y editar las facturas (las no aprobadas), imprimir (uno, un PDF o un ZIP con lo
- * que se ve), Excel y eliminar los que no están aprobados.
+ * Búsqueda por cliente, filtros recordados en el dispositivo, crear, ver la ficha,
+ * editar los no aprobados, imprimir (uno, un PDF o un ZIP con lo que se ve), Excel
+ * y eliminar los no aprobados.
  * Qué se imprime lo decide `alcanceImpresion`, la misma regla que el ERP: lo
  * marcado, o lo filtrado, o nada.
  *
@@ -95,13 +95,7 @@ export class DocumentosListComponent implements OnInit {
     { label: this.titulo() },
   ]);
 
-  /**
-   * Las facturas se crean y editan desde aquí, con su formulario. Las notas nacen
-   * devolviendo una factura desde su ficha.
-   */
-  private readonly conFormulario = computed(() => this.config().referencia == null);
-
-  protected readonly accionNuevo = computed(() => (this.conFormulario() ? ACCION_NUEVO : null));
+  protected readonly accionNuevo = ACCION_NUEVO;
 
   /** Editar y eliminar solo se ofrecen en los que no están aprobados. */
   protected readonly rowActions = computed<readonly RowAction[]>(() => {
@@ -110,7 +104,7 @@ export class DocumentosListComponent implements OnInit {
       ? (row: unknown) => puedeEliminar(row as FilaDocumento)
       : undefined;
     return [
-      ...(this.conFormulario() ? [{ ...ACCION_EDITAR, visibleFor: soloNoAprobados }] : []),
+      { ...ACCION_EDITAR, visibleFor: soloNoAprobados },
       ACCION_VER,
       ACCION_IMPRIMIR,
       { ...ACCION_ELIMINAR, visibleFor: soloNoAprobados },
