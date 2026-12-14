@@ -69,22 +69,30 @@
    con sus líneas, registra el pago y lo aprueba. Al terminar se puede imprimir el PDF del
    backend.
 
-6. **Consultar.** Sección Documentos del sidebar, `/t/<slug>/documentos/<documento>`: factura
-   POS electrónica, factura POS, nota de ajuste POS y devolución POS (antes en Venta del ERP).
-   Un listado por documento, todos con `DocumentosListComponent`: búsqueda por cliente,
-   filtros, ver, imprimir (uno, PDF o ZIP), Excel y eliminar los no aprobados. La ficha
-   (`…/detalle/:id`, `DocumentoFichaComponent`) es la misma del ERP: cabecera, líneas y pagos
-   con las piezas de `@reddoc/feature-documentos`, y aprobar, desaprobar, anular (facturas) e
-   imprimir según `capacidadesDocumento`. Las electrónicas (factura POS electrónica, nota de
-   ajuste) suman el menú Electrónico del lib: emitir, corregir e información. La ficha de una factura
-   aprobada ofrece «Devolver» (`DevolucionFormComponent`, `…/<nota>/nuevo?factura=<id>`): crea
-   la nota de ajuste POS (factura electrónica) o la devolución POS con la cabecera de la factura;
-   se elige cuánto devolver de cada línea y el reintegro sale de sus pagos, recortados al total. La misma pantalla edita
-   una nota sin aprobar (`…/editar/:id`, botón «Editar» de su ficha): empareja sus líneas con las
-   de la factura por ítem y guarda solo lo que cambió. Contabilidad,
-   archivos y corrección contable quedan en el ERP. Cada documento se
-   declara en `documentos.config.ts` con el mismo `DocumentEntityConfig` del ERP y todo va por
-   `ENTITY_DATA_GATEWAY`.
+6. **Documentos.** Sección Documentos del sidebar, `/t/<slug>/documentos/<documento>`: factura
+   POS electrónica, factura POS, nota de ajuste POS y devolución POS. Viven solo en el POS: el
+   ERP ya no los tiene en Venta. Cada uno se declara en `documentos.config.ts` con el mismo
+   `DocumentEntityConfig` del ERP y todo va por `ENTITY_DATA_GATEWAY`.
+   - **Listado** (`DocumentosListComponent`, uno para los cuatro): búsqueda por cliente,
+     filtros, «Nuevo», ver, editar y eliminar los no aprobados, imprimir (uno, PDF o ZIP) y Excel.
+   - **Ficha** (`…/detalle/:id`, `DocumentoFichaComponent`): cabecera, líneas y pagos con las
+     piezas de `@reddoc/feature-documentos`; aprobar, desaprobar, anular (facturas), editar e
+     imprimir según `capacidadesDocumento`. Las electrónicas suman el menú Electrónico: emitir,
+     corregir la cabecera electrónica e información de envíos.
+   - **Formularios** (`…/nuevo` y `…/editar/:id`): son los del ERP, copiados con la navegación
+     del POS. `FacturaFormComponent` para las facturas y `NotaFormComponent` para las notas
+     (factura de referencia con «Cargar líneas» y concepto de corrección en la de ajuste). Las
+     líneas van en `LineasDocumentoComponent`, la tabla del ERP sin importar, AIU, lector ni
+     centro de costo. «Crear tercero» y «Crear ítem» abren los diálogos rápidos de la caja.
+     Editar un documento aprobado, incluso por URL, avisa y lleva a la ficha
+     (`documentoEditableResolver`). Guardar termina en la ficha.
+   - **Devolver:** la ficha de una factura aprobada y no anulada ofrece «Devolver», que abre
+     la nota que le corresponde (la de ajuste para la electrónica, la devolución para la otra)
+     con `…/nuevo?factura=<id>`: cliente, sede, almacén, método de pago, factura, líneas y pagos
+     ya cargados. Desde ahí se ajusta como cualquier nota.
+   - **Fuera del POS:** contabilizar y descontabilizar se hacen en lote desde el ERP
+     (Contabilidad → Utilidades → Contabilizar). Los archivos adjuntos y la corrección contable
+     de estos documentos, que el ERP ofrecía en su ficha, hoy no están en ningún lado.
 
 ### Atajos
 
@@ -134,7 +142,8 @@ apps/pos/src/app/
 │   │   ├── cliente/       alta rápida de cliente
 │   │   ├── item-rapido/   alta rápida de ítem
 │   │   └── pages/vender/  la pantalla de venta
-│   ├── documentos/        factura POS (las dos), nota de ajuste y devolución POS
+│   ├── documentos/        factura POS (las dos), nota de ajuste y devolución POS:
+│   │                      listado, ficha, formularios, tabla de líneas
 │   ├── configuracion/     store de la caja + página
 │   ├── caja/              administrador de cajas (lista, form, ficha)
 │   └── turno/             turnos: lista, tablero, abrir/cerrar, TurnoActualStore
@@ -142,7 +151,11 @@ apps/pos/src/app/
 ```
 
 Lo que el POS comparte con el ERP vive en `@reddoc/core`: ítem, lista de precios, línea
-comercial, pagos, cabecera POS, utilidades de contacto y permisos por modelo.
+comercial, pagos, cabecera POS, utilidades de contacto y permisos por modelo. La lógica de los
+formularios de documentos (filas de líneas y pagos, líneas diferidas, salir sin guardar,
+modelo de las notas) va en `@reddoc/core/formulario`, y los widgets de la ficha y del
+formulario (pagos, lotes, impuestos, ítem, referencia, más información…) en
+`@reddoc/feature-documentos`. Las pantallas sí están copiadas en cada app.
 
 ## Reglas al tocarlo
 

@@ -50,7 +50,7 @@ libs/
   core/         Auth, tokens, theme, i18n, tenant + data-list building blocks (cross-app)
   ui/           Shared standalone components: TurnstileComponent + auth pages + AppSwitcherComponent
   feature-base/ DataTableComponent (tonto, cross-app)
-  feature-documentos/ Piezas de la ficha de un documento (líneas, resumen, pagos, estados, menú Electrónico) — erp y pos
+  feature-documentos/ Piezas de la ficha y del formulario de un documento (líneas, resumen, pagos, estados, menú Electrónico, widgets del form) — erp y pos
   styles/       SCSS design tokens + Tailwind @theme (brand colors, animations)
 ```
 
@@ -139,11 +139,12 @@ Los formularios (`FormGroup`) y las tablas editables de esas líneas siguen en e
 - `PageActionsComponent` (`lib-page-actions`) — la fila de botones de una página (volver / guardar). Se pega bajo el header al hacer scroll y solo entonces se viste de fondo + filete. Se usa envolviendo los botones, sin inputs. El sangrado lateral sale de `--page-gutter`, que **cada layout declara sobre su scrollport** con el valor de su padding (ya lo hacen los `workspace-layout` de erp, turnos y pos); un layout que no la declare cae al default de `1.75rem`. El scrollport **no debe llevar `padding-top`** (los navegadores no acuerdan desde dónde ancla un sticky con padding superior): el gutter de arriba va como espaciador `::before` en el flujo. Ver el patrón completo en `.interface-design/system.md`.
 - Assets: `src/assets/logos/reddoc.svg` and `reddoc-on-dark.svg` — copied into each app's build via `project.json` assets glob.
 
-### libs/feature-documentos — piezas de la ficha de un documento
+### libs/feature-documentos — piezas de la ficha y del formulario de un documento
 
 - `lib-comercial-documento-lineas-table`, `lib-lotes-linea-resumen`, `lib-comercial-documento-resumen`, `lib-documento-pagos-table` y `lib-document-estados`: componentes tontos de solo lectura que comparten las fichas del ERP y del POS.
 - `lib-documento-electronico-menu`: el menú «Electrónico» de la ficha (emitir a la DIAN, corregir la cabecera electrónica, información de envíos). El botón lo pone la ficha en su `p-buttongroup` y abre el menú con `toggle($event)`; el menú va fuera del grupo. Los servicios de emisión (`DocumentoElectronicoEmisionService`, `DocumentoElectronicoErrorService`) viven en `@reddoc/core`; la pantalla de emisión por lotes sigue en el ERP (`@erp/core/documento-electronico`).
-- Traen su propio dict (`FichaDocumentoTranslationsHost` + `fichaDocumentoEs/En`, desde `@reddoc/feature-documentos/i18n`); cada app lo suma a su `AppDict` como `fichaDocumento`.
+- Widgets del **formulario**, sin nada del ERP: `lib-documento-pagos` (pagos editables), `lib-lotes-linea-boton` y su diálogo, `lib-impuesto-select`, `lib-item-autocomplete`, `lib-documento-referencia-select` (la factura que referencia una nota), `lib-cambios-sin-guardar`, `lib-mas-informacion` y `lib-vencimiento-hint`. Su lógica (filas, líneas diferidas, salir sin guardar, modelo de las notas) está en `@reddoc/core/formulario`. Las **pantallas** (formularios y tabla editable de líneas) no se comparten: cada app tiene su copia con su navegación y sus diálogos de alta.
+- Traen su propio dict: `FichaDocumentoTranslationsHost` + `fichaDocumentoEs/En` y `FormularioDocumentoTranslationsHost` + `formularioDocumentoEs/En`, desde `@reddoc/feature-documentos/i18n`. Cada app los suma a su `AppDict` como `fichaDocumento` y `formularioDocumento`.
 - Las reglas de qué acciones admite un documento según sus banderas (`capacidadesDocumento`), `DIAN_DOCUMENT_URL`, `PagoFormRawValue` y `pagoReadToFormValue` viven en `@reddoc/core`.
 
 ### libs/feature-base — building blocks de listados
