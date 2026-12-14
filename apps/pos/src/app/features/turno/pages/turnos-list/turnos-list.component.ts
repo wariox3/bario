@@ -7,6 +7,7 @@ import {
   I18nService,
   ToastService,
   extractBlobErrorMessage,
+  extractErrorMessage,
   type FilterCondition,
   type ListQuery,
   type SortSpec,
@@ -131,7 +132,7 @@ export class TurnosListComponent {
     effect(() => {
       if (this.actual.estado() !== 'error') return;
       const tx = untracked(() => this.t().turno.error);
-      this.toast.error(tx.title, tx.desc);
+      this.toast.error(tx.title, untracked(() => this.actual.motivo()) ?? tx.desc);
     });
   }
 
@@ -252,11 +253,11 @@ export class TurnosListComponent {
           this.items.set(respuesta.results);
           this.totalCount.set(respuesta.count);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.items.set([]);
           this.totalCount.set(0);
           const tx = this.t().common.toasts.loadError;
-          this.toast.error(tx.title, tx.desc);
+          this.toast.error(tx.title, extractErrorMessage(err, tx.desc));
         },
       });
   }
