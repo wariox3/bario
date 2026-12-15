@@ -4,6 +4,7 @@ export const environment: ReddocEnvironment & { production: boolean } = {
   production: true,
   apiUrl: '/api',
   turnstileSiteKey: '0x4AAAAAAGNy9XOEJpOisnrx',
+  googleClientId: '661269425708-0o8382v0gtpbfbm7058f3417vdbqb9dk.apps.googleusercontent.com',
   landingUrl: 'https://reddoc.co',
   sentry: SENTRY_PRODUCCION,
 };
