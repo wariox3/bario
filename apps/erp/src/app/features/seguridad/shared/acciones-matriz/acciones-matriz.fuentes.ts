@@ -6,7 +6,7 @@ import type {
 } from '../../sections/grupos/grupo.model';
 import { ACCIONES_DOCUMENTO, ACCIONES_MODELO } from '../../sections/grupos/grupo.model';
 import type { AccionesFila, FilaMatriz, OpcionMatriz } from './acciones-matriz.types';
-import { GRUPO_SIN_ORDEN, extraerAcciones } from './acciones-matriz.utils';
+import { extraerAcciones } from './acciones-matriz.utils';
 
 /**
  * Normalizan lo que responde el backend a la forma de la matriz. Los usan los
@@ -23,7 +23,6 @@ export function filaDeModelo(fila: ModeloFila): FilaMatriz {
     item: fila.modelo,
     nombre: fila.modelo_nombre ?? '',
     grupo: fila.modelo_aplicacion_nombre || fila.modelo_app || '',
-    grupoOrden: fila.modelo_aplicacion_id ?? GRUPO_SIN_ORDEN,
     acciones: extraerAcciones(fila, ACCIONES_MODELO),
   };
 }
@@ -34,7 +33,6 @@ export function opcionDeModelo(modelo: ModeloOpcion): OpcionMatriz {
     id: modelo.id,
     nombre: modelo.nombre,
     grupo,
-    grupoOrden: modelo.aplicacion ?? GRUPO_SIN_ORDEN,
     detalle: `${grupo} · ${modelo.tipo_nombre}`,
   };
 }
@@ -45,7 +43,6 @@ export function filaDeDocumento(fila: DocumentoFila): FilaMatriz {
     item: fila.documento_tipo,
     nombre: fila.documento_tipo_nombre ?? '',
     grupo: fila.documento_tipo_aplicacion_nombre ?? '',
-    grupoOrden: fila.documento_tipo_aplicacion_id ?? GRUPO_SIN_ORDEN,
     acciones: extraerAcciones(fila, ACCIONES_DOCUMENTO),
   };
 }
@@ -56,7 +53,6 @@ export function opcionDeDocumentoTipo(tipo: DocumentoTipoOpcion): OpcionMatriz {
     id: tipo.id,
     nombre: tipo.nombre,
     grupo,
-    grupoOrden: tipo.aplicacion ?? GRUPO_SIN_ORDEN,
     detalle: grupo,
   };
 }

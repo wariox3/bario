@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { map } from 'rxjs';
-import { I18nService, fetchAllPages } from '@reddoc/core';
+import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import { AccionesMatrizComponent } from '../../../../shared/acciones-matriz/acciones-matriz.component';
 import {
@@ -9,6 +9,7 @@ import {
   opcionDeDocumentoTipo,
 } from '../../../../shared/acciones-matriz/acciones-matriz.fuentes';
 import type { MatrizFuente } from '../../../../shared/acciones-matriz/acciones-matriz.types';
+import { mapPagina } from '../../../../shared/pagina-remota/pagina-remota';
 import { ACCIONES_DOCUMENTO } from '../../grupo.model';
 import { SeguridadGruposService } from '../../grupos.service';
 
@@ -42,12 +43,20 @@ export class GrupoDocumentosPanelComponent {
   protected readonly fuente = computed<MatrizFuente>(() => {
     const grupo = this.grupoId();
     return {
-      listar: () =>
-        this.service.documentosDelGrupo(grupo).pipe(map((filas) => filas.map(filaDeDocumento))),
-      catalogo: () =>
-        fetchAllPages((page) => this.service.seleccionarDocumentoTipos(page)).pipe(
-          map((tipos) => tipos.map(opcionDeDocumentoTipo)),
-        ),
+      listar: (pagina) =>
+        this.service
+          .documentosDelGrupo(grupo, pagina)
+          .pipe(map((res) => mapPagina(res, filaDeDocumento))),
+      catalogo: (consulta) =>
+        this.service
+          .catalogoDocumentoTipos(consulta)
+          .pipe(map((res) => mapPagina(res, opcionDeDocumentoTipo))),
+      asignados: (items) =>
+        this.service
+          .documentosDelGrupo(grupo, 0, [
+            { field: 'documento_tipo_id', operator: 'in', value: items },
+          ])
+          .pipe(map((res) => res.results.map(filaDeDocumento))),
       agregar: (documentoTipo, acciones) =>
         this.service
           .agregarDocumento({

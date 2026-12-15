@@ -1,4 +1,5 @@
 import type { Observable } from 'rxjs';
+import type { PaginatedResponse } from '@reddoc/core';
 import type { PermisoFila } from '../../sections/grupos/grupo.model';
 
 /**
@@ -9,8 +10,13 @@ import type { PermisoFila } from '../../sections/grupos/grupo.model';
  * Las escrituras van con `errorToast: false`: la lista avisa cualquier status.
  */
 export interface PermisosFuente {
-  /** Todas las filas del dueño (grupo o usuario). */
-  listar(): Observable<readonly PermisoFila[]>;
+  /** Una página (0-based) de lo que el dueño tiene permitido (`permitir: true`). */
+  listar(pagina: number): Observable<PaginatedResponse<PermisoFila>>;
+  /**
+   * De esos permisos (una página del catálogo), las filas que ya existen, también
+   * las sembradas con `permitir: false`: esas se reactivan en vez de crearse.
+   */
+  asignadas(permisos: readonly number[]): Observable<readonly PermisoFila[]>;
   /** Alta con `permitir: true`; devuelve la fila creada. */
   dar(permisoId: number): Observable<PermisoFila>;
   /** Para una fila que ya existía con `permitir: false`. */

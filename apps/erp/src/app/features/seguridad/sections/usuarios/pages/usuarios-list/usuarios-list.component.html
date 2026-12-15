@@ -39,10 +39,9 @@
     <lib-data-table
       table
       [columns]="columns"
-      [items]="pageItems()"
+      [items]="items()"
       [totalCount]="totalCount()"
       [loading]="isLoading()"
-      [pageSize]="pageSize()"
       [currentPage]="currentPage()"
       selectionMode="multiple"
       [selectedRows]="selectedRows()"

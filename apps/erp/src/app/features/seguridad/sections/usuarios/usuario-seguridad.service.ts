@@ -3,8 +3,9 @@ import type { Observable } from 'rxjs';
 import {
   BaseHttpService,
   buildListBody,
-  fetchAllPages,
+  buildListParams,
   type FilterCondition,
+  type ListQuery,
   type PaginatedResponse,
 } from '@reddoc/core';
 import type { DocumentoAcciones, GrupoModeloAcciones } from '../grupos/grupo.model';
@@ -37,10 +38,12 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   // ── Grupos del usuario ────────────────────────────────────────────────────
 
-  gruposDelUsuario(usuarioId: number): Observable<UsuarioGrupo[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioGrupo>(this.usuarioGrupoPath, usuarioId, page),
-    );
+  gruposDelUsuario(
+    usuarioId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<UsuarioGrupo>> {
+    return this.listaDelUsuario<UsuarioGrupo>(this.usuarioGrupoPath, usuarioId, pagina, filtros);
   }
 
   /** Sin PUT: la fila es solo el par (usuario, grupo); se crea o se borra. */
@@ -57,9 +60,16 @@ export class UsuarioSeguridadService extends BaseHttpService {
   // ── Documentos del usuario ────────────────────────────────────────────────
 
   /** Sus tipos de documento propios (no los que le dan sus grupos). */
-  documentosDelUsuario(usuarioId: number): Observable<UsuarioDocumento[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioDocumento>(this.usuarioDocumentoPath, usuarioId, page),
+  documentosDelUsuario(
+    usuarioId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<UsuarioDocumento>> {
+    return this.listaDelUsuario<UsuarioDocumento>(
+      this.usuarioDocumentoPath,
+      usuarioId,
+      pagina,
+      filtros,
     );
   }
 
@@ -84,11 +94,13 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   // ── Modelos del usuario ───────────────────────────────────────────────────
 
-  /** Sus modelos propios (no los que le dan sus grupos): son pocos, de una vez. */
-  modelosDelUsuario(usuarioId: number): Observable<UsuarioModelo[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioModelo>(this.usuarioModeloPath, usuarioId, page),
-    );
+  /** Sus modelos propios (no los que le dan sus grupos). */
+  modelosDelUsuario(
+    usuarioId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<UsuarioModelo>> {
+    return this.listaDelUsuario<UsuarioModelo>(this.usuarioModeloPath, usuarioId, pagina, filtros);
   }
 
   agregarModelo(payload: UsuarioModeloPayload): Observable<UsuarioModelo> {
@@ -110,9 +122,16 @@ export class UsuarioSeguridadService extends BaseHttpService {
   // ── Permisos del usuario ──────────────────────────────────────────────────
 
   /** Sus permisos propios (no los que le dan sus grupos). */
-  permisosDelUsuario(usuarioId: number): Observable<UsuarioPermiso[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioPermiso>(this.usuarioPermisoPath, usuarioId, page),
+  permisosDelUsuario(
+    usuarioId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<UsuarioPermiso>> {
+    return this.listaDelUsuario<UsuarioPermiso>(
+      this.usuarioPermisoPath,
+      usuarioId,
+      pagina,
+      filtros,
     );
   }
 
@@ -136,21 +155,23 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** `lista/` de un recurso del usuario (`usuario_id` no es FK: va sin `_id` extra). */
+  /**
+   * Una página (0-based) de `lista/` de un recurso del usuario (`usuario_id` no es FK).
+   * Sin `ordenamientos`: el orden por defecto del backend ya agrupa por
+   * aplicación, así que cada banda queda seguida de una página a otra.
+   */
   private listaDelUsuario<T>(
     path: string,
     usuarioId: number,
-    page: number,
+    pagina: number,
+    filtros: readonly FilterCondition[],
   ): Observable<PaginatedResponse<T>> {
     const porUsuario: FilterCondition = { field: 'usuario_id', operator: 'eq', value: usuarioId };
+    const query: ListQuery = { filters: [porUsuario, ...filtros], sort: [], page: pagina };
     return this.post<PaginatedResponse<T>>(
       path + 'lista/',
-      buildListBody({
-        filters: [porUsuario],
-        sort: [{ field: 'id', direction: 'asc' }],
-        page: page - 1,
-      }),
-      { page },
+      buildListBody(query),
+      buildListParams(query),
     );
   }
 }

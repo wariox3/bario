@@ -1,4 +1,6 @@
 import type { Observable } from 'rxjs';
+import type { PaginatedResponse } from '@reddoc/core';
+import type { ConsultaCatalogo } from '../pagina-remota/pagina-remota';
 
 /**
  * Banderas de una fila de la matriz, por acción (`leer`, `crear`…). Cuáles son
@@ -18,8 +20,6 @@ export interface FilaMatriz {
   readonly nombre: string;
   /** Banda en la que se pinta: la aplicación. */
   readonly grupo: string;
-  /** Orden de la banda (id de la aplicación, el orden del backend). */
-  readonly grupoOrden: number;
   readonly acciones: AccionesFila;
 }
 
@@ -28,7 +28,6 @@ export interface OpcionMatriz {
   readonly id: number;
   readonly nombre: string;
   readonly grupo: string;
-  readonly grupoOrden: number;
   /** Segunda línea de la opción (aplicación, tipo…). */
   readonly detalle: string;
 }
@@ -41,10 +40,12 @@ export interface OpcionMatriz {
  * Las escrituras van con `errorToast: false`: la matriz avisa cualquier status.
  */
 export interface MatrizFuente {
-  /** Todas las filas del dueño (grupo o usuario). */
-  listar(): Observable<readonly FilaMatriz[]>;
-  /** Lo que se puede agregar; se pide una vez, al abrir el picker. */
-  catalogo(): Observable<readonly OpcionMatriz[]>;
+  /** Una página (0-based) de las filas del dueño (grupo o usuario). */
+  listar(pagina: number): Observable<PaginatedResponse<FilaMatriz>>;
+  /** Una página de lo que se puede agregar. */
+  catalogo(consulta: ConsultaCatalogo): Observable<PaginatedResponse<OpcionMatriz>>;
+  /** Las filas del dueño para esos ítems (a lo sumo, una página del catálogo). */
+  asignados(items: readonly number[]): Observable<readonly FilaMatriz[]>;
   /** Alta con estas banderas; devuelve la fila creada. */
   agregar(item: number, acciones: AccionesFila): Observable<FilaMatriz>;
   actualizar(id: number, cambios: AccionesFila): Observable<FilaMatriz>;

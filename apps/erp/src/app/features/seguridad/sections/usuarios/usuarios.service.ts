@@ -7,6 +7,7 @@ import {
   buildFiltros,
   type Aplicacion,
   type FilterCondition,
+  type PaginatedResponse,
   type UserSearchResult,
   type UsuarioClienteAplicacion,
 } from '@reddoc/core';
@@ -23,8 +24,7 @@ import { conRol, usuariosQueryParams, type UsuarioFila } from './usuarios.utils'
  * paseando. No abre endpoints propios ni duplica el servicio de `libs/core`.
  *
  * La búsqueda y los filtros se resuelven **en el backend**, como query params
- * de `lista-cliente/`. La paginación sigue siendo de cliente: ese endpoint
- * devuelve la colección completa.
+ * de `lista-cliente/`, igual que la paginación.
  */
 @Injectable({ providedIn: 'root' })
 export class SeguridadUsuariosService {
@@ -38,20 +38,35 @@ export class SeguridadUsuariosService {
   );
 
   /**
-   * Miembros del contenedor activo, con la búsqueda y los filtros **resueltos
-   * en el backend** (viajan como query params). Sin contenedor todavía, lista
-   * vacía.
+   * Una página (0-based) de los miembros del contenedor activo, con la búsqueda
+   * y los filtros **resueltos en el backend** (viajan como query params).
    */
-  list(search = '', filtros: readonly FilterCondition[] = []): Observable<readonly UsuarioFila[]> {
-    const clienteId = this.clienteId();
-    if (clienteId == null) return of([]);
+  list(
+    page: number,
+    search = '',
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<UsuarioFila>> {
     return this.contenedor
-      .getMembers(clienteId, usuariosQueryParams(search, filtros), {
+      .getMembers(
+        this.requireClienteId(),
+        { ...usuariosQueryParams(search, filtros), page: page + 1 },
         // Sin toast: la pantalla renderiza el error (un 403 se ve como el panel
         // de "no tienes acceso", no como un aviso que se va solo).
-        errorToast: false,
-      })
-      .pipe(map((response) => (response.results ?? []).map(conRol)));
+        { errorToast: false },
+      )
+      .pipe(map((response) => ({ ...response, results: response.results.map(conRol) })));
+  }
+
+  /**
+   * Un miembro por el `id` de su membresía; `null` si es de otra empresa de
+   * quien consulta (el endpoint no se limita a la activa). Sin toast: la ficha
+   * avisa el error.
+   */
+  getUsuario(membershipId: number): Observable<UsuarioFila | null> {
+    const clienteId = this.clienteId();
+    return this.contenedor
+      .getMember(membershipId, { errorToast: false })
+      .pipe(map((member) => (member.cliente_id === clienteId ? conRol(member) : null)));
   }
 
   /**

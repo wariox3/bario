@@ -1,11 +1,11 @@
 @let g = t().seguridad.usuarios.detalle.grupos;
 
 <div class="flex flex-col gap-4">
-  @if (isLoading()) {
+  @if (lista.sinCargar()) {
     <div class="flex items-center justify-center py-10 text-brand-muted">
       <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
     </div>
-  } @else if (filas().length === 0) {
+  } @else if (lista.total() === 0) {
     <!-- Sin grupos: placeholder de crecimiento con el CTA dentro. -->
     <div
       class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[rgba(20,48,73,0.2)] px-6 py-10 text-center"
@@ -45,8 +45,10 @@
     <!-- Tope de alto como las otras pestañas: con muchos grupos scrollea la lista, no la card. -->
     <ul
       class="m-0 max-h-[32rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+      [class.pointer-events-none]="lista.cargando()"
+      [class.opacity-60]="lista.cargando()"
     >
-      @for (fila of filas(); track fila.id) {
+      @for (fila of lista.filas(); track fila.id) {
         <li
           class="group flex items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-[rgba(20,48,73,0.02)]"
         >
@@ -90,6 +92,17 @@
         </li>
       }
     </ul>
+    @if (lista.total() > lista.pageSize) {
+      <p-paginator
+        styleClass="border-t border-[rgba(20,48,73,0.08)]"
+        [class.pointer-events-none]="lista.cargando()"
+        [class.opacity-60]="lista.cargando()"
+        [rows]="lista.pageSize"
+        [totalRecords]="lista.total()"
+        [first]="lista.pagina() * lista.pageSize"
+        (onPageChange)="lista.onPageChange($event)"
+      />
+    }
   }
 
   <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
@@ -145,11 +158,11 @@
         </label>
       }
 
-      @if (isLoadingCatalogo()) {
+      @if (catalogo.sinCargar()) {
         <div class="flex items-center justify-center py-10 text-brand-muted">
           <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
         </div>
-      } @else if (catalogo().length === 0) {
+      } @else if (catalogo.total() === 0 && !busqueda()) {
         <!-- La empresa no tiene grupos: se arman en Seguridad → Grupos. -->
         <div
           class="flex flex-col items-center gap-3 rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center"
@@ -172,7 +185,7 @@
             />
           }
         </div>
-      } @else if (opciones().length === 0) {
+      } @else if (catalogo.total() === 0) {
         <div
           class="rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center text-[0.8rem] text-brand-muted"
         >
@@ -181,8 +194,10 @@
       } @else {
         <ul
           class="m-0 max-h-[24rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+          [class.pointer-events-none]="catalogo.cargando()"
+          [class.opacity-60]="catalogo.cargando()"
         >
-          @for (grupo of opciones(); track grupo.id) {
+          @for (grupo of catalogo.filas(); track grupo.id) {
             @let agregado = yaAgregado(grupo);
             <li class="flex items-center gap-3 px-3.5 py-2">
               <span
@@ -218,6 +233,17 @@
             </li>
           }
         </ul>
+        @if (catalogo.total() > catalogo.pageSize) {
+          <p-paginator
+            styleClass="border-t border-[rgba(20,48,73,0.08)]"
+            [class.pointer-events-none]="catalogo.cargando()"
+            [class.opacity-60]="catalogo.cargando()"
+            [rows]="catalogo.pageSize"
+            [totalRecords]="catalogo.total()"
+            [first]="catalogo.pagina() * catalogo.pageSize"
+            (onPageChange)="catalogo.onPageChange($event)"
+          />
+        }
       }
     </div>
   }

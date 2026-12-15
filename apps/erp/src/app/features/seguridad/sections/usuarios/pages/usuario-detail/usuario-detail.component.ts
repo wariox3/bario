@@ -8,6 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
@@ -36,10 +37,6 @@ import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
 
 /**
  * Detalle de un usuario del contenedor.
- *
- * El backend no expone el miembro suelto: se pide la lista del contenedor y se
- * busca el `id` de la URL. Cuesta lo mismo que ya cuesta la lista y evita
- * inventar un endpoint; el día que exista, solo cambia `load()`.
  *
  * La información del miembro va en su propia card, con sus **aplicaciones**
  * (los módulos que ve en el menú y de los que recibe pendientes,
@@ -213,22 +210,23 @@ export class UsuarioDetailComponent {
     this.isLoading.set(true);
     this.notFound.set(false);
     this.service
-      .list()
+      .getUsuario(membershipId)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: (members) => {
-          const member = members.find((m) => m.id === membershipId);
-          this.usuario.set(member ?? null);
+        next: (member) => {
+          this.usuario.set(member);
           this.notFound.set(!member);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.usuario.set(null);
           this.notFound.set(true);
+          // Un 404 ya lo explica el panel de «no encontrado».
+          if (err instanceof HttpErrorResponse && err.status === HttpStatusCode.NotFound) return;
           const toasts = this.t().seguridad.usuarios.toasts.loadError;
-          this.toast.error(toasts.title, toasts.desc);
+          this.toast.error(toasts.title, extractErrorMessage(err, toasts.desc));
         },
       });
   }

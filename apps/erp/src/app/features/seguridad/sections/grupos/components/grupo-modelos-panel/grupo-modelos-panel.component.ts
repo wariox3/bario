@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { map } from 'rxjs';
-import { I18nService, fetchAllPages } from '@reddoc/core';
+import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import { AccionesMatrizComponent } from '../../../../shared/acciones-matriz/acciones-matriz.component';
 import {
@@ -9,6 +9,7 @@ import {
   opcionDeModelo,
 } from '../../../../shared/acciones-matriz/acciones-matriz.fuentes';
 import type { MatrizFuente } from '../../../../shared/acciones-matriz/acciones-matriz.types';
+import { mapPagina } from '../../../../shared/pagina-remota/pagina-remota';
 import { ACCIONES_MODELO } from '../../grupo.model';
 import { SeguridadGruposService } from '../../grupos.service';
 
@@ -40,11 +41,16 @@ export class GrupoModelosPanelComponent {
   protected readonly fuente = computed<MatrizFuente>(() => {
     const grupo = this.grupoId();
     return {
-      listar: () => this.service.modelosDelGrupo(grupo).pipe(map((f) => f.map(filaDeModelo))),
-      catalogo: () =>
-        fetchAllPages((page) => this.service.seleccionarModelos(page)).pipe(
-          map((modelos) => modelos.map(opcionDeModelo)),
-        ),
+      listar: (pagina) =>
+        this.service
+          .modelosDelGrupo(grupo, pagina)
+          .pipe(map((res) => mapPagina(res, filaDeModelo))),
+      catalogo: (consulta) =>
+        this.service.catalogoModelos(consulta).pipe(map((res) => mapPagina(res, opcionDeModelo))),
+      asignados: (items) =>
+        this.service
+          .modelosDelGrupo(grupo, 0, [{ field: 'modelo_id', operator: 'in', value: items }])
+          .pipe(map((res) => res.results.map(filaDeModelo))),
       agregar: (modelo, acciones) =>
         this.service
           .agregarModelo({ grupo, modelo, ...completarAcciones(acciones, ACCIONES_MODELO) })

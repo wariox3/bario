@@ -64,8 +64,8 @@ export const TIPOS_MODELO_CON_PERMISO: readonly string[] = ['A', 'M'];
 export type TipoPermiso = 'F' | 'I' | 'T' | 'U' | 'P';
 
 /**
- * Orden de las bandas de tipo dentro de cada app. Las funciones van primero: son
- * lo de más peso de la aplicación. Un tipo que falte acá no se pinta.
+ * Tipos para filtrar el catálogo. Las funciones van primero: son lo de más peso
+ * de la aplicación.
  */
 export const TIPOS_PERMISO: readonly TipoPermiso[] = ['F', 'I', 'T', 'U', 'P'];
 
@@ -73,6 +73,8 @@ export const TIPOS_PERMISO: readonly TipoPermiso[] = ['F', 'I', 'T', 'U', 'P'];
 export interface PermisoCatalogo {
   readonly id: number;
   readonly app: string;
+  readonly aplicacion: number;
+  readonly aplicacion_nombre: string;
   readonly codigo: string;
   readonly nombre: string;
   readonly tipo: TipoPermiso;
@@ -84,6 +86,11 @@ export interface PermisoCatalogo {
 export interface PermisoFila {
   readonly id: number;
   readonly permiso: number;
+  /** Código de la aplicación (`venta`, `general`…). */
+  readonly permiso_app: string;
+  readonly permiso_aplicacion_nombre: string;
+  readonly permiso_nombre: string;
+  readonly permiso_tipo: TipoPermiso;
   readonly permitir: boolean;
 }
 
@@ -91,11 +98,6 @@ export interface PermisoFila {
 export interface GrupoPermiso extends PermisoFila {
   readonly grupo: number;
   readonly grupo_nombre?: string | null;
-  readonly permiso_app?: string | null;
-  readonly permiso_codigo?: string | null;
-  readonly permiso_nombre?: string | null;
-  readonly permiso_tipo?: TipoPermiso | null;
-  readonly permiso_tipo_nombre?: string | null;
 }
 
 export interface GrupoPermisoPayload {
@@ -104,7 +106,13 @@ export interface GrupoPermisoPayload {
   permitir: boolean;
 }
 
-/** Opción de `GET /general/modelo/seleccionar/` (ese sí existe). */
+/** Opción de `GET /general/aplicacion/seleccionar/`. */
+export interface AplicacionOpcion {
+  readonly id: number;
+  readonly nombre: string;
+}
+
+/** Opción del catálogo de modelos (`POST /general/modelo/lista/`). */
 export interface ModeloOpcion {
   readonly id: number;
   readonly nombre: string;
@@ -162,7 +170,7 @@ export interface GrupoDocumentoPayload extends DocumentoAcciones {
   documento_tipo: number;
 }
 
-/** Opción de `GET /general/documento-tipo/seleccionar/`. */
+/** Opción del catálogo de tipos de documento (`POST /general/documento-tipo/lista/`). */
 export interface DocumentoTipoOpcion {
   readonly id: number;
   readonly nombre: string;

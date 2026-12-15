@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { map } from 'rxjs';
-import { I18nService, fetchAllPages } from '@reddoc/core';
+import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import { AccionesMatrizComponent } from '../../../../shared/acciones-matriz/acciones-matriz.component';
 import {
@@ -9,6 +9,7 @@ import {
   opcionDeModelo,
 } from '../../../../shared/acciones-matriz/acciones-matriz.fuentes';
 import type { MatrizFuente } from '../../../../shared/acciones-matriz/acciones-matriz.types';
+import { mapPagina } from '../../../../shared/pagina-remota/pagina-remota';
 import { ACCIONES_MODELO } from '../../../grupos/grupo.model';
 import { SeguridadGruposService } from '../../../grupos/grupos.service';
 import { UsuarioSeguridadService } from '../../usuario-seguridad.service';
@@ -49,12 +50,18 @@ export class UsuarioModelosPanelComponent {
   protected readonly fuente = computed<MatrizFuente>(() => {
     const usuarioId = this.usuarioId();
     return {
-      listar: () =>
-        this.service.modelosDelUsuario(usuarioId).pipe(map((filas) => filas.map(filaDeModelo))),
-      catalogo: () =>
-        fetchAllPages((page) => this.catalogoService.seleccionarModelos(page)).pipe(
-          map((modelos) => modelos.map(opcionDeModelo)),
-        ),
+      listar: (pagina) =>
+        this.service
+          .modelosDelUsuario(usuarioId, pagina)
+          .pipe(map((res) => mapPagina(res, filaDeModelo))),
+      catalogo: (consulta) =>
+        this.catalogoService
+          .catalogoModelos(consulta)
+          .pipe(map((res) => mapPagina(res, opcionDeModelo))),
+      asignados: (items) =>
+        this.service
+          .modelosDelUsuario(usuarioId, 0, [{ field: 'modelo_id', operator: 'in', value: items }])
+          .pipe(map((res) => res.results.map(filaDeModelo))),
       agregar: (modelo, acciones) =>
         this.service
           .agregarModelo({

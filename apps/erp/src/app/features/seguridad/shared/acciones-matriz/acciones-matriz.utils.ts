@@ -1,38 +1,20 @@
-import type { AccionesFila, FilaMatriz, OpcionMatriz } from './acciones-matriz.types';
+import type { AccionesFila, FilaMatriz } from './acciones-matriz.types';
 
-/** Banda de la matriz: una aplicación con sus filas, ordenadas por nombre. */
+/** Banda de la matriz: una aplicación con sus filas. */
 export interface BandaMatriz {
   readonly grupo: string;
   readonly filas: readonly FilaMatriz[];
 }
 
-/** Orden de bandas y pills: el de la aplicación y, a igual orden, el nombre. */
-function porGrupo(a: Pick<FilaMatriz, 'grupo' | 'grupoOrden'>, b: typeof a): number {
-  return a.grupoOrden - b.grupoOrden || a.grupo.localeCompare(b.grupo);
-}
-
-/** Agrupa las filas por aplicación y, dentro, por nombre. */
+/**
+ * Agrupa una página de filas por aplicación **en el orden en que llegan**: el
+ * backend ya las manda por aplicación y nombre, y reordenar acá descuadraría las
+ * bandas de una página con las de la siguiente.
+ */
 export function agruparFilas(filas: readonly FilaMatriz[]): BandaMatriz[] {
-  const bandas = new Map<string, { grupoOrden: number; filas: FilaMatriz[] }>();
-  for (const fila of filas) {
-    const banda = bandas.get(fila.grupo) ?? { grupoOrden: fila.grupoOrden, filas: [] };
-    banda.filas.push(fila);
-    bandas.set(fila.grupo, banda);
-  }
-  return [...bandas.entries()]
-    .map(([grupo, banda]) => ({ grupo, ...banda }))
-    .sort(porGrupo)
-    .map(({ grupo, filas: lista }) => ({
-      grupo,
-      filas: [...lista].sort((a, b) => a.nombre.localeCompare(b.nombre)),
-    }));
-}
-
-/** Las aplicaciones del catálogo, sin repetir y en el orden de las bandas. */
-export function gruposDelCatalogo(catalogo: readonly OpcionMatriz[]): string[] {
-  const grupos = new Map<string, OpcionMatriz>();
-  for (const opcion of catalogo) if (!grupos.has(opcion.grupo)) grupos.set(opcion.grupo, opcion);
-  return [...grupos.values()].sort(porGrupo).map((opcion) => opcion.grupo);
+  const bandas = new Map<string, FilaMatriz[]>();
+  for (const fila of filas) bandas.set(fila.grupo, [...(bandas.get(fila.grupo) ?? []), fila]);
+  return [...bandas.entries()].map(([grupo, lista]) => ({ grupo, filas: lista }));
 }
 
 /** Cuántas de las acciones da la fila. */
@@ -59,6 +41,3 @@ export function extraerAcciones(fuente: object | null, acciones: readonly string
   }
   return out;
 }
-
-/** Sin `aplicacion_id` (backend anterior) la banda va al final. */
-export const GRUPO_SIN_ORDEN = Number.MAX_SAFE_INTEGER;

@@ -1,11 +1,11 @@
 @let m = textos();
 
 <div class="flex flex-col gap-4">
-  @if (isLoading()) {
+  @if (lista.sinCargar()) {
     <div class="flex items-center justify-center py-10 text-brand-muted">
       <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
     </div>
-  } @else if (filas().length === 0) {
+  } @else if (lista.total() === 0) {
     <!-- Vacío: placeholder de crecimiento con el CTA dentro. -->
     <div
       class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[rgba(20,48,73,0.2)] px-6 py-10 text-center"
@@ -44,7 +44,11 @@
 
     <!-- Matriz ítem × acción: bandas por aplicación, contador n/total por fila y
          la papelera al final para sacar el ítem. -->
-    <div class="max-h-[32rem] overflow-auto">
+    <div
+      class="max-h-[32rem] overflow-auto transition-opacity"
+      [class.pointer-events-none]="lista.cargando()"
+      [class.opacity-60]="lista.cargando()"
+    >
       <table [class]="'w-full table-fixed border-separate border-spacing-0 ' + tablaMinClass()">
         <thead>
           <tr>
@@ -144,6 +148,17 @@
         </tbody>
       </table>
     </div>
+    @if (lista.total() > lista.pageSize) {
+      <p-paginator
+        styleClass="border-t border-[rgba(20,48,73,0.08)]"
+        [class.pointer-events-none]="lista.cargando()"
+        [class.opacity-60]="lista.cargando()"
+        [rows]="lista.pageSize"
+        [totalRecords]="lista.total()"
+        [first]="lista.pagina() * lista.pageSize"
+        (onPageChange)="lista.onPageChange($event)"
+      />
+    }
   }
 
   <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
@@ -196,34 +211,34 @@
         />
       </label>
 
-      @if (gruposCatalogo().length > 1) {
+      @if (aplicaciones().length > 1) {
         <div class="flex flex-wrap gap-1.5">
           <button
             type="button"
-            [class]="pillClass(grupoActivo() === null)"
-            [attr.aria-pressed]="grupoActivo() === null"
-            (click)="seleccionarGrupo(null)"
+            [class]="pillClass(aplicacionActiva() === null)"
+            [attr.aria-pressed]="aplicacionActiva() === null"
+            (click)="seleccionarAplicacion(null)"
           >
             {{ m.dialog.todas }}
           </button>
-          @for (grupo of gruposCatalogo(); track grupo) {
+          @for (aplicacion of aplicaciones(); track aplicacion.id) {
             <button
               type="button"
-              [class]="pillClass(grupoActivo() === grupo)"
-              [attr.aria-pressed]="grupoActivo() === grupo"
-              (click)="seleccionarGrupo(grupo)"
+              [class]="pillClass(aplicacionActiva() === aplicacion.id)"
+              [attr.aria-pressed]="aplicacionActiva() === aplicacion.id"
+              (click)="seleccionarAplicacion(aplicacion.id)"
             >
-              {{ grupo }}
+              {{ aplicacion.nombre }}
             </button>
           }
         </div>
       }
 
-      @if (isLoadingCatalogo()) {
+      @if (catalogo.sinCargar()) {
         <div class="flex items-center justify-center py-10 text-brand-muted">
           <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
         </div>
-      } @else if (opciones().length === 0) {
+      } @else if (catalogo.total() === 0) {
         <div
           class="rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center text-[0.8rem] text-brand-muted"
         >
@@ -232,8 +247,10 @@
       } @else {
         <ul
           class="m-0 max-h-[24rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+          [class.pointer-events-none]="catalogo.cargando()"
+          [class.opacity-60]="catalogo.cargando()"
         >
-          @for (opcion of opciones(); track opcion.id) {
+          @for (opcion of catalogo.filas(); track opcion.id) {
             @let agregado = yaAgregado(opcion);
             <li class="flex items-center gap-3 px-3.5 py-2">
               <div class="flex min-w-0 flex-1 flex-col">
@@ -274,6 +291,17 @@
             </li>
           }
         </ul>
+        @if (catalogo.total() > catalogo.pageSize) {
+          <p-paginator
+            styleClass="border-t border-[rgba(20,48,73,0.08)]"
+            [class.pointer-events-none]="catalogo.cargando()"
+            [class.opacity-60]="catalogo.cargando()"
+            [rows]="catalogo.pageSize"
+            [totalRecords]="catalogo.total()"
+            [first]="catalogo.pagina() * catalogo.pageSize"
+            (onPageChange)="catalogo.onPageChange($event)"
+          />
+        }
       }
       <p class="m-0 text-[0.72rem] leading-relaxed text-brand-muted">{{ m.dialog.hint }}</p>
     </div>

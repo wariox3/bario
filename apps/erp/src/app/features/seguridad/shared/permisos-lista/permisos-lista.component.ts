@@ -13,11 +13,18 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { finalize, forkJoin, type Observable } from 'rxjs';
-import { ToastService, extractErrorMessage } from '@reddoc/core';
+import { PaginatorModule } from 'primeng/paginator';
+import { Subject, debounceTime, finalize, map, of, switchMap, tap, type Observable } from 'rxjs';
+import {
+  LIST_PAGE_SIZE,
+  ToastService,
+  extractErrorMessage,
+  type PaginatedResponse,
+} from '@reddoc/core';
 import type { PermisosListaDict } from '@erp/i18n';
 import {
   TIPOS_PERMISO,
+  type AplicacionOpcion,
   type PermisoCatalogo,
   type PermisoFila,
   type TipoPermiso,
@@ -26,8 +33,10 @@ import { SeguridadGruposService } from '../../sections/grupos/grupos.service';
 import {
   agruparPermisos,
   esErrorDeValidacion,
-  normalizarBusqueda,
+  filtrarPermisos,
 } from '../../sections/grupos/grupos.utils';
+import { Asignados } from '../pagina-remota/asignados';
+import { PaginaRemota } from '../pagina-remota/pagina-remota';
 import type { PermisosFuente } from './permisos-fuente';
 
 /**
@@ -41,27 +50,25 @@ import type { PermisosFuente } from './permisos-fuente';
  * el catálogo (`gen_seguridad_permiso`) se elige en un modal con buscador,
  * filtro por tipo y por app y «Agregar» / «Agregado» por fila.
  *
- * Los dos filtros del modal son controles distintos porque son ejes distintos:
- * el tipo es un set fijo de cinco (segmentado, con su cantidad) y va primero
- * porque es lo que más separa; la app crece con el catálogo (pills). El tipo
- * se ve siempre, aun con uno solo; las apps, si hay más de una. Las apps se acotan al tipo elegido
- * para que la combinación nunca dé una lista vacía.
+ * La lista la pagina el backend. El catálogo del modal llega completo en una
+ * petición (`configuracion/`: es fijo y corto), así que se filtra y se pagina acá;
+ * solo se consulta cuáles de la página visible ya tiene, y una vez por permiso.
+ *
+ * Los filtros del modal son controles distintos porque son ejes distintos: el tipo
+ * es un set fijo de cinco (segmentado, con su cantidad) y va primero porque es lo
+ * que más separa; la app, pills, acotadas al tipo elegido.
  *
  * Agregar = `POST` (o `PATCH permitir: true` si la fila ya existía en `false`,
  * como puede venir sembrada); quitar = `DELETE`. Un `false` no quita nada (los
  * permisos se suman), así que borrar la fila deja los datos más limpios que
  * guardarla en `false`.
  *
- * El catálogo se pide junto con las filas: las filas solo traen el id del
- * permiso y el nombre sale de ahí. Es finito y sembrado, así que el modal usa
- * el mismo.
- *
  * `soloLectura` (soporte): la lista se ve pero no se toca.
  */
 @Component({
   selector: 'app-permisos-lista',
   standalone: true,
-  imports: [ButtonModule, DialogModule],
+  imports: [ButtonModule, DialogModule, PaginatorModule],
   templateUrl: './permisos-lista.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -75,88 +82,96 @@ export class PermisosListaComponent {
   readonly textos = input.required<PermisosListaDict>();
   readonly soloLectura = input(false);
 
-  protected readonly catalogo = signal<readonly PermisoCatalogo[]>([]);
-  /** Filas del dueño por id de permiso. */
-  private readonly asignaciones = signal<ReadonlyMap<number, PermisoFila>>(new Map());
-  protected readonly isLoading = signal(true);
+  /** Lo que tiene, de a una página y en el orden del backend. */
+  protected readonly lista = new PaginaRemota<PermisoFila>(
+    (pagina) => this.fuente().listar(pagina),
+    (err) => this.avisarLectura(err),
+  );
   /** Ids de permiso con una petición en vuelo (al agregar o al quitar). */
   private readonly pendientes = signal<ReadonlySet<number>>(new Set());
 
-  /** Lo que tiene, en el orden del catálogo. */
-  private readonly permitidos = computed(() =>
-    this.catalogo().filter((p) => this.asignaciones().get(p.id)?.permitir === true),
-  );
-
-  protected readonly bandas = computed(() => agruparPermisos(this.permitidos()));
-
-  protected readonly hayPermitidos = computed(() => this.permitidos().length > 0);
+  protected readonly bandas = computed(() => agruparPermisos(this.lista.filas()));
 
   protected readonly countLabel = computed(() => {
     const count = this.textos().count;
-    const n = this.permitidos().length;
+    const n = this.lista.total();
     return (n === 1 ? count.one : count.other).replace('{n}', String(n));
   });
 
   // ── Picker ────────────────────────────────────────────────────────────────
 
   protected readonly pickerAbierto = signal(false);
+  /** El catálogo completo; `null` hasta la primera apertura del modal. */
+  private readonly permisos = signal<readonly PermisoCatalogo[] | null>(null);
+  /** La página visible del catálogo ya filtrado. */
+  protected readonly catalogo = new PaginaRemota<PermisoCatalogo>(
+    (pagina) => this.pedirCatalogo(pagina),
+    (err) => this.avisarLectura(err),
+  );
   protected readonly busqueda = signal('');
-  protected readonly appActiva = signal<string | null>(null);
+  private readonly buscar$ = new Subject<void>();
+  protected readonly aplicacionActiva = signal<number | null>(null);
   protected readonly tipoActivo = signal<TipoPermiso | null>(null);
-
-  /** Tipos que tiene el catálogo, en el orden de siempre y con su cantidad. */
-  protected readonly tiposCatalogo = computed(() =>
-    TIPOS_PERMISO.map((tipo) => ({
-      tipo,
-      n: this.catalogo().filter((p) => p.tipo === tipo).length,
-    })).filter((t) => t.n > 0),
+  /** Las filas que ya existen para el dueño, también las que están en `false`. */
+  private readonly asignados = new Asignados<PermisoFila>(
+    (fila) => fila.permiso,
+    (permisos) => this.fuente().asignadas(permisos),
   );
 
-  /** Lo del tipo elegido: de ahí salen las apps y las opciones. */
-  private readonly delTipo = computed(() => {
+  /** El backend aún no ha sembrado el catálogo. */
+  protected readonly sinCatalogo = computed(() => this.permisos()?.length === 0);
+
+  protected readonly totalPermisos = computed(() => this.permisos()?.length ?? 0);
+
+  /** Tipos que tiene el catálogo, en el orden de siempre y con su cantidad. */
+  protected readonly tipos = computed(() =>
+    TIPOS_PERMISO.map((tipo) => ({
+      tipo,
+      n: (this.permisos() ?? []).filter((permiso) => permiso.tipo === tipo).length,
+    })).filter(({ n }) => n > 0),
+  );
+
+  /** Aplicaciones con permisos del tipo elegido. */
+  protected readonly aplicaciones = computed<readonly AplicacionOpcion[]>(() => {
     const tipo = this.tipoActivo();
-    return tipo ? this.catalogo().filter((p) => p.tipo === tipo) : this.catalogo();
-  });
-
-  protected readonly appsCatalogo = computed(() => [...new Set(this.delTipo().map((p) => p.app))]);
-
-  protected readonly opciones = computed<readonly PermisoCatalogo[]>(() => {
-    const termino = normalizarBusqueda(this.busqueda().trim());
-    const app = this.appActiva();
-    return this.delTipo().filter(
-      (p) =>
-        (!app || p.app === app) && (!termino || normalizarBusqueda(p.nombre).includes(termino)),
-    );
+    const nombres = new Map<number, string>();
+    for (const permiso of this.permisos() ?? [])
+      if (tipo === null || permiso.tipo === tipo)
+        nombres.set(permiso.aplicacion, permiso.aplicacion_nombre);
+    return [...nombres].map(([id, nombre]) => ({ id, nombre }));
   });
 
   constructor() {
     effect(() => {
-      const fuente = this.fuente();
-      untracked(() => this.cargar(fuente));
+      this.fuente();
+      untracked(() => this.lista.reiniciar());
     });
+    this.buscar$
+      .pipe(debounceTime(300), takeUntilDestroyed())
+      .subscribe(() => this.catalogo.cargar(0));
   }
 
-  protected tipoLabel(tipo: PermisoCatalogo['tipo']): string {
+  protected tipoLabel(tipo: TipoPermiso): string {
     return this.textos().tipos[tipo];
   }
 
-  protected estaPendiente(permiso: PermisoCatalogo): boolean {
-    return this.pendientes().has(permiso.id);
+  /** `permisoId` es el id del permiso, no el de la fila. */
+  protected estaPendiente(permisoId: number): boolean {
+    return this.pendientes().has(permisoId);
   }
 
-  protected quitarLabel(permiso: PermisoCatalogo): string {
-    return this.textos().quitarPermiso.replace('{permiso}', permiso.nombre);
+  protected quitarLabel(fila: PermisoFila): string {
+    return this.textos().quitarPermiso.replace('{permiso}', fila.permiso_nombre);
   }
 
-  protected quitar(permiso: PermisoCatalogo): void {
-    const fila = this.asignaciones().get(permiso.id);
-    if (this.soloLectura() || !fila || this.estaPendiente(permiso)) return;
+  protected quitar(fila: PermisoFila): void {
+    if (this.soloLectura() || this.estaPendiente(fila.permiso)) return;
     const dict = this.textos().toasts;
-    this.ejecutar(permiso, this.fuente().quitar(fila.id), () => {
-      this.ponerFila(permiso.id, null);
+    this.ejecutar(fila.permiso, this.fuente().quitar(fila.id), () => {
+      this.lista.quitar(fila.id);
       this.toast.success(
         dict.quitado.title,
-        dict.quitado.desc.replace('{permiso}', permiso.nombre),
+        dict.quitado.desc.replace('{permiso}', fila.permiso_nombre),
       );
     });
   }
@@ -165,24 +180,32 @@ export class PermisosListaComponent {
 
   protected abrirPicker(): void {
     this.busqueda.set('');
-    this.appActiva.set(null);
+    this.aplicacionActiva.set(null);
     this.tipoActivo.set(null);
     this.pickerAbierto.set(true);
+    // Sin lo de la lista: solo trae los `permitir: true` y acá importan también los `false`.
+    this.asignados.reiniciar();
+    this.catalogo.reiniciar();
   }
 
   protected onBusquedaInput(event: Event): void {
     this.busqueda.set((event.target as HTMLInputElement).value);
+    this.buscar$.next();
   }
 
-  protected seleccionarApp(app: string | null): void {
-    this.appActiva.set(app);
+  protected seleccionarAplicacion(id: number | null): void {
+    if (id === this.aplicacionActiva()) return;
+    this.aplicacionActiva.set(id);
+    this.catalogo.cargar(0);
   }
 
   /** Si la app elegida no tiene nada de ese tipo, vuelve a todas. */
   protected seleccionarTipo(tipo: TipoPermiso | null): void {
+    if (tipo === this.tipoActivo()) return;
     this.tipoActivo.set(tipo);
-    const app = this.appActiva();
-    if (app && !this.appsCatalogo().includes(app)) this.appActiva.set(null);
+    const activa = this.aplicacionActiva();
+    if (!this.aplicaciones().some(({ id }) => id === activa)) this.aplicacionActiva.set(null);
+    this.catalogo.cargar(0);
   }
 
   protected segmentoClass(activo: boolean): string {
@@ -194,17 +217,19 @@ export class PermisosListaComponent {
   }
 
   protected yaAgregado(permiso: PermisoCatalogo): boolean {
-    return this.asignaciones().get(permiso.id)?.permitir === true;
+    return this.asignados.de(permiso.id)?.permitir === true;
   }
 
   protected agregar(permiso: PermisoCatalogo): void {
-    if (this.soloLectura() || this.yaAgregado(permiso) || this.estaPendiente(permiso)) return;
+    if (this.soloLectura() || this.yaAgregado(permiso) || this.estaPendiente(permiso.id)) return;
     const dict = this.textos().toasts;
     // Una fila sembrada en `false` se reactiva; si no hay fila, se crea.
-    const fila = this.asignaciones().get(permiso.id);
+    const fila = this.asignados.de(permiso.id);
     const peticion = fila ? this.fuente().actualizar(fila.id, true) : this.fuente().dar(permiso.id);
-    this.ejecutar(permiso, peticion, (guardada) => {
-      this.ponerFila(permiso.id, guardada);
+    this.ejecutar(permiso.id, peticion, (guardada) => {
+      this.asignados.agregar(guardada);
+      // Se recarga en vez de pintarla: su lugar lo decide el orden del backend.
+      this.lista.cargar();
       this.toast.success(
         dict.agregado.title,
         dict.agregado.desc.replace('{permiso}', permiso.nombre),
@@ -222,31 +247,40 @@ export class PermisosListaComponent {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** Catálogo y filas del dueño en paralelo: la lista no se pinta a medias. */
-  private cargar(fuente: PermisosFuente): void {
-    this.isLoading.set(true);
-    forkJoin({
-      catalogo: this.catalogoService.catalogoPermisos(),
-      filas: fuente.listar(),
-    })
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isLoading.set(false)),
-      )
-      .subscribe({
-        next: ({ catalogo, filas }) => {
-          this.catalogo.set(catalogo);
-          this.asignaciones.set(new Map(filas.map((f) => [f.permiso, f])));
-        },
-        error: (err: unknown) => {
-          this.catalogo.set([]);
-          this.asignaciones.set(new Map());
-          // El resto de status ya lo avisó el interceptor.
-          if (!esErrorDeValidacion(err)) return;
-          const dict = this.textos().toasts.loadError;
-          this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
-        },
-      });
+  /** Una página del catálogo filtrado; llega cuando ya se sabe cuáles de ella tiene. */
+  private pedirCatalogo(pagina: number): Observable<PaginatedResponse<PermisoCatalogo>> {
+    return this.todosLosPermisos().pipe(
+      switchMap((todos) => {
+        const filtrados = filtrarPermisos(todos, {
+          busqueda: this.busqueda(),
+          tipo: this.tipoActivo(),
+          aplicacionId: this.aplicacionActiva(),
+        });
+        const desde = pagina * LIST_PAGE_SIZE;
+        const visibles = filtrados.slice(desde, desde + LIST_PAGE_SIZE);
+        return this.asignados
+          .resolver(visibles.map((permiso) => permiso.id))
+          .pipe(
+            map(() => ({ count: filtrados.length, next: null, previous: null, results: visibles })),
+          );
+      }),
+    );
+  }
+
+  /** Se pide una sola vez: el catálogo es el mismo para todos y no cambia. */
+  private todosLosPermisos(): Observable<readonly PermisoCatalogo[]> {
+    const permisos = this.permisos();
+    if (permisos) return of(permisos);
+    return this.catalogoService
+      .catalogoPermisos()
+      .pipe(tap((catalogo) => this.permisos.set(catalogo)));
+  }
+
+  /** Las lecturas llevan el toast del interceptor; un 400 (filtro sin declarar) se avisa acá. */
+  private avisarLectura(err: unknown): void {
+    if (!esErrorDeValidacion(err)) return;
+    const dict = this.textos().toasts.loadError;
+    this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
   }
 
   /**
@@ -254,30 +288,21 @@ export class PermisosListaComponent {
    * van con `errorToast: false` (ver `PermisosFuente`): acá se avisa todo status.
    */
   private ejecutar<T>(
-    permiso: PermisoCatalogo,
+    permisoId: number,
     peticion: Observable<T>,
     alGuardar: (respuesta: T) => void,
   ): void {
     const dict = this.textos().toasts.error;
-    this.marcar(this.pendientes, permiso.id, true);
+    this.marcar(this.pendientes, permisoId, true);
     peticion
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.marcar(this.pendientes, permiso.id, false)),
+        finalize(() => this.marcar(this.pendientes, permisoId, false)),
       )
       .subscribe({
         next: alGuardar,
         error: (err: unknown) => this.toast.error(dict.title, extractErrorMessage(err, dict.desc)),
       });
-  }
-
-  private ponerFila(permisoId: number, fila: PermisoFila | null): void {
-    this.asignaciones.update((actual) => {
-      const nuevo = new Map(actual);
-      if (fila) nuevo.set(permisoId, fila);
-      else nuevo.delete(permisoId);
-      return nuevo;
-    });
   }
 
   private marcar(conjunto: WritableSignal<ReadonlySet<number>>, id: number, activo: boolean): void {

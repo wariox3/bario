@@ -4,12 +4,14 @@ import {
   BaseHttpService,
   buildListBody,
   buildListParams,
-  fetchAllPages,
   type FilterCondition,
   type ListQuery,
   type PaginatedResponse,
+  type SortSpec,
 } from '@reddoc/core';
+import type { ConsultaCatalogo } from '../../shared/pagina-remota/pagina-remota';
 import type {
+  AplicacionOpcion,
   DocumentoAcciones,
   DocumentoTipoOpcion,
   GrupoDocumento,
@@ -25,6 +27,13 @@ import type {
   PermisoCatalogo,
 } from './grupo.model';
 import { TIPOS_MODELO_CON_PERMISO } from './grupo.model';
+
+/** Por aplicación y nombre; el id desempata para que las páginas sean estables. */
+const ORDEN_CATALOGO: readonly SortSpec[] = [
+  { field: 'aplicacion_id', direction: 'asc' },
+  { field: 'nombre', direction: 'asc' },
+  { field: 'id', direction: 'asc' },
+];
 
 /**
  * Grupos de seguridad del tenant y lo que cada uno permite.
@@ -55,13 +64,6 @@ export class SeguridadGruposService extends BaseHttpService {
     );
   }
 
-  /** Todos los grupos de la empresa, por nombre: los pide la ficha del usuario. */
-  todos(): Observable<GrupoSeguridad[]> {
-    return fetchAllPages((page) =>
-      this.list({ filters: [], sort: [{ field: 'nombre', direction: 'asc' }], page: page - 1 }),
-    );
-  }
-
   getById(id: number): Observable<GrupoSeguridad> {
     return this.get<GrupoSeguridad>(`${this.grupoPath}${id}/`);
   }
@@ -82,13 +84,24 @@ export class SeguridadGruposService extends BaseHttpService {
     ).pipe(map(() => undefined));
   }
 
+  /**
+   * Aplicaciones para filtrar los catálogos. Son 9 fijas y `seleccionar/` pagina
+   * de a 50: caben en una sola página.
+   */
+  aplicaciones(): Observable<readonly AplicacionOpcion[]> {
+    return this.get<PaginatedResponse<AplicacionOpcion>>('/general/aplicacion/seleccionar/').pipe(
+      map((respuesta) => respuesta.results),
+    );
+  }
+
   // ── Documentos del grupo ──────────────────────────────────────────────────
 
-  /** Todos los tipos de documento del grupo: son pocos (hay ~40 tipos) y van de una vez. */
-  documentosDelGrupo(grupoId: number): Observable<GrupoDocumento[]> {
-    return fetchAllPages((page) =>
-      this.listaDelGrupo<GrupoDocumento>(this.grupoDocumentoPath, grupoId, page),
-    );
+  documentosDelGrupo(
+    grupoId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<GrupoDocumento>> {
+    return this.listaDelGrupo<GrupoDocumento>(this.grupoDocumentoPath, grupoId, pagina, filtros);
   }
 
   /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
@@ -108,24 +121,21 @@ export class SeguridadGruposService extends BaseHttpService {
     return this.delete<void>(`${this.grupoDocumentoPath}${id}/`, { errorToast: false });
   }
 
-  /**
-   * Catálogo de tipos de documento (`seleccionar/`, de a 50), con su aplicación.
-   * Lo comparten el grupo y el usuario.
-   */
-  seleccionarDocumentoTipos(page: number): Observable<PaginatedResponse<DocumentoTipoOpcion>> {
-    return this.get<PaginatedResponse<DocumentoTipoOpcion>>(
-      this.documentoTipoPath + 'seleccionar/',
-      { page },
-    );
+  /** Una página del catálogo de tipos de documento. Lo comparten el grupo y el usuario. */
+  catalogoDocumentoTipos(
+    consulta: ConsultaCatalogo,
+  ): Observable<PaginatedResponse<DocumentoTipoOpcion>> {
+    return this.catalogo<DocumentoTipoOpcion>(this.documentoTipoPath, consulta);
   }
 
   // ── Modelos del grupo ─────────────────────────────────────────────────────
 
-  /** Todos los modelos del grupo: son pocos y la matriz los pinta de una vez. */
-  modelosDelGrupo(grupoId: number): Observable<GrupoModelo[]> {
-    return fetchAllPages((page) =>
-      this.listaDelGrupo<GrupoModelo>(this.grupoModeloPath, grupoId, page),
-    );
+  modelosDelGrupo(
+    grupoId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<GrupoModelo>> {
+    return this.listaDelGrupo<GrupoModelo>(this.grupoModeloPath, grupoId, pagina, filtros);
   }
 
   /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
@@ -146,35 +156,33 @@ export class SeguridadGruposService extends BaseHttpService {
   }
 
   /**
-   * Catálogo de modelos para agregar al grupo (`seleccionar/`, de a 50).
+   * Una página del catálogo de modelos para agregar.
    *
    * Solo los tipos que se manejan con permisos (`GenModelo.TIPOS_CON_PERMISO`:
    * administrador y movimiento): el alta de cualquier otro responde 400.
    */
-  seleccionarModelos(page: number): Observable<PaginatedResponse<ModeloOpcion>> {
-    return this.get<PaginatedResponse<ModeloOpcion>>(this.modeloPath + 'seleccionar/', {
-      tipo: TIPOS_MODELO_CON_PERMISO.join(','),
-      page,
-    });
+  catalogoModelos(consulta: ConsultaCatalogo): Observable<PaginatedResponse<ModeloOpcion>> {
+    return this.catalogo<ModeloOpcion>(this.modeloPath, consulta, [
+      { field: 'tipo', operator: 'in', value: TIPOS_MODELO_CON_PERMISO },
+    ]);
   }
 
   // ── Permisos del grupo ────────────────────────────────────────────────────
 
-  /** El catálogo completo: es finito y la pestaña lo lista entero. */
-  catalogoPermisos(): Observable<PermisoCatalogo[]> {
-    return fetchAllPages((page) =>
-      this.post<PaginatedResponse<PermisoCatalogo>>(
-        this.permisoPath + 'lista/',
-        buildListBody({ filters: [], sort: [], page: page - 1 }),
-        { page },
-      ),
-    );
+  /**
+   * El catálogo de permisos completo, en el orden del backend (app, tipo, orden).
+   * `configuracion/` no pagina a propósito: es un catálogo fijo y corto.
+   */
+  catalogoPermisos(): Observable<readonly PermisoCatalogo[]> {
+    return this.get<readonly PermisoCatalogo[]>(this.permisoPath + 'configuracion/');
   }
 
-  permisosDelGrupo(grupoId: number): Observable<GrupoPermiso[]> {
-    return fetchAllPages((page) =>
-      this.listaDelGrupo<GrupoPermiso>(this.grupoPermisoPath, grupoId, page),
-    );
+  permisosDelGrupo(
+    grupoId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<GrupoPermiso>> {
+    return this.listaDelGrupo<GrupoPermiso>(this.grupoPermisoPath, grupoId, pagina, filtros);
   }
 
   darPermiso(payload: GrupoPermisoPayload): Observable<GrupoPermiso> {
@@ -198,21 +206,42 @@ export class SeguridadGruposService extends BaseHttpService {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** `lista/` de un recurso hijo filtrada por el grupo (FK con `_id` al filtrar). */
+  /** `lista/` de un catálogo: la búsqueda y la aplicación las filtra el backend. */
+  private catalogo<T>(
+    path: string,
+    consulta: ConsultaCatalogo,
+    propios: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<T>> {
+    const filters: FilterCondition[] = [...propios];
+    const termino = consulta.busqueda.trim();
+    if (termino) filters.push({ field: 'nombre', operator: 'contains', value: termino });
+    if (consulta.aplicacionId !== null)
+      filters.push({ field: 'aplicacion_id', operator: 'eq', value: consulta.aplicacionId });
+    const query: ListQuery = { filters, sort: ORDEN_CATALOGO, page: consulta.pagina };
+    return this.post<PaginatedResponse<T>>(
+      path + 'lista/',
+      buildListBody(query),
+      buildListParams(query),
+    );
+  }
+
+  /**
+   * Una página (0-based) de `lista/` de un recurso del grupo (FK: con `_id` al filtrar).
+   * Sin `ordenamientos`: el orden por defecto del backend ya agrupa por
+   * aplicación, así que cada banda queda seguida de una página a otra.
+   */
   private listaDelGrupo<T>(
     path: string,
     grupoId: number,
-    page: number,
+    pagina: number,
+    filtros: readonly FilterCondition[],
   ): Observable<PaginatedResponse<T>> {
     const porGrupo: FilterCondition = { field: 'grupo_id', operator: 'eq', value: grupoId };
+    const query: ListQuery = { filters: [porGrupo, ...filtros], sort: [], page: pagina };
     return this.post<PaginatedResponse<T>>(
       path + 'lista/',
-      buildListBody({
-        filters: [porGrupo],
-        sort: [{ field: 'id', direction: 'asc' }],
-        page: page - 1,
-      }),
-      { page },
+      buildListBody(query),
+      buildListParams(query),
     );
   }
 }

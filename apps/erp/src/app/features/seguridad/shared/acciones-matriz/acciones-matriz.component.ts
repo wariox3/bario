@@ -12,16 +12,20 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { finalize } from 'rxjs';
-import { ToastService, extractErrorMessage } from '@reddoc/core';
+import { PaginatorModule } from 'primeng/paginator';
+import { Subject, debounceTime, finalize, map, switchMap, type Observable } from 'rxjs';
+import { ToastService, extractErrorMessage, type PaginatedResponse } from '@reddoc/core';
 import type { AccionesMatrizDict } from '@erp/i18n';
-import { esErrorDeValidacion, normalizarBusqueda } from '../../sections/grupos/grupos.utils';
+import type { AplicacionOpcion } from '../../sections/grupos/grupo.model';
+import { SeguridadGruposService } from '../../sections/grupos/grupos.service';
+import { esErrorDeValidacion } from '../../sections/grupos/grupos.utils';
+import { Asignados } from '../pagina-remota/asignados';
+import { PaginaRemota } from '../pagina-remota/pagina-remota';
 import type { AccionesFila, FilaMatriz, MatrizFuente, OpcionMatriz } from './acciones-matriz.types';
 import {
   accionesDadas,
   agruparFilas,
   extraerAcciones,
-  gruposDelCatalogo,
   todasLasAcciones,
 } from './acciones-matriz.utils';
 
@@ -36,19 +40,22 @@ import {
  * registro** con todas sus banderas, así que cada clic (celda o contador) es un
  * solo `PATCH`: no hay lotes ni reversión parcial.
  *
- * Muestra solo lo que ya tiene; lo demás se agrega desde el picker, que trae
- * el catálogo una vez y filtra en el cliente.
+ * Muestra solo lo que ya tiene; lo demás se agrega desde el picker. Las dos
+ * listas las pagina el backend, que también resuelve la búsqueda y el filtro por
+ * aplicación del picker.
  *
  * `soloLectura` (soporte): la matriz se ve pero no se toca, sin agregar ni quitar.
  */
 @Component({
   selector: 'app-acciones-matriz',
   standalone: true,
-  imports: [ButtonModule, DialogModule],
+  imports: [ButtonModule, DialogModule, PaginatorModule],
   templateUrl: './acciones-matriz.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccionesMatrizComponent {
+  /** Solo para las aplicaciones del filtro, que son las mismas para todos. */
+  private readonly catalogoService = inject(SeguridadGruposService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -60,12 +67,14 @@ export class AccionesMatrizComponent {
   /** Ícono del vacío y del picker (PrimeIcons). */
   readonly icono = input('pi pi-table');
 
-  protected readonly filas = signal<readonly FilaMatriz[]>([]);
-  protected readonly isLoading = signal(true);
+  protected readonly lista = new PaginaRemota<FilaMatriz>(
+    (pagina) => this.fuente().listar(pagina),
+    (err) => this.avisarLectura(err, 'loadError'),
+  );
   /** Ids de fila con una petición en vuelo: sus botones van `disabled`. */
   private readonly pendientes = signal<ReadonlySet<number>>(new Set());
 
-  protected readonly bandas = computed(() => agruparFilas(this.filas()));
+  protected readonly bandas = computed(() => agruparFilas(this.lista.filas()));
 
   /** Más columnas piden más ancho antes de que la tabla scrollee de costado. */
   protected readonly tablaMinClass = computed(() =>
@@ -74,7 +83,7 @@ export class AccionesMatrizComponent {
 
   protected readonly countLabel = computed(() => {
     const dict = this.textos().count;
-    const n = this.filas().length;
+    const n = this.lista.total();
     if (n === 0) return dict.zero;
     return n === 1 ? dict.one : dict.other.replace('{n}', String(n));
   });
@@ -82,37 +91,30 @@ export class AccionesMatrizComponent {
   // ── Picker ────────────────────────────────────────────────────────────────
 
   protected readonly pickerAbierto = signal(false);
-  protected readonly catalogo = signal<readonly OpcionMatriz[] | null>(null);
-  protected readonly isLoadingCatalogo = signal(false);
+  protected readonly catalogo = new PaginaRemota<OpcionMatriz>(
+    (pagina) => this.pedirCatalogo(pagina),
+    (err) => this.avisarLectura(err, 'catalogoError'),
+  );
   protected readonly busqueda = signal('');
-  protected readonly grupoActivo = signal<string | null>(null);
+  private readonly buscar$ = new Subject<void>();
+  protected readonly aplicaciones = signal<readonly AplicacionOpcion[]>([]);
+  protected readonly aplicacionActiva = signal<number | null>(null);
   /** Ítems que se están agregando (id del ítem, no de fila). */
   private readonly agregando = signal<ReadonlySet<number>>(new Set());
-
-  /** Lo que ya tiene: en el picker sale como agregado. */
-  private readonly itemsTenidos = computed(() => new Set(this.filas().map((f) => f.item)));
-
-  protected readonly gruposCatalogo = computed(() => gruposDelCatalogo(this.catalogo() ?? []));
-
-  protected readonly opciones = computed<readonly OpcionMatriz[]>(() => {
-    const termino = normalizarBusqueda(this.busqueda().trim());
-    const grupo = this.grupoActivo();
-    return (this.catalogo() ?? []).filter(
-      (o) =>
-        (!grupo || o.grupo === grupo) &&
-        (!termino || normalizarBusqueda(o.nombre).includes(termino)),
-    );
-  });
+  /** Los ítems que ya tiene: en el picker salen como agregados. */
+  private readonly asignados = new Asignados<FilaMatriz>(
+    (fila) => fila.item,
+    (items) => this.fuente().asignados(items),
+  );
 
   constructor() {
     effect(() => {
-      const fuente = this.fuente();
-      untracked(() => {
-        // El catálogo es de la fuente: con otra, se vuelve a pedir.
-        this.catalogo.set(null);
-        this.cargar(fuente);
-      });
+      this.fuente();
+      untracked(() => this.lista.reiniciar());
     });
+    this.buscar$
+      .pipe(debounceTime(300), takeUntilDestroyed())
+      .subscribe(() => this.catalogo.cargar(0));
   }
 
   // ── Matriz ────────────────────────────────────────────────────────────────
@@ -147,7 +149,7 @@ export class AccionesMatrizComponent {
       )
       .subscribe({
         next: () => {
-          this.filas.update((filas) => filas.filter((f) => f.id !== fila.id));
+          this.lista.quitar(fila.id);
           this.toast.success(dict.quitado.title, dict.quitado.desc.replace('{item}', fila.nombre));
         },
         error: (err: unknown) =>
@@ -215,21 +217,26 @@ export class AccionesMatrizComponent {
 
   protected abrirPicker(): void {
     this.busqueda.set('');
-    this.grupoActivo.set(null);
+    this.aplicacionActiva.set(null);
     this.pickerAbierto.set(true);
-    if (this.catalogo() === null && !this.isLoadingCatalogo()) this.cargarCatalogo();
+    this.asignados.reiniciar(this.lista.completa() ? this.lista.filas() : null);
+    this.catalogo.reiniciar();
+    if (this.aplicaciones().length === 0) this.cargarAplicaciones();
   }
 
   protected onBusquedaInput(event: Event): void {
     this.busqueda.set((event.target as HTMLInputElement).value);
+    this.buscar$.next();
   }
 
-  protected seleccionarGrupo(grupo: string | null): void {
-    this.grupoActivo.set(grupo);
+  protected seleccionarAplicacion(id: number | null): void {
+    if (id === this.aplicacionActiva()) return;
+    this.aplicacionActiva.set(id);
+    this.catalogo.cargar(0);
   }
 
   protected yaAgregado(opcion: OpcionMatriz): boolean {
-    return this.itemsTenidos().has(opcion.id);
+    return this.asignados.de(opcion.id) !== undefined;
   }
 
   protected estaAgregando(opcion: OpcionMatriz): boolean {
@@ -252,16 +259,9 @@ export class AccionesMatrizComponent {
       )
       .subscribe({
         next: (fila) => {
-          // Si el backend no devolviera las etiquetas, se completan con las del picker.
-          this.filas.update((filas) => [
-            ...filas,
-            {
-              ...fila,
-              nombre: fila.nombre || opcion.nombre,
-              grupo: fila.grupo || opcion.grupo,
-              grupoOrden: Math.min(fila.grupoOrden, opcion.grupoOrden),
-            },
-          ]);
+          this.asignados.agregar(fila);
+          // Se recarga en vez de pintarla: su lugar lo decide el orden del backend.
+          this.lista.cargar();
           this.toast.success(
             dict.agregado.title,
             dict.agregado.desc.replace('{item}', opcion.nombre),
@@ -282,42 +282,34 @@ export class AccionesMatrizComponent {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  private cargar(fuente: MatrizFuente): void {
-    this.isLoading.set(true);
-    fuente
-      .listar()
+  /** Una página del catálogo; llega cuando ya se sabe cuáles de sus ítems tiene. */
+  private pedirCatalogo(pagina: number): Observable<PaginatedResponse<OpcionMatriz>> {
+    return this.fuente()
+      .catalogo({ pagina, busqueda: this.busqueda(), aplicacionId: this.aplicacionActiva() })
       .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isLoading.set(false)),
-      )
+        switchMap((respuesta) =>
+          this.asignados
+            .resolver(respuesta.results.map((opcion) => opcion.id))
+            .pipe(map(() => respuesta)),
+        ),
+      );
+  }
+
+  private cargarAplicaciones(): void {
+    this.catalogoService
+      .aplicaciones()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (filas) => this.filas.set(filas),
-        // Lectura con toast del interceptor; un 400 (filtro sin declarar) lo avisa la pestaña.
-        error: (err: unknown) => {
-          this.filas.set([]);
-          if (!esErrorDeValidacion(err)) return;
-          const dict = this.textos().toasts.loadError;
-          this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
-        },
+        next: (aplicaciones) => this.aplicaciones.set(aplicaciones),
+        error: (err: unknown) => this.avisarLectura(err, 'catalogoError'),
       });
   }
 
-  private cargarCatalogo(): void {
-    this.isLoadingCatalogo.set(true);
-    this.fuente()
-      .catalogo()
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isLoadingCatalogo.set(false)),
-      )
-      .subscribe({
-        next: (opciones) => this.catalogo.set(opciones),
-        error: (err: unknown) => {
-          if (!esErrorDeValidacion(err)) return;
-          const dict = this.textos().toasts.catalogoError;
-          this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
-        },
-      });
+  /** Las lecturas llevan el toast del interceptor; un 400 (filtro sin declarar) se avisa acá. */
+  private avisarLectura(err: unknown, clave: 'loadError' | 'catalogoError'): void {
+    if (!esErrorDeValidacion(err)) return;
+    const dict = this.textos().toasts[clave];
+    this.toast.error(dict.title, extractErrorMessage(err, dict.desc));
   }
 
   /**
@@ -328,7 +320,7 @@ export class AccionesMatrizComponent {
     if (this.soloLectura() || this.estaPendiente(fila)) return;
     const dict = this.textos().toasts;
     const pintada = { ...fila, acciones: { ...fila.acciones, ...cambios } };
-    this.reemplazar(pintada);
+    this.lista.reemplazar(pintada);
     this.marcar(this.pendientes, fila.id, true);
     this.fuente()
       .actualizar(fila.id, cambios)
@@ -339,7 +331,7 @@ export class AccionesMatrizComponent {
       .subscribe({
         // Lo que guardó el backend manda sobre lo pintado; se conservan las etiquetas.
         next: (guardada) =>
-          this.reemplazar({
+          this.lista.reemplazar({
             ...pintada,
             acciones: {
               ...pintada.acciones,
@@ -347,14 +339,10 @@ export class AccionesMatrizComponent {
             },
           }),
         error: (err: unknown) => {
-          this.reemplazar(fila);
+          this.lista.reemplazar(fila);
           this.toast.error(dict.error.title, extractErrorMessage(err, dict.error.desc));
         },
       });
-  }
-
-  private reemplazar(fila: FilaMatriz): void {
-    this.filas.update((filas) => filas.map((f) => (f.id === fila.id ? fila : f)));
   }
 
   private marcar(set: typeof this.pendientes, id: number, activo: boolean): void {

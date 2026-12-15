@@ -15,6 +15,7 @@ import {
   ContenedorEstadoResponse,
   ContenedorInvitacionesPendientesResponse,
   InvitacionesRecibidasResponse,
+  ContenedorMember,
   ContenedorMembersResponse,
   ContenedoresResponse,
   CreateContenedorRequest,
@@ -140,11 +141,12 @@ export class ContenedorService extends BaseHttpService {
   }
 
   /**
-   * Miembros de un contenedor.
+   * Una página de los miembros de un contenedor (la primera si `params` no
+   * trae `page`).
    *
    * `params` viaja tal cual como query params junto al `cliente_id`: es lo que
    * usa Seguridad del ERP para filtrar y buscar **en el backend** en vez de en
-   * memoria. Sin `params` el comportamiento es el de siempre (todo el listado).
+   * memoria.
    */
   getMembers(
     contenedorId: number,
@@ -154,6 +156,18 @@ export class ContenedorService extends BaseHttpService {
     return this.get<ContenedorMembersResponse>(
       '/seguridad/usuario-cliente/lista-cliente/',
       { cliente_id: contenedorId, ...params },
+      opts,
+    );
+  }
+
+  /**
+   * Un miembro por el `id` de su membresía. El backend busca en todas las
+   * empresas de quien consulta: quien llama valida que `cliente_id` sea la suya.
+   */
+  getMember(membershipId: number, opts?: RequestOptions): Observable<ContenedorMember> {
+    return this.get<ContenedorMember>(
+      `/seguridad/usuario-cliente/${membershipId}/`,
+      undefined,
       opts,
     );
   }
@@ -201,15 +215,14 @@ export class ContenedorService extends BaseHttpService {
 
   /**
    * Aplicaciones de una membresía (`usuario_cliente_id` = `id` de
-   * `lista-usuario`). Schema público: sin `X-Tenant`. Se recorren todas las páginas.
+   * `lista-usuario`). Schema público: sin `X-Tenant`. Son 8 como máximo: caben en
+   * una página.
    */
   getMemberAplicaciones(usuarioClienteId: number): Observable<readonly UsuarioClienteAplicacion[]> {
-    return fetchAllPages((page) =>
-      this.get<PaginatedResponse<UsuarioClienteAplicacion>>(
-        '/seguridad/usuario-cliente-aplicacion/',
-        { usuario_cliente_id: usuarioClienteId, page },
-      ),
-    );
+    return this.get<PaginatedResponse<UsuarioClienteAplicacion>>(
+      '/seguridad/usuario-cliente-aplicacion/',
+      { usuario_cliente_id: usuarioClienteId },
+    ).pipe(map((respuesta) => respuesta.results));
   }
 
   /** Da una aplicación a la membresía; devuelve la fila (su `id` sirve para quitarla). */
