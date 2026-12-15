@@ -4,13 +4,9 @@ import type { ToolbarAction } from '@reddoc/feature-base';
 export const PENDIENTE_FACTURAR_FILTERS_STORAGE_KEY = 'pendiente-facturar:filters:v2';
 
 /**
- * Columnas del informe, en el orden pedido por negocio. Identifica el documento
- * y la línea (puesto, item, modalidad), las horas de cobertura y los montos
- * (IVA, valor, valor pendiente y total). Los encabezados respetan las
- * abreviaciones del negocio (Cód., Cant., H/HD/HN, Vr pendiente).
- *
- * Varios campos de monto y horas los calcula/expande el backend para el informe
- * (ver `pendiente-facturar.model.ts`); aquí solo se mapean por nombre.
+ * Columnas del informe, en el orden pedido por negocio: identifican el documento
+ * (tipo, número, fecha) y la línea (ítem, cantidad), y cierran con los montos
+ * (valor, total, afectado y valor pendiente).
  */
 export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
   {
@@ -19,6 +15,12 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     type: 'number',
     width: '70px',
     align: 'right',
+  },
+  {
+    field: 'documento_tipo_nombre',
+    headerKey: 'entities.pendienteFacturar.columns.documentoTipo',
+    type: 'text',
+    width: '160px',
   },
   {
     field: 'documento_numero',
@@ -32,46 +34,12 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     type: 'date',
     width: '110px',
   },
-  {
-    field: 'puesto_id',
-    headerKey: 'entities.pendienteFacturar.columns.cod',
-    type: 'number',
-    width: '80px',
-    align: 'right',
-  },
-  { field: 'puesto_nombre', headerKey: 'entities.pendienteFacturar.columns.puesto', type: 'text' },
   { field: 'item_nombre', headerKey: 'entities.pendienteFacturar.columns.item', type: 'text' },
-  {
-    field: 'modalidad_nombre',
-    headerKey: 'entities.pendienteFacturar.columns.modalidad',
-    type: 'text',
-  },
   {
     field: 'cantidad',
     headerKey: 'entities.pendienteFacturar.columns.cantidad',
     type: 'number',
     width: '80px',
-    align: 'right',
-  },
-  {
-    field: 'horas',
-    headerKey: 'entities.pendienteFacturar.columns.horas',
-    type: 'number',
-    width: '70px',
-    align: 'right',
-  },
-  {
-    field: 'horas_diurnas',
-    headerKey: 'entities.pendienteFacturar.columns.horasDiurnas',
-    type: 'number',
-    width: '70px',
-    align: 'right',
-  },
-  {
-    field: 'horas_nocturnas',
-    headerKey: 'entities.pendienteFacturar.columns.horasNocturnas',
-    type: 'number',
-    width: '70px',
     align: 'right',
   },
   {

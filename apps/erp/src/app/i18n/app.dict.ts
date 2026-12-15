@@ -3514,6 +3514,7 @@ export interface AppDict
       name: string;
       columns: {
         id: string;
+        documentoTipo: string;
         numero: string;
         fecha: string;
         cod: string;
@@ -3521,9 +3522,6 @@ export interface AppDict
         item: string;
         modalidad: string;
         cantidad: string;
-        horas: string;
-        horasDiurnas: string;
-        horasNocturnas: string;
         valor: string;
         total: string;
         afectado: string;

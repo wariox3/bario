@@ -4461,6 +4461,7 @@ export const en: AppDict = {
       name: 'Pending to invoice',
       columns: {
         id: 'ID',
+        documentoTipo: 'Document type',
         numero: 'Number',
         fecha: 'Date',
         cod: 'Code',
@@ -4468,9 +4469,6 @@ export const en: AppDict = {
         item: 'Item',
         modalidad: 'Modality',
         cantidad: 'Qty',
-        horas: 'H',
-        horasDiurnas: 'DH',
-        horasNocturnas: 'NH',
         valor: 'Value',
         total: 'Total',
         afectado: 'Billed',

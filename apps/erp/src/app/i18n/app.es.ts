@@ -4542,6 +4542,7 @@ export const es: AppDict = {
       name: 'Pendiente por facturar',
       columns: {
         id: 'ID',
+        documentoTipo: 'Documento tipo',
         numero: 'Número',
         fecha: 'Fecha',
         cod: 'Cód.',
@@ -4549,9 +4550,6 @@ export const es: AppDict = {
         item: 'Ítem',
         modalidad: 'Modalidad',
         cantidad: 'Cant.',
-        horas: 'H',
-        horasDiurnas: 'HD',
-        horasNocturnas: 'HN',
         valor: 'Valor',
         total: 'Total',
         afectado: 'Afectado',
