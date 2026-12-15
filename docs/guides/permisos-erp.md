@@ -503,5 +503,11 @@ recibe un 403 que la bloquee. Su ruta se envuelve con
 `PROCESO` o `INFORME`, espejo del catálogo `23_seguridad_permiso.json` del backend. Si la consulta
 falla se deja pasar: el backend sigue decidiendo.
 
+Si la pantalla no tiene permiso propio en el catálogo y su endpoint exige el de un modelo, se pasa la
+acción sobre ese modelo: `withPermisoSeguridad({ modelo: MODELO.contabilidad.periodo, accion: 'crear' },
+…)`. Sale de `modelos` en la misma respuesta, así que sí niega (a diferencia de `withPermission`, que
+hoy permite todo). Ejemplo: Inconsistencias, que al entrar solo pide `periodo/seleccionar/`, abierto a
+cualquier miembro. La acción es la que exige el método del endpoint: un `POST` pide `crear`.
+
 Si la pantalla **sí** consulta al entrar no hace falta: basta con que esa petición termine en `lista/`
 o vaya con `{ pageContent: true }`.

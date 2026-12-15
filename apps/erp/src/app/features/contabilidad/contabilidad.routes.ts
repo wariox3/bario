@@ -67,13 +67,18 @@ export const CONTABILIDAD_ROUTES: Route[] = [
         pathMatch: 'full',
         redirectTo: 'conciliacion',
       },
-      {
-        path: 'utilidades/inconsistencias',
-        loadChildren: () =>
-          import('./utilidades/inconsistencias/inconsistencias.routes').then(
-            (m) => m.INCONSISTENCIAS_ROUTES,
-          ),
-      },
+      // Al entrar solo pide el selector de periodos, abierto a cualquier miembro:
+      // sin guard, el 403 recién saldría al analizar (que exige crear periodos).
+      ...withPermisoSeguridad(
+        { modelo: MODELO.contabilidad.periodo, accion: 'crear' },
+        {
+          path: 'utilidades/inconsistencias',
+          loadChildren: () =>
+            import('./utilidades/inconsistencias/inconsistencias.routes').then(
+              (m) => m.INCONSISTENCIAS_ROUTES,
+            ),
+        },
+      ),
       {
         path: 'utilidades/contabilizar',
         loadChildren: () =>

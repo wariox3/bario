@@ -27,7 +27,9 @@ export { PermisosUsuarioService, INFORME, PROCESO, TARJETA } from './permisos-us
 export type {
   PermisosUsuario,
   PermisoUsuario,
+  PermisoModelo,
   PermisoPantalla,
+  PermisoRuta,
   Tarjeta,
 } from './permisos-usuario.service';
 export { withPermisoSeguridad } from './with-permiso-seguridad';

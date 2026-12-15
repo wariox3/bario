@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ENVIRONMENT, TenantService } from '@reddoc/core';
+import { ENVIRONMENT, MODELO, TenantService } from '@reddoc/core';
 import {
   INFORME,
   PermisosUsuarioService,
@@ -15,6 +15,7 @@ const URL = '/api/general/seguridad-permiso/usuario/';
 function permisos(todo: boolean, ...codigos: readonly [string, string][]): PermisosUsuario {
   return {
     todo,
+    modelos: [],
     permisos: codigos.map(([app, codigo], i) => ({ permiso_id: i + 1, app, tipo: 'T', codigo })),
   };
 }
@@ -112,6 +113,7 @@ describe('PermisosUsuarioService', () => {
 
     http.expectOne(URL).flush({
       todo: false,
+      modelos: [],
       permisos: [{ permiso_id: 1, app: 'venta', tipo: 'P', codigo: 'regenerar_afectado' }],
     });
     TestBed.tick();
@@ -128,6 +130,7 @@ describe('PermisosUsuarioService', () => {
 
     http.expectOne(URL).flush({
       todo: false,
+      modelos: [],
       permisos: [
         { permiso_id: 1, app: 'contabilidad', tipo: 'T', codigo: 'estado_resultados' },
         { permiso_id: 2, app: 'contabilidad', tipo: 'I', codigo: 'balance_prueba' },
@@ -136,5 +139,35 @@ describe('PermisosUsuarioService', () => {
     TestBed.tick();
 
     expect(respuestas).toEqual([false, true]);
+  });
+
+  describe('por modelo', () => {
+    const { periodo, cuenta } = MODELO.contabilidad;
+
+    function consultar(respuesta: PermisosUsuario): boolean[] {
+      const respuestas: boolean[] = [];
+      entrar('acme');
+      service.puedeAbrir({ modelo: periodo, accion: 'ver' }).subscribe((r) => respuestas.push(r));
+      service.puedeAbrir({ modelo: periodo, accion: 'crear' }).subscribe((r) => respuestas.push(r));
+      service.puedeAbrir({ modelo: cuenta, accion: 'ver' }).subscribe((r) => respuestas.push(r));
+      http.expectOne(URL).flush(respuesta);
+      TestBed.tick();
+      return respuestas;
+    }
+
+    it('mira la acción pedida, y niega el modelo que no viene', () => {
+      const soloLeer = {
+        modelo_id: periodo,
+        leer: true,
+        crear: false,
+        editar: false,
+        eliminar: false,
+      };
+      expect(consultar({ ...permisos(false), modelos: [soloLeer] })).toEqual([true, false, false]);
+    });
+
+    it('con `todo` los permite aunque no vengan', () => {
+      expect(consultar(permisos(true))).toEqual([true, true, true]);
+    });
   });
 });
