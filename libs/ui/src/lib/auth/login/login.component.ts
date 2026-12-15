@@ -18,9 +18,11 @@ import {
   crearRelojMfa,
   enmascararEmail,
 } from '@reddoc/core';
-import type { MfaDesafio } from '@reddoc/core';
+import type { BaseUsuario, LoginResult, MfaDesafio } from '@reddoc/core';
 import { TurnstileComponent } from '../../turnstile/turnstile.component';
 import { MfaCodigoInputComponent } from '../../mfa/mfa-codigo-input/mfa-codigo-input.component';
+import { GoogleSigninComponent } from '../../google-signin/google-signin.component';
+import { leerDesafioMfaDeNavegacion } from '../desafio-mfa-navegacion';
 import type { AuthTranslationsHost } from '../i18n';
 
 @Component({
@@ -37,6 +39,7 @@ import type { AuthTranslationsHost } from '../i18n';
     FormsModule,
     TurnstileComponent,
     MfaCodigoInputComponent,
+    GoogleSigninComponent,
   ],
   templateUrl: './login.component.html',
 })
@@ -93,6 +96,13 @@ export class LoginComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
+  constructor() {
+    // El registro con Google de alguien que ya tenía cuenta con MFA llega acá con el
+    // desafío en curso: se abre directo el paso del código.
+    const desafio = leerDesafioMfaDeNavegacion(this.router);
+    if (desafio !== null) this.abrirDesafioMfa(desafio, null);
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -113,29 +123,7 @@ export class LoginComponent {
       .subscribe({
         next: (resultado) => {
           this.turnstile()?.reset();
-
-          // Sin cookies todavía: navegar acá mandaría al dashboard sin sesión y el
-          // guard rebotaría de vuelta al login, en un bucle sin explicación.
-          if (resultado.estado === 'mfa') {
-            this.desafioMfa.set(resultado.desafio);
-            this.destinoMfa.set(
-              resultado.desafio.metodo === 'correo' && email ? enmascararEmail(email) : null,
-            );
-            this.reloj.marcarDesafio();
-            this.isLoading.set(false);
-            return;
-          }
-
-          // `null` = 401 en `/me`: el backend aceptó la contraseña pero no hay sesión
-          // (cookies bloqueadas, por ejemplo). Navegar dejaría al guard rebotando acá sin
-          // decir nada; y no es "credenciales inválidas", que ya se validaron.
-          if (resultado.usuario === null) {
-            this.errorMessage.set(this.t().auth.login.mfa.errors.sessionUnconfirmed);
-            this.isLoading.set(false);
-            return;
-          }
-
-          this.router.navigateByUrl(this.returnUrlSeguro());
+          this.alAutenticar(resultado, email ? enmascararEmail(email) : null);
         },
         error: (err) => {
           this.turnstile()?.reset();
@@ -144,8 +132,7 @@ export class LoginComponent {
           // La contraseña se aceptó; lo que falló fue confirmar la sesión. Decir
           // "credenciales inválidas" mandaría a dudar de una contraseña correcta.
           if (err instanceof SesionNoConfirmadaError) {
-            this.errorMessage.set(this.t().auth.login.mfa.errors.sessionUnconfirmed);
-            this.isLoading.set(false);
+            this.avisarSesionNoConfirmada();
             return;
           }
 
@@ -162,6 +149,66 @@ export class LoginComponent {
           this.isLoading.set(false);
         },
       });
+  }
+
+  /**
+   * Paso 1 con Google: el botón ya entregó el ID token. Un clic mientras otra petición
+   * está en vuelo se ignora —el botón lo dibuja Google y no se puede deshabilitar—.
+   */
+  onGoogle(credencial: string): void {
+    if (this.isLoading()) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    this.authService.loginGoogle({ credencial }).subscribe({
+      // El correo no se tipeó acá: el destino del código se dice en genérico.
+      next: (resultado) => this.alAutenticar(resultado, null),
+      error: (err) => {
+        if (err instanceof SesionNoConfirmadaError) {
+          this.avisarSesionNoConfirmada();
+          return;
+        }
+        this.errorMessage.set(extractErrorMessage(err, this.t().auth.google.error));
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  /**
+   * Desenlace del paso 1, igual para contraseña y Google. `destinoCorreo` es el correo ya
+   * enmascarado al que se mandaría el código, o `null` si no se conoce.
+   */
+  private alAutenticar(resultado: LoginResult<BaseUsuario>, destinoCorreo: string | null): void {
+    // Sin cookies todavía: navegar acá mandaría al dashboard sin sesión y el guard
+    // rebotaría de vuelta al login, en un bucle sin explicación.
+    if (resultado.estado === 'mfa') {
+      this.abrirDesafioMfa(resultado.desafio, destinoCorreo);
+      this.isLoading.set(false);
+      return;
+    }
+
+    // `null` = 401 en `/me`: el backend aceptó la autenticación pero no hay sesión
+    // (cookies bloqueadas, por ejemplo). Navegar dejaría al guard rebotando acá sin
+    // decir nada; y no es "credenciales inválidas", que ya se validaron.
+    if (resultado.usuario === null) {
+      this.avisarSesionNoConfirmada();
+      return;
+    }
+
+    this.router.navigateByUrl(this.returnUrlSeguro());
+  }
+
+  private abrirDesafioMfa(desafio: MfaDesafio, destinoCorreo: string | null): void {
+    this.desafioMfa.set(desafio);
+    // Solo el correo se puede mostrar: el celular no lo sabemos antes de entrar.
+    this.destinoMfa.set(desafio.metodo === 'correo' ? destinoCorreo : null);
+    this.reloj.marcarDesafio();
+  }
+
+  private avisarSesionNoConfirmada(): void {
+    this.errorMessage.set(this.t().auth.login.mfa.errors.sessionUnconfirmed);
+    this.isLoading.set(false);
   }
 
   /** Paso 2: confirma el código y recién ahí llegan las cookies. */

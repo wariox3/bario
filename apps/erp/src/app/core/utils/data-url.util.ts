@@ -16,7 +16,7 @@ export class DataUrlInvalidoError extends Error {
  * acá.
  */
 export function dataUrlToFile(dataUrl: string, nombreBase: string): File {
-  const match = /^data:([^;,]+);base64,(.*)$/s.exec(dataUrl);
+  const match = /^data:([^;,]+);base64,([\s\S]*)$/.exec(dataUrl);
   if (!match) throw new DataUrlInvalidoError();
 
   const [, mime, base64] = match;

@@ -107,7 +107,7 @@ export const CUENTA_COBRAR_COLUMNS: readonly ColumnDef[] = [
  */
 export const CUENTA_COBRAR_FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: 'entities.cuentaCobrar.columns.id', type: 'number' },
-  { name: 'numero', displayNameKey: 'entities.cuentaCobrar.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.cuentaCobrar.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.cuentaCobrar.columns.fecha', type: 'date' },
   {
     name: 'documento_tipo_id',

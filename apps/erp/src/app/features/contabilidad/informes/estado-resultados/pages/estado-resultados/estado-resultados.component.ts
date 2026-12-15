@@ -151,7 +151,7 @@ export class EstadoResultadosComponent extends MovimientoInformePageBase<Informe
       this.service.exportUrl,
       `${this.archivo}-${presentacion}.xlsx`,
       this.isExportingExcel,
-      this.service.buildBodyResultado(presentacion, this.buildParams()),
+      { ...this.service.buildBodyResultado(presentacion, this.buildParams()), excel: true },
     );
   }
 }

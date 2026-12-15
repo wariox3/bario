@@ -32,7 +32,6 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { ImportDialogComponent } from '@erp/core/components/import-dialog/import-dialog.component';
 import { importState } from '@erp/core/components/import-dialog/import-state';
 import type { ExampleConfig } from '@erp/core/components/import-dialog/import-dialog.types';
@@ -50,6 +49,7 @@ import type {
 } from '@erp/features/documentos/contable/contable-documento-detalle.types';
 import { asientoToFormValue } from '../../asiento.mapper';
 import type { AsientoRead } from '../../asiento.model';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** Cabecera legible del asiento para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

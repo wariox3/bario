@@ -44,8 +44,6 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import type { AppDict } from '@erp/i18n';
-import { ComercialDocumentoLineasTableComponent } from '@erp/features/documentos/comercial/components/comercial-documento-lineas-table/comercial-documento-lineas-table.component';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { ContableDocumentoLineasTableComponent } from '@erp/features/documentos/contable/components/contable-documento-lineas-table/contable-documento-lineas-table.component';
 import {
   calcularResumenContable,
@@ -54,13 +52,17 @@ import {
 } from '@erp/features/documentos/contable/contable-documento-detalle.mapper';
 import type { CuentaDetalleLineaView } from '@erp/features/documentos/contable/contable-documento-detalle.types';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { ImportDialogComponent } from '@erp/core/components/import-dialog/import-dialog.component';
 import { importState } from '@erp/core/components/import-dialog/import-state';
 import type { ExampleConfig } from '@erp/core/components/import-dialog/import-dialog.types';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
 import { facturaCompraToFormValue } from '../../factura-compra.mapper';
 import type { FacturaCompraRead, FacturaLineaRead } from '../../factura-compra.model';
+import {
+  ComercialDocumentoLineasTableComponent,
+  ComercialDocumentoResumenComponent,
+  DocumentEstadosComponent,
+} from '@reddoc/feature-documentos';
 
 /**
  * Cabecera legible de la factura para la ficha (solo lo que trae `getById`, que

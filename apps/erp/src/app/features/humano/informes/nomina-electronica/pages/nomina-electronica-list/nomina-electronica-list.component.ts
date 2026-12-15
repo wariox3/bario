@@ -23,10 +23,7 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import {
-  NominaElectronicaInformeService,
-  NOMINA_ELECTRONICA_INFORME,
-} from '../../nomina-electronica.service';
+import { NominaElectronicaInformeService } from '../../nomina-electronica.service';
 import type { NominaElectronicaInforme } from '../../nomina-electronica.model';
 import {
   NOMINA_ELECTRONICA_INFORME_COLUMNS,
@@ -154,7 +151,7 @@ export class NominaElectronicaListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: NOMINA_ELECTRONICA_INFORME,
+          excel: true,
         },
         fallbackFilename: 'nomina-electronica.xlsx',
       })

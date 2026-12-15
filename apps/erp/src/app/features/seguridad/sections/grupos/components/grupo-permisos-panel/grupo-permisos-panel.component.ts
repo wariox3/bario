@@ -31,7 +31,7 @@ export class GrupoPermisosPanelComponent {
   protected readonly fuente = computed<PermisosFuente>(() => {
     const grupo = this.grupoId();
     return {
-      listar: () => this.service.permisosDelGrupo(grupo),
+      todas: () => this.service.permisosDelGrupo(grupo),
       dar: (permiso) => this.service.darPermiso({ grupo, permiso, permitir: true }),
       actualizar: (id, permitir) => this.service.actualizarPermiso(id, permitir),
       quitar: (id) => this.service.quitarPermiso(id),

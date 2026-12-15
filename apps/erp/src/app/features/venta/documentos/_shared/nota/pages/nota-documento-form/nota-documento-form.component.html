@@ -29,7 +29,7 @@
       [disabled]="isSaving() || tablasOcupadas()"
     />
     @if (hayCambios()) {
-      <app-cambios-sin-guardar />
+      <lib-cambios-sin-guardar />
     }
   </lib-page-actions>
 
@@ -104,7 +104,7 @@
             }
           </label>
           <div class="flex items-stretch gap-2">
-            <app-documento-referencia-select
+            <lib-documento-referencia-select
               class="min-w-0 flex-1"
               inputId="documento_referencia"
               formControlName="documento_referencia"
@@ -214,7 +214,7 @@
     </div>
 
     <!-- Más información: los opcionales que menos se tocan (como en el ERP anterior). -->
-    <app-mas-informacion [campos]="['comentario']">
+    <lib-mas-informacion [campos]="['comentario']">
       <div class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
         <!-- Comentario -->
         <div class="flex flex-col gap-1.5">
@@ -236,7 +236,7 @@
           />
         </div>
       </div>
-    </app-mas-informacion>
+    </lib-mas-informacion>
   </section>
 
   <!-- Líneas: card propia; las tabs y la botonera de la tabla son su cabecera -->
@@ -289,7 +289,7 @@
 
         @if (conPagos()) {
           <p-tabpanel value="pagos">
-            <app-documento-pagos
+            <lib-documento-pagos
               [pagos]="form.controls.pagos"
               [documentTotal]="totalGeneral()"
               [documentId]="documentId()"
@@ -302,7 +302,7 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (lines().length > 0 || pagos.length > 0) {
-    <app-comercial-documento-resumen
+    <lib-comercial-documento-resumen
       [resumen]="resumen()"
       [lineas]="totalLineas()"
       [cantidad]="totalCantidad()"

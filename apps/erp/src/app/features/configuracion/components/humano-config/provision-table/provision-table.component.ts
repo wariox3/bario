@@ -4,9 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { finalize, type Subscription } from 'rxjs';
 import { I18nService, ToastService, type ErpSelectOption } from '@reddoc/core';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { ErpCuentaSelectComponent } from '@erp/core/components/cuenta-select/erp-cuenta-select.component';
 import { MODELO, ModelPermissionsService } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { ConfiguracionProvisionService } from '../../../configuracion-provision/configuracion-provision.service';
 import type {

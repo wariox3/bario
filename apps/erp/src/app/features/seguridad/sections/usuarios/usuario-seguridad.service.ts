@@ -3,12 +3,15 @@ import type { Observable } from 'rxjs';
 import {
   BaseHttpService,
   buildListBody,
-  fetchAllPages,
+  buildListParams,
   type FilterCondition,
+  type ListQuery,
   type PaginatedResponse,
 } from '@reddoc/core';
-import type { GrupoModeloAcciones } from '../grupos/grupo.model';
+import type { DocumentoAcciones, GrupoModeloAcciones } from '../grupos/grupo.model';
 import type {
+  UsuarioDocumento,
+  UsuarioDocumentoPayload,
   UsuarioGrupo,
   UsuarioGrupoPayload,
   UsuarioModelo,
@@ -28,15 +31,25 @@ import type {
  */
 @Injectable({ providedIn: 'root' })
 export class UsuarioSeguridadService extends BaseHttpService {
+  private readonly usuarioDocumentoPath = '/general/seguridad-usuario-documento/';
   private readonly usuarioGrupoPath = '/general/seguridad-usuario-grupo/';
   private readonly usuarioModeloPath = '/general/seguridad-usuario-modelo/';
   private readonly usuarioPermisoPath = '/general/seguridad-usuario-permiso/';
 
   // ── Grupos del usuario ────────────────────────────────────────────────────
 
-  gruposDelUsuario(usuarioId: number): Observable<UsuarioGrupo[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioGrupo>(this.usuarioGrupoPath, usuarioId, page),
+  /** Una página (0-based): la empresa crea los grupos que quiera, así que no tienen tope. */
+  gruposDelUsuario(
+    usuarioId: number,
+    pagina: number,
+    filtros: readonly FilterCondition[] = [],
+  ): Observable<PaginatedResponse<UsuarioGrupo>> {
+    const porUsuario: FilterCondition = { field: 'usuario_id', operator: 'eq', value: usuarioId };
+    const query: ListQuery = { filters: [porUsuario, ...filtros], sort: [], page: pagina };
+    return this.post<PaginatedResponse<UsuarioGrupo>>(
+      this.usuarioGrupoPath + 'lista/',
+      buildListBody(query),
+      buildListParams(query),
     );
   }
 
@@ -51,13 +64,37 @@ export class UsuarioSeguridadService extends BaseHttpService {
     return this.delete<void>(`${this.usuarioGrupoPath}${id}/`, { errorToast: false });
   }
 
+  // ── Documentos del usuario ────────────────────────────────────────────────
+
+  /** Sus tipos de documento propios (no los que le dan sus grupos). */
+  documentosDelUsuario(usuarioId: number): Observable<readonly UsuarioDocumento[]> {
+    return this.todasDelUsuario<UsuarioDocumento>(this.usuarioDocumentoPath, usuarioId);
+  }
+
+  agregarDocumento(payload: UsuarioDocumentoPayload): Observable<UsuarioDocumento> {
+    return this.post<UsuarioDocumento>(this.usuarioDocumentoPath, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  actualizarDocumento(
+    id: number,
+    cambios: Partial<DocumentoAcciones>,
+  ): Observable<UsuarioDocumento> {
+    return this.patch<UsuarioDocumento>(`${this.usuarioDocumentoPath}${id}/`, cambios, {
+      errorToast: false,
+    });
+  }
+
+  quitarDocumento(id: number): Observable<void> {
+    return this.delete<void>(`${this.usuarioDocumentoPath}${id}/`, { errorToast: false });
+  }
+
   // ── Modelos del usuario ───────────────────────────────────────────────────
 
-  /** Sus modelos propios (no los que le dan sus grupos): son pocos, de una vez. */
-  modelosDelUsuario(usuarioId: number): Observable<UsuarioModelo[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioModelo>(this.usuarioModeloPath, usuarioId, page),
-    );
+  /** Sus modelos propios (no los que le dan sus grupos). */
+  modelosDelUsuario(usuarioId: number): Observable<readonly UsuarioModelo[]> {
+    return this.todasDelUsuario<UsuarioModelo>(this.usuarioModeloPath, usuarioId);
   }
 
   agregarModelo(payload: UsuarioModeloPayload): Observable<UsuarioModelo> {
@@ -79,10 +116,8 @@ export class UsuarioSeguridadService extends BaseHttpService {
   // ── Permisos del usuario ──────────────────────────────────────────────────
 
   /** Sus permisos propios (no los que le dan sus grupos). */
-  permisosDelUsuario(usuarioId: number): Observable<UsuarioPermiso[]> {
-    return fetchAllPages((page) =>
-      this.listaDelUsuario<UsuarioPermiso>(this.usuarioPermisoPath, usuarioId, page),
-    );
+  permisosDelUsuario(usuarioId: number): Observable<readonly UsuarioPermiso[]> {
+    return this.todasDelUsuario<UsuarioPermiso>(this.usuarioPermisoPath, usuarioId);
   }
 
   darPermiso(payload: UsuarioPermisoPayload): Observable<UsuarioPermiso> {
@@ -105,21 +140,11 @@ export class UsuarioSeguridadService extends BaseHttpService {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** `lista/` de un recurso del usuario (`usuario_id` no es FK: va sin `_id` extra). */
-  private listaDelUsuario<T>(
-    path: string,
-    usuarioId: number,
-    page: number,
-  ): Observable<PaginatedResponse<T>> {
-    const porUsuario: FilterCondition = { field: 'usuario_id', operator: 'eq', value: usuarioId };
-    return this.post<PaginatedResponse<T>>(
-      path + 'lista/',
-      buildListBody({
-        filters: [porUsuario],
-        sort: [{ field: 'id', direction: 'asc' }],
-        page: page - 1,
-      }),
-      { page },
-    );
+  /**
+   * Todas las filas de un recurso del usuario, en el orden del backend (por
+   * aplicación). `usuario/` no pagina a propósito: hay a lo sumo una por ítem del catálogo.
+   */
+  private todasDelUsuario<T>(path: string, usuarioId: number): Observable<readonly T[]> {
+    return this.get<readonly T[]>(path + 'usuario/', { usuario_id: usuarioId });
   }
 }

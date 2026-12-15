@@ -8,6 +8,7 @@ import { TenantService } from '../tenant/tenant.service';
 import { ForbiddenPageStore } from '../errors/forbidden-page.store';
 import { normalizeHttpError } from '../utils/error-normalizer';
 import { isSuscripcionVencidaError, isUnverifiedAccountError } from '../utils/error.utils';
+import { PAGE_CONTENT } from './error-http-context';
 
 function isAuthUrl(url: string, skipUrls: string[]): boolean {
   return skipUrls.some((endpoint) => url.includes(endpoint));
@@ -64,7 +65,9 @@ export function handleUnauthorized(
  * ¿El 403 fue sobre lo que **da contenido a la pantalla**, y no sobre una acción
  * puntual?
  *
- * Los listados del monorepo son, por convención, un `POST` a `.../lista/`. Si te
+ * Primero manda lo que declaró la petición (`PAGE_CONTENT`): los informes y los
+ * listados que no terminan en `lista/` se marcan en su servicio. Sin declarar,
+ * aplica la convención: los listados del monorepo son un `POST` a `.../lista/`. Si te
  * niegan ese, la pantalla no tiene nada que mostrar y hay que reemplazarla. Si
  * te niegan un guardado, un export o un borrado, la pantalla sigue sirviendo y
  * el toast alcanza.
@@ -74,6 +77,8 @@ export function handleUnauthorized(
  * entera. Preferimos quedarnos cortos y dejar el toast a bloquear de más.
  */
 function isPageContentRequest(req: HttpRequest<unknown>): boolean {
+  const declarado = req.context.get(PAGE_CONTENT);
+  if (declarado !== null) return declarado;
   return req.method === 'POST' && /\/lista\/?(\?|$)/.test(req.url);
 }
 

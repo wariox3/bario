@@ -1,13 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { I18nService, TenantService } from '@reddoc/core';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { ActiveModuleStore } from '@erp/core/erp-modules';
 import {
   ACCESS_DENIED_VARIANT_KEY,
   type AccessDeniedVariant,
 } from '@erp/core/permissions/access-denied-route';
 import type { AppDict } from '@erp/i18n';
-import { AccessDeniedComponent } from './access-denied.component';
 
 /**
  * Página de acceso denegado, montada por las rutas gemelas de `withPermission`
@@ -27,7 +27,7 @@ import { AccessDeniedComponent } from './access-denied.component';
   selector: 'app-access-denied-page',
   standalone: true,
   imports: [AccessDeniedComponent],
-  template: `<app-access-denied [message]="resolvedMessage()" [backLink]="backLink()" />`,
+  template: `<lib-access-denied [message]="resolvedMessage()" [backLink]="backLink()" />`,
   host: { class: 'flex flex-1' },
 })
 export class AccessDeniedPageComponent {

@@ -1,7 +1,7 @@
 /**
- * Contrato de `/contabilidad/movimiento-informe-situacion/`: el estado de
- * situación financiera en sus dos presentaciones, que se eligen con `informe`
- * en el body. `lista/` no pagina en ninguna de las dos.
+ * Contrato de `/contabilidad/informe/estado-situacion-financiera/`: el estado de
+ * situación financiera en sus dos presentaciones, que se eligen con `formal`
+ * (booleano) en el body. No pagina en ninguna de las dos.
  *
  * - `base`: una fila por cuenta que movió en el rango, sin estructura. Pide
  *   `fecha_desde` y `fecha_hasta`.

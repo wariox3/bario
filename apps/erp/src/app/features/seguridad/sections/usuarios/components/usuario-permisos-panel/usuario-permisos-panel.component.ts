@@ -37,7 +37,7 @@ export class UsuarioPermisosPanelComponent {
   protected readonly fuente = computed<PermisosFuente>(() => {
     const usuarioId = this.usuarioId();
     return {
-      listar: () => this.service.permisosDelUsuario(usuarioId),
+      todas: () => this.service.permisosDelUsuario(usuarioId),
       dar: (permiso) => this.service.darPermiso({ usuario_id: usuarioId, permiso, permitir: true }),
       actualizar: (id, permitir) => this.service.actualizarPermiso(id, permitir),
       quitar: (id) => this.service.quitarPermiso(id),

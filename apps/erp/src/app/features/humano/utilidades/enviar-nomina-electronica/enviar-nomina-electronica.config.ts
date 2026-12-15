@@ -1,9 +1,9 @@
 import type { EmitirDocumentoElectronicoConfig } from '@erp/core/documento-electronico';
 import {
-  BASE_FILTERS,
   COLUMNS,
   FILTERS_STORAGE_KEY,
   FILTER_FIELDS,
+  RUTAS,
 } from './enviar-nomina-electronica.constants';
 
 /**
@@ -12,7 +12,8 @@ import {
  * también se marcan: reemitirlas consulta el veredicto de la DIAN.
  */
 export const ENVIAR_NOMINA_ELECTRONICA_CONFIG: EmitirDocumentoElectronicoConfig = {
-  baseFilters: BASE_FILTERS,
+  baseFilters: [],
+  rutas: RUTAS,
   columns: COLUMNS,
   filterFields: FILTER_FIELDS,
   storageKey: FILTERS_STORAGE_KEY,

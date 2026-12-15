@@ -35,8 +35,8 @@ import type { DetalleFormRawValue } from '../../servicio-documento-detalle.types
 import { ServicioDocumentoResumenComponent } from '../../components/servicio-documento-resumen/servicio-documento-resumen.component';
 import { ServicioDocumentoLineasTableComponent } from '../../components/servicio-documento-lineas-table/servicio-documento-lineas-table.component';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** Cabecera legible del documento para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {

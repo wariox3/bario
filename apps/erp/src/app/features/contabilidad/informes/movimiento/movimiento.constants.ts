@@ -93,7 +93,7 @@ export const MOVIMIENTO_COLUMNS: readonly ColumnDef[] = [
  */
 export const MOVIMIENTO_FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: 'entities.movimientoContable.columns.id', type: 'number' },
-  { name: 'numero', displayNameKey: 'entities.movimientoContable.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.movimientoContable.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.movimientoContable.columns.fecha', type: 'date' },
   {
     name: 'cuenta__codigo',

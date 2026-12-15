@@ -81,7 +81,7 @@
             </td>
 
             <td class="inventario-detalle-table__td">
-              <app-item-autocomplete
+              <lib-item-autocomplete
                 formControlName="item"
                 [placeholder]="labels.itemPlaceholder"
                 [invalid]="row.controls.item.invalid && row.controls.item.touched"
@@ -125,7 +125,7 @@
 
             @if (modoLotes()) {
               <td class="inventario-detalle-table__td">
-                <app-lotes-linea-boton
+                <lib-lotes-linea-boton
                   [manejaLote]="row.controls.item.value?.maneja_lote === true"
                   [cantidad]="lines()[i]?.cantidad ?? null"
                   [lotes]="lines()[i]?.lotes ?? []"
@@ -200,7 +200,7 @@
 </div>
 
 @if (lineaLotes(); as linea) {
-  <app-lotes-linea-dialog
+  <lib-lotes-linea-dialog
     [visible]="true"
     (visibleChange)="$event || lineaLotes.set(null)"
     [item]="linea.controls.item.value?.nombre ?? ''"

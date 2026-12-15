@@ -73,31 +73,40 @@
     </div>
   </section>
 
-  <!-- Lo que el grupo permite: modelos (por acción) y permisos sueltos. -->
+  <!-- Lo que el grupo permite: documentos y administradores (por acción) y herramientas. -->
   <section
     class="overflow-hidden rounded-xl border border-[rgba(19,38,60,0.08)] bg-white shadow-[0_1px_2px_rgba(19,38,60,0.04)]"
   >
     <div class="px-5 pt-3 pb-6">
       <p-tabs [value]="activeTab()" (valueChange)="onTabChange($any($event))" class="detalle-tabs">
         <p-tablist>
-          <p-tab value="modelo">{{ det.tabs.modelo }}</p-tab>
-          <p-tab value="permiso">{{ det.tabs.permiso }}</p-tab>
+          <p-tab value="documentos">{{ det.tabs.documentos }}</p-tab>
+          <p-tab value="administradores">{{ det.tabs.administradores }}</p-tab>
+          <p-tab value="herramientas">{{ det.tabs.herramientas }}</p-tab>
         </p-tablist>
 
         <p-tabpanels>
-          <p-tabpanel value="modelo">
+          <p-tabpanel value="documentos">
             <!-- El aire bajo la tira vive aquí (pt-7): el padding de .p-tabpanels no es confiable. -->
             <div class="pt-7">
-              @if (activeTab() === 'modelo') {
+              @if (activeTab() === 'documentos') {
+                <app-grupo-documentos-panel [grupoId]="g.id" />
+              }
+            </div>
+          </p-tabpanel>
+
+          <p-tabpanel value="administradores">
+            <div class="pt-7">
+              @if (activeTab() === 'administradores') {
                 <app-grupo-modelos-panel [grupoId]="g.id" />
               }
             </div>
           </p-tabpanel>
 
-          <p-tabpanel value="permiso">
+          <p-tabpanel value="herramientas">
             <div class="pt-7">
               <!-- Montado solo con la pestaña activa: el catálogo se pide al entrar. -->
-              @if (activeTab() === 'permiso') {
+              @if (activeTab() === 'herramientas') {
                 <app-grupo-permisos-panel [grupoId]="g.id" />
               }
             </div>

@@ -22,6 +22,7 @@ const linea: LineaCarrito = {
   disponible: 5,
   precioBase: 1000,
   precioEditado: false,
+  lotes: [],
 };
 
 const venta: Carrito = {

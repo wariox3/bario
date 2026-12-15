@@ -1,3 +1,5 @@
+import type { ErpSelectOption } from '../../data';
+
 /**
  * Contratos de datos de un **pago** de documento (cobro en el acto).
  *
@@ -18,6 +20,17 @@ export interface PagoRead {
   /** Monto como string decimal (`"50000.000000"`). */
   readonly pago?: string | null;
   /** Un pago anulado conserva su valor pero deja de contar en `documento.pago`. */
+  readonly estado_anulado: boolean;
+}
+
+/**
+ * Un pago en la forma del front: la fila del formulario de pagos y de la tabla
+ * de la ficha. La cuenta va como opción (`id` + `nombre`) para el select.
+ */
+export interface PagoFormRawValue {
+  readonly id: number | null;
+  readonly cuenta_banco: ErpSelectOption | null;
+  readonly pago: number;
   readonly estado_anulado: boolean;
 }
 

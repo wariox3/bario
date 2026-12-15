@@ -61,9 +61,9 @@ import { notaCreditoCompraToFormValue, formValueToPayload } from '../../nota-cre
 import type { NotaCreditoCompraRead } from '../../nota-credito-compra.model';
 import { ErpDocumentoReferenciaSelectComponent } from '@erp/core/components/documento-referencia-select/erp-documento-referencia-select.component';
 import { CargarLineasReferenciaComponent } from '@erp/features/documentos/comercial/components/cargar-lineas-referencia/cargar-lineas-referencia.component';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de una Nota crédito de compra.

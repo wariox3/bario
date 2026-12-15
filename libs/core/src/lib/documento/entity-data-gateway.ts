@@ -63,16 +63,26 @@ export interface EntityDataGateway {
 
   /**
    * Aprueba un documento vía `POST <endpoint>/aprobar/` con body `{ id }`.
-   * Devuelve el documento actualizado por el backend.
+   * Devuelve el documento actualizado por el backend. Con `errorToast: false` el
+   * interceptor no avisa el error: lo avisa quien llama.
    */
-  aprobar(entity: EntityConfig, id: string | number): Observable<unknown>;
+  aprobar(
+    entity: EntityConfig,
+    id: string | number,
+    opts?: { readonly errorToast?: boolean },
+  ): Observable<unknown>;
 
   /**
    * Desaprueba (revierte la aprobación de) un documento vía
    * `POST <endpoint>/desaprobar/` con body `{ id }`. Devuelve el documento
-   * actualizado por el backend.
+   * actualizado por el backend. Con `errorToast: false` el interceptor no avisa
+   * el error: lo avisa quien llama.
    */
-  desaprobar(entity: EntityConfig, id: string | number): Observable<unknown>;
+  desaprobar(
+    entity: EntityConfig,
+    id: string | number,
+    opts?: { readonly errorToast?: boolean },
+  ): Observable<unknown>;
 
   /**
    * Anula un documento vía `POST <endpoint>/anular/` con body `{ id }`.

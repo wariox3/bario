@@ -29,6 +29,13 @@ export const authEn: AuthDict = {
     nameRequired: 'Name is required.',
     nameMin2: 'Minimum 2 characters.',
   },
+  google: {
+    divider: 'or',
+    signin: 'Continue with Google',
+    signup: 'Sign up with Google',
+    error: 'Could not sign in with Google. Try again.',
+    termsRequired: 'Accept the terms to continue with Google.',
+  },
   login: {
     title: 'Sign in',
     subtitle: 'Enter your credentials to continue',
@@ -96,6 +103,20 @@ export const authEn: AuthDict = {
       desc: 'If the email is registered, you will receive a link to reset your password within minutes.',
     },
     errors: { generic: 'Something went wrong. Try again.' },
+  },
+  crearClave: {
+    title: 'Create a password',
+    subtitle: 'Your account signs in with Google',
+    desc: 'Your account does not have a password yet. We will email you a link to create one; then you can use it here and to sign in.',
+    destino: 'We will send it to',
+    submit: 'Send link',
+    cancel: 'Cancel',
+    success: {
+      title: 'Check your email',
+      desc: 'We sent you the link to create your password. Open it in this same browser and come back when you have it.',
+      close: 'Got it',
+    },
+    errors: { generic: 'We could not send the link. Try again.' },
   },
   resetPassword: {
     title: 'New password',

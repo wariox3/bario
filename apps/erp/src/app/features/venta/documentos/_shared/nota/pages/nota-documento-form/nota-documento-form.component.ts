@@ -48,6 +48,8 @@ import {
   sumarCantidades,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, documentoBreadcrumb } from '@erp/core/erp-modules';
@@ -74,7 +76,6 @@ import {
   type ComercialDetalleGroup,
 } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import { reemplazarFilas } from '@erp/features/documentos/form-array-filas';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { DocumentoPagosComponent } from '@erp/features/documentos/pagos/components/documento-pagos/documento-pagos.component';
 import {
   guardarTablasEnSerie,
@@ -82,13 +83,8 @@ import {
   registrarPagosDeAlta,
   type TablaEnVivoDocumento,
 } from '@erp/features/documentos/tablas-en-vivo';
-import {
-  createPagoGroup,
-  type PagoFormRawValue,
-  type PagoGroup,
-} from '@erp/features/documentos/pagos/pago.form';
-import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
-import { notaVentaToFormValue, formValueToPayload } from '../../nota-documento.mapper';
+import { createPagoGroup, type PagoGroup } from '@erp/features/documentos/pagos/pago.form';
+import { notaVentaToFormValue, notaVentaFormToPayload } from '../../nota-documento.mapper';
 import type { NotaVentaRead } from '../../nota-documento.model';
 import {
   METODO_PAGO_ENDPOINT,
@@ -99,6 +95,7 @@ import { CargarLineasReferenciaComponent } from '@erp/features/documentos/comerc
 import { ErpDocumentoReferenciaSelectComponent } from '@erp/core/components/documento-referencia-select/erp-documento-referencia-select.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de una nota de venta. Lo comparten
@@ -426,7 +423,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
       concepto.addValidators(Validators.required);
       concepto.updateValueAndValidity({ emitEvent: false });
     }
-    // Igual con la referencia: la nota de ajuste POS no existe sin la factura que ajusta.
+    // Igual con la referencia, en la nota que la declare obligatoria (`referencia.requerida`).
     if (this.referenciaRequerida()) {
       const referencia = this.form.controls.documento_referencia;
       referencia.addValidators(Validators.required);
@@ -481,7 +478,8 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
 
   /** Tablas que se guardan aparte del documento, en el orden en que se guardan. */
   private tablasEnVivo(): readonly TablaEnVivoDocumento[] {
-    const { comercialDetalle, documentoPago } = this.t().entities;
+    const { comercialDetalle } = this.t().entities;
+    const { documentoPago } = this.t().formularioDocumento;
     return [
       { tabla: this.detallesTable(), errorAlGuardar: comercialDetalle.toasts.lineSaveError },
       {
@@ -496,7 +494,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
     const toasts = this.t().entities.notaVenta.form.toasts;
     // En edición se omiten los detalles del payload: van por `documento-detalle` y ya
     // los guardó `saveAll()` de la tabla.
-    const payload = formValueToPayload(
+    const payload = notaVentaFormToPayload(
       this.form.getRawValue(),
       this.document().documentTypeId,
       !id,
@@ -529,7 +527,7 @@ export class NotaDocumentoFormComponent implements OnInit, CanComponentDeactivat
           id || !this.conPagos() ? undefined : this.pagosTable(),
           Number(savedId),
           this.toast,
-          this.t().entities.documentoPago.toasts.noRegistrados,
+          this.t().formularioDocumento.documentoPago.toasts.noRegistrados,
         )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({

@@ -1,4 +1,5 @@
 import { contenedoresEs } from '@reddoc/feature-contenedores/i18n';
+import { fichaDocumentoEs, formularioDocumentoEs } from '@reddoc/feature-documentos/i18n';
 import {
   aplicacionesSelectorEs,
   appSwitcherEs,
@@ -16,10 +17,11 @@ export const es: AppDict = {
   phoneInput: phoneInputEs,
   saludo: saludoEs,
   contenedores: contenedoresEs,
+  fichaDocumento: fichaDocumentoEs,
+  formularioDocumento: formularioDocumentoEs,
   aplicacionesSelector: aplicacionesSelectorEs,
   common: {
     comingSoon: 'Próximamente disponible.',
-    masInformacion: { title: 'Más información', hint: 'opcional' },
     accessDenied: {
       title: 'No tienes acceso',
       sub: 'Esta sección es solo para administradores del contenedor. Pídele acceso al propietario de la empresa.',
@@ -142,51 +144,6 @@ export const es: AppDict = {
         menorIgual: 'menor o igual que',
         esVerdadero: 'es sí',
         esFalso: 'es no',
-      },
-    },
-    archivos: {
-      title: 'Archivos',
-      subtitle: 'Documentos adjuntos a este registro',
-      empty: 'Todavía no hay archivos adjuntos.',
-      columns: { fecha: 'Fecha', nombre: 'Nombre', tamano: 'Tamaño', acciones: 'Acciones' },
-      dropzone: {
-        primary: 'Arrastra un archivo o haz clic para elegirlo',
-        hint: 'Hasta {max} MB',
-        invalidType: 'El archivo no tiene un formato válido.',
-        tooLarge: 'El archivo supera el tamaño máximo permitido.',
-      },
-      uploading: 'Subiendo archivo…',
-      download: 'Descargar',
-      delete: 'Eliminar',
-      confirmDelete: {
-        header: 'Confirmar eliminación',
-        message: '¿Quieres eliminar «{nombre}»? Esta acción no se puede revertir.',
-      },
-      toasts: {
-        loadError: {
-          title: 'Error al cargar',
-          desc: 'No se pudieron obtener los archivos. Intenta de nuevo.',
-        },
-        uploadSuccess: {
-          title: 'Archivo cargado',
-          desc: 'El archivo se adjuntó correctamente.',
-        },
-        uploadError: {
-          title: 'No se pudo cargar',
-          desc: 'Revisa el archivo y vuelve a intentarlo.',
-        },
-        deleteSuccess: {
-          title: 'Archivo eliminado',
-          desc: 'El archivo se eliminó correctamente.',
-        },
-        deleteError: {
-          title: 'No se pudo eliminar',
-          desc: 'Intenta de nuevo en unos segundos.',
-        },
-        downloadError: {
-          title: 'No se pudo descargar',
-          desc: 'Intenta de nuevo en unos segundos.',
-        },
       },
     },
     imagenes: {
@@ -320,9 +277,7 @@ export const es: AppDict = {
         process: 'Proceso',
         utility: 'Utilidades',
         report: 'Informes',
-        reception: 'Recepción',
-        payroll: 'Nómina',
-        accounting: 'Contabilidad',
+        functions: 'Funciones',
       },
     },
     userMenu: {
@@ -586,199 +541,6 @@ export const es: AppDict = {
         editBloqueado: {
           title: 'Documento aprobado',
           desc: 'No se puede editar un documento ya aprobado.',
-        },
-      },
-    },
-    contabilidad: {
-      title: 'Contabilidad',
-      subtitle: 'Movimientos contables que generó este documento.',
-      contabilizar: 'Contabilizar',
-      descontabilizar: 'Descontabilizar',
-      descuadre: 'El registro contable está descuadrado.',
-      totales: { debitos: 'Débitos', creditos: 'Créditos' },
-      empty: {
-        title: 'Sin movimientos contables',
-        desc: 'El documento todavía no está contabilizado o no generó movimientos.',
-      },
-      toasts: {
-        loadError: {
-          title: 'No se pudo cargar la contabilidad',
-          desc: 'Ocurrió un error al consultar los movimientos del documento.',
-        },
-        contabilizarSuccess: {
-          title: 'Documento contabilizado',
-          desc: 'El documento se contabilizó correctamente.',
-        },
-        contabilizarError: {
-          title: 'No se pudo contabilizar',
-          desc: 'Ocurrió un error al contabilizar el documento.',
-        },
-        descontabilizarSuccess: {
-          title: 'Documento descontabilizado',
-          desc: 'El documento se descontabilizó correctamente.',
-        },
-        descontabilizarError: {
-          title: 'No se pudo descontabilizar',
-          desc: 'Ocurrió un error al descontabilizar el documento.',
-        },
-      },
-    },
-    estados: {
-      aprobado: 'Aprobado',
-      contabilizado: 'Contabilizado',
-      electronico: 'Electrónico',
-      enviadoDian: 'Enviado DIAN (esperando respuesta)',
-      notificado: 'Notificado',
-      generado: 'Generado',
-      anulado: 'Anulado',
-    },
-    electronico: {
-      action: 'Electrónico',
-      emitir: 'Emitir',
-      informacion: 'Información',
-      toasts: {
-        emitirSuccess: {
-          title: 'Documento emitido',
-          desc: 'El documento se envió a la DIAN.',
-        },
-        emitirError: {
-          title: 'No se pudo emitir',
-          desc: 'El documento no se pudo enviar a la DIAN.',
-        },
-      },
-      corregir: {
-        action: 'Corregir',
-        title: 'Corregir para la DIAN',
-        subtitle: 'Número, resolución y fechas antes de emitir',
-        fields: {
-          numero: 'Número',
-          resolucion: 'Resolución',
-          fecha: 'Fecha',
-          fechaVence: 'Fecha de vencimiento',
-          conceptoCorreccion: 'Concepto corrección',
-          seleccionar: 'Selecciona…',
-        },
-        validation: { required: 'Este campo es obligatorio' },
-        toasts: {
-          success: { title: 'Documento corregido', desc: 'Ya puedes volver a emitirlo.' },
-          error: { title: 'No se pudo corregir', desc: 'El documento no se pudo corregir.' },
-          sinCambios: { title: 'Sin cambios', desc: 'No había nada que corregir.' },
-          loadError: {
-            title: 'No se pudo cargar',
-            desc: 'No se pudo cargar el documento para corregirlo.',
-          },
-        },
-      },
-    },
-    corregir: {
-      title: 'Corregir documento',
-      subtitle: 'Ajusta la sede y los datos contables sin desaprobar',
-      empty: 'El documento no tiene líneas',
-      notaCuenta:
-        'La base y el contacto se corrigen en las líneas de cuenta y de nómina, si su cuenta los exige; en nómina la cuenta es la del concepto. Las líneas de ítem los toman de la cabecera del documento, y las de nómina el centro de costo del contrato.',
-      fields: {
-        sede: 'Sede',
-        seleccionar: 'Selecciona…',
-        buscar: 'Buscar…',
-      },
-      cols: {
-        id: 'ID',
-        descripcion: 'Ítem o cuenta',
-        cantidad: 'Cantidad',
-        precio: 'Precio',
-        subtotal: 'Subtotal',
-        base: 'Base',
-        centroCosto: 'Centro de costo',
-        contacto: 'Contacto',
-      },
-      validation: {
-        centroCostoExigido: 'Su cuenta exige centro de costo',
-        baseExigida: 'Su cuenta exige base mayor a cero',
-        contactoExigido: 'Su cuenta exige contacto',
-      },
-      toasts: {
-        success: { title: 'Documento corregido', desc: 'Se guardaron las correcciones.' },
-        error: { title: 'No se pudo corregir', desc: 'El documento no se pudo corregir.' },
-        sinCambios: { title: 'Sin cambios', desc: 'No había nada que corregir.' },
-        revisaLineas: 'Revisa las líneas marcadas en rojo.',
-        exigidos: {
-          title: 'Faltan datos de la cuenta',
-          desc: 'Algunas cuentas exigen centro de costo, base o contacto. Completa las celdas marcadas.',
-        },
-        loadError: {
-          title: 'No se pudo cargar',
-          desc: 'No se pudo cargar el documento para corregirlo.',
-        },
-      },
-    },
-    electronicoLog: {
-      title: 'Información electrónica',
-      subtitle: 'Envíos al cliente y validaciones de la DIAN',
-      close: 'Cerrar',
-      loadError: {
-        title: 'No se pudo cargar la información',
-        desc: 'Intenta de nuevo en unos segundos.',
-      },
-      envios: {
-        title: 'Envíos al cliente',
-        envio: 'Envío',
-        copia: 'Copia',
-        empty: 'El documento aún no se ha enviado por correo.',
-        sinEventos: 'Sin reportes',
-        cols: {
-          destinatario: 'Destinatario',
-          estado: 'Estado',
-          enviado: 'Enviado',
-          entregado: 'Entregado',
-          abierto: 'Abierto',
-        },
-      },
-      eventos: {
-        enviado: 'Enviado',
-        entregado: 'Entregado',
-        abierto: 'Abierto',
-        abierto_primera: 'Abierto',
-        clic: 'Clic en el enlace',
-        diferido: 'Diferido',
-        rebote_suave: 'Rebote temporal',
-        rebote_duro: 'Rebote',
-        rebote: 'Rebote',
-        correo_invalido: 'Correo inválido',
-        invalido: 'Correo inválido',
-        bloqueado: 'Bloqueado',
-        queja: 'Marcado como spam',
-        spam: 'Marcado como spam',
-        error: 'Error',
-      },
-      validaciones: {
-        title: 'Validaciones DIAN',
-        empty: 'La DIAN no reportó validaciones.',
-        cols: { fecha: 'Fecha', detalle: 'Detalle' },
-      },
-      vista: { label: 'Vista de los envíos', resumen: 'Resumen', eventos: 'Eventos' },
-      eventosCols: {
-        fecha: 'Fecha',
-        destinatario: 'Destinatario',
-        evento: 'Evento',
-        envio: 'Envío',
-        ip: 'IP',
-      },
-      acciones: {
-        renotificar: 'Renotificar',
-        descargarXml: 'Descargar XML',
-        toasts: {
-          renotificarSuccess: {
-            title: 'Documento renotificado',
-            desc: 'Se reenvió el correo al cliente.',
-          },
-          renotificarError: {
-            title: 'No se pudo renotificar',
-            desc: 'Intenta de nuevo en unos segundos.',
-          },
-          xmlError: {
-            title: 'No se pudo descargar el XML',
-            desc: 'Intenta de nuevo en unos segundos.',
-          },
         },
       },
     },
@@ -2753,7 +2515,7 @@ export const es: AppDict = {
           total: 'Total a pagar',
           adiciones: 'Adiciones',
           deducciones: 'Deducciones',
-          nota: 'Revísala en Liquidaciones antes de aprobarla: ahí puedes sumar adiciones o deducciones.',
+          nota: 'Revísala en Liquidación contratos antes de aprobarla: ahí puedes sumar adiciones o deducciones.',
           cerrar: 'Cerrar',
         },
         toasts: {
@@ -3083,51 +2845,6 @@ export const es: AppDict = {
           'Las líneas del archivo se agregan a las que la factura ya tiene; no reemplazan nada. Si alguna fila falla no se guarda ninguna.',
       },
     },
-    facturaPos: {
-      name: 'Factura POS',
-      columns: {
-        id: 'ID',
-        numero: 'Número',
-        fecha: 'Fecha',
-        identificacion: 'Identificación',
-        contacto: 'Contacto',
-        subtotal: 'Subtotal',
-        impuesto: 'Impuesto',
-        total: 'Total',
-        aprobado: 'Apr',
-        anulado: 'Anu',
-        contabilizado: 'Con',
-      },
-      filters: {
-        aprobado: 'Aprobado',
-        anulado: 'Anulado',
-        electronico: 'Electrónico',
-        contabilizado: 'Contabilizado',
-      },
-    },
-    facturaPosElectronica: {
-      name: 'Factura POS electrónica',
-      columns: {
-        id: 'ID',
-        numero: 'Número',
-        fecha: 'Fecha',
-        identificacion: 'Identificación',
-        contacto: 'Contacto',
-        subtotal: 'Subtotal',
-        impuesto: 'Impuesto',
-        total: 'Total',
-        aprobado: 'Apr',
-        anulado: 'Anu',
-        contabilizado: 'Con',
-        electronico: 'Ele',
-      },
-      filters: {
-        aprobado: 'Aprobado',
-        anulado: 'Anulado',
-        electronico: 'Electrónico',
-        contabilizado: 'Contabilizado',
-      },
-    },
     cuentaCobro: {
       name: 'Cuenta de cobro',
       columns: {
@@ -3191,50 +2908,6 @@ export const es: AppDict = {
         contabilizado: 'Contabilizado',
       },
     },
-    notaAjustePos: {
-      name: 'Nota de ajuste POS',
-      columns: {
-        id: 'ID',
-        numero: 'Número',
-        fecha: 'Fecha',
-        identificacion: 'Identificación',
-        contacto: 'Contacto',
-        subtotal: 'Subtotal',
-        impuesto: 'Impuesto',
-        total: 'Total',
-        aprobado: 'Apr',
-        anulado: 'Anu',
-        contabilizado: 'Con',
-        electronico: 'Ele',
-      },
-      filters: {
-        aprobado: 'Aprobado',
-        anulado: 'Anulado',
-        electronico: 'Electrónico',
-        contabilizado: 'Contabilizado',
-      },
-    },
-    devolucionPos: {
-      name: 'Devolución POS',
-      columns: {
-        id: 'ID',
-        numero: 'Número',
-        fecha: 'Fecha',
-        identificacion: 'Identificación',
-        contacto: 'Contacto',
-        subtotal: 'Subtotal',
-        impuesto: 'Impuesto',
-        total: 'Total',
-        aprobado: 'Apr',
-        anulado: 'Anu',
-        contabilizado: 'Con',
-      },
-      filters: {
-        aprobado: 'Aprobado',
-        anulado: 'Anulado',
-        contabilizado: 'Contabilizado',
-      },
-    },
     notaVenta: {
       form: {
         createHint: 'Datos principales de la nueva nota',
@@ -3293,41 +2966,6 @@ export const es: AppDict = {
         notFound: {
           title: 'Nota no encontrada',
           desc: 'La nota que buscas no existe o fue eliminada.',
-        },
-      },
-    },
-    documentoPago: {
-      hint: 'Pagos recibidos del documento',
-      add: 'Agregar pago',
-      empty: 'No hay pagos registrados',
-      removePago: 'Eliminar pago',
-      pendingSuffix: 'sin guardar',
-      anulado: 'Anulado',
-      confirmDelete: '¿Eliminar este pago?',
-      columns: {
-        id: 'ID',
-        cuentaBanco: 'Cuenta de banco',
-        monto: 'Monto',
-        acciones: 'Acciones',
-        estado: 'Estado',
-      },
-      cuentaBancoPlaceholder: 'Selecciona…',
-      totalRecibido: 'Total recibido',
-      saldo: 'Saldo pendiente',
-      excedenHint: 'Los pagos superan el total: el documento no se podrá aprobar',
-      toasts: {
-        sinDetalles: {
-          title: 'Sin valor por cobrar',
-          desc: 'Agrega detalles con valor antes de registrar pagos',
-        },
-        sinSaldo: {
-          title: 'Sin saldo por cobrar',
-          desc: 'Los pagos ya cubren el total del documento',
-        },
-        saveError: { title: 'Error al guardar', desc: 'No se pudo guardar el pago' },
-        noRegistrados: {
-          title: 'Pagos sin registrar',
-          desc: 'El documento se guardó, pero algunos pagos no se registraron. Edítalo para agregarlos',
         },
       },
     },
@@ -4460,22 +4098,6 @@ export const es: AppDict = {
         },
       },
     },
-    vencimiento: {
-      desvio: {
-        mas: {
-          one: '1 día más que el plazo ({dias} d)',
-          other: '{n} días más que el plazo ({dias} d)',
-        },
-        menos: {
-          one: '1 día menos que el plazo ({dias} d)',
-          other: '{n} días menos que el plazo ({dias} d)',
-        },
-      },
-      usar: 'Usar {fecha}',
-      usarTitle: 'Volver al vencimiento que dicta el plazo de pago',
-      anteriorAFecha: 'El vencimiento no puede ser anterior a la fecha.',
-      contado: 'De contado: vence el mismo día de la fecha.',
-    },
     comercialDetalle: {
       cargarReferencia: {
         button: 'Cargar líneas',
@@ -4589,13 +4211,6 @@ export const es: AppDict = {
         neto: 'Neto',
         detalle: 'Detalle',
         acciones: 'Acciones',
-      },
-      resumen: {
-        subtotal: 'Subtotal',
-        descuento: 'Descuento',
-        conteo: { linea: 'línea', lineas: 'líneas', unidad: 'unidad', unidades: 'unidades' },
-        totalImpuestos: 'Total impuestos',
-        total: 'Total',
       },
       toasts: {
         lineSaveError: {
@@ -4774,64 +4389,6 @@ export const es: AppDict = {
           'Las líneas del archivo se agregan a las que el documento ya tiene; no reemplazan nada. Si alguna fila falla no se guarda ninguna.',
       },
     },
-    lotesLinea: {
-      boton: {
-        tooltip: 'Lotes de la línea',
-        faltan: 'Sin lotes',
-        noCuadra: 'No cuadra',
-        varios: '{n} lotes',
-      },
-      dialog: {
-        title: 'Lotes de la línea',
-        hintEntrada:
-          'Digita cada lote como viene en el empaque y reparte en ellos la cantidad de la línea. Si el lote ya está en inventario, sus fechas se llenan solas.',
-        loteExistente: 'En inventario: usa sus fechas',
-        loteExistenteHint:
-          'Este lote ya tiene saldo y sus fechas están fijadas. Para cambiarlas, usa «Corregir fechas» en el informe de existencia por lote.',
-        hintSalida:
-          'Elige de qué lotes sale la cantidad. Se propone primero el que vence antes; puedes cambiar el reparto.',
-        hintAfectado:
-          'La línea afecta a otra ya aprobada: solo puede tomar de sus lotes, hasta lo que le queda pendiente.',
-        cargando: 'Cargando lotes…',
-        errorCarga: 'No se pudieron cargar los lotes. Cierra el diálogo e intenta de nuevo.',
-        sinDisponibles: 'El ítem no tiene lotes con disponible en este almacén.',
-        sinPendientes: 'La línea afectada no tiene lotes pendientes.',
-        sugerir: 'Sugerir por vencimiento',
-        sugerirHint: 'Reparte la cantidad empezando por el lote que vence antes',
-        columns: {
-          lote: 'Lote',
-          cantidad: 'Cantidad',
-          fechaVence: 'Vencimiento',
-          fechaFabricacion: 'Fabricación',
-          almacen: 'Almacén',
-          disponible: 'Disponible',
-          pendiente: 'Pendiente',
-        },
-        lotePlaceholder: 'Código del lote',
-        agregar: 'Agregar lote',
-        quitar: 'Quitar lote',
-        empty: 'Sin lotes. Agrega el primero',
-        suma: 'Suma de los lotes',
-        noCuadra:
-          'La suma de los lotes debe ser igual a la cantidad de la línea para poder aprobar el documento.',
-        aplicar: 'Aplicar',
-        validation: {
-          required: 'Obligatorio',
-          cantidad: 'Debe ser mayor que cero',
-          repetidos: 'Hay lotes repetidos: cada código va una sola vez por línea.',
-          fechasInvertidas: 'Es posterior al vencimiento',
-          maximo: 'Supera lo que tiene el lote',
-        },
-      },
-      resumen: {
-        vence: 'vence',
-        verMas: 'Ver {n} más',
-        titulo: '{n} lotes en la línea',
-        lote: 'Lote',
-        cantidad: 'Cantidad',
-        venceColumna: 'Vence',
-      },
-    },
     inventarioDetalle: {
       title: 'Detalles',
       hint: 'Ítems que mueve el documento',
@@ -4985,6 +4542,7 @@ export const es: AppDict = {
       name: 'Pendiente por facturar',
       columns: {
         id: 'ID',
+        documentoTipo: 'Documento tipo',
         numero: 'Número',
         fecha: 'Fecha',
         cod: 'Cód.',
@@ -4992,9 +4550,6 @@ export const es: AppDict = {
         item: 'Ítem',
         modalidad: 'Modalidad',
         cantidad: 'Cant.',
-        horas: 'H',
-        horasDiurnas: 'HD',
-        horasNocturnas: 'HN',
         valor: 'Valor',
         total: 'Total',
         afectado: 'Afectado',
@@ -5002,7 +4557,7 @@ export const es: AppDict = {
       },
     },
     programacion: {
-      name: 'Programación',
+      name: 'Programación nómina',
       columns: {
         id: 'ID',
         nombre: 'Nombre',
@@ -5338,7 +4893,7 @@ export const es: AppDict = {
       },
     },
     liquidacion: {
-      name: 'Liquidaciones',
+      name: 'Liquidación contratos',
       columns: {
         id: 'ID',
         contrato: 'Contrato',
@@ -6765,6 +6320,33 @@ export const es: AppDict = {
         pendiente: 'Pendiente',
       },
     },
+    cuentaPagarCorte: {
+      name: 'Cuentas por pagar corte',
+      fechaCorte: 'Corte a la fecha',
+      fechaRequerida: 'Indica la fecha de corte',
+      generar: 'Generar',
+      empty: {
+        title: 'Genera el informe',
+        sub: 'Elige una fecha de corte y presiona Generar para ver las cuentas por pagar a esa fecha.',
+      },
+      columns: {
+        id: 'ID',
+        documentoTipo: 'Tipo',
+        numero: 'Número',
+        fecha: 'Fecha',
+        fechaVence: 'Vence',
+        identificacion: 'Identificación',
+        contacto: 'Contacto',
+        subtotal: 'Subtotal',
+        impuesto: 'Impuesto',
+        total: 'Total',
+        pago: 'Pago',
+        saldo: 'Saldo',
+      },
+    },
+    recepcion: {
+      name: 'Recepción',
+    },
     documentoRecibido: {
       name: 'Documentos',
       cargar: 'Cargar archivo',
@@ -6793,12 +6375,35 @@ export const es: AppDict = {
         aceptada: 'Aceptación expresa',
         reclamada: 'Reclamo',
       },
+      desvincularCompra: {
+        label: 'Desvincular compra',
+        confirmar: {
+          header: 'Desvincular compra',
+          message:
+            'La factura {numero} vuelve a quedar sin registrar y podrás registrarla otra vez. Solo se puede si su compra ya se anuló o eliminó.',
+          accept: 'Desvincular',
+        },
+        exito: { title: 'Compra desvinculada', desc: 'La factura {numero} quedó sin registrar.' },
+        fallo: 'No se pudo desvincular la compra',
+      },
       registrarCompra: {
         titulo: 'Registrar compra',
         preparar: 'Preparar compra',
+        automatica: 'Registrar compra',
+        conItem: 'Registrar con ítem',
+        rapida: {
+          titulo: 'Registrar compra',
+          descripcion:
+            'Se crea la compra en borrador desde la factura. Las líneas con equivalencia usan su ítem; el que elijas aquí va en las que no la tienen.',
+          item: 'Ítem para las líneas sin equivalencia',
+          itemAyuda:
+            'Por ejemplo «Restaurante» en una factura de restaurante. Si no lo eliges, todas las líneas necesitan equivalencia.',
+          revisar: 'La factura necesita revisión',
+          irAPreparar: 'Revisarla en «Preparar compra»',
+        },
         registrada: 'Compra registrada',
         descripcion:
-          'Se crea la compra en borrador con las cantidades, precios e impuestos de la factura. Elige el ítem de cada línea si ya lo sabes: también puedes completarlo después en la compra.',
+          'Se crea la compra en borrador con las cantidades, precios e impuestos de la factura. Elige el ítem de las líneas que no tienen equivalencia.',
         nit: 'NIT',
         proveedor: {
           existe: 'En el ERP',
@@ -6833,7 +6438,7 @@ export const es: AppDict = {
         crearItem: 'Crear ítem',
         itemPorId: 'Ítem {id}',
         sinEquivalencia: 'Sin equivalencia para el código {codigo}.',
-        recordara: 'Se recordará para el código {codigo}.',
+        lineasSinItem: 'Elige el ítem de las líneas {lineas}.',
         cuadre: {
           subtotal: 'Subtotal',
           descuento: 'Descuento',
@@ -7407,13 +7012,23 @@ export const es: AppDict = {
     },
     regenerarAfectado: {
       name: 'Regenerar afectado',
-      description:
-        'Este proceso revisa todas las líneas de documento y recalcula cuánto de cada una ya está afectado (enlazado a una factura). Úsalo cuando el informe pendiente por facturar se vea desactualizado.',
       run: 'Regenerar',
+      porModulo: {
+        venta: {
+          description:
+            'Este proceso revisa las líneas de los documentos de venta y recalcula cuánto de cada una ya está afectado (enlazado a una factura). Úsalo cuando el informe pendiente por facturar se vea desactualizado.',
+          confirmMessage:
+            'Se recalculará la afectación de las líneas de los documentos de venta. La operación puede tardar unos segundos.',
+        },
+        compra: {
+          description:
+            'Este proceso revisa las líneas de los documentos de compra y recalcula cuánto de cada una ya está afectado (por notas, devoluciones u otros documentos que la cruzan). Úsalo cuando lo pendiente de las líneas se vea desactualizado.',
+          confirmMessage:
+            'Se recalculará la afectación de las líneas de los documentos de compra. La operación puede tardar unos segundos.',
+        },
+      },
       confirm: {
         header: '¿Regenerar afectado?',
-        message:
-          'Se recalculará la afectación de todas las líneas de documento. La operación puede tardar unos segundos.',
         accept: 'Regenerar',
         cancel: 'Cancelar',
       },
@@ -8028,7 +7643,7 @@ export const es: AppDict = {
       searchPlaceholder: 'Buscar por nombre...',
       columns: { id: 'Id', nombre: 'Nombre' },
       confirms: {
-        delete: 'Se eliminará el grupo con sus modelos y permisos. ¿Deseas continuar?',
+        delete: 'Se eliminará el grupo con sus administradores y herramientas. ¿Deseas continuar?',
       },
       form: {
         createTitle: 'Nuevo grupo',
@@ -8051,49 +7666,113 @@ export const es: AppDict = {
           title: 'Grupo no encontrado',
           desc: 'Puede que se haya eliminado o que el enlace no sea correcto.',
         },
-        tabs: { modelo: 'Modelo', permiso: 'Permiso' },
-        modelos: {
+        tabs: {
+          documentos: 'Documentos',
+          administradores: 'Administradores',
+          herramientas: 'Herramientas',
+        },
+        documentos: {
           count: {
-            zero: 'Sin modelos',
-            one: '1 modelo',
-            other: '{n} modelos',
+            zero: 'Sin tipos de documento',
+            one: '1 tipo de documento',
+            other: '{n} tipos de documento',
           },
-          agregar: 'Agregar modelo',
-          modeloHeader: 'Modelo',
-          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
-          darHint: 'Permitir {accion} en {modelo}',
-          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          agregar: 'Agregar documento',
+          itemHeader: 'Tipo de documento',
+          acciones: {
+            leer: 'Leer',
+            crear: 'Crear',
+            editar: 'Editar',
+            eliminar: 'Eliminar',
+            aprobar: 'Aprobar',
+            anular: 'Anular',
+          },
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
           fila: {
-            darHint: 'Permitir las 4 acciones en {modelo}',
-            quitarHint: 'Quitar las 4 acciones de {modelo}',
+            darHint: 'Permitir las 6 acciones en {item}',
+            quitarHint: 'Quitar las 6 acciones de {item}',
           },
           quitar: 'Quitar',
-          quitarModelo: 'Quitar {modelo} del grupo',
-          hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          quitarItem: 'Quitar {item} del grupo',
+          hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 6 acciones. Aprobar incluye emitir y notificar; anular, desaprobar.',
           soloLectura: 'Solo lectura.',
           empty: {
-            title: 'El grupo aún no tiene modelos',
-            desc: 'Agrega los modelos sobre los que el grupo permite leer, crear, editar o eliminar.',
+            title: 'El grupo aún no tiene documentos',
+            desc: 'Agrega los tipos de documento sobre los que el grupo permite leer, crear, editar, eliminar, aprobar o anular.',
           },
           dialog: {
-            title: 'Agregar modelo',
-            subtitle: 'Elige el modelo que sumas al grupo.',
-            search: 'Buscar modelo...',
+            title: 'Agregar documento',
+            subtitle: 'Elige el tipo de documento que sumas al grupo.',
+            search: 'Buscar tipo de documento...',
             todas: 'Todas',
             agregar: 'Agregar',
             agregado: 'Agregado',
-            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            noResults: 'No hay tipos de documento que coincidan con la búsqueda.',
             hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
           },
           toasts: {
-            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en el grupo con leer.' },
-            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en el grupo.' },
+            agregado: { title: 'Documento agregado', desc: '{item} quedó en el grupo con leer.' },
+            quitado: { title: 'Documento quitado', desc: '{item} ya no está en el grupo.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los modelos',
+              title: 'No se pudieron cargar los documentos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
+        modelos: {
+          count: {
+            zero: 'Sin administradores',
+            one: '1 administrador',
+            other: '{n} administradores',
+          },
+          agregar: 'Agregar administrador',
+          itemHeader: 'Administrador',
+          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
+          fila: {
+            darHint: 'Permitir las 4 acciones en {item}',
+            quitarHint: 'Quitar las 4 acciones de {item}',
+          },
+          quitar: 'Quitar',
+          quitarItem: 'Quitar {item} del grupo',
+          hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          soloLectura: 'Solo lectura.',
+          empty: {
+            title: 'El grupo aún no tiene administradores',
+            desc: 'Agrega los administradores sobre los que el grupo permite leer, crear, editar o eliminar.',
+          },
+          dialog: {
+            title: 'Agregar administrador',
+            subtitle: 'Elige el administrador que sumas al grupo.',
+            search: 'Buscar administrador...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay administradores que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: {
+              title: 'Administrador agregado',
+              desc: '{item} quedó en el grupo con leer.',
+            },
+            quitado: { title: 'Administrador quitado', desc: '{item} ya no está en el grupo.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los administradores',
               desc: 'Intenta de nuevo en unos segundos.',
             },
             catalogoError: {
@@ -8103,40 +7782,40 @@ export const es: AppDict = {
           },
         },
         permisos: {
-          count: { one: '1 permiso', other: '{n} permisos' },
-          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
-          agregar: 'Agregar permiso',
+          count: { one: '1 herramienta', other: '{n} herramientas' },
+          tipos: { F: 'Funciones', I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          agregar: 'Agregar herramienta',
           quitarPermiso: 'Quitar {permiso} del grupo',
-          hint: 'Toca la papelera de una fila para quitar el permiso.',
+          hint: 'Toca la papelera de una fila para quitar la herramienta.',
           soloLectura: 'Solo lectura.',
           empty: {
-            title: 'El grupo aún no tiene permisos',
-            desc: 'Agrega los informes, tarjetas, utilidades y procesos que el grupo permite.',
+            title: 'El grupo aún no tiene herramientas',
+            desc: 'Agrega las funciones, informes, tarjetas, utilidades y procesos que el grupo permite.',
           },
           dialog: {
-            title: 'Agregar permiso',
+            title: 'Agregar herramienta',
             subtitle: 'Elige el informe, tarjeta, utilidad o proceso que sumas al grupo.',
-            search: 'Buscar permiso...',
-            todos: 'Todos',
-            tipoAria: 'Tipo de permiso',
+            search: 'Buscar herramienta...',
+            todos: 'Todas',
+            tipoAria: 'Tipo de herramienta',
             todas: 'Todas',
             agregar: 'Agregar',
-            agregado: 'Agregado',
-            noResults: 'No hay permisos que coincidan con la búsqueda.',
+            agregado: 'Agregada',
+            noResults: 'No hay herramientas que coincidan con la búsqueda.',
             sinCatalogo: {
-              title: 'Aún no hay permisos para asignar',
-              desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+              title: 'Aún no hay herramientas para asignar',
+              desc: 'Las funciones, informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
             },
           },
           toasts: {
-            agregado: { title: 'Permiso agregado', desc: '{permiso} quedó en el grupo.' },
-            quitado: { title: 'Permiso quitado', desc: '{permiso} ya no está en el grupo.' },
+            agregado: { title: 'Herramienta agregada', desc: '{permiso} quedó en el grupo.' },
+            quitado: { title: 'Herramienta quitada', desc: '{permiso} ya no está en el grupo.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los permisos',
+              title: 'No se pudieron cargar las herramientas',
               desc: 'Intenta de nuevo en unos segundos.',
             },
           },
@@ -8179,7 +7858,12 @@ export const es: AppDict = {
       },
       detalle: {
         eyebrow: 'Usuario del contenedor',
-        tabs: { modelos: 'Modelos', permisos: 'Permisos', grupos: 'Grupos' },
+        tabs: {
+          documentos: 'Documentos',
+          administradores: 'Administradores',
+          herramientas: 'Herramientas',
+          grupos: 'Grupos',
+        },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
         accesoHint:
           'El propietario y los administradores administran la empresa; el resto solo la opera. Los módulos que ve esta persona salen de sus aplicaciones.',
@@ -8237,48 +7921,108 @@ export const es: AppDict = {
             },
           },
         },
-        modelos: {
+        documentos: {
           count: {
-            zero: 'Sin modelos propios',
-            one: '1 modelo propio',
-            other: '{n} modelos propios',
+            zero: 'Sin tipos de documento propios',
+            one: '1 tipo de documento propio',
+            other: '{n} tipos de documento propios',
           },
-          agregar: 'Agregar modelo',
-          modeloHeader: 'Modelo',
-          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
-          darHint: 'Permitir {accion} en {modelo}',
-          quitarHint: 'Dejar de permitir {accion} en {modelo}',
+          agregar: 'Agregar documento',
+          itemHeader: 'Tipo de documento',
+          acciones: {
+            leer: 'Leer',
+            crear: 'Crear',
+            editar: 'Editar',
+            eliminar: 'Eliminar',
+            aprobar: 'Aprobar',
+            anular: 'Anular',
+          },
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
           fila: {
-            darHint: 'Permitir las 4 acciones en {modelo}',
-            quitarHint: 'Quitar las 4 acciones de {modelo}',
+            darHint: 'Permitir las 6 acciones en {item}',
+            quitarHint: 'Quitar las 6 acciones de {item}',
           },
           quitar: 'Quitar',
-          quitarModelo: 'Quitar {modelo} de la persona',
-          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          quitarItem: 'Quitar {item} de la persona',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 6 acciones.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           empty: {
-            title: 'Sin modelos propios',
-            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un modelo cuando necesite algo puntual.',
+            title: 'Sin documentos propios',
+            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un tipo de documento cuando necesite algo puntual.',
           },
           dialog: {
-            title: 'Agregar modelo',
-            subtitle: 'Elige el modelo que sumas a la persona.',
-            search: 'Buscar modelo...',
+            title: 'Agregar documento',
+            subtitle: 'Elige el tipo de documento que sumas a la persona.',
+            search: 'Buscar tipo de documento...',
             todas: 'Todas',
             agregar: 'Agregar',
             agregado: 'Agregado',
-            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            noResults: 'No hay tipos de documento que coincidan con la búsqueda.',
             hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
           },
           toasts: {
-            agregado: { title: 'Modelo agregado', desc: '{modelo} quedó en la persona con leer.' },
-            quitado: { title: 'Modelo quitado', desc: '{modelo} ya no está en la persona.' },
+            agregado: { title: 'Documento agregado', desc: '{item} quedó en la persona con leer.' },
+            quitado: { title: 'Documento quitado', desc: '{item} ya no está en la persona.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los modelos',
+              title: 'No se pudieron cargar los documentos',
+              desc: 'Intenta de nuevo en unos segundos.',
+            },
+            catalogoError: {
+              title: 'No se pudo cargar el catálogo',
+              desc: 'Cierra y vuelve a abrir para intentarlo de nuevo.',
+            },
+          },
+        },
+        modelos: {
+          count: {
+            zero: 'Sin administradores propios',
+            one: '1 administrador propio',
+            other: '{n} administradores propios',
+          },
+          agregar: 'Agregar administrador',
+          itemHeader: 'Administrador',
+          acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
+          darHint: 'Permitir {accion} en {item}',
+          quitarHint: 'Dejar de permitir {accion} en {item}',
+          fila: {
+            darHint: 'Permitir las 4 acciones en {item}',
+            quitarHint: 'Quitar las 4 acciones de {item}',
+          },
+          quitar: 'Quitar',
+          quitarItem: 'Quitar {item} de la persona',
+          hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos. Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
+          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          empty: {
+            title: 'Sin administradores propios',
+            desc: 'Lo que puede hacer le llega por sus grupos. Agrega un administrador cuando necesite algo puntual.',
+          },
+          dialog: {
+            title: 'Agregar administrador',
+            subtitle: 'Elige el administrador que sumas a la persona.',
+            search: 'Buscar administrador...',
+            todas: 'Todas',
+            agregar: 'Agregar',
+            agregado: 'Agregado',
+            noResults: 'No hay administradores que coincidan con la búsqueda.',
+            hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
+          },
+          toasts: {
+            agregado: {
+              title: 'Administrador agregado',
+              desc: '{item} quedó en la persona con leer.',
+            },
+            quitado: { title: 'Administrador quitado', desc: '{item} ya no está en la persona.' },
+            error: {
+              title: 'No se pudo guardar',
+              desc: 'El cambio no quedó guardado. Intenta de nuevo.',
+            },
+            loadError: {
+              title: 'No se pudieron cargar los administradores',
               desc: 'Intenta de nuevo en unos segundos.',
             },
             catalogoError: {
@@ -8288,40 +8032,40 @@ export const es: AppDict = {
           },
         },
         permisos: {
-          count: { one: '1 permiso propio', other: '{n} permisos propios' },
-          tipos: { I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
-          agregar: 'Agregar permiso',
+          count: { one: '1 herramienta propia', other: '{n} herramientas propias' },
+          tipos: { F: 'Funciones', I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
+          agregar: 'Agregar herramienta',
           quitarPermiso: 'Quitar {permiso} de la persona',
           hint: 'Lo que tiene aquí se suma a lo que le dan sus grupos.',
-          soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
+          soloLectura: 'Las herramientas de un usuario de soporte no se modifican.',
           empty: {
-            title: 'Sin permisos propios',
-            desc: 'Lo que puede ver le llega por sus grupos. Agrega un permiso cuando necesite algo puntual.',
+            title: 'Sin herramientas propias',
+            desc: 'Lo que puede ver le llega por sus grupos. Agrega una herramienta cuando necesite algo puntual.',
           },
           dialog: {
-            title: 'Agregar permiso',
+            title: 'Agregar herramienta',
             subtitle: 'Elige el informe, tarjeta, utilidad o proceso que sumas a la persona.',
-            search: 'Buscar permiso...',
-            todos: 'Todos',
-            tipoAria: 'Tipo de permiso',
+            search: 'Buscar herramienta...',
+            todos: 'Todas',
+            tipoAria: 'Tipo de herramienta',
             todas: 'Todas',
             agregar: 'Agregar',
-            agregado: 'Agregado',
-            noResults: 'No hay permisos que coincidan con la búsqueda.',
+            agregado: 'Agregada',
+            noResults: 'No hay herramientas que coincidan con la búsqueda.',
             sinCatalogo: {
-              title: 'Aún no hay permisos para asignar',
-              desc: 'Los informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
+              title: 'Aún no hay herramientas para asignar',
+              desc: 'Las funciones, informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
             },
           },
           toasts: {
-            agregado: { title: 'Permiso agregado', desc: '{permiso} quedó en la persona.' },
-            quitado: { title: 'Permiso quitado', desc: '{permiso} ya no está en la persona.' },
+            agregado: { title: 'Herramienta agregada', desc: '{permiso} quedó en la persona.' },
+            quitado: { title: 'Herramienta quitada', desc: '{permiso} ya no está en la persona.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los permisos',
+              title: 'No se pudieron cargar las herramientas',
               desc: 'Intenta de nuevo en unos segundos.',
             },
           },
@@ -8335,7 +8079,7 @@ export const es: AppDict = {
             title: 'Todavía no pertenece a ningún grupo',
             desc: 'Agrégalo a los grupos de la empresa y tendrá lo que cada uno permite.',
           },
-          hint: 'Lo que permite cada grupo se suma a los modelos y permisos propios de la persona.',
+          hint: 'Lo que permite cada grupo se suma a los administradores y herramientas propios de la persona.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           dialog: {
             title: 'Agregar grupos',

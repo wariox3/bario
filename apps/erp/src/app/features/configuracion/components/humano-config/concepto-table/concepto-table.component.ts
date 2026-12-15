@@ -9,8 +9,8 @@ import {
   type RowAction,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { MODELO, ModelPermissionsService } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { ConceptoConfiguracionService } from '../../../concepto/concepto.service';
 import type { Concepto, ConceptoRow } from '../../../concepto/concepto.model';

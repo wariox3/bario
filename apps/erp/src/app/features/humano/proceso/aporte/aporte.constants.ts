@@ -289,7 +289,7 @@ export const APORTE_CONTRATO_COLUMNS: readonly ColumnDef[] = [
  * `contrato__contacto_id`, el id del empleado.
  *
  * TODO(backend): confirmar que estén en los `campos_filtrables` de
- * `aporte-contrato/lista/` (ver `docs/aporte-seguridad-social-pendientes.md` §3).
+ * `aporte-contrato/lista/` (ver `docs/aporte-seguridad-social-pendientes.md` §1).
  * Uno fuera de la whitelist no da error: devuelve la pestaña sin filtrar.
  */
 export const APORTE_CONTRATO_FILTER_FIELDS: readonly FilterField[] = [
@@ -318,7 +318,7 @@ export const APORTE_CONTRATO_FILTER_FIELDS: readonly FilterField[] = [
  * el renglón del aporte (el ID de la pestaña de contratos), no el contrato.
  *
  * TODO(backend): confirmar que estén en los `campos_filtrables` de
- * `aporte-detalle/lista/` (ver `docs/aporte-seguridad-social-pendientes.md` §3).
+ * `aporte-detalle/lista/` (ver `docs/aporte-seguridad-social-pendientes.md` §1).
  */
 export const APORTE_DETALLE_FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: 'entities.aporte.detalles.columns.id', type: 'number' },

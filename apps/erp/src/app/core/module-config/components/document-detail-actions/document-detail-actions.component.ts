@@ -246,20 +246,22 @@ export class DocumentDetailActionsComponent {
    * "Contabilidad" solo abre el diálogo: el permiso de (des)contabilizar lo
    * aplica el diálogo sobre sus botones, para que el libro se pueda consultar
    * aunque la acción esté vedada.
+   *
+   * Una línea divisoria aparta "Archivos" de las entradas contables
+   * (Contabilidad y Corregir); solo aparece si el documento ofrece alguna.
    */
   protected readonly opcionesItems = computed<MenuItem[]>(() => {
     const a = this.t().documentActions.detail;
     const sinDocumento = this.documentoId() === null;
-    const items: MenuItem[] = [
-      {
-        label: a.archivos,
-        icon: 'pi pi-folder',
-        disabled: !this.canArchivos() || sinDocumento,
-        command: () => this.archivosVisible.set(true),
-      },
-    ];
+    const archivos: MenuItem = {
+      label: a.archivos,
+      icon: 'pi pi-folder',
+      disabled: !this.canArchivos() || sinDocumento,
+      command: () => this.archivosVisible.set(true),
+    };
+    const contables: MenuItem[] = [];
     if (this.showContabilidad()) {
-      items.push({
+      contables.push({
         label: a.contabilidad,
         icon: 'pi pi-book',
         disabled: sinDocumento,
@@ -267,14 +269,14 @@ export class DocumentDetailActionsComponent {
       });
     }
     if (this.document().capabilities.canCorregir) {
-      items.push({
+      contables.push({
         label: a.corregir,
         icon: 'pi pi-wrench',
         disabled: !this.canCorregir() || sinDocumento,
         command: () => this.corregirVisible.set(true),
       });
     }
-    return items;
+    return contables.length > 0 ? [archivos, { separator: true }, ...contables] : [archivos];
   });
 
   protected toggleAcciones(event: Event): void {

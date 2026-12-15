@@ -1,7 +1,7 @@
 @let m = t().configuracion.humano.concepto;
 
 @if (!puedeVer()) {
-  <app-access-denied [message]="t().common.accessDenied.subPermission" />
+  <lib-access-denied [message]="t().common.accessDenied.subPermission" />
 } @else if (loadFailed()) {
   <div class="flex flex-col items-center justify-center gap-3 py-12 text-center">
     <i class="pi pi-exclamation-triangle text-xl text-brand-muted"></i>

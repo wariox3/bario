@@ -35,7 +35,7 @@ interface PresetOption {
  *
  * Landing del módulo (`defaultChildPath: 'inicio'`): tarjetas KPI + gráficos
  * de horas planeadas vs ejecutadas, alimentados por
- * `/general/documento/analitica-horas/`.
+ * `/turno/tarjeta/analitica-horas/`.
  *
  * Los colores de los gráficos se leen de las CSS vars del tema PrimeNG
  * (`ReddocPreset`) para alinear con el resto del ERP.

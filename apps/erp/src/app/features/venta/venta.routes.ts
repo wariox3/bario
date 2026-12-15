@@ -1,6 +1,7 @@
 import type { Route } from '@angular/router';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
+import { PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import {
   rutaAlmacenes,
   rutaAsesores,
@@ -12,6 +13,7 @@ import {
   rutaResoluciones,
   rutaSedes,
 } from '../masters-compartidos.routes';
+import { DOCUMENTOS_EN_POS_ROUTES } from './documentos/documentos-en-pos';
 import { VENTA_MODULE } from './venta.module-descriptor';
 
 /**
@@ -45,6 +47,9 @@ export const VENTA_ROUTES: Route[] = [
         loadComponent: () =>
           import('./inicio/venta-inicio.component').then((m) => m.VentaInicioComponent),
       },
+      // Factura POS, factura POS electrónica, nota de ajuste y devolución POS se
+      // gestionan en el POS: sus enlaces viejos llevan al mismo documento allí.
+      ...DOCUMENTOS_EN_POS_ROUTES,
       {
         path: 'pedido-cliente',
         loadChildren: () =>
@@ -62,18 +67,6 @@ export const VENTA_ROUTES: Route[] = [
         loadChildren: () =>
           import('./documentos/factura-venta/factura-venta.routes').then(
             (m) => m.FACTURA_VENTA_ROUTES,
-          ),
-      },
-      {
-        path: 'factura-pos',
-        loadChildren: () =>
-          import('./documentos/factura-pos/factura-pos.routes').then((m) => m.FACTURA_POS_ROUTES),
-      },
-      {
-        path: 'factura-pos-electronica',
-        loadChildren: () =>
-          import('./documentos/factura-pos-electronica/factura-pos-electronica.routes').then(
-            (m) => m.FACTURA_POS_ELECTRONICA_ROUTES,
           ),
       },
       {
@@ -103,20 +96,6 @@ export const VENTA_ROUTES: Route[] = [
           import('./documentos/nota-debito/nota-debito.routes').then((m) => m.NOTA_DEBITO_ROUTES),
       },
       {
-        path: 'nota-ajuste-pos',
-        loadChildren: () =>
-          import('./documentos/nota-ajuste-pos/nota-ajuste-pos.routes').then(
-            (m) => m.NOTA_AJUSTE_POS_ROUTES,
-          ),
-      },
-      {
-        path: 'devolucion-pos',
-        loadChildren: () =>
-          import('./documentos/devolucion-pos/devolucion-pos.routes').then(
-            (m) => m.DEVOLUCION_POS_ROUTES,
-          ),
-      },
-      {
         path: 'contrato-servicio',
         loadChildren: () =>
           import('./documentos/contrato-servicio/contrato-servicio.routes').then(
@@ -130,13 +109,13 @@ export const VENTA_ROUTES: Route[] = [
             (m) => m.PEDIDO_SERVICIO_ROUTES,
           ),
       },
-      {
+      ...withPermisoSeguridad(PROCESO.regenerarAfectadoVenta, {
         path: 'proceso/regenerar-afectado',
         loadChildren: () =>
-          import('./proceso/regenerar-afectado/regenerar-afectado.routes').then(
-            (m) => m.REGENERAR_AFECTADO_ROUTES,
+          import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(
+            (m) => m.regenerarAfectadoRoutes('venta'),
           ),
-      },
+      }),
       {
         path: 'utilidades/enviar-factura-electronica',
         loadChildren: () =>
@@ -155,17 +134,6 @@ export const VENTA_ROUTES: Route[] = [
         path: 'informes/venta-item',
         loadChildren: () =>
           import('./informes/venta-item/venta-item.routes').then((m) => m.VENTA_ITEM_ROUTES),
-      },
-      {
-        // Informe compartido: el código vive en cartera/informes/cuenta-cobrar,
-        // pero es module-agnostic (deriva el módulo activo del `ActiveModuleStore`,
-        // fijado por el `erpModuleResolver('venta')` de la ruta raíz), así que su
-        // navegación se queda dentro de Venta. Reusado igual en cartera y general.
-        path: 'informes/cuenta-cobrar',
-        loadChildren: () =>
-          import('../cartera/informes/cuenta-cobrar/cuenta-cobrar.routes').then(
-            (m) => m.CUENTA_COBRAR_ROUTES,
-          ),
       },
       // Masters compartidos (ver `masters-compartidos.routes.ts`).
       ...rutaResoluciones({ tipo: 'venta' }),

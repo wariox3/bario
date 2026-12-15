@@ -40,26 +40,51 @@ dos de ellos fallan sin dar error.
 
 ### 1.1 Endpoints de los informes
 
-**Resuelto (2026-10-29).** Los tres informes dejaron el master de documentos y su `serializador`:
-van contra los endpoints de informes con un `informe` en el body, el mismo en la lista y en el
-Excel. El backend acota la clase por su cuenta, así que el front ya no manda filtro de clase.
+**Resuelto (2026-12-12).** El backend retiró `general/documento-informe/` y
+`general/documento-detalle-informe/`: cada informe tiene su endpoint en el módulo. Un solo `POST`
+con `?page=` y body `{ filtros, ordenamientos }`; el Excel sale del mismo endpoint con
+`excel: true`. Ya no se manda `informe` ni filtro de clase.
 
-| Dónde                         | Endpoint                             | `informe`            |
-| ----------------------------- | ------------------------------------ | -------------------- |
-| `informes/nomina`             | `general/documento-informe/`         | `nomina`             |
-| `informes/nomina-detalle`     | `general/documento-detalle-informe/` | `nomina_detalle`     |
-| `informes/nomina-electronica` | `general/documento-informe/`         | `nomina_electronica` |
+| Dónde                         | Endpoint                             |
+| ----------------------------- | ------------------------------------ |
+| `informes/nomina`             | `humano/informe/nomina/`             |
+| `informes/nomina-detalle`     | `humano/informe/nomina-detalle/`     |
+| `informes/nomina-electronica` | `humano/informe/nomina-electronica/` |
+
+La verificación de los endpoints nuevos va al final de esta sección. El párrafo que sigue es de la
+verificación anterior, contra los endpoints viejos.
 
 Verificado contra la respuesta real (tenant `temporal_3`) el 2026-10-29: las columnas de nómina y
 de nómina detallada llegan completas. En la detallada cambiaron tres nombres: `documento_id`,
 `documento_tipo_nombre` y `contacto_id`. Nómina electrónica no se pudo validar: el tenant no tiene
 documentos de la clase 702, ni por el endpoint viejo.
 
-**Filtros que el backend rechaza con 400** en `informes/nomina-detalle` (ya fallaban contra
-`documento-detalle/`): `documento__numero`, `documento__fecha_desde`,
-`documento__contacto__numero_identificacion` y `documento__contacto__nombre_corto`. Acepta
-`documento__contacto_id`, `concepto_id` y `documento__contrato_id`, pero el filtro del listado no
-tiene selector. Pendiente: que el backend sume los de texto o quitarlos del front.
+**Verificado contra el backend el 2026-12-13** (tenant `demo`, solo lecturas): los tres
+informes responden, aceptan **todos** los filtros que ofrece el front y bajan el Excel. Los cuatro
+filtros de `nomina-detalle` que antes respondían 400 (`documento__numero`, `documento__fecha_desde`,
+`documento__contacto__numero_identificacion` y `documento__contacto__nombre_corto`) ya los acepta.
+Las columnas no se pudieron contrastar: ninguno de los tenants de prueba tiene nóminas. Las
+exportaciones de la programación (filtro por programación, orden `-fecha`, `excel: true`) también
+responden.
+
+**Segunda pasada (2026-12-13), contra el serializer del backend:**
+
+- **`nomina-electronica` pinta tres columnas que la fila no trae:** `salario`, `base_cotizacion` y
+  `base_prestacion` (`NOMINA_ELECTRONICA_INFORME_COLUMNS`) no están en
+  `GenDocumentoNominaElectronicaInformeSerializer` (`general/serializers/documento_informe.py`), que
+  devuelve `id`, `numero`, `fecha`, `fecha_hasta`, `contacto_*`, `contrato_id`, `devengado`,
+  `deduccion`, `total`, los `estado_*` y `cue`. Salen siempre vacías. En vivo no se ve porque ningún
+  tenant de prueba tiene nóminas electrónicas. **Resuelto por backend el 2026-12-13** (`806aa80`):
+  el serializer de la fila y el del Excel las devuelven, y el OpenAPI desplegado ya las lista. El
+  front no cambia: columnas y modelo ya las esperaban con esos nombres.
+- **Validar créditos sigue pegando a la ruta anterior**, `POST /humano/credito/validar/`
+  (`proceso/validar-creditos/validar-creditos.service.ts`). El backend la conserva como alias con el
+  mismo permiso, pero la vigente es `POST /humano/proceso/validar-creditos/` (misma respuesta
+  `{ ejecutado, corregidos }`). **Corregido el 2026-12-13:** la constante ya apunta a la vigente.
+- **`humano/novedad/desaprobar/` sigue sin existir** en el backend (el supuesto ya está anotado en
+  `novedad.service.ts`): el botón recibe 405.
+- `estado_electronico_enviando` (`core/documento-electronico/emision-electronica.types.ts`) no existe
+  en el modelo ni en el serializer del documento: siempre llega `undefined`.
 
 ### 1.2 Nombres de campo del empleado
 
@@ -114,14 +139,27 @@ porque si se corrige del lado del backend hay que tocar las dos columnas.
 
 ### 1.5 Endpoints de la utilidad electrónica
 
-`utilidades/enviar-nomina-electronica`:
+`utilidades/enviar-nomina-electronica` (actualizado 2026-12-12):
 
-- `POST /general/documento/emitir/` → body `{ documento_id }`
-- `POST /general/documento/electronico_descartar/` → body `{ id }`
+- `POST /humano/utilidad/emitir-electronico/` → la lista. El servidor ya acota a electrónicos del
+  módulo aprobados, no anulados, sin enviar y sin descartar, así que el front no manda filtros
+  permanentes.
+- `POST /humano/utilidad/emitir-electronico/emitir/` → emite. Un id de otro módulo responde 400.
+- `POST /general/documento/electronico_descartar/` → body `{ id }`.
 
-**Los nombres del parámetro no coinciden** entre los dos endpoints. No es error de transcripción:
-las tres utilidades electrónicas del ERP (venta, compra, humano) lo replican igual. Vale la pena
-preguntar si se puede unificar.
+**Riesgo abierto: Descartar.** `general/documento/electronico_descartar/` **no aparece en el
+schema** del contenedor (revisado el 2026-12-12), ni hay uno equivalente bajo
+`humano/utilidad/…`. Puede ser que solo falte en la documentación o que se haya retirado. Si se
+retiró, Descartar falla en las tres utilidades electrónicas (venta, compra y humano), que lo
+comparten desde `DocumentoElectronicoEmisionService.descartar`. Hay que preguntarle a backend cuál
+es el endpoint vigente antes de darlo por bueno.
+
+**Confirmado el 2026-12-13 leyendo el código del backend (`main` en `e195758`): la acción no
+existe.** Ninguna vista declara `electronico_descartar` ni `electronico-descartar`, y nada escribe
+`estado_electronico_descartado`. El `POST` del front cae en el detalle por id y recibe **405**. Las
+tres utilidades (`descartable: true`) ofrecen un botón que no puede funcionar; además la llamada va
+sin `errorToast: false`, así que el único aviso es el toast genérico del interceptor. Sigue abierto:
+que backend publique la acción o quitar `descartable` de las tres configuraciones.
 
 También asumido: las banderas `estado_electronico`, `estado_electronico_enviado`,
 `estado_electronico_notificado` y `estado_electronico_descartado` viajan en la fila del listado.
@@ -266,11 +304,11 @@ pida.
 
 #### Las tres exportaciones
 
-| Excel               | Endpoint                             | Serializador                   | Filtro                                             |
-| ------------------- | ------------------------------------ | ------------------------------ | -------------------------------------------------- |
-| Renglones           | `humano/programacion-detalle/excel/` | `informe_programacion_detalle` | `programacion_id`                                  |
-| Nóminas             | `general/documento/excel/`           | `informe_nomina`               | `programacion_detalle__programacion_id`            |
-| Conceptos de nómina | `general/documento-detalle/excel/`   | `informe_nomina_detalle`       | `documento__programacion_detalle__programacion_id` |
+| Excel               | Endpoint                             | Reporte                                      | Filtro                                             |
+| ------------------- | ------------------------------------ | -------------------------------------------- | -------------------------------------------------- |
+| Renglones           | `humano/programacion-detalle/excel/` | `serializador: informe_programacion_detalle` | `programacion_id`                                  |
+| Nóminas             | `humano/informe/nomina/`             | `excel: true`                                | `programacion_detalle__programacion_id`            |
+| Conceptos de nómina | `humano/informe/nomina-detalle/`     | `excel: true`                                | `documento__programacion_detalle__programacion_id` |
 
 El legacy los pedía por **GET con query params**; acá van con el `POST …excel/` del ERP. Son tres
 endpoints distintos, así que hay tres formas de fallar.

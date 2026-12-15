@@ -8,6 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
@@ -25,6 +26,7 @@ import {
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import type { AppDict } from '@erp/i18n';
+import { UsuarioDocumentosPanelComponent } from '../../components/usuario-documentos-panel/usuario-documentos-panel.component';
 import { UsuarioGruposPanelComponent } from '../../components/usuario-grupos-panel/usuario-grupos-panel.component';
 import { UsuarioModelosPanelComponent } from '../../components/usuario-modelos-panel/usuario-modelos-panel.component';
 import { UsuarioPermisosPanelComponent } from '../../components/usuario-permisos-panel/usuario-permisos-panel.component';
@@ -36,19 +38,22 @@ import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
 /**
  * Detalle de un usuario del contenedor.
  *
- * El backend no expone el miembro suelto: se pide la lista del contenedor y se
- * busca el `id` de la URL. Cuesta lo mismo que ya cuesta la lista y evita
- * inventar un endpoint; el día que exista, solo cambia `load()`.
- *
  * La información del miembro va en su propia card, con sus **aplicaciones**
  * (los módulos que ve en el menú y de los que recibe pendientes,
  * `/seguridad/usuario-cliente-aplicacion/`, por membresía: el `id` de la URL).
  * Debajo, la card de acceso con la seguridad **de la empresa** (schema del
- * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Modelos", "Permisos" y "Grupos".
+ * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Documentos",
+ * "Administradores", "Herramientas" y "Grupos".
  * Misma receta de deep-link `?tab=` que Configuración usa con `?seccion=`.
  */
 /** Pestañas de la card de acceso, en orden. */
-const TABS: readonly string[] = ['modelos', 'permisos', 'grupos'];
+const TABS: readonly string[] = ['documentos', 'administradores', 'herramientas', 'grupos'];
+
+/** Nombres anteriores de las pestañas: los enlaces guardados siguen abriendo la suya. */
+const TABS_ANTERIORES: Readonly<Record<string, string>> = {
+  modelos: 'administradores',
+  permisos: 'herramientas',
+};
 
 @Component({
   selector: 'app-usuario-detail',
@@ -59,6 +64,7 @@ const TABS: readonly string[] = ['modelos', 'permisos', 'grupos'];
     TabsModule,
     BreadcrumbComponent,
     UsuarioAplicacionesStripComponent,
+    UsuarioDocumentosPanelComponent,
     UsuarioGruposPanelComponent,
     UsuarioModelosPanelComponent,
     UsuarioPermisosPanelComponent,
@@ -87,8 +93,9 @@ export class UsuarioDetailComponent {
   /** Pestaña activa (query-param `?tab=`); por defecto la primera. */
   readonly tab = input<string>();
   protected readonly activeTab = computed(() => {
-    const tab = this.tab();
-    return tab && TABS.includes(tab) ? tab : TABS[0];
+    const pedida = this.tab() ?? '';
+    const tab = TABS_ANTERIORES[pedida] ?? pedida;
+    return TABS.includes(tab) ? tab : TABS[0];
   });
 
   protected readonly usuario = signal<UsuarioFila | null>(null);
@@ -203,22 +210,23 @@ export class UsuarioDetailComponent {
     this.isLoading.set(true);
     this.notFound.set(false);
     this.service
-      .list()
+      .getUsuario(membershipId)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: (members) => {
-          const member = members.find((m) => m.id === membershipId);
-          this.usuario.set(member ?? null);
+        next: (member) => {
+          this.usuario.set(member);
           this.notFound.set(!member);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.usuario.set(null);
           this.notFound.set(true);
+          // Un 404 ya lo explica el panel de «no encontrado».
+          if (err instanceof HttpErrorResponse && err.status === HttpStatusCode.NotFound) return;
           const toasts = this.t().seguridad.usuarios.toasts.loadError;
-          this.toast.error(toasts.title, toasts.desc);
+          this.toast.error(toasts.title, extractErrorMessage(err, toasts.desc));
         },
       });
   }

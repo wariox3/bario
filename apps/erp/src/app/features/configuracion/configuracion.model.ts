@@ -1,4 +1,4 @@
-import type { RecepcionPersona } from '@erp/features/compra/recepcion/documento-recibido/evento-radian.model';
+import type { RecepcionPersona } from '@erp/features/compra/utilidades/recepcion/documento-recibido/evento-radian.model';
 
 /**
  * Configuración de la empresa — un único registro por tenant.

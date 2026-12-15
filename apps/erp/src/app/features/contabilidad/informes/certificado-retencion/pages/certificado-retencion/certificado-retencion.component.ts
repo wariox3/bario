@@ -50,9 +50,9 @@ export class CertificadoRetencionComponent extends MovimientoInformePageBase<Inf
   protected readonly archivo = 'certificado-retencion';
 
   /**
-   * El único de los nueve que imprime: `POST
-   * /contabilidad/movimiento-informe-base/pdf/` solo acepta `certificado_retencion`
-   * y responde 400 a los otros ocho.
+   * El único de la familia paginada que imprime: `POST
+   * /contabilidad/informe/certificado-retencion/pdf/`. Los otros seis no tienen
+   * `pdf/` (fuera de la familia, solo lo tiene el formal de situación financiera).
    *
    * El PDF sale con **una hoja por tercero**, así que el tercero del formulario
    * sigue siendo opcional: acotado imprime ese certificado, en blanco imprime

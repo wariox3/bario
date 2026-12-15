@@ -91,7 +91,7 @@ export const REMISION_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const REMISION_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.remision.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.remision.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.remision.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

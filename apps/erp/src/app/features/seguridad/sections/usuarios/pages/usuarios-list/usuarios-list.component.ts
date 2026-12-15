@@ -14,7 +14,6 @@ import {
   type FilterCondition,
   extractErrorMessage,
 } from '@reddoc/core';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import {
   DataFilterModalComponent,
   DataTableComponent,
@@ -24,6 +23,7 @@ import {
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import type { AppDict } from '@erp/i18n';
 import { InvitarUsuarioDialogComponent } from '../../components/invitar-usuario-dialog/invitar-usuario-dialog.component';
 import {
@@ -50,9 +50,8 @@ import type { UsuarioFila } from '../../usuarios.utils';
  * `lista-cliente/` con la consulta como query params (el toolbar ya emite el
  * término debounced, así que tipear no dispara una petición por tecla).
  *
- * La paginación sí queda en memoria: ese endpoint devuelve la colección
- * completa. Cuando el backend la exponga, se lee `count` de la respuesta y se
- * mandan `page`/`limit`; la UI no se entera.
+ * La paginación también es del backend: se pide solo la página visible y el
+ * total sale del `count` de la respuesta.
  *
  * Al propietario no se le ofrece "eliminar": es quien manda en el contenedor.
  */
@@ -92,7 +91,9 @@ export class UsuariosListComponent {
   protected readonly primaryAction = SEGURIDAD_USUARIOS_PRIMARY_ACTION;
   protected readonly trailingActions = SEGURIDAD_USUARIOS_TRAILING_ACTIONS;
 
-  private readonly members = signal<readonly UsuarioFila[]>([]);
+  /** Solo la página visible. */
+  protected readonly items = signal<readonly UsuarioFila[]>([]);
+  protected readonly totalCount = signal(0);
   /** Última petición disparada; las respuestas que no la traen se ignoran. */
   private lastRequestId = 0;
   /** Motivo del 403 del backend, o `null` si hay acceso. */
@@ -100,7 +101,6 @@ export class UsuariosListComponent {
   protected readonly isLoading = signal(false);
   protected readonly isExportingExcel = signal(false);
   protected readonly currentPage = signal(0);
-  protected readonly pageSize = signal(25);
   protected readonly searchValue = signal('');
   protected readonly selectedRows = signal<readonly UsuarioFila[]>([]);
   protected readonly activeFilters = signal<readonly FilterCondition[]>(
@@ -124,13 +124,6 @@ export class UsuariosListComponent {
       { label: this.t().seguridad.title, routerLink: slug ? ['/t', slug, 'seguridad'] : undefined },
       { label: this.t().seguridad.menu.usuarios },
     ];
-  });
-
-  protected readonly totalCount = computed(() => this.members().length);
-
-  protected readonly pageItems = computed<readonly UsuarioFila[]>(() => {
-    const start = this.currentPage() * this.pageSize();
-    return this.members().slice(start, start + this.pageSize());
   });
 
   /** Seleccionados que sí se pueden quitar (el propietario nunca). */
@@ -194,6 +187,7 @@ export class UsuariosListComponent {
 
   protected onPageChange(event: PageChangeEvent): void {
     this.currentPage.set(event.page);
+    this.loadPage();
   }
 
   protected onSelectionChange(rows: unknown[]): void {
@@ -291,21 +285,28 @@ export class UsuariosListComponent {
       });
   }
 
+  /** Recarga desde la primera página: cambió la consulta o lo que hay en la lista. */
+  private load(): void {
+    this.currentPage.set(0);
+    this.selectedRows.set([]);
+    this.loadPage();
+  }
+
   /**
-   * Pide el listado con la consulta actual.
+   * Pide la página actual con la consulta actual.
    *
-   * La búsqueda y los filtros se leen con `untracked` porque `load()` corre
+   * La página, la búsqueda y los filtros se leen con `untracked` porque `load()` corre
    * dentro del `effect` que observa el contenedor: sin eso, el efecto se
    * suscribiría a ellos y cada tecleo dispararía **dos** peticiones.
    *
    * Las respuestas viejas se descartan (`requestId`): tipeando rápido, la
    * primera en volver no tiene por qué ser la última pedida.
    */
-  private load(): void {
+  private loadPage(): void {
     const requestId = ++this.lastRequestId;
     this.isLoading.set(true);
     this.service
-      .list(untracked(this.searchValue), untracked(this.activeFilters))
+      .list(untracked(this.currentPage), untracked(this.searchValue), untracked(this.activeFilters))
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
@@ -313,16 +314,16 @@ export class UsuariosListComponent {
         }),
       )
       .subscribe({
-        next: (members) => {
+        next: (response) => {
           if (requestId !== this.lastRequestId) return;
           this.forbiddenMessage.set(null);
-          this.members.set(members);
-          this.selectedRows.set([]);
-          this.currentPage.set(0);
+          this.items.set(response.results);
+          this.totalCount.set(response.count);
         },
         error: (err: unknown) => {
           if (requestId !== this.lastRequestId) return;
-          this.members.set([]);
+          this.items.set([]);
+          this.totalCount.set(0);
           this.selectedRows.set([]);
 
           // 403: el backend es la autoridad sobre quién administra el

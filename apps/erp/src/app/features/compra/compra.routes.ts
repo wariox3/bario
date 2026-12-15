@@ -8,6 +8,7 @@ import {
 } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
+import { PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import { COMPRA_MODULE } from './compra.module-descriptor';
 
 /**
@@ -82,35 +83,26 @@ export const COMPRA_ROUTES: Route[] = [
           import('./documentos/nota-ajuste/nota-ajuste.routes').then((m) => m.NOTA_AJUSTE_ROUTES),
       },
       {
-        path: 'recepcion/documentos',
+        path: 'utilidades/recepcion',
         loadChildren: () =>
-          import('./recepcion/documento-recibido/documento-recibido.routes').then(
-            (m) => m.DOCUMENTO_RECIBIDO_ROUTES,
-          ),
+          import('./utilidades/recepcion/recepcion.routes').then((m) => m.RECEPCION_ROUTES),
       },
-      {
-        path: 'recepcion/correos',
+      // Recepción vivía en `recepcion/documentos` y `recepcion/correos`: los enlaces
+      // guardados (también los de una ficha) siguen llegando. Lo que sigue a
+      // `recepcion` y los query params se conservan al redirigir.
+      { path: 'recepcion', redirectTo: 'utilidades/recepcion' },
+      ...withPermisoSeguridad(PROCESO.regenerarAfectadoCompra, {
+        path: 'proceso/regenerar-afectado',
         loadChildren: () =>
-          import('./recepcion/correo-recibido/correo-recibido.routes').then(
-            (m) => m.CORREO_RECIBIDO_ROUTES,
+          import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(
+            (m) => m.regenerarAfectadoRoutes('compra'),
           ),
-      },
+      }),
       {
         path: 'utilidades/documento-electronico',
         loadChildren: () =>
           import('./utilidades/documento-electronico/documento-electronico.routes').then(
             (m) => m.DOCUMENTO_ELECTRONICO_ROUTES,
-          ),
-      },
-      {
-        // Informe compartido: el código vive en tesoreria/informes/cuenta-pagar,
-        // pero es module-agnostic (deriva el módulo activo del `ActiveModuleStore`,
-        // fijado por el `erpModuleResolver('compra')` de la ruta raíz), así que su
-        // navegación se queda dentro de Compra. Reusado igual en tesoreria y general.
-        path: 'informes/cuenta-pagar',
-        loadChildren: () =>
-          import('../tesoreria/informes/cuenta-pagar/cuenta-pagar.routes').then(
-            (m) => m.CUENTA_PAGAR_ROUTES,
           ),
       },
       // Masters compartidos (ver `masters-compartidos.routes.ts`).

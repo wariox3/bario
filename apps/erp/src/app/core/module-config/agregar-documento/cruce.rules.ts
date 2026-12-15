@@ -22,7 +22,7 @@ export interface CuentaCruce {
 
 /** Cuenta y naturaleza resueltas para un documento cruzado. */
 export interface CruceResuelto {
-  /** `null` cuando el tipo no declara cuenta: la línea nace sin ella. */
+  /** `null` cuando ni el documento ni su tipo traen cuenta: la línea nace sin ella. */
   readonly cuenta: CuentaCruce | null;
   readonly naturaleza: NaturalezaCruce;
 }
@@ -40,16 +40,20 @@ function naturalezaDeCruce(operacion: number | null, carteraTipo: CarteraTipo): 
 }
 
 /**
- * Cuenta de cruce: la define el **tipo** de documento (la de CxC o la de CxP
- * según la familia). Si el tipo no la trae, la línea nace sin cuenta y la elige
- * el usuario.
+ * Cuenta de cruce. En CxC la define el **tipo** de documento. En CxP manda la
+ * `cuenta` del propio documento y la del tipo es el respaldo: al aprobar, el
+ * backend deja ahí la cuenta contra la que se cruza el egreso, que no siempre es
+ * la del tipo (en seguridad social depende de la clase del aporte y en una
+ * compra, de la forma de pago). La nómina, por ejemplo, llega sin cuenta propia
+ * y usa la del tipo.
  *
- * No se cae a la `cuenta` del propio documento —el parche del ERP anterior para
- * seguridad social—: ese campo viene poblado también en documentos ordinarios,
- * así que como fallback imputaría una cuenta errónea en todo el cruce.
+ * Si no hay ninguna, la línea nace sin cuenta y la elige el usuario.
  */
 function cuentaDeCruce(doc: DocumentoPendienteApi, carteraTipo: CarteraTipo): CuentaCruce | null {
   const esCobrar = carteraTipo === 'cobrar';
+  if (!esCobrar && doc.cuenta != null) {
+    return { id: doc.cuenta, codigo: doc.cuenta_codigo ?? '', nombre: doc.cuenta_nombre ?? '' };
+  }
   const id = esCobrar ? doc.documento_tipo_cuenta_cobrar_id : doc.documento_tipo_cuenta_pagar_id;
   if (id == null) return null;
   return {

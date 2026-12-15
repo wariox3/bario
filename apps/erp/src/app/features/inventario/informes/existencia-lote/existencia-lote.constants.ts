@@ -10,8 +10,8 @@ export const CORREGIR_FECHAS_ACTION = 'corregir-fechas';
  * Columnas del informe: el ítem, el almacén, el lote con sus fechas y los tres
  * saldos. Van **planas**, como llegan en el JSON.
  *
- * **La tabla no ordena**: `excel/` no acepta `ordenamientos`, y pantalla y
- * archivo saldrían en órdenes distintos. El orden lo fija el backend: primero
+ * **La tabla no ordena**: el Excel sale sin `ordenamientos` (ver
+ * `InventarioInformeService`), y pantalla y archivo saldrían en órdenes distintos. El orden lo fija el backend: primero
  * lo que vence antes.
  */
 export const EXISTENCIA_LOTE_COLUMNS: readonly ColumnDef[] = [

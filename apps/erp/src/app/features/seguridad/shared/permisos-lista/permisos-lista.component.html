@@ -1,11 +1,11 @@
 @let p = textos();
 
 <div class="flex flex-col gap-4">
-  @if (isLoading()) {
+  @if (lista.sinCargar()) {
     <div class="flex items-center justify-center py-10 text-brand-muted">
       <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
     </div>
-  } @else if (!hayPermitidos()) {
+  } @else if (lista.total() === 0) {
     <!-- Sin permisos: placeholder de crecimiento con el CTA dentro. -->
     <div
       class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[rgba(20,48,73,0.2)] px-6 py-10 text-center"
@@ -43,7 +43,11 @@
     </div>
 
     <!-- Tope de alto como las otras pestañas: con muchos permisos scrollea la lista, no la card. -->
-    <div class="flex max-h-[32rem] flex-col gap-5 overflow-auto">
+    <div
+      class="flex max-h-[32rem] flex-col gap-5 overflow-auto transition-opacity"
+      [class.pointer-events-none]="lista.cargando()"
+      [class.opacity-60]="lista.cargando()"
+    >
       @for (banda of bandas(); track banda.app) {
         <section class="flex flex-col gap-2">
           <!-- Banda de app: el mismo micro-label que la matriz de modelos. -->
@@ -66,19 +70,19 @@
                     class="group flex items-center gap-3 px-3.5 py-2 transition-colors hover:bg-[rgba(20,48,73,0.02)]"
                   >
                     <span class="min-w-0 flex-1 truncate text-[0.85rem] text-brand-text">
-                      {{ permiso.nombre }}
+                      {{ permiso.permiso_nombre }}
                     </span>
                     @if (!soloLectura()) {
                       <!-- Se insinúa con el hover de la fila: quitar es la acción rara. -->
                       <button
                         type="button"
                         class="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-brand-muted opacity-40 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-red-50 hover:text-red-600 focus-visible:opacity-100 disabled:cursor-wait"
-                        [disabled]="estaPendiente(permiso)"
+                        [disabled]="estaPendiente(permiso.permiso)"
                         [title]="quitarLabel(permiso)"
                         [attr.aria-label]="quitarLabel(permiso)"
                         (click)="quitar(permiso)"
                       >
-                        @if (estaPendiente(permiso)) {
+                        @if (estaPendiente(permiso.permiso)) {
                           <i class="pi pi-spin pi-spinner text-[0.7rem]" aria-hidden="true"></i>
                         } @else {
                           <i class="pi pi-trash text-[0.7rem]" aria-hidden="true"></i>
@@ -93,6 +97,17 @@
         </section>
       }
     </div>
+    @if (lista.total() > lista.pageSize) {
+      <p-paginator
+        styleClass="border-t border-[rgba(20,48,73,0.08)]"
+        [class.pointer-events-none]="lista.cargando()"
+        [class.opacity-60]="lista.cargando()"
+        [rows]="lista.pageSize"
+        [totalRecords]="lista.total()"
+        [first]="lista.pagina() * lista.pageSize"
+        (onPageChange)="lista.onPageChange($event)"
+      />
+    }
   }
 
   <p class="m-0 text-[0.75rem] leading-relaxed text-brand-muted">
@@ -131,7 +146,11 @@
 
   @if (pickerAbierto()) {
     <div class="flex flex-col gap-4 pt-1">
-      @if (catalogo().length === 0) {
+      @if (catalogo.sinCargar() || lista.sinCargar()) {
+        <div class="flex items-center justify-center py-10 text-brand-muted">
+          <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+        </div>
+      } @else if (sinCatalogo()) {
         <!-- El catálogo llega sembrado por el backend; vacío = aún no hay nada que permitir. -->
         <div class="rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center">
           <p class="m-0 text-[0.85rem] font-semibold text-brand-text">
@@ -142,12 +161,10 @@
           </p>
         </div>
       } @else {
-        @if (tiposCatalogo().length > 0) {
-          <!-- Tipo primero: es lo que más separa. Segmentado porque son cuatro fijos;
-               la cantidad dice qué hay antes de tocar. Va aun con un solo tipo: dice
-               qué hay hoy y deja el lugar listo para los que lleguen. En móvil se
-               reparte en filas parejas a todo el ancho (no scrollea: escondería
-               opciones); desde sm es una sola fila. -->
+        @if (tipos().length > 0) {
+          <!-- Tipo primero: es lo que más separa. Segmentado porque son cinco fijos; la
+               cantidad dice qué hay antes de tocar. En móvil se reparte en filas parejas a
+               todo el ancho (no scrollea: escondería opciones); desde sm es una sola fila. -->
           <div
             class="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-0.5 rounded-lg border border-[rgba(20,48,73,0.12)] bg-brand-surface p-0.5 sm:inline-flex sm:self-start"
             role="radiogroup"
@@ -161,9 +178,9 @@
               (click)="seleccionarTipo(null)"
             >
               {{ p.dialog.todos }}
-              <span class="text-[0.7rem] tabular-nums opacity-70">{{ catalogo().length }}</span>
+              <span class="text-[0.7rem] tabular-nums opacity-70">{{ totalPermisos() }}</span>
             </button>
-            @for (t of tiposCatalogo(); track t.tipo) {
+            @for (t of tipos(); track t.tipo) {
               <button
                 type="button"
                 role="radio"
@@ -192,30 +209,30 @@
           />
         </label>
 
-        @if (appsCatalogo().length > 1) {
+        @if (aplicaciones().length > 1) {
           <div class="flex flex-wrap gap-1.5">
             <button
               type="button"
-              [class]="pillClass(appActiva() === null)"
-              [attr.aria-pressed]="appActiva() === null"
-              (click)="seleccionarApp(null)"
+              [class]="pillClass(aplicacionActiva() === null)"
+              [attr.aria-pressed]="aplicacionActiva() === null"
+              (click)="seleccionarAplicacion(null)"
             >
               {{ p.dialog.todas }}
             </button>
-            @for (app of appsCatalogo(); track app) {
+            @for (aplicacion of aplicaciones(); track aplicacion.id) {
               <button
                 type="button"
-                [class]="pillClass(appActiva() === app)"
-                [attr.aria-pressed]="appActiva() === app"
-                (click)="seleccionarApp(app)"
+                [class]="pillClass(aplicacionActiva() === aplicacion.id)"
+                [attr.aria-pressed]="aplicacionActiva() === aplicacion.id"
+                (click)="seleccionarAplicacion(aplicacion.id)"
               >
-                {{ app }}
+                {{ aplicacion.nombre }}
               </button>
             }
           </div>
         }
 
-        @if (opciones().length === 0) {
+        @if (catalogo.total() === 0) {
           <div
             class="rounded-lg bg-[rgba(19,38,60,0.03)] px-4 py-6 text-center text-[0.8rem] text-brand-muted"
           >
@@ -224,8 +241,10 @@
         } @else {
           <ul
             class="m-0 max-h-[24rem] list-none divide-y divide-[rgba(19,38,60,0.06)] overflow-auto rounded-lg border border-[rgba(19,38,60,0.08)] p-0"
+            [class.pointer-events-none]="catalogo.cargando()"
+            [class.opacity-60]="catalogo.cargando()"
           >
-            @for (permiso of opciones(); track permiso.id) {
+            @for (permiso of catalogo.filas(); track permiso.id) {
               @let agregado = yaAgregado(permiso);
               <li class="flex items-center gap-3 px-3.5 py-2">
                 <div class="flex min-w-0 flex-1 flex-col">
@@ -238,7 +257,7 @@
                   </span>
                   <span class="truncate text-[0.7rem] text-brand-muted first-letter:uppercase">
                     <!-- Con un tipo elegido, repetirlo en cada fila sobra. -->
-                    {{ permiso.app }}
+                    {{ permiso.aplicacion_nombre || permiso.app }}
                     @if (!tipoActivo()) {
                       · {{ tipoLabel(permiso.tipo) }}
                     }
@@ -262,14 +281,25 @@
                     [outlined]="true"
                     styleClass="min-w-[6.5rem]"
                     [label]="p.dialog.agregar"
-                    [loading]="estaPendiente(permiso)"
-                    [disabled]="estaPendiente(permiso)"
+                    [loading]="estaPendiente(permiso.id)"
+                    [disabled]="estaPendiente(permiso.id)"
                     (onClick)="agregar(permiso)"
                   />
                 }
               </li>
             }
           </ul>
+          @if (catalogo.total() > catalogo.pageSize) {
+            <p-paginator
+              styleClass="border-t border-[rgba(20,48,73,0.08)]"
+              [class.pointer-events-none]="catalogo.cargando()"
+              [class.opacity-60]="catalogo.cargando()"
+              [rows]="catalogo.pageSize"
+              [totalRecords]="catalogo.total()"
+              [first]="catalogo.pagina() * catalogo.pageSize"
+              (onPageChange)="catalogo.onPageChange($event)"
+            />
+          }
         }
       }
     </div>

@@ -84,12 +84,12 @@ import {
 } from '@erp/features/documentos/contable/contable-documento-detalle.form';
 import { facturaCompraToFormValue, formValueToPayload } from '../../factura-compra.mapper';
 import type { FacturaCompraRead, FacturaLineaRead } from '../../factura-compra.model';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { pestanaConPrimerError } from '@erp/features/documentos/tablas-en-vivo';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /** Lo que el guard de salida necesita de cada tabla de líneas. */
 interface FlushableLineTable {
@@ -315,7 +315,7 @@ export class FacturaCompraFormComponent implements OnInit, CanComponentDeactivat
 
   /**
    * Estado del vencimiento (días del plazo, fecha que dicta y desvío), para que
-   * `<app-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
+   * `<lib-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
    */
   protected readonly vencimiento: VencimientoAutocompute;
 

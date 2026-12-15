@@ -222,9 +222,7 @@ export class AporteService extends BaseHttpService {
    * ⚠️ El legacy imprime pegándole a `general/documento/imprimir/` con
    * `documento_tipo_id: 1` fijo y el id del aporte como `documento_id`. El aporte
    * **no es un documento**, así que esa llamada apunta a otra cosa o está rota; no
-   * se porta. Se asume el endpoint propio del proceso.
-   *
-   * TODO(backend): confirmar la URL real de impresión del aporte.
+   * se porta: el backend publica el endpoint propio del proceso.
    */
   readonly imprimirUrl = `${APORTE_ENDPOINT}imprimir/`;
 

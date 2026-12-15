@@ -8,8 +8,8 @@ import {
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { MODELO, ModelPermissionsService, masterActions } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { ImpuestoService } from '../../../impuesto/impuesto.service';
 import type { Impuesto, ImpuestoRow } from '../../../impuesto/impuesto.model';

@@ -2,6 +2,7 @@ import type { Route } from '@angular/router';
 import { rutaContactos, rutaCuentasBanco } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
+import { INFORME, PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import { CARTERA_MODULE } from './cartera.module-descriptor';
 
 /**
@@ -43,13 +44,13 @@ export const CARTERA_ROUTES: Route[] = [
       // Masters compartidos (ver `masters-compartidos.routes.ts`).
       ...rutaContactos(),
       ...rutaCuentasBanco(),
-      {
+      ...withPermisoSeguridad(PROCESO.validarCartera, {
         path: 'proceso/validar-saldos',
         loadChildren: () =>
           import('@erp/features/documentos/validar-saldos/validar-saldos.routes').then((m) =>
             m.validarSaldosRoutes('cobrar'),
           ),
-      },
+      }),
       {
         path: 'informes/cuenta-cobrar',
         loadChildren: () =>
@@ -57,13 +58,13 @@ export const CARTERA_ROUTES: Route[] = [
             (m) => m.CUENTA_COBRAR_ROUTES,
           ),
       },
-      {
+      ...withPermisoSeguridad(INFORME.cobrarCorte, {
         path: 'informes/cuenta-cobrar-corte',
         loadChildren: () =>
           import('./informes/cuenta-cobrar-corte/cuenta-cobrar-corte.routes').then(
             (m) => m.CUENTA_COBRAR_CORTE_ROUTES,
           ),
-      },
+      }),
     ],
   },
 ];

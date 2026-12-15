@@ -85,7 +85,7 @@ export const DEPRECIACION_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const DEPRECIACION_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.depreciacion.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.depreciacion.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.depreciacion.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

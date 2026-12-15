@@ -5,7 +5,7 @@
 
   // ── Densidad de los controles de la línea ────────────────────────────────
   // Los inputs viven dentro de componentes hijos (`p-inputnumber`,
-  // `app-item-autocomplete`, `app-impuesto-select`), así que el CSS scoped de
+  // `lib-item-autocomplete`, `lib-impuesto-select`), así que el CSS scoped de
   // este componente no los alcanza. Lo que sí los alcanza son las **variables**
   // del tema de PrimeNG: heredan por DOM sin importar la encapsulación, y todo
   // control de formulario deriva su caja de `--p-form-field-*`. Declararlas acá
@@ -24,7 +24,7 @@
 // autocomplete) como en `.p-select-label` (el select de almacén). El padding sí
 // lo heredan de los tokens de arriba; el tamaño de letra hay que bajarlo acá.
 // `::ng-deep` acotado a la tabla evita un override global — mismo recurso que
-// usa `app-impuesto-select` para su variante celda, que ya se estiliza sola.
+// usa `lib-impuesto-select` para su variante celda, que ya se estiliza sola.
 .comercial-detalle-table ::ng-deep :is(.p-inputtext, .p-select-label) {
   font-size: 0.78rem;
 }

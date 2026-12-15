@@ -34,15 +34,14 @@
   }
 
   @if (forbiddenMessage(); as motivo) {
-    <app-access-denied table [message]="motivo" [backLink]="inicioLink()" />
+    <lib-access-denied table [message]="motivo" [backLink]="inicioLink()" />
   } @else {
     <lib-data-table
       table
       [columns]="columns"
-      [items]="pageItems()"
+      [items]="items()"
       [totalCount]="totalCount()"
       [loading]="isLoading()"
-      [pageSize]="pageSize()"
       [currentPage]="currentPage()"
       selectionMode="multiple"
       [selectedRows]="selectedRows()"

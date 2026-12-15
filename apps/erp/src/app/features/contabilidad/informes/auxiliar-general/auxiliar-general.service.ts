@@ -1,13 +1,16 @@
 import { Injectable } from '@angular/core';
 import { MovimientoInformeService } from '../../shared/movimiento-informe.service';
-import type { InformeId, InformeMovimientoRow } from '../../shared/movimiento-informe.types';
+import {
+  INFORME_CONTABLE_ENDPOINT,
+  type InformeMovimientoRow,
+} from '../../shared/movimiento-informe.types';
 
 /**
  * Servicio HTTP del informe **Auxiliar general**.
  *
- * Toda la mecánica —las tres acciones sobre `/contabilidad/movimiento-informe-base/`,
+ * Toda la mecánica —la página, los totales y el Excel sobre su endpoint,
  * el body común, la paginación por query params— vive en
- * `MovimientoInformeService`; acá solo se declara el discriminador.
+ * `MovimientoInformeService`; acá solo se declara el endpoint.
  *
  * Es el más detallado de los cinco informes jerárquicos: bajo cada auxiliar del
  * plan vienen primero sus **terceros** y después todos sus **movimientos**, con
@@ -16,5 +19,5 @@ import type { InformeId, InformeMovimientoRow } from '../../shared/movimiento-in
  */
 @Injectable({ providedIn: 'root' })
 export class AuxiliarGeneralService extends MovimientoInformeService<InformeMovimientoRow> {
-  protected readonly informe: InformeId = 'auxiliar_general';
+  protected readonly endpoint = INFORME_CONTABLE_ENDPOINT.auxiliarGeneral;
 }

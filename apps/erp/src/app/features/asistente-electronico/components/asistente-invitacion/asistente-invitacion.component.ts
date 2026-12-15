@@ -17,7 +17,7 @@ import { ASISTENTE_VARIANTES } from '../../asistente-variante';
  * Humano): la tira compartida de los inicios con «Omitir» y «Completar».
  *
  * Auto-contenida: consulta su parámetro (`gen_asistente_electronico_<modulo>`)
- * y, si sigue en `true`, invita. «Omitir» cierra el asistente igual que
+ * y, si sigue en `true`, invita solo al propietario. «Omitir» cierra el asistente igual que
  * terminarlo; «Completar» lleva a él. El inicio solo la pone.
  */
 @Component({
@@ -52,7 +52,10 @@ export class AsistenteInvitacionComponent implements OnInit {
    */
   private readonly pendiente = signal<boolean | null>(null);
 
-  protected readonly visible = computed(() => this.pendiente() === true);
+  /** Solo al propietario: no le toca a quien fue invitado a la empresa. */
+  protected readonly visible = computed(
+    () => this.tenant.currentContenedor()?.propietario === true && this.pendiente() === true,
+  );
 
   /** «Omitir» en vuelo: carga en su botón y bloquea «Completar». */
   protected readonly omitiendo = signal(false);

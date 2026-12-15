@@ -199,6 +199,12 @@
   (verificado)="onVerificado($event)"
 />
 
+<lib-crear-clave-dialog
+  [visible]="crearClaveVisible()"
+  motivo="Para desactivar la verificación necesitas una contraseña."
+  (visibleChange)="crearClaveVisible.set($event)"
+/>
+
 <app-mfa-codigos-respaldo-dialog
   [visible]="codigosRespaldo().length > 0"
   [codigos]="codigosRespaldo()"

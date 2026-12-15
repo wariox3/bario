@@ -26,6 +26,9 @@ import {
   type ComercialDetalleFormRawValue,
   posDocumentoToFormValue,
   type PosDocumentoRead,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
+  DIAN_DOCUMENT_URL,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, documentoBreadcrumb } from '@erp/core/erp-modules';
@@ -37,18 +40,17 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import type { AppDict } from '@erp/i18n';
-import { ComercialDocumentoLineasTableComponent } from '@erp/features/documentos/comercial/components/comercial-documento-lineas-table/comercial-documento-lineas-table.component';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
-import { DIAN_DOCUMENT_URL } from '@erp/features/documentos/dian-document-url';
-import { DocumentoElectronicoMenuComponent } from '@erp/features/documentos/electronico/components/documento-electronico-menu/documento-electronico-menu.component';
 import { AfectacionModalComponent } from '@erp/core/module-config/components/afectacion-modal/afectacion-modal.component';
-import { DocumentoPagosTableComponent } from '@erp/features/documentos/pagos/components/documento-pagos-table/documento-pagos-table.component';
-import type { PagoFormRawValue } from '@erp/features/documentos/pagos/pago.form';
-import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
+import {
+  DocumentoElectronicoMenuComponent,
+  ComercialDocumentoLineasTableComponent,
+  ComercialDocumentoResumenComponent,
+  DocumentoPagosTableComponent,
+  DocumentEstadosComponent,
+} from '@reddoc/feature-documentos';
 
-/** Cabecera legible de la factura POS para la ficha (solo lo que trae `getById`). */
+/** Cabecera legible del documento POS para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {
   readonly numero: string | null;
   readonly cliente: string | null;
@@ -73,9 +75,8 @@ interface CabeceraView {
 }
 
 /**
- * Ficha (detalle) de un **documento POS** — solo lectura. La comparten todos los
- * documentos de la familia (factura POS, factura POS electrónica…): la cabecera
- * es idéntica entre ellos y el documento concreto lo aporta el
+ * Ficha (detalle) de un **documento POS** — solo lectura. Hoy la usa la cuenta
+ * de cobro (la ficha de las facturas POS vive en el POS); el documento lo aporta el
  * `DocumentEntityConfig` inyectado por `activeDocumentResolver`.
  *
  * Camino A del enfoque híbrido: la tabla de líneas y el resumen los aporta la
@@ -129,7 +130,7 @@ export class PosDocumentoDetailComponent implements OnInit {
     return id ? Number(id) : null;
   });
 
-  /** Solo la POS electrónica se emite a la DIAN: ella trae el menú y el CUE. */
+  /** Solo un documento con `electronico` en su config se emite a la DIAN: trae el menú y el CUE. */
   protected readonly esElectronico = computed(() => this.document().electronico != null);
 
   /** Enlace a la consulta pública de la DIAN; `null` mientras no haya CUE. */

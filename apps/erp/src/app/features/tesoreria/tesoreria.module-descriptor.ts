@@ -89,6 +89,10 @@ export const TESORERIA_MODULE: ErpModuleDescriptor = {
               labelKey: 'entities.cuentaPagar.name',
               path: 'informes/cuenta-pagar',
             },
+            {
+              labelKey: 'entities.cuentaPagarCorte.name',
+              path: 'informes/cuenta-pagar-corte',
+            },
           ],
         },
       ],

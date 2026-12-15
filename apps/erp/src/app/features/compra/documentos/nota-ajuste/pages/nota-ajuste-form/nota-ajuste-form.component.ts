@@ -61,11 +61,11 @@ import { ComercialDocumentoDetallesComponent } from '@erp/features/documentos/co
 import type { ComercialDetalleGroup } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import { notaAjusteToFormValue, formValueToPayload } from '../../nota-ajuste.mapper';
 import type { NotaAjusteRead } from '../../nota-ajuste.model';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { ErpDocumentoReferenciaSelectComponent } from '@erp/core/components/documento-referencia-select/erp-documento-referencia-select.component';
 import { CargarLineasReferenciaComponent } from '@erp/features/documentos/comercial/components/cargar-lineas-referencia/cargar-lineas-referencia.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de una Nota ajuste.

@@ -4,12 +4,18 @@ import {
   BaseHttpService,
   buildListBody,
   buildListParams,
-  fetchAllPages,
   type FilterCondition,
   type ListQuery,
   type PaginatedResponse,
+  type SortSpec,
 } from '@reddoc/core';
+import type { ConsultaCatalogo } from '../../shared/pagina-remota/pagina-remota';
 import type {
+  AplicacionOpcion,
+  DocumentoAcciones,
+  DocumentoTipoOpcion,
+  GrupoDocumento,
+  GrupoDocumentoPayload,
   GrupoModelo,
   GrupoModeloAcciones,
   GrupoModeloPayload,
@@ -21,6 +27,13 @@ import type {
   PermisoCatalogo,
 } from './grupo.model';
 import { TIPOS_MODELO_CON_PERMISO } from './grupo.model';
+
+/** Por aplicación y nombre; el id desempata para que las páginas sean estables. */
+const ORDEN_CATALOGO: readonly SortSpec[] = [
+  { field: 'aplicacion_id', direction: 'asc' },
+  { field: 'nombre', direction: 'asc' },
+  { field: 'id', direction: 'asc' },
+];
 
 /**
  * Grupos de seguridad del tenant y lo que cada uno permite.
@@ -34,10 +47,12 @@ import { TIPOS_MODELO_CON_PERMISO } from './grupo.model';
 @Injectable({ providedIn: 'root' })
 export class SeguridadGruposService extends BaseHttpService {
   private readonly grupoPath = '/general/seguridad-grupo/';
+  private readonly grupoDocumentoPath = '/general/seguridad-grupo-documento/';
   private readonly grupoModeloPath = '/general/seguridad-grupo-modelo/';
   private readonly grupoPermisoPath = '/general/seguridad-grupo-permiso/';
   private readonly permisoPath = '/general/seguridad-permiso/';
   private readonly modeloPath = '/general/modelo/';
+  private readonly documentoTipoPath = '/general/documento-tipo/';
 
   // ── Grupo ─────────────────────────────────────────────────────────────────
 
@@ -46,13 +61,6 @@ export class SeguridadGruposService extends BaseHttpService {
       this.grupoPath + 'lista/',
       buildListBody(query),
       buildListParams(query),
-    );
-  }
-
-  /** Todos los grupos de la empresa, por nombre: los pide la ficha del usuario. */
-  todos(): Observable<GrupoSeguridad[]> {
-    return fetchAllPages((page) =>
-      this.list({ filters: [], sort: [{ field: 'nombre', direction: 'asc' }], page: page - 1 }),
     );
   }
 
@@ -76,13 +84,51 @@ export class SeguridadGruposService extends BaseHttpService {
     ).pipe(map(() => undefined));
   }
 
+  /**
+   * Aplicaciones para filtrar los catálogos. Son 9 fijas y `seleccionar/` pagina
+   * de a 50: caben en una sola página.
+   */
+  aplicaciones(): Observable<readonly AplicacionOpcion[]> {
+    return this.get<PaginatedResponse<AplicacionOpcion>>('/general/aplicacion/seleccionar/').pipe(
+      map((respuesta) => respuesta.results),
+    );
+  }
+
+  // ── Documentos del grupo ──────────────────────────────────────────────────
+
+  documentosDelGrupo(grupoId: number): Observable<readonly GrupoDocumento[]> {
+    return this.todasDelGrupo<GrupoDocumento>(this.grupoDocumentoPath, grupoId);
+  }
+
+  /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
+  agregarDocumento(payload: GrupoDocumentoPayload): Observable<GrupoDocumento> {
+    return this.post<GrupoDocumento>(this.grupoDocumentoPath, payload, undefined, {
+      errorToast: false,
+    });
+  }
+
+  actualizarDocumento(id: number, cambios: Partial<DocumentoAcciones>): Observable<GrupoDocumento> {
+    return this.patch<GrupoDocumento>(`${this.grupoDocumentoPath}${id}/`, cambios, {
+      errorToast: false,
+    });
+  }
+
+  quitarDocumento(id: number): Observable<void> {
+    return this.delete<void>(`${this.grupoDocumentoPath}${id}/`, { errorToast: false });
+  }
+
+  /**
+   * El catálogo de tipos de documento completo, en el orden del backend (id). Lo
+   * comparten el grupo y el usuario. `configuracion/` no pagina a propósito.
+   */
+  catalogoDocumentoTipos(): Observable<readonly DocumentoTipoOpcion[]> {
+    return this.get<readonly DocumentoTipoOpcion[]>(this.documentoTipoPath + 'configuracion/');
+  }
+
   // ── Modelos del grupo ─────────────────────────────────────────────────────
 
-  /** Todos los modelos del grupo: son pocos y la matriz los pinta de una vez. */
-  modelosDelGrupo(grupoId: number): Observable<GrupoModelo[]> {
-    return fetchAllPages((page) =>
-      this.listaDelGrupo<GrupoModelo>(this.grupoModeloPath, grupoId, page),
-    );
+  modelosDelGrupo(grupoId: number): Observable<readonly GrupoModelo[]> {
+    return this.todasDelGrupo<GrupoModelo>(this.grupoModeloPath, grupoId);
   }
 
   /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
@@ -103,35 +149,40 @@ export class SeguridadGruposService extends BaseHttpService {
   }
 
   /**
-   * Catálogo de modelos para agregar al grupo (`seleccionar/`, de a 50).
+   * Una página del catálogo de modelos para agregar; la búsqueda y la aplicación
+   * las filtra el backend.
    *
    * Solo los tipos que se manejan con permisos (`GenModelo.TIPOS_CON_PERMISO`:
    * administrador y movimiento): el alta de cualquier otro responde 400.
    */
-  seleccionarModelos(page: number): Observable<PaginatedResponse<ModeloOpcion>> {
-    return this.get<PaginatedResponse<ModeloOpcion>>(this.modeloPath + 'seleccionar/', {
-      tipo: TIPOS_MODELO_CON_PERMISO.join(','),
-      page,
-    });
+  catalogoModelos(consulta: ConsultaCatalogo): Observable<PaginatedResponse<ModeloOpcion>> {
+    const filters: FilterCondition[] = [
+      { field: 'tipo', operator: 'in', value: TIPOS_MODELO_CON_PERMISO },
+    ];
+    const termino = consulta.busqueda.trim();
+    if (termino) filters.push({ field: 'nombre', operator: 'contains', value: termino });
+    if (consulta.aplicacionId !== null)
+      filters.push({ field: 'aplicacion_id', operator: 'eq', value: consulta.aplicacionId });
+    const query: ListQuery = { filters, sort: ORDEN_CATALOGO, page: consulta.pagina };
+    return this.post<PaginatedResponse<ModeloOpcion>>(
+      this.modeloPath + 'lista/',
+      buildListBody(query),
+      buildListParams(query),
+    );
   }
 
   // ── Permisos del grupo ────────────────────────────────────────────────────
 
-  /** El catálogo completo: es finito y la pestaña lo lista entero. */
-  catalogoPermisos(): Observable<PermisoCatalogo[]> {
-    return fetchAllPages((page) =>
-      this.post<PaginatedResponse<PermisoCatalogo>>(
-        this.permisoPath + 'lista/',
-        buildListBody({ filters: [], sort: [], page: page - 1 }),
-        { page },
-      ),
-    );
+  /**
+   * El catálogo de permisos completo, en el orden del backend (app, tipo, orden).
+   * `configuracion/` no pagina a propósito: es un catálogo fijo y corto.
+   */
+  catalogoPermisos(): Observable<readonly PermisoCatalogo[]> {
+    return this.get<readonly PermisoCatalogo[]>(this.permisoPath + 'configuracion/');
   }
 
-  permisosDelGrupo(grupoId: number): Observable<GrupoPermiso[]> {
-    return fetchAllPages((page) =>
-      this.listaDelGrupo<GrupoPermiso>(this.grupoPermisoPath, grupoId, page),
-    );
+  permisosDelGrupo(grupoId: number): Observable<readonly GrupoPermiso[]> {
+    return this.todasDelGrupo<GrupoPermiso>(this.grupoPermisoPath, grupoId);
   }
 
   darPermiso(payload: GrupoPermisoPayload): Observable<GrupoPermiso> {
@@ -155,21 +206,11 @@ export class SeguridadGruposService extends BaseHttpService {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** `lista/` de un recurso hijo filtrada por el grupo (FK con `_id` al filtrar). */
-  private listaDelGrupo<T>(
-    path: string,
-    grupoId: number,
-    page: number,
-  ): Observable<PaginatedResponse<T>> {
-    const porGrupo: FilterCondition = { field: 'grupo_id', operator: 'eq', value: grupoId };
-    return this.post<PaginatedResponse<T>>(
-      path + 'lista/',
-      buildListBody({
-        filters: [porGrupo],
-        sort: [{ field: 'id', direction: 'asc' }],
-        page: page - 1,
-      }),
-      { page },
-    );
+  /**
+   * Todas las filas de un recurso del grupo, en el orden del backend (por
+   * aplicación). `grupo/` no pagina a propósito: hay a lo sumo una por ítem del catálogo.
+   */
+  private todasDelGrupo<T>(path: string, grupoId: number): Observable<readonly T[]> {
+    return this.get<readonly T[]>(path + 'grupo/', { grupo_id: grupoId });
   }
 }

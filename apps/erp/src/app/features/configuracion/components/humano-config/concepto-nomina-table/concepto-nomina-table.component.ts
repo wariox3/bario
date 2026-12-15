@@ -8,8 +8,8 @@ import {
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { MODELO, ModelPermissionsService, masterActions } from '@erp/core/permissions';
-import { AccessDeniedComponent } from '@erp/core/components/access-denied/access-denied.component';
 import type { AppDict } from '@erp/i18n';
 import { ConceptoNominaService } from '../../../concepto-nomina/concepto-nomina.service';
 import type { ConceptoNomina } from '../../../concepto-nomina/concepto-nomina.model';

@@ -40,7 +40,7 @@
         {{ a.fields.itemBase }}
         <span class="ml-px text-red-500">*</span>
       </label>
-      <app-item-autocomplete
+      <lib-item-autocomplete
         inputId="aiu_item_base"
         formControlName="item_base"
         [placeholder]="t().entities.comercialDetalle.itemPlaceholder"
@@ -100,7 +100,7 @@
           @if (loading()) {
             <div class="h-[2.1rem] animate-pulse rounded-md bg-[rgba(20,48,73,0.06)]"></div>
           } @else {
-            <app-item-autocomplete
+            <lib-item-autocomplete
               [inputId]="'aiu_item_' + concepto"
               formControlName="item"
               [placeholder]="t().entities.comercialDetalle.itemPlaceholder"

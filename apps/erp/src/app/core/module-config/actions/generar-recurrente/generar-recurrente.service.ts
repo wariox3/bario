@@ -9,22 +9,28 @@ import {
 } from '@reddoc/core';
 
 /**
- * Endpoint de generación desde **plantillas recurrentes**.
- *
- * Reemplaza al genérico `general/documento/generar/`, que el backend marcó
- * obsoleto: este resuelve solo qué hacer con cada plantilla según su tipo
- * (16/32 se copian enteras y se emiten con fecha de hoy; 34, contrato de
- * servicio, recorta sus detalles a la ventana del período). Ver
- * `general/documento/generar-recurrente/` en el OpenAPI
- * (`/api/contenedor/schema/`).
+ * Módulo dueño del documento que se genera. Cada uno publica su propio proceso
+ * (`/<modulo>/proceso/generar-recurrente/`) y exige su permiso
+ * `generar_recurrente`: el backend rechaza un destino de otro módulo.
  */
-const GENERAR_RECURRENTE_ENDPOINT = '/general/documento/generar-recurrente/';
+export type ModuloRecurrente = 'venta' | 'compra';
+
+/**
+ * Endpoint de generación desde **plantillas recurrentes** del módulo. Resuelve
+ * solo qué hacer con cada plantilla según su tipo (16/32 se copian enteras y se
+ * emiten con fecha de hoy; 34, contrato de servicio, recorta sus detalles a la
+ * ventana del período). Reemplaza a `general/documento/generar-recurrente/`,
+ * que el backend conserva como ruta anterior.
+ */
+export function generarRecurrenteEndpoint(modulo: ModuloRecurrente): string {
+  return `/${modulo}/proceso/generar-recurrente/`;
+}
 
 /** Listado genérico de cabeceras, de donde salen las plantillas a elegir. */
 const DOCUMENTO_LISTA_ENDPOINT = '/general/documento/lista/';
 
 /**
- * Payload de `POST /general/documento/generar-recurrente/`.
+ * Payload de `POST /<modulo>/proceso/generar-recurrente/`.
  *
  * Las plantillas se eligen con `documento_tipo_origen` (todas las de ese tipo),
  * con `documento_ids`, o con los dos a la vez —los ids acotan la selección del
@@ -58,7 +64,7 @@ export interface GenerarRecurrentePayload {
 }
 
 /**
- * Respuesta de `POST /general/documento/generar-recurrente/`: la cantidad de
+ * Respuesta de `POST /<modulo>/proceso/generar-recurrente/`: la cantidad de
  * documentos creados. Es una sola transacción —si uno falla no se crea
  * ninguno—, así que `generados` es todo o nada.
  */
@@ -86,8 +92,11 @@ export interface PlantillaRecurrenteRow {
  */
 @Injectable({ providedIn: 'root' })
 export class GenerarRecurrenteService extends BaseHttpService {
-  generar(payload: GenerarRecurrentePayload): Observable<GenerarRecurrenteResponse> {
-    return this.post<GenerarRecurrenteResponse>(GENERAR_RECURRENTE_ENDPOINT, payload);
+  generar(
+    modulo: ModuloRecurrente,
+    payload: GenerarRecurrentePayload,
+  ): Observable<GenerarRecurrenteResponse> {
+    return this.post<GenerarRecurrenteResponse>(generarRecurrenteEndpoint(modulo), payload);
   }
 
   /**

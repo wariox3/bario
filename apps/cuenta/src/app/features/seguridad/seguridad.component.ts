@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
-import { ToastService } from '@reddoc/core';
+import { ToastService, cuentaSinClave } from '@reddoc/core';
+import { CrearClaveDialogComponent } from '@reddoc/ui';
+import { AuthService } from '../auth/services/auth.service';
 import { AccesosCardComponent } from './components/accesos-card/accesos-card.component';
 import { CambiarPasswordDialogComponent } from './components/cambiar-password-dialog/cambiar-password-dialog.component';
 import { MfaMetodosCardComponent } from './components/mfa-metodos-card/mfa-metodos-card.component';
@@ -13,6 +15,7 @@ import { MfaMetodoFila } from './models/mfa-metodo.model';
     ButtonModule,
     AccesosCardComponent,
     CambiarPasswordDialogComponent,
+    CrearClaveDialogComponent,
     MfaMetodosCardComponent,
   ],
   templateUrl: './seguridad.component.html',
@@ -20,10 +23,20 @@ import { MfaMetodoFila } from './models/mfa-metodo.model';
 })
 export class SeguridadComponent {
   private readonly toast = inject(ToastService);
+  private readonly authService = inject(AuthService);
 
   readonly dialogVisible = signal(false);
+  readonly crearClaveVisible = signal(false);
 
+  /** Cuenta registrada con Google: no hay clave que cambiar, hay que crearla. */
+  readonly sinClave = computed(() => cuentaSinClave(this.authService.currentUser()));
+
+  /** «Cambiar contraseña», o «Crear contraseña» si la cuenta todavía no tiene. */
   openDialog(): void {
+    if (this.sinClave()) {
+      this.crearClaveVisible.set(true);
+      return;
+    }
     this.dialogVisible.set(true);
   }
 

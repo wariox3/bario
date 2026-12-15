@@ -27,7 +27,7 @@
       [disabled]="isSaving() || tablasOcupadas()"
     />
     @if (hayCambios()) {
-      <app-cambios-sin-guardar />
+      <lib-cambios-sin-guardar />
     }
   </lib-page-actions>
 
@@ -100,7 +100,7 @@
           <label for="documento_referencia" class="nota-debito-compra-form__label">
             {{ t().entities.notaDebitoCompra.form.fields.documentoReferencia }}
           </label>
-          <app-documento-referencia-select
+          <lib-documento-referencia-select
             inputId="documento_referencia"
             formControlName="documento_referencia"
             [documentoClaseId]="referenciaDocumentoClaseId"
@@ -131,7 +131,7 @@
     </div>
 
     <!-- Más información: los opcionales que menos se tocan (como en el ERP anterior). -->
-    <app-mas-informacion [campos]="['comentario']">
+    <lib-mas-informacion [campos]="['comentario']">
       <div class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
         <!-- Comentario -->
         <div class="flex flex-col gap-1.5 sm:col-span-2">
@@ -148,7 +148,7 @@
           ></textarea>
         </div>
       </div>
-    </app-mas-informacion>
+    </lib-mas-informacion>
   </section>
 
   <!-- Líneas: card propia; las tabs y la botonera de la tabla son su cabecera -->
@@ -183,7 +183,7 @@
 
   <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
   @if (detallesTabla.hayLineas()) {
-    <app-comercial-documento-resumen
+    <lib-comercial-documento-resumen
       [resumen]="detallesTabla.resumen()"
       [cantidad]="totalCantidad()"
     />

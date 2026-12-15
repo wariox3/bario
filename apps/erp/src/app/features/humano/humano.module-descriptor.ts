@@ -22,8 +22,8 @@ export const HUMANO_MODULE: ErpModuleDescriptor = {
     {
       kind: 'accordion',
       id: 'humano-nomina',
-      labelKey: 'layout.nav.sections.payroll',
-      iconClass: 'pi pi-calendar',
+      labelKey: 'layout.nav.sections.functions',
+      iconClass: 'pi pi-bolt',
       defaultExpanded: true,
       groups: [
         {
@@ -132,7 +132,7 @@ export const HUMANO_MODULE: ErpModuleDescriptor = {
       kind: 'accordion',
       id: 'humano-utilidades',
       labelKey: 'layout.nav.sections.utility',
-      iconClass: 'pi pi-bolt',
+      iconClass: 'pi pi-wrench',
       defaultExpanded: false,
       groups: [
         {

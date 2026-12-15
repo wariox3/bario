@@ -27,6 +27,15 @@ export interface AuthDict {
     nameRequired: string;
     nameMin2: string;
   };
+  /** «Continuar con Google», compartido por el login y el registro. */
+  google: {
+    divider: string;
+    signin: string;
+    signup: string;
+    error: string;
+    /** En el registro el botón espera a que se acepten los términos. */
+    termsRequired: string;
+  };
   login: {
     title: string;
     subtitle: string;
@@ -86,6 +95,17 @@ export interface AuthDict {
     subtitle: string;
     submit: string;
     success: { title: string; desc: string };
+    errors: { generic: string };
+  };
+  /** Diálogo «Crear clave», para las cuentas que entran con Google y no tienen una. */
+  crearClave: {
+    title: string;
+    subtitle: string;
+    desc: string;
+    destino: string;
+    submit: string;
+    cancel: string;
+    success: { title: string; desc: string; close: string };
     errors: { generic: string };
   };
   resetPassword: {

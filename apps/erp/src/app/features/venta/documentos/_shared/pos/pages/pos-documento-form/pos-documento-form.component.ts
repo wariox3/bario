@@ -50,6 +50,8 @@ import {
   sumarCantidades,
   ConfiguracionUsuarioStore,
   coincideConOpcion,
+  type PagoFormRawValue,
+  pagoReadToFormValue,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, documentoBreadcrumb } from '@erp/core/erp-modules';
@@ -86,12 +88,7 @@ import {
   registrarPagosDeAlta,
   type TablaEnVivoDocumento,
 } from '@erp/features/documentos/tablas-en-vivo';
-import {
-  createPagoGroup,
-  type PagoFormRawValue,
-  type PagoGroup,
-} from '@erp/features/documentos/pagos/pago.form';
-import { pagoReadToFormValue } from '@erp/features/documentos/pagos/pago.mapper';
+import { createPagoGroup, type PagoGroup } from '@erp/features/documentos/pagos/pago.form';
 import { setupPlazoPagoDesdeContacto } from '@erp/features/documentos/comercial/plazo-pago-contacto';
 import { setupAsesorDesdeContacto } from '@erp/features/documentos/comercial/asesor-contacto';
 import { setupSedeDesdeContacto } from '@erp/features/documentos/comercial/sede-contacto';
@@ -106,15 +103,14 @@ import {
   type ComercialDetalleGroup,
 } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import { reemplazarFilas } from '@erp/features/documentos/form-array-filas';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de un documento POS (punto de
- * venta). Lo comparten todos los documentos de la familia (factura POS, factura
- * POS electrónica…): la cabecera es idéntica entre ellos y lo único que los
- * distingue —el `documento_tipo`— sale de la config inyectada.
+ * venta). Lo usa la cuenta de cobro; el `documento_tipo` sale de la config
+ * inyectada. La factura POS y la POS electrónica tienen su copia en el POS.
  *
  * Camino A del enfoque híbrido: el documento vive sobre el endpoint genérico
  * `/api/general/documento` (discriminado por `documento_tipo`). El form recibe el
@@ -298,7 +294,7 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
   protected readonly pagosExceden = computed(() => this.pagosResumen().excede);
 
   /**
-   * Nombre del documento activo (Factura POS, Factura POS electrónica…). La
+   * Nombre del documento activo (Cuenta de cobro…). La
    * página la comparte toda la familia POS: el título sale de la config, no de
    * un literal i18n propio de un documento.
    */
@@ -334,7 +330,7 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
 
   /**
    * Estado del vencimiento (días del plazo, fecha que dicta y desvío), para que
-   * `<app-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
+   * `<lib-vencimiento-hint>` explique bajo el campo de dónde salió la fecha.
    */
   protected readonly vencimiento: VencimientoAutocompute;
 
@@ -475,7 +471,8 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
 
   /** Tablas que se guardan aparte del documento, en el orden en que se guardan. */
   private tablasEnVivo(): readonly TablaEnVivoDocumento[] {
-    const { comercialDetalle, documentoPago } = this.t().entities;
+    const { comercialDetalle } = this.t().entities;
+    const { documentoPago } = this.t().formularioDocumento;
     return [
       { tabla: this.detallesTable(), errorAlGuardar: comercialDetalle.toasts.lineSaveError },
       {
@@ -523,7 +520,7 @@ export class PosDocumentoFormComponent implements OnInit, CanComponentDeactivate
           id ? undefined : this.pagosTable(),
           Number(savedId),
           this.toast,
-          this.t().entities.documentoPago.toasts.noRegistrados,
+          this.t().formularioDocumento.documentoPago.toasts.noRegistrados,
         )
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({

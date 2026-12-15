@@ -1,0 +1,15 @@
+<p-menu #menu [popup]="true" [model]="items()" appendTo="body" />
+<lib-electronico-log-modal
+  [(visible)]="logVisible"
+  [documentoId]="documentoId()"
+  [notificado]="!!estados().estado_electronico_notificado"
+  [admiteEventos]="admiteEventosDian()"
+/>
+@if (document().electronico) {
+  <lib-corregir-electronico-dialog
+    [(visible)]="corregirVisible"
+    [documentoId]="documentoId()"
+    [document]="document()"
+    (corregido)="documentoChanged.emit()"
+  />
+}

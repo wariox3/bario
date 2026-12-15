@@ -25,7 +25,12 @@ export class PeriodoService extends BaseHttpService {
    */
   listAll(): Observable<readonly Periodo[]> {
     return fetchAllPages((page) =>
-      this.get<PaginatedResponse<Periodo> | Periodo[] | null>(this.resourcePath, { page }).pipe(
+      this.get<PaginatedResponse<Periodo> | Periodo[] | null>(
+        this.resourcePath,
+        { page },
+        // Es lo que llena la pantalla: un 403 la reemplaza por el acceso denegado.
+        { pageContent: true },
+      ).pipe(
         map((r): PaginatedResponse<Periodo> => {
           if (r == null) return { count: 0, next: null, previous: null, results: [] };
           if (Array.isArray(r)) return { count: r.length, next: null, previous: null, results: r };

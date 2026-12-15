@@ -4,16 +4,15 @@ import { ERP_MODULE_REGISTRY } from './module-registry.constant';
  * Qué documentos ofrecen "Anular" en su ficha (`capabilities.canAnular`).
  *
  * Es la lista del ERP anterior, ficha por ficha: los 19 documentos que tenían el
- * botón. Notas de venta, pedidos, plantillas recurrentes, contratos y procesos
- * de humano no lo tenían y no lo tienen. Prender o apagar uno es una decisión
+ * botón, menos la factura POS y la POS electrónica, que se anulan desde el POS.
+ * Notas de venta, pedidos, plantillas recurrentes, contratos y procesos de
+ * humano no lo tenían y no lo tienen. Prender o apagar uno es una decisión
  * de negocio —anular es irreversible—, así que cambiar esta lista tiene que
  * pasar por acá a propósito.
  */
 const CON_ANULAR = [
   // Venta
   'cuenta-cobro',
-  'factura-pos',
-  'factura-pos-electronica',
   'factura-venta',
   'remision',
   // Compra

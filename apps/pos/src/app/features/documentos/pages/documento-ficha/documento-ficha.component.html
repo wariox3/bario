@@ -1,0 +1,260 @@
+@let f = t().documentos.ficha;
+
+<lib-breadcrumb [items]="breadcrumbItems()" />
+
+<!-- ── Encabezado: volver y botonera de estado ─────────────────────────────── -->
+<header class="flex flex-wrap items-center gap-2">
+  <p-button
+    type="button"
+    [label]="t().common.actions.back"
+    icon="pi pi-arrow-left"
+    severity="secondary"
+    [outlined]="true"
+    size="small"
+    (onClick)="volver()"
+  />
+  @if (cabecera(); as cab) {
+    <!-- Los <p-menu> van fuera del grupo: su CSS une los botones hermanos. -->
+    <p-buttongroup>
+      <p-button
+        type="button"
+        [label]="f.acciones.aprobar"
+        icon="pi pi-check-circle"
+        size="small"
+        [loading]="enCurso() === 'aprobar'"
+        [disabled]="!puedeAprobar() || enCurso() !== null"
+        (onClick)="confirmar('aprobar')"
+      />
+      <p-button
+        type="button"
+        [label]="t().common.actions.edit"
+        icon="pi pi-pencil"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        [disabled]="!puedeEditar() || enCurso() !== null"
+        (onClick)="editar()"
+      />
+      @if (devolucion()) {
+        <p-button
+          type="button"
+          [label]="t().documentos.acciones.devolver"
+          icon="pi pi-replay"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [disabled]="!puedeDevolver() || enCurso() !== null"
+          (onClick)="devolver()"
+        />
+      }
+      <p-button
+        type="button"
+        [label]="f.acciones.imprimir"
+        icon="pi pi-print"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        [loading]="enCurso() === 'imprimir'"
+        [disabled]="enCurso() !== null"
+        (onClick)="imprimir()"
+      />
+      <p-button
+        type="button"
+        [label]="f.acciones.acciones"
+        icon="pi pi-chevron-down"
+        iconPos="right"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        (onClick)="accionesMenu.toggle($event)"
+      />
+      <p-button
+        type="button"
+        [label]="f.acciones.opciones"
+        icon="pi pi-chevron-down"
+        iconPos="right"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        (onClick)="opcionesMenu.toggle($event)"
+      />
+      @if (esElectronico()) {
+        <p-button
+          type="button"
+          [label]="t().fichaDocumento.electronico.action"
+          icon="pi pi-chevron-down"
+          iconPos="right"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [loading]="electronico.isEmitiendo()"
+          (onClick)="electronico.toggle($event)"
+        />
+      }
+    </p-buttongroup>
+    <p-menu #accionesMenu [popup]="true" [model]="accionesItems()" appendTo="body" />
+    <p-menu #opcionesMenu [popup]="true" [model]="opcionesItems()" appendTo="body" />
+    <!-- Emitir a la DIAN, corregir la cabecera electrónica y ver la información. -->
+    <lib-documento-electronico-menu
+      #electronico
+      [documentoId]="documentoId()"
+      [estados]="cab.estados"
+      [document]="documento().config"
+      (documentoChanged)="recargar()"
+    />
+  }
+</header>
+
+@if (isLoading()) {
+  <div
+    class="flex items-center justify-center rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface py-20 text-brand-muted"
+  >
+    <i class="pi pi-spin pi-spinner text-xl"></i>
+  </div>
+} @else if (notFound()) {
+  <div
+    class="flex flex-col items-center rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface px-6 py-16 text-center"
+  >
+    <i class="pi pi-inbox mb-3 text-2xl text-brand-muted opacity-50"></i>
+    <p class="m-0 text-[0.95rem] font-bold text-brand-text">{{ f.notFound.title }}</p>
+    <p class="m-0 mt-1 max-w-70 text-[0.8rem] leading-relaxed text-brand-muted">
+      {{ f.notFound.desc }}
+    </p>
+  </div>
+} @else if (cabecera(); as c) {
+  <h1 class="sr-only">{{ titulo() }}</h1>
+
+  <!-- ── Información general ───────────────────────────────────────────────── -->
+  <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">
+    <div
+      class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[rgba(20,48,73,0.08)] px-5 py-3.5"
+    >
+      <span
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+      >
+        <i class="pi pi-file-edit text-[1rem]"></i>
+      </span>
+      <h2 class="m-0 text-[0.9rem] font-bold tracking-tight text-brand-text">
+        {{ f.sections.general }}
+      </h2>
+      <!-- Estado del documento junto a su identidad: se leen como una sola unidad. -->
+      <lib-document-estados class="ml-auto" [estados]="c.estados" />
+    </div>
+    <dl class="m-0 grid grid-cols-1 gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
+      @for (dato of c.datos; track dato.campo) {
+        @if (dato.campo === 'comentario' && esElectronico()) {
+          <div class="flex flex-col gap-0.5 sm:col-span-2 lg:col-span-3">
+            <dt class="text-[0.7rem] font-medium tracking-[0.01em] text-brand-muted">
+              {{ f.labels.cue }}
+            </dt>
+            <dd class="m-0 text-[0.85rem] font-medium leading-snug break-all text-brand-text">
+              {{ c.cue }}
+              @if (dianUrl(); as url) {
+                <a
+                  class="ml-2 font-semibold text-sky-700 hover:underline"
+                  [href]="url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ f.labels.verDian }}</a
+                >
+              }
+            </dd>
+          </div>
+        }
+        <div
+          class="flex flex-col gap-0.5"
+          [class]="dato.ancho ? 'sm:col-span-2 lg:col-span-3' : ''"
+        >
+          <dt class="text-[0.7rem] font-medium tracking-[0.01em] text-brand-muted">
+            {{ f.labels[dato.campo] }}
+          </dt>
+          <dd
+            class="m-0 text-[0.85rem] font-medium leading-snug break-words text-brand-text"
+            [class.tabular-nums]="dato.campo === 'identificacion'"
+          >
+            {{ dato.valor }}
+          </dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <!-- ── Líneas y pagos ────────────────────────────────────────────────────── -->
+  <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">
+    <p-tabs
+      class="[&_.p-tablist-tab-list]:px-5 [&_.p-tabpanels]:p-0 max-[576px]:[&_.p-tablist-tab-list]:px-4"
+      value="detalles"
+    >
+      <p-tablist>
+        <p-tab value="detalles">{{ f.sections.detalles }}</p-tab>
+        <p-tab value="pagos">
+          {{ f.sections.pagos }}
+          @if (pagos().length > 0) {
+            <span
+              class="ml-2 inline-block rounded-md px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums"
+              [class]="
+                pagosResumen().excede
+                  ? 'bg-red-50 text-red-600'
+                  : 'bg-[rgba(20,48,73,0.06)] text-brand-text'
+              "
+            >
+              {{ pagos().length }}
+            </span>
+          }
+        </p-tab>
+      </p-tablist>
+
+      <p-tabpanels>
+        <p-tabpanel value="detalles">
+          <lib-comercial-documento-lineas-table
+            [cargando]="cargandoItems()"
+            [lines]="lines()"
+            [almacenEnabled]="true"
+            [refEnabled]="tieneReferencias()"
+          />
+          @if (paginada() && totalItems() > pageSize) {
+            <p-paginator
+              styleClass="border-t border-[rgba(20,48,73,0.08)]"
+              [class.pointer-events-none]="cargandoItems()"
+              [class.opacity-60]="cargandoItems()"
+              [rows]="pageSize"
+              [totalRecords]="totalItems()"
+              [first]="pagina() * pageSize"
+              (onPageChange)="onItemsPageChange($event)"
+            />
+          }
+        </p-tabpanel>
+
+        <p-tabpanel value="pagos">
+          <lib-documento-pagos-table [pagos]="pagos()" />
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </section>
+
+  <!-- Resumen del documento: fuera de la card, flotando bajo ella -->
+  @if (totalItems() > 0 || pagos().length > 0) {
+    <lib-comercial-documento-resumen
+      [resumen]="resumen()"
+      [lineas]="totalLineas()"
+      [cantidad]="totalCantidad()"
+      [pagos]="pagos().length > 0 ? pagosResumen() : null"
+    />
+  }
+}
+
+<p-confirmdialog libAceptarConEnter />
+
+<lib-archivos-dialog [(visible)]="archivosVisible" [owner]="archivosOwner()" />
+<lib-contabilidad-dialog
+  [(visible)]="contabilidadVisible"
+  [documentoId]="documentoId()"
+  [contabilizado]="!!cabecera()?.estados?.estado_contabilizado"
+  (contabilizacionChanged)="recargar()"
+/>
+<lib-corregir-documento-dialog
+  [(visible)]="corregirVisible"
+  [documentoId]="documentoId()"
+  [corrigeFecha]="documento().config.capabilities.canCorregirFecha ?? false"
+  (corregido)="recargar()"
+/>

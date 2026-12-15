@@ -199,6 +199,11 @@ export const contenedoresEn: ContenedoresDict = {
     empty: 'No one to transfer to: invite someone to the company first.',
     passwordLabel: 'Your password',
     passwordPlaceholder: 'Confirm with your password',
+    sinClave: {
+      desc: 'Transferring is confirmed with your password, and your account signs in with Google, so it does not have one yet.',
+      crear: 'Create a password',
+      motivo: 'To transfer the company you need a password.',
+    },
     validation: {
       memberRequired: 'Choose who to transfer the company to.',
       passwordRequired: 'Enter your password to confirm.',

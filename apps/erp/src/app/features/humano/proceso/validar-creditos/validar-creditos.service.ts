@@ -4,7 +4,7 @@ import { BaseHttpService } from '@reddoc/core';
 import type { ValidarCreditosResult } from './validar-creditos.model';
 
 /** Endpoint del proceso: recalcula los saldos de los créditos y corrige los que no cuadran. */
-export const VALIDAR_CREDITOS_ENDPOINT = '/humano/credito/validar/';
+export const VALIDAR_CREDITOS_ENDPOINT = '/humano/proceso/validar-creditos/';
 
 /**
  * Servicio HTTP del proceso **Validar créditos**.

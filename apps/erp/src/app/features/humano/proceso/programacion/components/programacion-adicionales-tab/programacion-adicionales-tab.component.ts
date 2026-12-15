@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, filter, finalize, from, switchMap } from 'rxjs';
@@ -19,6 +20,7 @@ import {
   type RowActionInvokedEvent,
   type ToolbarAction,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { ENTITY_ACTION_DIALOG_DEFAULTS } from '@erp/core/module-config/actions/entity-action-dialog.defaults';
 import { AdicionalService } from '@erp/features/humano/masters/adicional/adicional.service';
 import type { Adicional } from '@erp/features/humano/masters/adicional/adicional.model';
@@ -39,11 +41,21 @@ import type { CapacidadesProgramacion } from '../../programacion.estado';
  *
  * Como el resto del workspace, obedece las capacidades: con la programación
  * generada la pestaña queda de solo consulta.
+ *
+ * El backend los gobierna con el permiso de **Adicional**, no con la función
+ * Programación: quien no lo tiene ve el acceso denegado acá adentro y el resto de
+ * la programación le sigue sirviendo.
  */
 @Component({
   selector: 'app-programacion-adicionales-tab',
   standalone: true,
-  imports: [ConfirmDialogModule, DataTableComponent, DataToolbarComponent, ImportDialogComponent],
+  imports: [
+    AccessDeniedComponent,
+    ConfirmDialogModule,
+    DataTableComponent,
+    DataToolbarComponent,
+    ImportDialogComponent,
+  ],
   providers: [ConfirmationService, DialogService],
   templateUrl: './programacion-adicionales-tab.component.html',
 })
@@ -67,6 +79,8 @@ export class ProgramacionAdicionalesTabComponent {
   protected readonly currentPage = signal(0);
   protected readonly selectedRows = signal<readonly Adicional[]>([]);
   protected readonly isBusy = signal(false);
+  /** El backend negó los adicionales (403): se avisa en la pestaña, no en la pantalla. */
+  protected readonly sinAcceso = signal(false);
 
   protected readonly columns = ADICIONALES_PROGRAMACION_COLUMNS;
 
@@ -231,23 +245,29 @@ export class ProgramacionAdicionalesTabComponent {
 
     this.currentPage.set(page);
     this.isLoading.set(true);
+    // `pageContent: false`: la pestaña se carga al abrir la programación, y un 403
+    // acá no puede tapar la pantalla entera. Todo error lo muestra este componente.
     this.service
-      .list(query)
+      .list(query, { errorToast: false, pageContent: false })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
         next: (response) => {
+          this.sinAcceso.set(false);
           this.items.set(response.results);
           this.totalCount.set(response.count);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.items.set([]);
           this.totalCount.set(0);
+          const negado = err instanceof HttpErrorResponse && err.status === 403;
+          this.sinAcceso.set(negado);
+          if (negado) return;
           this.toast.error(
             this.t().common.toasts.loadError.title,
-            this.t().common.toasts.loadError.desc,
+            extractErrorMessage(err, this.t().common.toasts.loadError.desc),
           );
         },
       });

@@ -1,5 +1,9 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
 import type {
+  FichaDocumentoTranslationsHost,
+  FormularioDocumentoTranslationsHost,
+} from '@reddoc/feature-documentos/i18n';
+import type {
   AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
   AuthTranslationsHost,
@@ -62,20 +66,23 @@ export interface AporteDetalleCampos {
 }
 
 /**
- * Textos de la matriz de modelos de Seguridad (`app-modelos-matriz`). La usan el
- * grupo y el usuario; cada uno trae su bloque porque hablan de «el grupo» o de
- * «la persona».
+ * Textos de la matriz de acciones de Seguridad (`app-acciones-matriz`). La usan
+ * los modelos y los tipos de documento, del grupo y del usuario; cada uno trae
+ * su bloque porque hablan de «el grupo» o de «la persona», de modelos o de
+ * documentos.
  */
-export interface ModelosMatrizDict {
+export interface AccionesMatrizDict {
   count: { zero: string; one: string; other: string };
   agregar: string;
-  modeloHeader: string;
-  acciones: { leer: string; crear: string; editar: string; eliminar: string };
+  itemHeader: string;
+  /** Etiqueta de cada columna, por acción (`leer`, `crear`…, `aprobar`, `anular`). */
+  acciones: Readonly<Record<string, string>>;
   darHint: string;
   quitarHint: string;
   fila: { darHint: string; quitarHint: string };
   quitar: string;
-  quitarModelo: string;
+  /** `{item}`: el modelo o el tipo de documento, igual que en los demás textos. */
+  quitarItem: string;
   hint: string;
   /** Pie en solo lectura (soporte). */
   soloLectura: string;
@@ -105,7 +112,7 @@ export interface ModelosMatrizDict {
  */
 export interface PermisosListaDict {
   count: { one: string; other: string };
-  tipos: { I: string; T: string; U: string; P: string };
+  tipos: { F: string; I: string; T: string; U: string; P: string };
   agregar: string;
   quitarPermiso: string;
   hint: string;
@@ -142,11 +149,12 @@ export interface AppDict
     PhoneInputTranslationsHost,
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
+    FichaDocumentoTranslationsHost,
+    FormularioDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
     comingSoon: string;
     /** Colapsable de los documentos con los campos opcionales que menos se tocan. */
-    masInformacion: { title: string; hint: string };
     accessDenied: {
       title: string;
       sub: string;
@@ -235,39 +243,6 @@ export interface AppDict
         menorIgual: string;
         esVerdadero: string;
         esFalso: string;
-      };
-    };
-    /**
-     * Diálogo de **archivos adjuntos** (`ArchivosDialogComponent`), que abre el
-     * menú "Opciones → Archivos" de las fichas de detalle.
-     */
-    archivos: {
-      title: string;
-      subtitle: string;
-      empty: string;
-      columns: { fecha: string; nombre: string; tamano: string; acciones: string };
-      dropzone: {
-        primary: string;
-        /** Soporta el placeholder `{max}` (tamaño máximo en MB). */
-        hint: string;
-        invalidType: string;
-        tooLarge: string;
-      };
-      uploading: string;
-      download: string;
-      delete: string;
-      confirmDelete: {
-        header: string;
-        /** Soporta el placeholder `{nombre}`. */
-        message: string;
-      };
-      toasts: {
-        loadError: { title: string; desc: string };
-        uploadSuccess: { title: string; desc: string };
-        uploadError: { title: string; desc: string };
-        deleteSuccess: { title: string; desc: string };
-        deleteError: { title: string; desc: string };
-        downloadError: { title: string; desc: string };
       };
     };
     /**
@@ -393,11 +368,11 @@ export interface AppDict
         process: string;
         utility: string;
         report: string;
-        reception: string;
-        /** Ciclo de nómina de Humano: programación, aporte y liquidación. */
-        payroll: string;
-        /** Trámites propios del área contable: exógena. */
-        accounting: string;
+        /**
+         * Funciones propias del módulo: en Humano el ciclo de nómina (programación,
+         * aporte, liquidación); en Contabilidad sus trámites (exógena).
+         */
+        functions: string;
       };
     };
     userMenu: {
@@ -539,137 +514,6 @@ export interface AppDict
         emitirError: { title: string; desc: string };
         imprimirError: { title: string; desc: string };
         editBloqueado: { title: string; desc: string };
-      };
-    };
-    /** Diálogo "Contabilidad" de las fichas: el libro del documento y sus acciones. */
-    contabilidad: {
-      title: string;
-      subtitle: string;
-      contabilizar: string;
-      descontabilizar: string;
-      /** Alerta cuando débitos y créditos no coinciden. */
-      descuadre: string;
-      totales: { debitos: string; creditos: string };
-      empty: { title: string; desc: string };
-      toasts: {
-        loadError: { title: string; desc: string };
-        contabilizarSuccess: { title: string; desc: string };
-        contabilizarError: { title: string; desc: string };
-        descontabilizarSuccess: { title: string; desc: string };
-        descontabilizarError: { title: string; desc: string };
-      };
-    };
-    estados: {
-      aprobado: string;
-      contabilizado: string;
-      electronico: string;
-      enviadoDian: string;
-      notificado: string;
-      generado: string;
-      anulado: string;
-    };
-    /** Dropdown "Electrónico" de la ficha de un documento electrónico. */
-    electronico: {
-      action: string;
-      emitir: string;
-      informacion: string;
-      toasts: {
-        emitirSuccess: { title: string; desc: string };
-        emitirError: { title: string; desc: string };
-      };
-      /** Diálogo "Corregir": la cabecera que viaja a la DIAN. */
-      corregir: {
-        action: string;
-        title: string;
-        subtitle: string;
-        fields: {
-          numero: string;
-          resolucion: string;
-          fecha: string;
-          fechaVence: string;
-          conceptoCorreccion: string;
-          seleccionar: string;
-        };
-        validation: { required: string };
-        toasts: {
-          success: { title: string; desc: string };
-          error: { title: string; desc: string };
-          sinCambios: { title: string; desc: string };
-          loadError: { title: string; desc: string };
-        };
-      };
-    };
-    /** Diálogo "Corregir" del dropdown "Opciones" de la ficha. */
-    corregir: {
-      title: string;
-      subtitle: string;
-      empty: string;
-      /** Por qué base y contacto solo aparecen en las líneas de cuenta. */
-      notaCuenta: string;
-      fields: {
-        sede: string;
-        seleccionar: string;
-        buscar: string;
-      };
-      cols: {
-        id: string;
-        descripcion: string;
-        cantidad: string;
-        precio: string;
-        subtotal: string;
-        base: string;
-        centroCosto: string;
-        contacto: string;
-      };
-      validation: { centroCostoExigido: string; baseExigida: string; contactoExigido: string };
-      toasts: {
-        success: { title: string; desc: string };
-        error: { title: string; desc: string };
-        sinCambios: { title: string; desc: string };
-        /** Se suma al `detail` cuando el backend rechaza líneas puntuales. */
-        revisaLineas: string;
-        exigidos: { title: string; desc: string };
-        loadError: { title: string; desc: string };
-      };
-    };
-    electronicoLog: {
-      title: string;
-      subtitle: string;
-      close: string;
-      loadError: { title: string; desc: string };
-      envios: {
-        title: string;
-        envio: string;
-        copia: string;
-        empty: string;
-        sinEventos: string;
-        cols: {
-          destinatario: string;
-          estado: string;
-          enviado: string;
-          entregado: string;
-          abierto: string;
-        };
-      };
-      /** Mapa abierto: un evento que no esté acá se muestra con su clave. */
-      eventos: Readonly<Record<string, string>>;
-      validaciones: { title: string; empty: string; cols: { fecha: string; detalle: string } };
-      vista: { label: string; resumen: string; eventos: string };
-      eventosCols: {
-        fecha: string;
-        destinatario: string;
-        evento: string;
-        envio: string;
-        ip: string;
-      };
-      acciones: {
-        renotificar: string;
-        descargarXml: string;
-        toasts: {
-          renotificarSuccess: { title: string; desc: string };
-          renotificarError: { title: string; desc: string };
-          xmlError: { title: string; desc: string };
-        };
       };
     };
     afectacion: {
@@ -2321,56 +2165,6 @@ export interface AppDict
         notice: string;
       };
     };
-    facturaPos: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-      };
-      filters: {
-        aprobado: string;
-        anulado: string;
-        electronico: string;
-        contabilizado: string;
-      };
-    };
-    /**
-     * Factura POS electrónica (tipo 24). Mismo listado que la factura POS: las
-     * páginas (form y detalle) las comparte la familia y viven en
-     * `posDocumento`; acá solo van el nombre visible y las etiquetas del listado.
-     */
-    facturaPosElectronica: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-        electronico: string;
-      };
-      filters: {
-        aprobado: string;
-        anulado: string;
-        electronico: string;
-        contabilizado: string;
-      };
-    };
     /**
      * Cuenta de cobro (tipo 17). Documento de la familia POS (cabecera + detalles
      * + pagos) pero sin efecto de inventario ni transmisión electrónica; las
@@ -2441,43 +2235,6 @@ export interface AppDict
       };
       filters: { aprobado: string; anulado: string; electronico: string; contabilizado: string };
     };
-    /** Nota de ajuste POS (tipo 36). Listado; form/ficha en `notaVenta`. */
-    notaAjustePos: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-        electronico: string;
-      };
-      filters: { aprobado: string; anulado: string; electronico: string; contabilizado: string };
-    };
-    /** Devolución POS (tipo 37). Listado sin «Ele»: no se emite. Form/ficha en `notaVenta`. */
-    devolucionPos: {
-      name: string;
-      columns: {
-        id: string;
-        numero: string;
-        fecha: string;
-        identificacion: string;
-        contacto: string;
-        subtotal: string;
-        impuesto: string;
-        total: string;
-        aprobado: string;
-        anulado: string;
-        contabilizado: string;
-      };
-      filters: { aprobado: string; anulado: string; contabilizado: string };
-    };
     /**
      * Textos del **form y la ficha compartidos por las notas de venta** (nota
      * crédito, nota débito). El nombre del documento no vive acá: lo resuelve cada
@@ -2536,35 +2293,9 @@ export interface AppDict
       };
     };
     /**
-     * Sección de pagos compartida (`<app-documento-pagos>`): factura POS, nota
+     * Sección de pagos compartida (`<lib-documento-pagos>`): factura POS, nota
      * crédito de venta y demás documentos que se cobran en el acto.
      */
-    documentoPago: {
-      hint: string;
-      add: string;
-      empty: string;
-      removePago: string;
-      pendingSuffix: string;
-      anulado: string;
-      confirmDelete: string;
-      columns: {
-        id: string;
-        cuentaBanco: string;
-        monto: string;
-        acciones: string;
-        estado: string;
-      };
-      cuentaBancoPlaceholder: string;
-      totalRecibido: string;
-      saldo: string;
-      excedenHint: string;
-      toasts: {
-        sinDetalles: { title: string; desc: string };
-        sinSaldo: { title: string; desc: string };
-        saveError: { title: string; desc: string };
-        noRegistrados: { title: string; desc: string };
-      };
-    };
     posDocumento: {
       form: {
         createHint: string;
@@ -3428,16 +3159,6 @@ export interface AppDict
         notFound: { title: string; desc: string };
       };
     };
-    vencimiento: {
-      desvio: {
-        mas: { one: string; other: string };
-        menos: { one: string; other: string };
-      };
-      usar: string;
-      usarTitle: string;
-      anteriorAFecha: string;
-      contado: string;
-    };
     comercialDetalle: {
       cargarReferencia: {
         button: string;
@@ -3519,14 +3240,6 @@ export interface AppDict
         neto: string;
         detalle: string;
         acciones: string;
-      };
-      resumen: {
-        subtotal: string;
-        descuento: string;
-        /** Pie de conteo del resumen («2 líneas · 140 unidades»). */
-        conteo: { linea: string; lineas: string; unidad: string; unidades: string };
-        totalImpuestos: string;
-        total: string;
       };
       toasts: {
         lineSaveError: { title: string; desc: string };
@@ -3667,62 +3380,6 @@ export interface AppDict
       };
     };
     /** Lotes de una línea de documento (ítems que manejan lote). */
-    lotesLinea: {
-      boton: {
-        tooltip: string;
-        faltan: string;
-        noCuadra: string;
-        /** `{n}`: cantidad de lotes. */
-        varios: string;
-      };
-      dialog: {
-        title: string;
-        hintEntrada: string;
-        loteExistente: string;
-        loteExistenteHint: string;
-        hintSalida: string;
-        hintAfectado: string;
-        cargando: string;
-        errorCarga: string;
-        sinDisponibles: string;
-        sinPendientes: string;
-        sugerir: string;
-        sugerirHint: string;
-        columns: {
-          lote: string;
-          cantidad: string;
-          fechaVence: string;
-          fechaFabricacion: string;
-          almacen: string;
-          disponible: string;
-          pendiente: string;
-        };
-        lotePlaceholder: string;
-        agregar: string;
-        quitar: string;
-        empty: string;
-        suma: string;
-        noCuadra: string;
-        aplicar: string;
-        validation: {
-          required: string;
-          cantidad: string;
-          repetidos: string;
-          fechasInvertidas: string;
-          maximo: string;
-        };
-      };
-      resumen: {
-        vence: string;
-        /** `{n}`: lotes que no caben bajo el ítem. */
-        verMas: string;
-        /** `{n}`: lotes de la línea. */
-        titulo: string;
-        lote: string;
-        cantidad: string;
-        venceColumna: string;
-      };
-    };
     inventarioDetalle: {
       title: string;
       hint: string;
@@ -3857,6 +3514,7 @@ export interface AppDict
       name: string;
       columns: {
         id: string;
+        documentoTipo: string;
         numero: string;
         fecha: string;
         cod: string;
@@ -3864,9 +3522,6 @@ export interface AppDict
         item: string;
         modalidad: string;
         cantidad: string;
-        horas: string;
-        horasDiurnas: string;
-        horasNocturnas: string;
         valor: string;
         total: string;
         afectado: string;
@@ -5266,6 +4921,31 @@ export interface AppDict
         pendiente: string;
       };
     };
+    cuentaPagarCorte: {
+      name: string;
+      fechaCorte: string;
+      fechaRequerida: string;
+      generar: string;
+      empty: { title: string; sub: string };
+      columns: {
+        id: string;
+        documentoTipo: string;
+        numero: string;
+        fecha: string;
+        fechaVence: string;
+        identificacion: string;
+        contacto: string;
+        subtotal: string;
+        impuesto: string;
+        total: string;
+        pago: string;
+        saldo: string;
+      };
+    };
+    /** Recepción (Compra › Utilidad): las pestañas Documentos y Correos. */
+    recepcion: {
+      name: string;
+    };
     /** Bandeja de documentos que los proveedores mandan al buzón de RedEDoc. */
     documentoRecibido: {
       name: string;
@@ -5309,11 +4989,30 @@ export interface AppDict
       >;
       /** Una acción directa falló; `desc` solo si el backend no da motivo. */
       accionFallo: { title: string; desc: string };
+      /** Quitar la marca de compra de una factura cuya compra se anuló o eliminó. */
+      desvincularCompra: {
+        label: string;
+        confirmar: { header: string; message: string; accept: string };
+        exito: { title: string; desc: string };
+        fallo: string;
+      };
       /** Registrar una factura recibida como compra (modal). */
       registrarCompra: {
         titulo: string;
         /** Botón de la ficha que abre el modal. */
         preparar: string;
+        /** Botón dividido de la ficha: clic = automática; menú = con ítem o preparar. */
+        automatica: string;
+        conItem: string;
+        /** Modal de registrar con un ítem para las líneas sin equivalencia. */
+        rapida: {
+          titulo: string;
+          descripcion: string;
+          item: string;
+          itemAyuda: string;
+          revisar: string;
+          irAPreparar: string;
+        };
         registrada: string;
         descripcion: string;
         nit: string;
@@ -5355,7 +5054,8 @@ export interface AppDict
         itemPorId: string;
         /** `{codigo}` del proveedor. */
         sinEquivalencia: string;
-        recordara: string;
+        /** `{lineas}`: los números de las líneas, separados por coma. */
+        lineasSinItem: string;
         cuadre: {
           subtotal: string;
           descuento: string;
@@ -5712,11 +5412,11 @@ export interface AppDict
     };
     regenerarAfectado: {
       name: string;
-      description: string;
       run: string;
+      /** Textos que cambian según el módulo que monta el proceso. */
+      porModulo: Record<'venta' | 'compra', { description: string; confirmMessage: string }>;
       confirm: {
         header: string;
-        message: string;
         accept: string;
         cancel: string;
       };
@@ -6139,8 +5839,9 @@ export interface AppDict
         eyebrow: string;
         desc: string;
         notFound: { title: string; desc: string };
-        tabs: { modelo: string; permiso: string };
-        modelos: ModelosMatrizDict;
+        tabs: { documentos: string; administradores: string; herramientas: string };
+        documentos: AccionesMatrizDict;
+        modelos: AccionesMatrizDict;
         permisos: PermisosListaDict;
       };
     };
@@ -6171,7 +5872,12 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { modelos: string; permisos: string; grupos: string };
+        tabs: {
+          documentos: string;
+          administradores: string;
+          herramientas: string;
+          grupos: string;
+        };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };
@@ -6212,7 +5918,8 @@ export interface AppDict
             loadError: { title: string; desc: string };
           };
         };
-        modelos: ModelosMatrizDict;
+        documentos: AccionesMatrizDict;
+        modelos: AccionesMatrizDict;
         permisos: PermisosListaDict;
         grupos: {
           count: { one: string; other: string };

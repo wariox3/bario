@@ -9,9 +9,8 @@ import { SALDO_INICIAL_COLUMNS, SALDO_INICIAL_FILTERS } from './saldo-inicial.co
  * ni ficha, y `total` es `readOnly` en el backend, así que un formulario no
  * podría fijar el saldo.
  *
- * `canImportExcel` está encendido para probar contra el backend, que todavía
- * no declara cómo distinguir CxC de CxP al importar: un archivo podría cargar
- * saldos del tipo equivocado. Lo que falta está en
+ * La importación y su plantilla van con `documento_tipo_id`, que distingue
+ * CxC de CxP. Lo que falta confirmar del contenido del Excel está en
  * `docs/saldo-inicial-pendientes.md`.
  */
 function saldoInicialConfig(documentTypeId: number): DocumentEntityConfig {

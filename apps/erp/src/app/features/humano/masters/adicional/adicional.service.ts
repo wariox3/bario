@@ -6,6 +6,7 @@ import {
   buildListParams,
   type ListQuery,
   type PaginatedResponse,
+  type RequestOptions,
 } from '@reddoc/core';
 import type { Adicional, AdicionalPayload } from './adicional.model';
 
@@ -23,11 +24,16 @@ export type ContextoImportacionAdicional = {
 export class AdicionalService extends BaseHttpService {
   private readonly resourcePath = '/humano/adicional/';
 
-  list(query: ListQuery): Observable<PaginatedResponse<Adicional>> {
+  /**
+   * Una página de adicionales. `opts` es para quien no los usa como contenido de su
+   * pantalla: la pestaña de la programación pasa `pageContent: false`.
+   */
+  list(query: ListQuery, opts?: RequestOptions): Observable<PaginatedResponse<Adicional>> {
     return this.post<PaginatedResponse<Adicional>>(
       this.resourcePath + 'lista/',
       buildListBody(query),
       buildListParams(query),
+      opts,
     );
   }
 

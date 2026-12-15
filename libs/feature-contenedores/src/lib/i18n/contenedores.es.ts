@@ -208,6 +208,11 @@ export const contenedoresEs: ContenedoresDict = {
     empty: 'No hay a quién transferir: invita a alguien a la empresa primero.',
     passwordLabel: 'Tu contraseña',
     passwordPlaceholder: 'Confirma con tu contraseña',
+    sinClave: {
+      desc: 'Transferir se confirma con tu contraseña y tu cuenta entra con Google, así que todavía no tiene una.',
+      crear: 'Crear contraseña',
+      motivo: 'Para transferir la empresa necesitas una contraseña.',
+    },
     validation: {
       memberRequired: 'Elige a quién transferir la empresa.',
       passwordRequired: 'Escribe tu contraseña para confirmar.',

@@ -138,8 +138,7 @@ export class InventarioValorizadoListComponent {
     this.fileDownload
       .download(this.service.exportUrl, {
         method: 'POST',
-        // `excel/` no acepta `ordenamientos`: el archivo sale con el orden
-        // que fije el backend. El body lo arma el servicio.
+        // Sin `ordenamientos`, como la tabla: el body lo arma el servicio.
         body: this.service.buildExcelBody(this.activeFilters()),
         fallbackFilename: 'inventario-valorizado.xlsx',
       })
@@ -159,7 +158,7 @@ export class InventarioValorizadoListComponent {
   private loadList(): void {
     const query: ListQuery = {
       filters: this.activeFilters(),
-      // El informe no se ordena desde la tabla: `excel/` no acepta
+      // El informe no se ordena desde la tabla: el Excel sale sin
       // `ordenamientos`, así que pantalla y archivo saldrían distintos.
       sort: [],
       page: this.currentPage(),

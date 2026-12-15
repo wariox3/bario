@@ -2,9 +2,11 @@ import { computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { TENANT_SCOPED } from '../tenant/tenant-http-context';
+import { ERROR_TOAST } from '../interceptors/error-http-context';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import {
   BaseUsuario,
+  LoginGoogleRequest,
   LoginMfaRequest,
   LoginRequest,
   LoginResult,
@@ -20,6 +22,7 @@ import { TokenRefreshService } from '../services/token-refresh.service';
 
 export interface AuthApiEndpoints {
   login: string;
+  loginGoogle: string;
   loginMfa: string;
   loginMfaReenviar: string;
   register: string;
@@ -34,6 +37,7 @@ export interface AuthApiEndpoints {
 
 export const AUTH_API_ENDPOINTS: AuthApiEndpoints = {
   login: '/seguridad/login/',
+  loginGoogle: '/seguridad/login/google/',
   loginMfa: '/seguridad/login/mfa/',
   loginMfaReenviar: '/seguridad/login/mfa/reenviar/',
   register: '/seguridad/usuario/',
@@ -49,8 +53,10 @@ export const AUTH_API_ENDPOINTS: AuthApiEndpoints = {
 // /me queda fuera: un 401 en ese endpoint debe disparar el refresh automático.
 export const AUTH_DEFAULT_SKIP_URLS: string[] = [
   AUTH_API_ENDPOINTS.login,
-  // Los tres pasos del login son pre-sesión: un 401 acá es "credenciales o código
-  // incorrectos", no una sesión vencida, y no debe disparar el refresh.
+  // Los pasos del login son pre-sesión: un 401 acá es "credenciales o código
+  // incorrectos" (o un token de Google que no verificó), no una sesión vencida, y no
+  // debe disparar el refresh.
+  AUTH_API_ENDPOINTS.loginGoogle,
   AUTH_API_ENDPOINTS.loginMfa,
   AUTH_API_ENDPOINTS.loginMfaReenviar,
   AUTH_API_ENDPOINTS.register,
@@ -62,10 +68,6 @@ export const AUTH_DEFAULT_SKIP_URLS: string[] = [
   AUTH_API_ENDPOINTS.verifyEmail,
 ];
 
-/**
- * Lee el desafío de la respuesta del login. Devuelve `null` cuando la respuesta es la de
- * siempre (sesión iniciada), sin asumir nada de su forma.
- */
 /**
  * ¿Esta respuesta de `login/` es un desafío de segundo factor? Ver `MfaDesafioResponse`:
  * el mismo endpoint responde esto o emite cookies, y solo `mfa_requerido` los distingue.
@@ -122,17 +124,35 @@ export abstract class BaseAuthService<TUser extends BaseUsuario> {
       .post<unknown>(`${this.environment.apiUrl}${this.apiEndpoints.login}`, credentials, {
         context: this.globalContext(),
       })
-      .pipe(
-        switchMap((respuesta) => {
-          const desafio = leerDesafioMfa(respuesta);
-          if (desafio !== null) {
-            return of<LoginResult<TUser>>({ estado: 'mfa', desafio });
-          }
-          return this.meTrasAutenticar().pipe(
-            map((usuario): LoginResult<TUser> => ({ estado: 'sesion', usuario })),
-          );
-        }),
-      );
+      .pipe(switchMap((respuesta) => this.resolverLogin(respuesta)));
+  }
+
+  /**
+   * Paso 1 del login con Google. Mismo contrato que `login()`: el backend verifica el ID
+   * token, crea la cuenta si el correo no existe y responde con cookies o con el desafío
+   * MFA. El paso 2 (`loginMfa`) es el mismo para los dos caminos.
+   *
+   * Va sin toast del interceptor: el login y el registro pintan cualquier error en la
+   * tarjeta (409 «entra con tu clave», 403 cuenta desactivada, 503 Google caído, red).
+   * Con el toast, el mismo mensaje salía dos veces.
+   */
+  loginGoogle(data: LoginGoogleRequest): Observable<LoginResult<TUser>> {
+    return this.http
+      .post<unknown>(`${this.environment.apiUrl}${this.apiEndpoints.loginGoogle}`, data, {
+        context: this.globalContext().set(ERROR_TOAST, false),
+      })
+      .pipe(switchMap((respuesta) => this.resolverLogin(respuesta)));
+  }
+
+  /** Desafío MFA o sesión iniciada: lo único que distingue los dos es `mfa_requerido`. */
+  private resolverLogin(respuesta: unknown): Observable<LoginResult<TUser>> {
+    const desafio = leerDesafioMfa(respuesta);
+    if (desafio !== null) {
+      return of<LoginResult<TUser>>({ estado: 'mfa', desafio });
+    }
+    return this.meTrasAutenticar().pipe(
+      map((usuario): LoginResult<TUser> => ({ estado: 'sesion', usuario })),
+    );
   }
 
   /** Paso 2 del login: confirma el código del desafío y recién ahí llegan las cookies. */

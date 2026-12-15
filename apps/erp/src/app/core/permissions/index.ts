@@ -23,5 +23,13 @@ export { ACTION_PERMISSION_BY_ID, visibleActions, visiblePrimaryAction } from '.
 export { masterActions } from './master-actions';
 export type { MasterActions, MasterActionsConfig } from './master-actions';
 export { HasPermissionDirective } from './has-permission.directive';
-export { PermisosUsuarioService, TARJETA } from './permisos-usuario.service';
-export type { PermisosUsuario, PermisoUsuario, Tarjeta } from './permisos-usuario.service';
+export { PermisosUsuarioService, INFORME, PROCESO, TARJETA } from './permisos-usuario.service';
+export type {
+  PermisosUsuario,
+  PermisoUsuario,
+  PermisoModelo,
+  PermisoPantalla,
+  PermisoRuta,
+  Tarjeta,
+} from './permisos-usuario.service';
+export { withPermisoSeguridad } from './with-permiso-seguridad';

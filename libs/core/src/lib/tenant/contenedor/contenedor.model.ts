@@ -111,43 +111,6 @@ export function aplicacionesDeInvitacion(inv: ContenedorInvitacion): readonly st
   return inv.aplicaciones_nombres?.length ? inv.aplicaciones_nombres : (inv.grupos_nombres ?? []);
 }
 
-/** Grupo de seguridad de `/seguridad/grupo/` (`{ id, nombre }`). */
-export interface GrupoSeguridad {
-  readonly id: number;
-  readonly nombre: string;
-}
-
-/**
- * Permiso individual del catálogo `/seguridad/permiso/` (shape confirmado):
- * un permiso de Django por modelo y acción, con etiquetas listas para pintar.
- *
- * `accion` queda abierto a `string` porque además de las cuatro estándar
- * (`view`/`add`/`change`/`delete`) pueden existir permisos custom.
- */
-export interface PermisoSeguridad {
-  readonly id: number;
-  readonly app: string;
-  readonly modelo: string;
-  readonly modelo_label: string;
-  readonly accion: string;
-  readonly codename: string;
-  readonly nombre: string;
-}
-
-/**
- * Consulta de `/seguridad/permiso/` que el backend resuelve como query params
- * (`?app=general&modelo=gencontacto&accion=view&search=…&page=`).
- * Todos opcionales y combinables.
- */
-export interface PermisoCatalogoFiltros {
-  readonly app?: string;
-  readonly modelo?: string;
-  readonly accion?: string;
-  readonly search?: string;
-  /** Página 1-based; sin ella el backend responde la primera (de a `LIST_PAGE_SIZE`). */
-  readonly page?: number;
-}
-
 /**
  * Fila de `/seguridad/usuario-cliente-aplicacion/`: una aplicación (módulo) de
  * una membresía. Decide qué ve en el menú y de qué recibe pendientes; no da
@@ -159,42 +122,6 @@ export interface UsuarioClienteAplicacion {
   readonly usuario_cliente: number;
   readonly aplicacion: number;
   readonly aplicacion_nombre: string | null;
-}
-
-/**
- * Fila de `/seguridad/usuario-cliente-grupo/`: un grupo de una membresía.
- *
- * Vive en el schema público (sin `X-Tenant`) y se filtra por
- * `usuario_cliente_id`, el `id` de la membresía, no el del usuario. Quitar el
- * grupo es borrar la fila por su `id`.
- */
-export interface UsuarioClienteGrupo {
-  readonly id: number;
-  /** `id` de la membresía (`usuario-cliente`). */
-  readonly usuario_cliente: number;
-  readonly grupo: number;
-  readonly grupo_name: string | null;
-  /** Con él, el miembro tiene todos los permisos del grupo; sin él, solo el menú. */
-  readonly heredar_permisos?: boolean;
-}
-
-/**
- * Fila de `/seguridad/usuario-cliente-permiso/`: un permiso personalizado de
- * una membresía, con el permiso desglosado. Mismo esquema que los grupos: se
- * filtra por `usuario_cliente_id` y se quita borrando la fila por su `id`.
- *
- * No trae la etiqueta legible del modelo (`modelo_label` del catálogo): solo
- * `app_label` y `model` del content type.
- */
-export interface UsuarioClientePermiso {
-  readonly id: number;
-  /** `id` de la membresía (`usuario-cliente`). */
-  readonly usuario_cliente: number;
-  readonly permiso: number;
-  readonly permiso_codename: string | null;
-  readonly permiso_name: string | null;
-  readonly permiso_content_type_app_label: string | null;
-  readonly permiso_content_type_model: string | null;
 }
 
 /**

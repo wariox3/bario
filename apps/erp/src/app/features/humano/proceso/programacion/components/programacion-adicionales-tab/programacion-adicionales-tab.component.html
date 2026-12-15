@@ -1,41 +1,45 @@
 @let a = t().entities.programacion.adicionales;
 
-<div>
+@if (sinAcceso()) {
+  <lib-access-denied [message]="t().common.accessDenied.subPermission" />
+} @else {
   <div>
-    <lib-data-toolbar
-      [primaryAction]="primaryAction()"
-      [trailingActions]="trailingActions()"
-      [searchEnabled]="false"
-      [filtersEnabled]="false"
-      [deleteSelectedEnabled]="hasSelection() && capacidades().puedeGestionarAdicionales"
-      [deleteSelectedCount]="selectedRows().length"
-      (actionInvoked)="onToolbarAction($event)"
-      (deleteSelected)="removeSelected()"
-    />
+    <div>
+      <lib-data-toolbar
+        [primaryAction]="primaryAction()"
+        [trailingActions]="trailingActions()"
+        [searchEnabled]="false"
+        [filtersEnabled]="false"
+        [deleteSelectedEnabled]="hasSelection() && capacidades().puedeGestionarAdicionales"
+        [deleteSelectedCount]="selectedRows().length"
+        (actionInvoked)="onToolbarAction($event)"
+        (deleteSelected)="removeSelected()"
+      />
 
-    <lib-data-table
-      [columns]="columns"
-      [items]="items()"
-      [totalCount]="totalCount()"
-      [loading]="isLoading()"
-      [currentPage]="currentPage()"
-      [selectionMode]="selectionMode()"
-      [selectedRows]="selectedRows()"
-      [rowActions]="rowActions()"
-      (pageChange)="onPageChange($event)"
-      (selectionChange)="onSelectionChange($event)"
-      (rowActionInvoked)="onRowAction($event)"
-    />
+      <lib-data-table
+        [columns]="columns"
+        [items]="items()"
+        [totalCount]="totalCount()"
+        [loading]="isLoading()"
+        [currentPage]="currentPage()"
+        [selectionMode]="selectionMode()"
+        [selectedRows]="selectedRows()"
+        [rowActions]="rowActions()"
+        (pageChange)="onPageChange($event)"
+        (selectionChange)="onSelectionChange($event)"
+        (rowActionInvoked)="onRowAction($event)"
+      />
+    </div>
+
+    <!-- Leyenda de las abreviaturas, igual que en la tabla de empleados -->
+    <p
+      class="m-0 border-t border-[rgba(20,48,73,0.08)] px-5 py-3 text-[0.72rem] leading-relaxed text-brand-muted max-[576px]:px-4"
+    >
+      <span class="font-semibold">{{ a.leyenda.titulo }}:</span>
+      {{ a.leyenda.contenido }}
+    </p>
   </div>
-
-  <!-- Leyenda de las abreviaturas, igual que en la tabla de empleados -->
-  <p
-    class="m-0 border-t border-[rgba(20,48,73,0.08)] px-5 py-3 text-[0.72rem] leading-relaxed text-brand-muted max-[576px]:px-4"
-  >
-    <span class="font-semibold">{{ a.leyenda.titulo }}:</span>
-    {{ a.leyenda.contenido }}
-  </p>
-</div>
+}
 
 <app-import-dialog
   [visible]="importar.visible()"

@@ -58,6 +58,12 @@ export interface DocumentCapabilities {
    */
   readonly canCorregir?: boolean;
   /**
+   * Suma la fecha del documento a lo que "Corregir" deja cambiar. Opcional y
+   * `false` por defecto. No va en un documento electrónico: su fecha viaja a la
+   * DIAN y la corrige el "Corregir" del dropdown "Electrónico".
+   */
+  readonly canCorregirFecha?: boolean;
+  /**
    * "Anular" en el dropdown "Acciones" de la ficha: cierra para siempre un
    * documento aprobado (`POST <endpoint>/anular/`). Opcional y `false` por
    * defecto: lo ofrecen los mismos documentos que en el ERP anterior; notas de
@@ -220,6 +226,12 @@ export interface DocumentEntityConfig {
    * Ej: `[{ field: 'venta', operator: 'eq', value: true }]`.
    */
   readonly defaultFilters?: readonly FilterCondition[];
+  /**
+   * `formato_excel` que el gateway suma al body de `<endpoint>/excel/`: el
+   * backend arma un Excel distinto por formato. Sin él sale el genérico.
+   * Ej: `100`, las columnas de venta POS.
+   */
+  readonly formatoExcel?: number;
   readonly routes: EntityRoutes;
   readonly capabilities: DocumentCapabilities;
   /**

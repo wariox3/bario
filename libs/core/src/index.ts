@@ -16,7 +16,7 @@ export { authGuard } from './lib/guards/auth.guard';
 export { publicGuard } from './lib/guards/public.guard';
 export { authInterceptor } from './lib/interceptors/auth.interceptor';
 export { errorInterceptor } from './lib/interceptors/error.interceptor';
-export { ERROR_TOAST } from './lib/interceptors/error-http-context';
+export { ERROR_TOAST, PAGE_CONTENT } from './lib/interceptors/error-http-context';
 export { tenantInterceptor } from './lib/interceptors/tenant.interceptor';
 export { catalogoCacheInterceptor } from './lib/interceptors/catalogo-cache.interceptor';
 export type { PaginatedResponse } from './lib/models/pagination.model';
@@ -28,12 +28,14 @@ export type {
   LoginResult,
   MfaDesafio,
   MfaDesafioResponse,
+  LoginGoogleRequest,
   AuthResponse,
   ResendVerificationRequest,
   RegisterRequest,
   RegisteredUser,
   RegisterResponse,
 } from './lib/models/auth.model';
+export { cuentaSinClave } from './lib/models/auth.model';
 export { BaseHttpService, buildHttpParams } from './lib/services/base-http.service';
 export type { ParamValue, RequestOptions } from './lib/services/base-http.service';
 export { FileDownloadService } from './lib/http/file-download.service';
@@ -113,6 +115,7 @@ export {
 } from './lib/celular';
 export { formatCiudad } from './lib/utils/ciudad.utils';
 export { formatCantidad, formatCop, toFiniteNumber } from './lib/utils/currency.utils';
+export { formatBytes } from './lib/utils/format-bytes';
 export {
   iniciarObservabilidad,
   provideObservabilidad,
@@ -172,6 +175,11 @@ export {
   CUENTA_BANCO_TIPO_CAJA,
   DOCUMENTO_PAGO_ENDPOINT,
   DocumentoPagoService,
+  pagoReadToFormValue,
+  recortarPagos,
+  capacidadesDocumento,
+  CAPACIDADES_DOCUMENTO_VACIAS,
+  DIAN_DOCUMENT_URL,
   posDocumentoToFormValue,
   posDocumentoToPayload,
   alcanceImpresion,
@@ -219,11 +227,28 @@ export type {
   ComercialDetalleFormRawValue,
   PagoRead,
   PagoPayload,
+  PagoFormRawValue,
+  CapacidadesDocumento,
   PagoCalculable,
   ResumenPagos,
   PosDocumentoRead,
   PosDocumentoPayload,
   PosDocumentoValores,
+} from './lib/documento';
+export {
+  clasificarEmision,
+  DocumentoElectronicoEmisionService,
+  DocumentoElectronicoErrorService,
+  RUTAS_EMISION_GENERAL,
+  vencimientoAnteriorAFecha,
+  extractDocumentoId,
+} from './lib/documento';
+export type {
+  DocumentoElectronicoError,
+  DocumentoPorEmitir,
+  EmitirResultado,
+  ResultadoEmision,
+  RutasEmision,
 } from './lib/documento';
 export type { Item, ItemImpuesto, ItemPayload, ItemOption, ItemApiRow } from './lib/item';
 export { ITEM_SELECCIONAR_ENDPOINT, toItemOption, ItemService } from './lib/item';
@@ -296,12 +321,7 @@ export type {
   InvitacionesRecibidasResponse,
   SendInviteRequest,
   Aplicacion,
-  GrupoSeguridad,
-  PermisoCatalogoFiltros,
-  PermisoSeguridad,
   UsuarioClienteAplicacion,
-  UsuarioClienteGrupo,
-  UsuarioClientePermiso,
   ContenedoresResponse,
   CreateContenedorRequest,
   UserSearchResult,

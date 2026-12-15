@@ -1,13 +1,11 @@
-import type { ColumnDef, FilterCondition, FilterField } from '@reddoc/core';
+import type { ColumnDef, FilterField } from '@reddoc/core';
+import type { RutasEmision } from '@erp/core/documento-electronico';
 
 /**
  * Constantes de la utilidad **Documento electrónico** (Compra).
  *
  * Alimentan `DOCUMENTO_ELECTRONICO_CONFIG`. Declara:
- *  - Los **filtros permanentes** (`BASE_FILTERS`) que acotan el listado a los
- *    documentos electrónicos de compra aprobados y pendientes de emitir. Se
- *    inyectan como `baseFilters` de `buildListBody`, antes de los del usuario;
- *    nunca se muestran en la UI.
+ *  - Los **endpoints** (`RUTAS`) de lista y emisión del módulo.
  *  - Las **columnas** de la tabla.
  *  - Los **campos filtrables** por el usuario (port del mapeo legacy).
  *  - La **storage key** de los filtros.
@@ -15,24 +13,15 @@ import type { ColumnDef, FilterCondition, FilterField } from '@reddoc/core';
 
 const I18N = 'entities.documentoElectronico';
 
-/** Grupo de documento electrónico de compra (discriminador del backend). */
-const GRUPO_COMPRA_ELECTRONICO = 3;
+const ENDPOINT = '/compra/utilidad/emitir-electronico/';
 
 /**
- * Documentos electrónicos de compra, aprobados, aún no enviados a la DIAN y no
- * descartados. Espejo de `filtroPermanenteEmitir` del legacy.
+ * Endpoints de la utilidad de Compra. La lista ya trae solo lo que falta mandar a
+ * la DIAN (electrónicos del módulo aprobados, no anulados, sin enviar y sin
+ * descartar): ese filtro lo pone el servidor, así que aquí no hay filtros
+ * permanentes. El emitir rechaza con 400 un id de otro módulo.
  */
-export const BASE_FILTERS: readonly FilterCondition[] = [
-  { field: 'estado_aprobado', operator: 'eq', value: true },
-  { field: 'estado_electronico', operator: 'eq', value: false },
-  { field: 'estado_electronico_descartado', operator: 'eq', value: false },
-  { field: 'documento_tipo__electronico', operator: 'eq', value: true },
-  {
-    field: 'documento_tipo__documento_clase__grupo',
-    operator: 'eq',
-    value: GRUPO_COMPRA_ELECTRONICO,
-  },
-];
+export const RUTAS: RutasEmision = { lista: ENDPOINT, emitir: `${ENDPOINT}emitir/` };
 
 /** Columnas propias del listado. La de Estado la agrega `EmitirDocumentoElectronicoComponent`. */
 export const COLUMNS: readonly ColumnDef[] = [
@@ -64,7 +53,7 @@ export const COLUMNS: readonly ColumnDef[] = [
 /** Filtros del usuario (port de `DOCUMENTO_ELECTRONICO_FILTERS`). */
 export const FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: `${I18N}.columns.id`, type: 'number' },
-  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'string' },
+  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'number' },
   {
     name: 'estado_electronico_notificado',
     displayNameKey: `${I18N}.filters.notificado`,

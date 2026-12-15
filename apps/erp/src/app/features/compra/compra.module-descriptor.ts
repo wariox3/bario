@@ -84,9 +84,26 @@ export const COMPRA_MODULE: ErpModuleDescriptor = {
     },
     {
       kind: 'accordion',
+      id: 'compra-proceso',
+      labelKey: 'layout.nav.sections.process',
+      iconClass: 'pi pi-sync',
+      defaultExpanded: false,
+      groups: [
+        {
+          items: [
+            {
+              labelKey: 'entities.regenerarAfectado.name',
+              path: 'proceso/regenerar-afectado',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      kind: 'accordion',
       id: 'compra-utilidades',
       labelKey: 'layout.nav.sections.utility',
-      iconClass: 'pi pi-bolt',
+      iconClass: 'pi pi-wrench',
       defaultExpanded: false,
       groups: [
         {
@@ -95,43 +112,9 @@ export const COMPRA_MODULE: ErpModuleDescriptor = {
               labelKey: 'entities.documentoElectronico.name',
               path: 'utilidades/documento-electronico',
             },
-          ],
-        },
-      ],
-    },
-    {
-      kind: 'accordion',
-      id: 'compra-informes',
-      labelKey: 'layout.nav.sections.report',
-      iconClass: 'pi pi-chart-bar',
-      defaultExpanded: false,
-      groups: [
-        {
-          items: [
             {
-              labelKey: 'entities.cuentaPagar.name',
-              path: 'informes/cuenta-pagar',
-            },
-          ],
-        },
-      ],
-    },
-    {
-      kind: 'accordion',
-      id: 'compra-recepcion',
-      labelKey: 'layout.nav.sections.reception',
-      iconClass: 'pi pi-inbox',
-      defaultExpanded: true,
-      groups: [
-        {
-          items: [
-            {
-              labelKey: 'entities.documentoRecibido.name',
-              path: 'recepcion/documentos',
-            },
-            {
-              labelKey: 'entities.correoRecibido.name',
-              path: 'recepcion/correos',
+              labelKey: 'entities.recepcion.name',
+              path: 'utilidades/recepcion',
             },
           ],
         },

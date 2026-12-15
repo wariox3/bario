@@ -162,7 +162,7 @@
             </td>
 
             <td class="comercial-detalle-table__td">
-              <app-item-autocomplete
+              <lib-item-autocomplete
                 formControlName="item"
                 [placeholder]="t().entities.comercialDetalle.itemPlaceholder"
                 [invalid]="row.controls.item.invalid && row.controls.item.touched"
@@ -207,7 +207,7 @@
             @if (modoLotes()) {
               @let linea = lines()[i];
               <td class="comercial-detalle-table__td">
-                <app-lotes-linea-boton
+                <lib-lotes-linea-boton
                   [manejaLote]="linea?.item?.maneja_lote === true"
                   [cantidad]="linea?.cantidad ?? null"
                   [lotes]="linea?.lotes ?? []"
@@ -259,7 +259,7 @@
             </td>
 
             <td class="comercial-detalle-table__td">
-              <app-impuesto-select
+              <lib-impuesto-select
                 variant="celda"
                 [formControl]="row.controls.impuestos_ids"
                 [catalogo]="impuestosCatalog()"
@@ -382,7 +382,7 @@
 </p-popover>
 
 @if (lineaLotes(); as linea) {
-  <app-lotes-linea-dialog
+  <lib-lotes-linea-dialog
     [visible]="true"
     (visibleChange)="$event || lineaLotes.set(null)"
     [item]="linea.controls.item.value?.nombre ?? ''"

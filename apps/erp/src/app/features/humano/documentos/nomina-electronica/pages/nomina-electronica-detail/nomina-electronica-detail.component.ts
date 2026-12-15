@@ -24,7 +24,6 @@ import {
 import { ENTITY_DATA_GATEWAY } from '@erp/core/module-config';
 import type { DocumentEntityConfig } from '@erp/core/module-config';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { humanoDocumentoBreadcrumb } from '@erp/features/humano/shared/humano-breadcrumb';
 import type { AppDict } from '@erp/i18n';
 import {
@@ -44,6 +43,7 @@ import type {
   NominaElectronicaRead,
 } from '../../nomina-electronica.model';
 import { NominaElectronicaService } from '../../nomina-electronica.service';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** Ruta de la ficha de nómina, para navegar desde la pestaña de origen. */
 const NOMINA_DETALLE_PATH = ['nomina', 'detalle'];

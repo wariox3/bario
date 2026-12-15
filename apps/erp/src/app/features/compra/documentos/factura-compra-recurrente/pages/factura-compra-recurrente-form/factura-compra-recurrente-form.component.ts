@@ -83,9 +83,9 @@ import type {
   FacturaCompraRecurrenteRead,
 } from '../../factura-compra-recurrente.model';
 import { SELECT_ENDPOINTS } from '@reddoc/core';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { MasInformacionComponent } from '@erp/features/documentos/components/mas-informacion/mas-informacion.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /** Lo que el guard de salida necesita de cada tabla de líneas. */
 interface FlushableLineTable {

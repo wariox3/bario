@@ -7,9 +7,9 @@ export const EXISTENCIA_ALMACEN_FILTERS_STORAGE_KEY = 'existencia-almacen:filter
  * Columnas del informe: identificación del par ítem/almacén, sus saldos y el
  * costo promedio de la unidad. Leen el JSON, así que van **planas**.
  *
- * **La tabla no ordena.** `excel/` no acepta `ordenamientos`, así que dejar la
- * cabecera ordenable haría que la pantalla y el archivo descargado salieran en
- * órdenes distintos sin que nadie lo avise.
+ * **La tabla no ordena.** El Excel sale sin `ordenamientos` (ver
+ * `InventarioInformeService`), así que dejar la cabecera ordenable haría que la
+ * pantalla y el archivo descargado salieran en órdenes distintos.
  */
 export const EXISTENCIA_ALMACEN_COLUMNS: readonly ColumnDef[] = [
   {

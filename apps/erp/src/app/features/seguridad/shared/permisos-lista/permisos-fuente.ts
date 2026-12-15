@@ -9,8 +9,11 @@ import type { PermisoFila } from '../../sections/grupos/grupo.model';
  * Las escrituras van con `errorToast: false`: la lista avisa cualquier status.
  */
 export interface PermisosFuente {
-  /** Todas las filas del dueño (grupo o usuario). */
-  listar(): Observable<readonly PermisoFila[]>;
+  /**
+   * Todas las filas del dueño (a lo sumo, una por permiso), también las sembradas
+   * con `permitir: false`: esas se reactivan en vez de crearse.
+   */
+  todas(): Observable<readonly PermisoFila[]>;
   /** Alta con `permitir: true`; devuelve la fila creada. */
   dar(permisoId: number): Observable<PermisoFila>;
   /** Para una fila que ya existía con `permitir: false`. */

@@ -60,8 +60,8 @@ import { ComercialDocumentoDetallesComponent } from '@erp/features/documentos/co
 import type { ComercialDetalleGroup } from '@erp/features/documentos/comercial/comercial-documento-detalle.form';
 import { pedidoClienteToFormValue, formValueToPayload } from '../../pedido-cliente.mapper';
 import type { PedidoClienteRead } from '../../pedido-cliente.model';
-import { ComercialDocumentoResumenComponent } from '@erp/features/documentos/comercial/components/comercial-documento-resumen/comercial-documento-resumen.component';
 import { CrearTerceroDirective } from '@erp/features/general/masters/contacto/crear-tercero.directive';
+import { ComercialDocumentoResumenComponent } from '@reddoc/feature-documentos';
 
 /**
  * Formulario de alta/edición de la **cabecera** de un Pedido de cliente.

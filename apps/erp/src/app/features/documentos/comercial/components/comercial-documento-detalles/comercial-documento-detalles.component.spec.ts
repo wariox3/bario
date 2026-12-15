@@ -757,7 +757,7 @@ describe('ComercialDocumentoDetallesComponent — cableado de filas', () => {
   const ITEM_B = { id: 6, nombre: 'Tuerca', precio: 50 };
 
   /** Lectura completa del ítem con un solo impuesto de venta. */
-  function itemLeido(id: number, impuesto: number): unknown {
+  function itemLeido(id: number, impuesto: number): Record<string, unknown> {
     return {
       id,
       nombre: `Ítem ${id}`,

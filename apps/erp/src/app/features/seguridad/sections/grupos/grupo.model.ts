@@ -32,7 +32,10 @@ export interface ModeloFila extends GrupoModeloAcciones {
   readonly id: number;
   readonly modelo: number;
   readonly modelo_nombre: string | null;
+  /** Código de la aplicación (`venta`, `general`…). */
   readonly modelo_app: string | null;
+  readonly modelo_aplicacion_id?: number | null;
+  readonly modelo_aplicacion_nombre?: string | null;
   readonly modelo_tipo: string | null;
 }
 
@@ -53,16 +56,25 @@ export interface GrupoModeloPayload extends GrupoModeloAcciones {
  */
 export const TIPOS_MODELO_CON_PERMISO: readonly string[] = ['A', 'M'];
 
-/** Tipo de un permiso del catálogo (`GenSeguridadPermiso.Tipo`). */
-export type TipoPermiso = 'I' | 'T' | 'U' | 'P';
+/**
+ * Tipo de un permiso del catálogo (`GenSeguridadPermiso.Tipo`). `F` son las
+ * funciones (programación, aporte, conciliación…): se tienen enteras o no, y ya
+ * no se dan por modelo.
+ */
+export type TipoPermiso = 'F' | 'I' | 'T' | 'U' | 'P';
 
-/** Orden de las bandas de tipo dentro de cada app, el mismo del backend. */
-export const TIPOS_PERMISO: readonly TipoPermiso[] = ['I', 'T', 'U', 'P'];
+/**
+ * Tipos para filtrar el catálogo. Las funciones van primero: son lo de más peso
+ * de la aplicación.
+ */
+export const TIPOS_PERMISO: readonly TipoPermiso[] = ['F', 'I', 'T', 'U', 'P'];
 
 /** Entrada del catálogo `gen_seguridad_permiso` (sembrado, solo lectura). */
 export interface PermisoCatalogo {
   readonly id: number;
   readonly app: string;
+  readonly aplicacion: number;
+  readonly aplicacion_nombre: string;
   readonly codigo: string;
   readonly nombre: string;
   readonly tipo: TipoPermiso;
@@ -74,6 +86,11 @@ export interface PermisoCatalogo {
 export interface PermisoFila {
   readonly id: number;
   readonly permiso: number;
+  /** Código de la aplicación (`venta`, `general`…). */
+  readonly permiso_app: string;
+  readonly permiso_aplicacion_nombre: string;
+  readonly permiso_nombre: string;
+  readonly permiso_tipo: TipoPermiso;
   readonly permitir: boolean;
 }
 
@@ -81,11 +98,6 @@ export interface PermisoFila {
 export interface GrupoPermiso extends PermisoFila {
   readonly grupo: number;
   readonly grupo_nombre?: string | null;
-  readonly permiso_app?: string | null;
-  readonly permiso_codigo?: string | null;
-  readonly permiso_nombre?: string | null;
-  readonly permiso_tipo?: TipoPermiso | null;
-  readonly permiso_tipo_nombre?: string | null;
 }
 
 export interface GrupoPermisoPayload {
@@ -94,11 +106,74 @@ export interface GrupoPermisoPayload {
   permitir: boolean;
 }
 
-/** Opción de `GET /general/modelo/seleccionar/` (ese sí existe). */
+/** Opción de `GET /general/aplicacion/seleccionar/`. */
+export interface AplicacionOpcion {
+  readonly id: number;
+  readonly nombre: string;
+}
+
+/** Opción del catálogo de modelos (`POST /general/modelo/lista/`). */
 export interface ModeloOpcion {
   readonly id: number;
   readonly nombre: string;
+  /** Código de la aplicación (`venta`, `general`…). */
   readonly app: string;
+  readonly aplicacion?: number | null;
+  readonly aplicacion_nombre?: string | null;
   readonly tipo: string;
   readonly tipo_nombre: string;
+}
+
+// ── Documentos ──────────────────────────────────────────────────────────────
+
+/**
+ * Acciones sobre los documentos de un tipo, en el orden de las columnas.
+ * `aprobar` cubre también emitir y notificar; `anular`, desaprobar y anular un
+ * pago. Contabilizar, adjuntos e imágenes no se permiten por acá: los usa
+ * cualquier miembro.
+ */
+export const ACCIONES_DOCUMENTO = [
+  'leer',
+  'crear',
+  'editar',
+  'eliminar',
+  'aprobar',
+  'anular',
+] as const;
+export type AccionDocumento = (typeof ACCIONES_DOCUMENTO)[number];
+
+/** Las 6 banderas de una fila de tipo de documento. */
+export type DocumentoAcciones = Readonly<Record<AccionDocumento, boolean>>;
+
+/**
+ * Lo común a una fila de tipo de documento, sea de un grupo o de un usuario.
+ * `GenDocumento` es un solo modelo para facturas, compras y nóminas: por eso se
+ * permite por `GenDocumentoTipo` y no en la matriz de modelos.
+ */
+export interface DocumentoFila extends DocumentoAcciones {
+  readonly id: number;
+  readonly documento_tipo: number;
+  readonly documento_tipo_nombre: string | null;
+  readonly documento_tipo_aplicacion_id: number | null;
+  readonly documento_tipo_aplicacion_nombre: string | null;
+  readonly documento_tipo_documento_clase_grupo: number | null;
+}
+
+/** Fila de `gen_seguridad_grupo_documento`. */
+export interface GrupoDocumento extends DocumentoFila {
+  readonly grupo: number;
+  readonly grupo_nombre: string | null;
+}
+
+export interface GrupoDocumentoPayload extends DocumentoAcciones {
+  grupo: number;
+  documento_tipo: number;
+}
+
+/** Opción del catálogo de tipos de documento (`GET /general/documento-tipo/configuracion/`). */
+export interface DocumentoTipoOpcion {
+  readonly id: number;
+  readonly nombre: string;
+  readonly aplicacion: number | null;
+  readonly aplicacion_nombre: string | null;
 }

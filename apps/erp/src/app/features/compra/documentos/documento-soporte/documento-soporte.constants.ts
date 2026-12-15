@@ -105,7 +105,7 @@ export const DOCUMENTO_SOPORTE_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const DOCUMENTO_SOPORTE_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.documentoSoporte.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.documentoSoporte.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.documentoSoporte.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

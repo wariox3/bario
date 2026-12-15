@@ -19,7 +19,6 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import { humanoDocumentoBreadcrumb } from '@erp/features/humano/shared/humano-breadcrumb';
 import type { AppDict } from '@erp/i18n';
 import {
@@ -27,6 +26,7 @@ import {
   SEGURIDAD_SOCIAL_DETALLE_COLUMNS,
 } from '../../seguridad-social.constants';
 import type { SeguridadSocialDetalleRead, SeguridadSocialRead } from '../../seguridad-social.model';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /**
  * Ficha de un **aporte a seguridad social** — solo lectura.

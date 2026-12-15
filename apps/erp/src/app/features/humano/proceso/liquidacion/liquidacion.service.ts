@@ -121,9 +121,6 @@ export class LiquidacionService extends BaseHttpService {
    * El ERP anterior tiene este endpoint en su servicio y **nunca lo llama**: su
    * modal solo crea, así que corregir un valor obliga a borrar y volver a
    * cargarlo. Acá el modal lo usa.
-   *
-   * ⚠️ El backend todavía no publica `PATCH liquidacion-adicional/{id}/`: se
-   * pidió (ver `docs/liquidacion-pendientes.md`).
    */
   actualizarAdicional(
     id: number,

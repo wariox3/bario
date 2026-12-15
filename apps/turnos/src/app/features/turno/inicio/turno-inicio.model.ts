@@ -1,5 +1,5 @@
 /**
- * Tipos de la respuesta de `/general/documento/analitica-horas/`.
+ * Tipos de la respuesta de `/turno/tarjeta/analitica-horas/`.
  *
  * Reflejan el payload que devuelve el backend para alimentar los KPIs y
  * gráficos del inicio de Turno (etapa 2).

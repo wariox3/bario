@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Inventario valorizado**
- * (`POST /inventario/informe/lista/`, `informe: 'inventario_valorizado'`).
+ * (`POST /inventario/informe/inventario-valorizado/`).
  *
  * Es la fila de `Existencia` más la valorización: el costo promedio ponderado
  * de la unidad y el costo total de las existencias. El grano sigue siendo el

@@ -10,23 +10,19 @@ import {
 import type { CuentaPagar } from './cuenta-pagar.model';
 
 /**
- * Identificador del informe que el backend lee del body para acotar `documento`
- * a las cuentas por pagar aprobadas con saldo pendiente.
+co * Endpoint del informe. Responde la página JSON; con `excel: true` en el body,
+ * el .xlsx de todos los registros filtrados.
  */
-export const CUENTA_PAGAR_INFORME = 'pagar_pendiente';
-
-/** Endpoint del informe (acciones: `lista/`, `excel/`). */
-export const CUENTA_PAGAR_ENDPOINT = '/general/documento-informe/';
+export const CUENTA_PAGAR_ENDPOINT = '/tesoreria/informe/pagar-pendiente/';
 
 /**
  * Servicio HTTP del informe **Cuentas por pagar**.
  *
- * Consume el endpoint de informes `documento-informe` como **informe de solo
- * lectura**: `list` (página paginada) y `exportUrl` (descarga). El backend
- * distingue el informe por el campo `informe` que viaja en el body del POST
- * (junto a `filtros`/`ordenamientos`) — ese identificador ya encapsula los
- * filtros base (por pagar, aprobado, pendiente > 0). La paginación va como
- * query params.
+ * Informe de solo lectura sobre `tesoreria/informe/pagar-pendiente/`: `list`
+ * (página paginada) y `exportUrl` (descarga, el mismo endpoint con
+ * `excel: true`). El backend ya acota a los documentos por pagar aprobados, no
+ * anulados y con saldo pendiente. Los filtros y el orden viajan en el body del
+ * POST; la paginación, como query params.
  *
  * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
@@ -34,14 +30,15 @@ export const CUENTA_PAGAR_ENDPOINT = '/general/documento-informe/';
 export class CuentaPagarService extends BaseHttpService {
   private readonly resourcePath = CUENTA_PAGAR_ENDPOINT;
 
-  /** URL absoluta de la acción de exportar (la usa `FileDownloadService`). */
-  readonly exportUrl = `${CUENTA_PAGAR_ENDPOINT}excel/`;
+  /** URL de la descarga (la usa `FileDownloadService`, con `excel: true` en el body). */
+  readonly exportUrl = CUENTA_PAGAR_ENDPOINT;
 
   list(query: ListQuery): Observable<PaginatedResponse<CuentaPagar>> {
     return this.post<PaginatedResponse<CuentaPagar>>(
-      this.resourcePath + 'lista/',
-      { ...buildListBody(query), informe: CUENTA_PAGAR_INFORME },
+      this.resourcePath,
+      buildListBody(query),
       buildListParams(query),
+      { pageContent: true },
     );
   }
 }

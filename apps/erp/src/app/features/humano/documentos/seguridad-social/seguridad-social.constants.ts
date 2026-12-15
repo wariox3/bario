@@ -68,7 +68,7 @@ export const SEGURIDAD_SOCIAL_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const SEGURIDAD_SOCIAL_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'string' },
+  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'number' },
   { name: 'fecha', displayNameKey: `${I18N}.columns.desde`, type: 'date' },
   { name: 'fecha_hasta', displayNameKey: `${I18N}.columns.hasta`, type: 'date' },
   {

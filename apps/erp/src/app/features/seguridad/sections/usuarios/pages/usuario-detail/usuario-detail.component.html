@@ -138,25 +138,37 @@
     <div class="px-5 pt-3 pb-6">
       <p-tabs [value]="activeTab()" (valueChange)="onTabChange($any($event))" class="detalle-tabs">
         <p-tablist>
-          <p-tab value="modelos">{{ det.tabs.modelos }}</p-tab>
-          <p-tab value="permisos">{{ det.tabs.permisos }}</p-tab>
+          <p-tab value="documentos">{{ det.tabs.documentos }}</p-tab>
+          <p-tab value="administradores">{{ det.tabs.administradores }}</p-tab>
+          <p-tab value="herramientas">{{ det.tabs.herramientas }}</p-tab>
           <p-tab value="grupos">{{ det.tabs.grupos }}</p-tab>
         </p-tablist>
 
         <p-tabpanels>
-          <p-tabpanel value="modelos">
+          <p-tabpanel value="documentos">
             <!-- El aire bajo la tira vive aquí (pt-7): el padding de .p-tabpanels no es confiable. -->
             <div class="pt-7">
               <!-- Montado solo con la pestaña activa: pide sus datos al entrar a ella. -->
-              @if (activeTab() === 'modelos') {
+              @if (activeTab() === 'documentos') {
+                <app-usuario-documentos-panel
+                  [usuarioId]="u.usuario_id"
+                  [soloLectura]="u.soporte"
+                />
+              }
+            </div>
+          </p-tabpanel>
+
+          <p-tabpanel value="administradores">
+            <div class="pt-7">
+              @if (activeTab() === 'administradores') {
                 <app-usuario-modelos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />
               }
             </div>
           </p-tabpanel>
 
-          <p-tabpanel value="permisos">
+          <p-tabpanel value="herramientas">
             <div class="pt-7">
-              @if (activeTab() === 'permisos') {
+              @if (activeTab() === 'herramientas') {
                 <app-usuario-permisos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />
               }
             </div>

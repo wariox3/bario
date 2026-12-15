@@ -21,7 +21,6 @@ import {
 } from '@erp/core/module-config';
 import type { CapacidadesDocumento, DocumentEntityConfig } from '@erp/core/module-config';
 import { DocumentDetailActionsComponent } from '@erp/core/module-config/components/document-detail-actions/document-detail-actions.component';
-import { DocumentEstadosComponent } from '@erp/core/module-config/components/document-estados/document-estados.component';
 import type { AppDict } from '@erp/i18n';
 import { ContableDocumentoLineasTableComponent } from '@erp/features/documentos/contable/components/contable-documento-lineas-table/contable-documento-lineas-table.component';
 import { ContableDocumentoResumenComponent } from '@erp/features/documentos/contable/components/contable-documento-resumen/contable-documento-resumen.component';
@@ -36,6 +35,7 @@ import type {
 } from '@erp/features/documentos/contable/contable-documento-detalle.types';
 import { egresoToFormValue } from '../../egreso.mapper';
 import type { EgresoRead } from '../../egreso.model';
+import { DocumentEstadosComponent } from '@reddoc/feature-documentos';
 
 /** Cabecera legible del egreso para la ficha (solo lo que trae `getById`). */
 interface CabeceraView {
@@ -120,10 +120,17 @@ export class EgresoDetailComponent implements OnInit {
    * Qué acciones ofrece la botonera con las banderas actuales. La regla vive en
    * `documento.estado.ts` (módulo puro y testeado), no en los `[disabled]` del
    * template, que es donde el ERP anterior terminó contradiciéndose.
+   *
+   * Excepción del egreso: **Corregir** solo lo bloquea estar contabilizado. La
+   * regla común pide además que esté aprobado y sin anular.
    */
   protected readonly capacidades = computed<CapacidadesDocumento>(() => {
     const cab = this.cabecera();
-    return cab ? capacidadesDocumento(cab.estados) : CAPACIDADES_DOCUMENTO_VACIAS;
+    if (!cab) return CAPACIDADES_DOCUMENTO_VACIAS;
+    return {
+      ...capacidadesDocumento(cab.estados),
+      puedeCorregir: !cab.estados.estado_contabilizado,
+    };
   });
 
   /** Resumen contable del desembolso: débitos, créditos y neto (`débitos − créditos`). */

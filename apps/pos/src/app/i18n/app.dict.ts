@@ -1,5 +1,9 @@
 import type { ContenedoresTranslationsHost } from '@reddoc/feature-contenedores/i18n';
 import type {
+  FichaDocumentoTranslationsHost,
+  FormularioDocumentoTranslationsHost,
+} from '@reddoc/feature-documentos/i18n';
+import type {
   AplicacionesSelectorTranslationsHost,
   AppSwitcherTranslationsHost,
   AuthTranslationsHost,
@@ -7,7 +11,7 @@ import type {
   SaludoTranslationsHost,
   SoporteTranslationsHost,
 } from '@reddoc/ui/i18n';
-import type { PosNavKey } from '../layouts/workspace-layout/workspace-menu';
+import type { PosNavKey, PosSeccionKey } from '../layouts/workspace-layout/workspace-menu';
 import type { FaseCobro } from '../features/vender/cobro/cobro.model';
 import type { MedioPagoId } from '../features/vender/cobro/medios-pago';
 
@@ -23,8 +27,11 @@ export interface AppDict
     PhoneInputTranslationsHost,
     SaludoTranslationsHost,
     ContenedoresTranslationsHost,
+    FichaDocumentoTranslationsHost,
+    FormularioDocumentoTranslationsHost,
     AplicacionesSelectorTranslationsHost {
   common: {
+    accessDenied: { title: string; sub: string; back: string };
     comingSoon: string;
     actions: {
       new: string;
@@ -146,6 +153,8 @@ export interface AppDict
     };
     /** Etiqueta de cada sección del sidebar; las claves salen de `WORKSPACE_MENU`. */
     nav: Record<PosNavKey, string>;
+    /** Título de cada sección del sidebar. */
+    secciones: Record<PosSeccionKey, string>;
     sidebar: { colapsar: string; expandir: string };
     /** Otra pestaña del navegador tiene la caja de esta empresa. */
     pestanaOcupada: { titulo: string; desc: string; esperando: string; cambiarEmpresa: string };
@@ -572,12 +581,12 @@ export interface AppDict
       toasts: { exito: { title: string; desc: string }; error: { title: string } };
     };
   };
-  historial: {
-    buscar: string;
+  /** Listados de la sección Documentos (factura POS, notas de ajuste, devoluciones…). */
+  documentos: {
     columns: {
+      id: string;
       numero: string;
       fecha: string;
-      tipo: string;
       identificacion: string;
       contacto: string;
       subtotal: string;
@@ -585,17 +594,165 @@ export interface AppDict
       total: string;
       aprobado: string;
       anulado: string;
+      contabilizado: string;
       electronico: string;
     };
-    filtros: { aprobado: string; anulado: string; electronico: string };
-    acciones: { imprimir: string; imprimirLista: string; imprimirZip: string };
-    /** `message` lleva `{n}`, la cantidad de ventas. */
+    filtros: { aprobado: string; anulado: string; contabilizado: string; electronico: string };
+    acciones: {
+      devolver: string;
+      imprimirLista: string;
+      imprimirZip: string;
+    };
+    /** `message` lleva `{n}`, la cantidad de documentos. */
     confirmarImpresion: { header: string; message: string; accept: string; reject: string };
     toasts: {
       imprimirError: { title: string; desc: string };
       generando: { title: string; desc: string };
       sinCriterio: { title: string; desc: string };
       vacio: { title: string; desc: string };
+    };
+    /** Ficha de un documento: cabecera, acciones y avisos. */
+    ficha: {
+      sections: { general: string; detalles: string; pagos: string };
+      labels: {
+        numero: string;
+        cliente: string;
+        identificacion: string;
+        fecha: string;
+        fechaVence: string;
+        plazoPago: string;
+        metodoPago: string;
+        sede: string;
+        almacen: string;
+        asesor: string;
+        ordenCompra: string;
+        documentoReferencia: string;
+        conceptoCorreccion: string;
+        cue: string;
+        verDian: string;
+        comentario: string;
+      };
+      notFound: { title: string; desc: string };
+      acciones: {
+        aprobar: string;
+        desaprobar: string;
+        anular: string;
+        imprimir: string;
+        acciones: string;
+        opciones: string;
+      };
+      confirmAprobar: { header: string; message: string };
+      confirmDesaprobar: { header: string; message: string };
+      confirmAnular: { header: string; message: string };
+      toasts: {
+        lineasError: { title: string; desc: string };
+        aprobarSuccess: { title: string; desc: string };
+        aprobarError: { title: string; desc: string };
+        desaprobarSuccess: { title: string; desc: string };
+        desaprobarError: { title: string; desc: string };
+        anularSuccess: { title: string; desc: string };
+        anularError: { title: string; desc: string };
+      };
+    };
+    formulario: {
+      createHint: string;
+      editHint: string;
+      pagosHint: string;
+      tabs: { detalles: string; pagos: string };
+      fields: {
+        cliente: string;
+        clientePlaceholder: string;
+        fecha: string;
+        fechaVence: string;
+        plazoPago: string;
+        plazoPagoPlaceholder: string;
+        sede: string;
+        sedePlaceholder: string;
+        almacen: string;
+        almacenPlaceholder: string;
+        metodoPago: string;
+        metodoPagoPlaceholder: string;
+        asesor: string;
+        asesorPlaceholder: string;
+        ordenCompra: string;
+        ordenCompraPlaceholder: string;
+        comentario: string;
+        comentarioPlaceholder: string;
+        documentoReferencia: string;
+        documentoReferenciaPlaceholder: string;
+        documentoReferenciaDisabled: string;
+        documentoReferenciaEmpty: string;
+        conceptoCorreccion: string;
+        conceptoCorreccionPlaceholder: string;
+      };
+      validation: { required: string; ordenCompraMax: string; comentarioMax: string };
+      toasts: {
+        sinTurno: { title: string; desc: string };
+        turnoDesconocido: { title: string; desc: string };
+        createSuccess: { title: string; desc: string };
+        createError: { title: string; desc: string };
+        editSuccess: { title: string; desc: string };
+        editError: { title: string; desc: string };
+      };
+      editBloqueado: { title: string; desc: string };
+      salir: {
+        leaveHeader: string;
+        leaveMessage: string;
+        leaveConfirm: string;
+      };
+      cargarReferencia: {
+        button: string;
+        confirmHeader: string;
+        confirmMessage: string;
+        confirmMessageConPagos: string;
+        confirmAccept: string;
+        toasts: {
+          success: { title: string; desc: string };
+          successConPagos: { title: string; desc: string };
+          sinLineas: { title: string; desc: string };
+          error: { title: string; desc: string };
+        };
+      };
+    };
+    lineas: {
+      empty: string;
+      cargando: string;
+      addLine: string;
+      removeLine: string;
+      pendingSuffix: string;
+      impuestosTitle: string;
+      impuestosAdd: string;
+      impuestosRemove: string;
+      impuestosBuscar: string;
+      itemPlaceholder: string;
+      detallePlaceholder: string;
+      almacenPlaceholder: string;
+      confirmDeleteLine: string;
+      confirmDeleteLines: string;
+      removeSelected: string;
+      selectLine: string;
+      selectAllLines: string;
+      createItem: string;
+      extraerIva: { title: string; baseLabel: string; apply: string };
+      columns: {
+        linea: string;
+        ref: string;
+        item: string;
+        almacen: string;
+        centroCosto: string;
+        cantidad: string;
+        lotes: string;
+        precio: string;
+        descuento: string;
+        subtotal: string;
+        impuesto: string;
+        neto: string;
+        detalle: string;
+        acciones: string;
+      };
+      toasts: {
+        lineSaveError: { title: string; desc: string };
+      };
     };
   };
   configuracion: {

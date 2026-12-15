@@ -1,13 +1,16 @@
 import { Injectable } from '@angular/core';
 import { MovimientoInformeService } from '../../shared/movimiento-informe.service';
-import type { InformeAuxiliarCuentaRow, InformeId } from '../../shared/movimiento-informe.types';
+import {
+  INFORME_CONTABLE_ENDPOINT,
+  type InformeAuxiliarCuentaRow,
+} from '../../shared/movimiento-informe.types';
 
 /**
  * Servicio HTTP del informe **Auxiliar de cuenta**.
  *
- * Toda la mecánica —las tres acciones sobre `/contabilidad/movimiento-informe-base/`,
+ * Toda la mecánica —la página, los totales y el Excel sobre su endpoint,
  * el body común, la paginación por query params— vive en
- * `MovimientoInformeService`; acá solo se declara el discriminador.
+ * `MovimientoInformeService`; acá solo se declara el endpoint.
  *
  * Bajo cada auxiliar del plan cuelga una fila por asiento del rango, sin abrir
  * por tercero. Sus filas son las más angostas de los tres auxiliares: sobre las
@@ -15,5 +18,5 @@ import type { InformeAuxiliarCuentaRow, InformeId } from '../../shared/movimient
  */
 @Injectable({ providedIn: 'root' })
 export class AuxiliarCuentaService extends MovimientoInformeService<InformeAuxiliarCuentaRow> {
-  protected readonly informe: InformeId = 'auxiliar_cuenta';
+  protected readonly endpoint = INFORME_CONTABLE_ENDPOINT.auxiliarCuenta;
 }

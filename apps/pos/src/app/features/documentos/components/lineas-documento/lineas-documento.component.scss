@@ -1,0 +1,84 @@
+.comercial-detalle-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+
+  // ── Densidad de los controles de la línea ────────────────────────────────
+  // Los inputs viven dentro de componentes hijos (`p-inputnumber`,
+  // `lib-item-autocomplete`, `lib-impuesto-select`), así que el CSS scoped de
+  // este componente no los alcanza. Lo que sí los alcanza son las **variables**
+  // del tema de PrimeNG: heredan por DOM sin importar la encapsulación, y todo
+  // control de formulario deriva su caja de `--p-form-field-*`. Declararlas acá
+  // achica cualquier control dentro de la tabla —presente o futuro— sin tocar
+  // el tema global ni la API de los wrappers.
+  //
+  // Los paneles (autocomplete, multiselect) van con `appendTo="body"`: quedan
+  // fuera de este scope y conservan su tamaño normal, que es lo que se quiere
+  // para leer opciones.
+  --p-form-field-padding-y: 0.25rem;
+  --p-form-field-padding-x: 0.45rem;
+}
+
+// Lo único que no sale de una variable: el CSS base de PrimeNG fija
+// `font-size: 1rem` a mano, tanto en `.p-inputtext` (input, inputnumber,
+// autocomplete) como en `.p-select-label` (el select de almacén). El padding sí
+// lo heredan de los tokens de arriba; el tamaño de letra hay que bajarlo acá.
+// `::ng-deep` acotado a la tabla evita un override global — mismo recurso que
+// usa `lib-impuesto-select` para su variante celda, que ya se estiliza sola.
+.comercial-detalle-table ::ng-deep :is(.p-inputtext, .p-select-label) {
+  font-size: 0.78rem;
+}
+
+// Cabecera: etiquetas discretas en mayúscula, sticky al hacer scroll (igual que
+// la familia servicio, para uniformidad entre tablas de detalle).
+.comercial-detalle-table__th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--brand-muted, #64748b);
+  // Opaco para que las filas no se transparenten bajo el header al scrollear.
+  background: #f8f9fa;
+  // box-shadow en vez de border-bottom: con border-collapse el borde se despega
+  // del header sticky al scrollear; el inset shadow se mantiene fijo.
+  box-shadow: inset 0 -1px 0 rgba(20, 48, 73, 0.1);
+}
+
+.comercial-detalle-table__td {
+  padding: 0.3rem 0.5rem;
+  vertical-align: middle;
+}
+
+// Separador entre filas (no border-bottom en cada celda): más limpio al scrollear.
+.comercial-detalle-table__row + .comercial-detalle-table__row .comercial-detalle-table__td {
+  border-top: 1px solid rgba(20, 48, 73, 0.07);
+}
+
+.comercial-detalle-table__row:hover .comercial-detalle-table__td {
+  background: rgba(20, 48, 73, 0.015);
+}
+
+// Línea sin guardar: tinte ámbar tenue + marca al margen (asiento sin postear).
+.comercial-detalle-table__row--pending .comercial-detalle-table__td {
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.comercial-detalle-table__row--pending .comercial-detalle-table__td:first-child {
+  box-shadow: inset 3px 0 0 0 rgba(217, 119, 6, 0.85);
+}
+
+.comercial-detalle-table__row--pending:hover .comercial-detalle-table__td {
+  background: rgba(245, 158, 11, 0.08);
+}
+
+// Línea marcada para quitar en bloque. Va después de la pendiente: si es las dos
+// cosas, manda la selección (es lo que la persona está mirando).
+.comercial-detalle-table__row--selected .comercial-detalle-table__td,
+.comercial-detalle-table__row--selected:hover .comercial-detalle-table__td {
+  background: rgba(119, 170, 215, 0.12);
+}

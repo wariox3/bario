@@ -1,7 +1,14 @@
-import { HttpErrorResponse, HttpHandlerFn, HttpRequest, HttpResponse } from '@angular/common/http';
+import {
+  HttpContext,
+  HttpErrorResponse,
+  HttpHandlerFn,
+  HttpRequest,
+  HttpResponse,
+} from '@angular/common/http';
 import type { Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { handleForbidden, handleUnauthorized } from './error-handlers';
+import { PAGE_CONTENT } from './error-http-context';
 import type { ForbiddenPageStore } from '../errors/forbidden-page.store';
 import { TokenRefreshService } from '../services/token-refresh.service';
 import type { ToastService } from '../services/toast.service';
@@ -80,6 +87,76 @@ describe('handleForbidden', () => {
         expect(blocked).toEqual([]);
         done();
       },
+    });
+  });
+
+  describe('marca PAGE_CONTENT', () => {
+    const conMarca = (valor: boolean) => new HttpContext().set(PAGE_CONTENT, valor);
+
+    it('bloquea la pantalla con un informe marcado, aunque no termine en lista/', (done) => {
+      const { run, toast, blocked } = setup();
+      const req = new HttpRequest(
+        'POST',
+        '/api/venta/informe/venta-item/?page=1',
+        { filtros: [] },
+        { context: conMarca(true) },
+      );
+
+      run(req).subscribe({
+        complete: () => {
+          expect(blocked).toEqual(['No tienes acceso a este recurso.']);
+          expect(toast.error).not.toHaveBeenCalled();
+          done();
+        },
+        error: () => done.fail('el error no debe propagarse: lo muestra la pantalla'),
+      });
+    });
+
+    it('bloquea la pantalla con un GET marcado', (done) => {
+      const { run, blocked } = setup();
+      const req = new HttpRequest('GET', '/api/compra/utilidad/recepcion/documento/', {
+        context: conMarca(true),
+      });
+
+      run(req).subscribe({
+        complete: () => {
+          expect(blocked).toHaveLength(1);
+          done();
+        },
+      });
+    });
+
+    it('con la marca en false no bloquea, aunque sea un POST a lista/', (done) => {
+      const { run, toast, blocked } = setup();
+      const req = new HttpRequest(
+        'POST',
+        '/api/general/contacto/lista/',
+        {},
+        {
+          context: conMarca(false),
+        },
+      );
+
+      run(req).subscribe({
+        error: () => {
+          expect(blocked).toEqual([]);
+          expect(toast.error).toHaveBeenCalled();
+          done();
+        },
+      });
+    });
+
+    it('sin marca, el mismo endpoint del informe (el Excel) solo avisa', (done) => {
+      const { run, toast, blocked } = setup();
+      const req = new HttpRequest('POST', '/api/venta/informe/venta-item/', { excel: true });
+
+      run(req).subscribe({
+        error: () => {
+          expect(blocked).toEqual([]);
+          expect(toast.error).toHaveBeenCalled();
+          done();
+        },
+      });
     });
   });
 });

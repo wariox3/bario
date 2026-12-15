@@ -1,5 +1,11 @@
 import type { Route } from '@angular/router';
-import { MODELO, withPermission } from '@erp/core/permissions';
+import {
+  INFORME,
+  MODELO,
+  PROCESO,
+  withPermisoSeguridad,
+  withPermission,
+} from '@erp/core/permissions';
 import { rutaContactos } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
@@ -61,13 +67,18 @@ export const CONTABILIDAD_ROUTES: Route[] = [
         pathMatch: 'full',
         redirectTo: 'conciliacion',
       },
-      {
-        path: 'utilidades/inconsistencias',
-        loadChildren: () =>
-          import('./utilidades/inconsistencias/inconsistencias.routes').then(
-            (m) => m.INCONSISTENCIAS_ROUTES,
-          ),
-      },
+      // Al entrar solo pide el selector de periodos, abierto a cualquier miembro:
+      // sin guard, el 403 recién saldría al analizar (que exige crear periodos).
+      ...withPermisoSeguridad(
+        { modelo: MODELO.contabilidad.periodo, accion: 'crear' },
+        {
+          path: 'utilidades/inconsistencias',
+          loadChildren: () =>
+            import('./utilidades/inconsistencias/inconsistencias.routes').then(
+              (m) => m.INCONSISTENCIAS_ROUTES,
+            ),
+        },
+      ),
       {
         path: 'utilidades/contabilizar',
         loadChildren: () =>
@@ -83,13 +94,13 @@ export const CONTABILIDAD_ROUTES: Route[] = [
             (m) => m.MOVIMIENTO_UTILIDAD_ROUTES,
           ),
       },
-      {
+      ...withPermisoSeguridad(PROCESO.validarDepreciacion, {
         path: 'proceso/validar-depreciacion',
         loadChildren: () =>
           import('./procesos/validar-depreciacion/validar-depreciacion.routes').then(
             (m) => m.VALIDAR_DEPRECIACION_ROUTES,
           ),
-      },
+      }),
       {
         path: 'informes/movimientos',
         loadChildren: () =>
@@ -102,67 +113,67 @@ export const CONTABILIDAD_ROUTES: Route[] = [
         pathMatch: 'full',
         redirectTo: 'informes/movimientos',
       },
-      {
+      ...withPermisoSeguridad(INFORME.balancePrueba, {
         path: 'informes/balance-prueba',
         loadChildren: () =>
           import('./informes/balance-prueba/balance-prueba.routes').then(
             (m) => m.BALANCE_PRUEBA_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.balancePruebaContacto, {
         path: 'informes/balance-prueba-contacto',
         loadChildren: () =>
           import('./informes/balance-prueba-contacto/balance-prueba-contacto.routes').then(
             (m) => m.BALANCE_PRUEBA_CONTACTO_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.estadoSituacionFinanciera, {
         path: 'informes/estado-situacion-financiera',
         loadChildren: () =>
           import('./informes/estado-situacion-financiera/estado-situacion-financiera.routes').then(
             (m) => m.ESTADO_SITUACION_FINANCIERA_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.estadoResultados, {
         path: 'informes/estado-resultados',
         loadChildren: () =>
           import('./informes/estado-resultados/estado-resultados.routes').then(
             (m) => m.ESTADO_RESULTADOS_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.certificadoRetencion, {
         path: 'informes/certificado-retencion',
         loadChildren: () =>
           import('./informes/certificado-retencion/certificado-retencion.routes').then(
             (m) => m.CERTIFICADO_RETENCION_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.bases, {
         path: 'informes/base',
         loadChildren: () =>
           import('./informes/base/base.routes').then((m) => m.INFORME_BASE_ROUTES),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.auxiliarContacto, {
         path: 'informes/auxiliar-contacto',
         loadChildren: () =>
           import('./informes/auxiliar-contacto/auxiliar-contacto.routes').then(
             (m) => m.AUXILIAR_CONTACTO_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.auxiliarGeneral, {
         path: 'informes/auxiliar-general',
         loadChildren: () =>
           import('./informes/auxiliar-general/auxiliar-general.routes').then(
             (m) => m.AUXILIAR_GENERAL_ROUTES,
           ),
-      },
-      {
+      }),
+      ...withPermisoSeguridad(INFORME.auxiliarCuenta, {
         path: 'informes/auxiliar-cuenta',
         loadChildren: () =>
           import('./informes/auxiliar-cuenta/auxiliar-cuenta.routes').then(
             (m) => m.AUXILIAR_CUENTA_ROUTES,
           ),
-      },
+      }),
       // Master compartido: los informes contables se abren por tercero, así que
       // conviene tenerlo a mano sin cambiar de módulo.
       ...rutaContactos(),

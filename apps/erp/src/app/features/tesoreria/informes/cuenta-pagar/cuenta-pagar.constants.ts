@@ -103,7 +103,7 @@ export const CUENTA_PAGAR_COLUMNS: readonly ColumnDef[] = [
  */
 export const CUENTA_PAGAR_FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: 'entities.cuentaPagar.columns.id', type: 'number' },
-  { name: 'numero', displayNameKey: 'entities.cuentaPagar.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.cuentaPagar.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.cuentaPagar.columns.fecha', type: 'date' },
   {
     name: 'documento_tipo_id',

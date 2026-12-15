@@ -4,7 +4,7 @@ import { BaseHttpService } from '@reddoc/core';
 import type { RegenerarHorasResult } from './regenerar-horas.model';
 
 /** Endpoint del proceso: recalcula las horas de las líneas de documento del período. */
-export const REGENERAR_HORAS_ENDPOINT = '/general/documento-detalle/regenerar-horas/';
+export const REGENERAR_HORAS_ENDPOINT = '/turno/proceso/regenerar-horas/';
 
 /**
  * Servicio HTTP del proceso **Regenerar horas** (módulo Turno).
@@ -14,7 +14,7 @@ export const REGENERAR_HORAS_ENDPOINT = '/general/documento-detalle/regenerar-ho
  * `documento-detalle` del período — el insumo del grid de programación.
  *
  * `tenantScoped` queda en su default `true`: el endpoint vive en el schema del
- * tenant, igual que el resto de `/general/...`.
+ * tenant. Exige el permiso del proceso `regenerar_horas` de Turno.
  */
 @Injectable({ providedIn: 'root' })
 export class RegenerarHorasService extends BaseHttpService {

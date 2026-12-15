@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import {
+  FileDownloadService,
   FilterStorageService,
   I18nService,
   TenantService,
@@ -25,14 +26,14 @@ import {
   HISTORIAL_MOVIMIENTO_COLUMNS,
   HISTORIAL_MOVIMIENTO_FILTER_FIELDS,
   HISTORIAL_MOVIMIENTO_FILTERS_STORAGE_KEY,
+  HISTORIAL_MOVIMIENTO_TRAILING_ACTIONS,
 } from '../../historial-movimiento.constants';
 
 /**
  * Informe **Historial de movimientos** del módulo Inventario.
  *
  * Lista de solo lectura sobre las líneas de documento que movieron inventario:
- * paginación y filtros. **Sin exportación** — el ERP legacy tenía el botón de
- * Excel apagado en este informe, así que el toolbar solo ofrece filtros.
+ * paginación, filtros y descarga de Excel.
  */
 @Component({
   selector: 'app-historial-movimiento-list',
@@ -44,6 +45,7 @@ import {
 export class HistorialMovimientoListComponent {
   // ── Colaboradores ─────────────────────────────────────────────────────────
   private readonly service = inject(HistorialMovimientoService);
+  private readonly fileDownload = inject(FileDownloadService);
   private readonly filterStorage = inject(FilterStorageService);
   private readonly tenant = inject(TenantService);
   private readonly activeModule = inject(ActiveModuleStore);
@@ -64,6 +66,7 @@ export class HistorialMovimientoListComponent {
   protected readonly filtersVisible = signal(false);
   /** Fila del modal a enfocar al abrirlo desde una píldora; `null` desde el botón. */
   protected readonly filterFocusRow = signal<number | null>(null);
+  protected readonly isExportingExcel = signal(false);
 
   // ── Derivados ─────────────────────────────────────────────────────────────
 
@@ -84,6 +87,7 @@ export class HistorialMovimientoListComponent {
 
   protected readonly columns = HISTORIAL_MOVIMIENTO_COLUMNS;
   protected readonly filterFields = HISTORIAL_MOVIMIENTO_FILTER_FIELDS;
+  protected readonly trailingActions = HISTORIAL_MOVIMIENTO_TRAILING_ACTIONS;
 
   constructor() {
     this.loadList();
@@ -120,12 +124,39 @@ export class HistorialMovimientoListComponent {
     this.loadList();
   }
 
+  protected onToolbarAction(actionId: string): void {
+    if (actionId === 'export-excel') this.exportExcel();
+  }
+
   // ── Internos ──────────────────────────────────────────────────────────────
+
+  private exportExcel(): void {
+    if (this.isExportingExcel()) return;
+    this.isExportingExcel.set(true);
+    this.fileDownload
+      .download(this.service.exportUrl, {
+        method: 'POST',
+        // Sin `ordenamientos`, como la tabla: el body lo arma el servicio.
+        body: this.service.buildExcelBody(this.activeFilters()),
+        fallbackFilename: 'historial-movimientos.xlsx',
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isExportingExcel.set(false)),
+      )
+      .subscribe({
+        error: () =>
+          this.toast.error(
+            this.t().common.toasts.exportError.title,
+            this.t().common.toasts.exportError.desc,
+          ),
+      });
+  }
 
   private loadList(): void {
     const query: ListQuery = {
       filters: this.activeFilters(),
-      // El informe no se ordena desde la tabla: `excel/` no acepta
+      // El informe no se ordena desde la tabla: el Excel sale sin
       // `ordenamientos`, así que pantalla y archivo saldrían distintos.
       sort: [],
       page: this.currentPage(),

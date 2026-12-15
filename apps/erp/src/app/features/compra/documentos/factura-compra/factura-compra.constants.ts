@@ -95,7 +95,7 @@ export const FACTURA_COMPRA_COLUMNS: readonly ColumnDef[] = [
  * recibida no la emitimos nosotros, así que no hay filtro `estado_electronico`.
  */
 export const FACTURA_COMPRA_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.facturaCompra.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.facturaCompra.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.facturaCompra.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

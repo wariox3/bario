@@ -23,7 +23,7 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import { CuentaCobrarService, CUENTA_COBRAR_INFORME } from '../../cuenta-cobrar.service';
+import { CuentaCobrarService } from '../../cuenta-cobrar.service';
 import type { CuentaCobrar } from '../../cuenta-cobrar.model';
 import {
   CUENTA_COBRAR_COLUMNS,
@@ -151,7 +151,7 @@ export class CuentaCobrarListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: CUENTA_COBRAR_INFORME,
+          excel: true,
         },
         fallbackFilename: 'cuentas-por-cobrar.xlsx',
       })

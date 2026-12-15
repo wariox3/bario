@@ -1,33 +1,24 @@
-import type { ColumnDef, FilterCondition, FilterField } from '@reddoc/core';
-import { DOCUMENT_TYPE_ID } from '@reddoc/core';
+import type { ColumnDef, FilterField } from '@reddoc/core';
+import type { RutasEmision } from '@erp/core/documento-electronico';
 
 /**
  * Constantes de la utilidad **Enviar nómina electrónica** (Humano).
  *
- * Alimentan `ENVIAR_NOMINA_ELECTRONICA_CONFIG`. Declara los filtros permanentes, las columnas, los campos filtrables por el
+ * Alimentan `ENVIAR_NOMINA_ELECTRONICA_CONFIG`. Declara los endpoints, las columnas, los campos filtrables por el
  * usuario y la storage key de los filtros.
  */
 
 const I18N = 'entities.enviarNominaElectronica';
 
+const ENDPOINT = '/humano/utilidad/emitir-electronico/';
+
 /**
- * Nóminas electrónicas aprobadas, no anuladas, aún no enviadas a la DIAN y no
- * descartadas. Espejo de `filtroPermanenteEmitir` del legacy.
- *
- * Acá el discriminador es el **tipo** (`documento_tipo_id = 15`), no la clase
- * ni el grupo como en las utilidades de venta y compra: la nómina electrónica
- * es un solo tipo de documento.
- *
- * Se inyectan como `baseFilters` de `buildListBody`, antes de los del usuario;
- * nunca se muestran en la UI.
+ * Endpoints de la utilidad de Humano. La lista ya trae solo lo que falta mandar a
+ * la DIAN (electrónicos del módulo aprobados, no anulados, sin enviar y sin
+ * descartar): ese filtro lo pone el servidor, así que aquí no hay filtros
+ * permanentes. El emitir rechaza con 400 un id de otro módulo.
  */
-export const BASE_FILTERS: readonly FilterCondition[] = [
-  { field: 'estado_aprobado', operator: 'eq', value: true },
-  { field: 'estado_anulado', operator: 'eq', value: false },
-  { field: 'estado_electronico', operator: 'eq', value: false },
-  { field: 'estado_electronico_descartado', operator: 'eq', value: false },
-  { field: 'documento_tipo_id', operator: 'eq', value: DOCUMENT_TYPE_ID.NOMINA_ELECTRONICA },
-];
+export const RUTAS: RutasEmision = { lista: ENDPOINT, emitir: `${ENDPOINT}emitir/` };
 
 /** Columnas propias del listado. La de Estado la agrega `EmitirDocumentoElectronicoComponent`. */
 export const COLUMNS: readonly ColumnDef[] = [
@@ -53,7 +44,7 @@ export const COLUMNS: readonly ColumnDef[] = [
 /** Filtros del usuario (port de `ENVIAR_NOMINA_ELECTRONICA_FILTERS`). */
 export const FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: `${I18N}.columns.id`, type: 'number' },
-  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'string' },
+  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'number' },
   {
     name: 'estado_electronico_notificado',
     displayNameKey: `${I18N}.filters.notificado`,

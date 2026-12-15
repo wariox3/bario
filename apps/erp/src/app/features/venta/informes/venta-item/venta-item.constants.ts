@@ -100,7 +100,7 @@ export const VENTA_ITEM_FILTER_FIELDS: readonly FilterField[] = [
   {
     name: 'documento__numero',
     displayNameKey: 'entities.ventaItem.columns.numero',
-    type: 'string',
+    type: 'number',
   },
   { name: 'documento__fecha', displayNameKey: 'entities.ventaItem.columns.fecha', type: 'date' },
   { name: 'item_id', displayNameKey: 'entities.ventaItem.columns.itemId', type: 'number' },

@@ -4,7 +4,7 @@ import { BaseHttpService } from '@reddoc/core';
 import type { ValidarDepreciacionResult } from './validar-depreciacion.model';
 
 /** Endpoint del proceso: recalcula la depreciación de los activos y corrige la que no cuadra. */
-export const VALIDAR_DEPRECIACION_ENDPOINT = '/general/documento/depreciacion-validar/';
+export const VALIDAR_DEPRECIACION_ENDPOINT = '/contabilidad/proceso/depreciacion-validar/';
 
 /**
  * Servicio HTTP del proceso **Validar depreciación**.
@@ -14,7 +14,7 @@ export const VALIDAR_DEPRECIACION_ENDPOINT = '/general/documento/depreciacion-va
  * corrige los que no cuadran y responde solo si corrió (`{ ejecutado }`). No lleva
  * parámetros: el cuerpo va vacío.
  *
- * `tenantScoped` queda en su default `true`, como el resto de `/general/...`.
+ * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
 @Injectable({ providedIn: 'root' })
 export class ValidarDepreciacionService extends BaseHttpService {

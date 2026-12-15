@@ -13,14 +13,21 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { PasswordModule } from 'primeng/password';
 import {
+  AUTH_SERVICE,
   Contenedor,
   ContenedorService,
+  cuentaSinClave,
   type ErpSelectOption,
   extractErrorMessage,
   I18nService,
   ToastService,
 } from '@reddoc/core';
-import { ErpApiSelectComponent, FieldErrorComponent, FocusInvalidDirective } from '@reddoc/ui';
+import {
+  CrearClaveDialogComponent,
+  ErpApiSelectComponent,
+  FieldErrorComponent,
+  FocusInvalidDirective,
+} from '@reddoc/ui';
 import type { ContenedoresTranslationsHost } from '../../i18n';
 
 /** Opción del selector: la membresía con lo que se muestra y se busca. */
@@ -46,6 +53,7 @@ interface CandidatoOption extends ErpSelectOption {
     ReactiveFormsModule,
     ButtonModule,
     PasswordModule,
+    CrearClaveDialogComponent,
     ErpApiSelectComponent,
     FieldErrorComponent,
     FocusInvalidDirective,
@@ -57,9 +65,17 @@ export class ContenedorTransferFormComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AUTH_SERVICE);
   private readonly i18n = inject<I18nService<ContenedoresTranslationsHost>>(I18nService);
 
   protected readonly t = this.i18n.t;
+
+  /**
+   * Cuenta registrada con Google: el backend confirma con la clave y no la hay. En
+   * vez del campo se ofrece crearla; transferir queda bloqueado hasta entonces.
+   */
+  protected readonly sinClave = computed(() => cuentaSinClave(this.authService.currentUser()));
+  protected readonly crearClaveVisible = signal(false);
 
   readonly contenedor = input.required<Contenedor>();
   readonly transferred = output<void>();
@@ -128,6 +144,7 @@ export class ContenedorTransferFormComponent implements OnInit {
   }
 
   protected onSubmit(): void {
+    if (this.sinClave()) return;
     const { usuario_cliente: destino, password } = this.form.getRawValue();
     if (this.form.invalid || destino === null || this.isSaving()) return;
 

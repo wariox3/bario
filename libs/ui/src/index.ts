@@ -1,4 +1,8 @@
 export { TurnstileComponent } from './lib/turnstile/turnstile.component';
+export {
+  GoogleSigninComponent,
+  ScriptGoogleNoCargoError,
+} from './lib/google-signin/google-signin.component';
 export { MfaCodigoInputComponent } from './lib/mfa/mfa-codigo-input/mfa-codigo-input.component';
 export { AuthSuccessStateComponent } from './lib/auth/auth-success-state/auth-success-state.component';
 export { LoginComponent } from './lib/auth/login/login.component';
@@ -7,11 +11,17 @@ export { ForgotPasswordComponent } from './lib/auth/forgot-password/forgot-passw
 export { ResetPasswordComponent } from './lib/auth/reset-password/reset-password.component';
 export { ResendVerificationComponent } from './lib/auth/resend-verification/resend-verification.component';
 export { VerifyEmailComponent } from './lib/auth/verify-email/verify-email.component';
+export { CrearClaveDialogComponent } from './lib/auth/crear-clave-dialog/crear-clave-dialog.component';
 export { FieldErrorComponent } from './lib/components/field-error/field-error.component';
 export { CiudadAutocompleteComponent } from './lib/components/ciudad-autocomplete/ciudad-autocomplete.component';
 export { IdentificacionSelectComponent } from './lib/components/identificacion-select/identificacion-select.component';
 export { LanguageToggleComponent } from './lib/components/language-toggle/language-toggle.component';
 export { UserAvatarComponent } from './lib/components/user-avatar/user-avatar.component';
+export { FileDropzoneComponent } from './lib/components/file-dropzone/file-dropzone.component';
+export {
+  validarArchivo,
+  type ArchivoRechazo,
+} from './lib/components/file-dropzone/validar-archivo';
 export { ErpApiSelectComponent } from './lib/components/api-select/erp-api-select.component';
 export { ErpApiAutocompleteComponent } from './lib/components/api-autocomplete/erp-api-autocomplete.component';
 export { ErpContactoSelectComponent } from './lib/components/contacto-select/erp-contacto-select.component';
@@ -59,3 +69,5 @@ export { soporteEs, soporteEn } from './lib/soporte/i18n';
 export { SaludoComponent } from './lib/components/saludo/saludo.component';
 export type { SaludoDict, SaludoTranslationsHost } from './lib/components/saludo/i18n';
 export { saludoEs, saludoEn } from './lib/components/saludo/i18n';
+export { AccessDeniedComponent } from './lib/components/access-denied/access-denied.component';
+export type { AccesoDenegadoTranslationsHost } from './lib/components/access-denied/access-denied.component';

@@ -1,8 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { map } from 'rxjs';
 import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { ModelosMatrizComponent } from '../../../../shared/modelos-matriz/modelos-matriz.component';
-import type { ModelosFuente } from '../../../../shared/modelos-matriz/modelos-fuente';
+import { AccionesMatrizComponent } from '../../../../shared/acciones-matriz/acciones-matriz.component';
+import {
+  completarAcciones,
+  filaDeModelo,
+  opcionDeModelo,
+} from '../../../../shared/acciones-matriz/acciones-matriz.fuentes';
+import type { MatrizFuente } from '../../../../shared/acciones-matriz/acciones-matriz.types';
+import { mapPagina } from '../../../../shared/pagina-remota/pagina-remota';
+import { ACCIONES_MODELO } from '../../../grupos/grupo.model';
+import { SeguridadGruposService } from '../../../grupos/grupos.service';
 import { UsuarioSeguridadService } from '../../usuario-seguridad.service';
 
 /**
@@ -15,9 +24,10 @@ import { UsuarioSeguridadService } from '../../usuario-seguridad.service';
 @Component({
   selector: 'app-usuario-modelos-panel',
   standalone: true,
-  imports: [ModelosMatrizComponent],
-  template: `<app-modelos-matriz
+  imports: [AccionesMatrizComponent],
+  template: `<app-acciones-matriz
     [fuente]="fuente()"
+    [acciones]="acciones"
     [textos]="t().seguridad.usuarios.detalle.modelos"
     [soloLectura]="soloLectura()"
   />`,
@@ -25,22 +35,38 @@ import { UsuarioSeguridadService } from '../../usuario-seguridad.service';
 })
 export class UsuarioModelosPanelComponent {
   private readonly service = inject(UsuarioSeguridadService);
+  /** Solo para el catálogo de modelos, que es el mismo para todos. */
+  private readonly catalogoService = inject(SeguridadGruposService);
   private readonly i18n = inject<I18nService<AppDict>>(I18nService);
 
   protected readonly t = this.i18n.t;
+  protected readonly acciones = ACCIONES_MODELO;
 
   /** Id de `SegUsuario` (el `usuario_id` de la membresía, no su `id`). */
   readonly usuarioId = input.required<number>();
   readonly soloLectura = input(false);
 
   /** Una fuente nueva por usuario: la matriz recarga al cambiar. */
-  protected readonly fuente = computed<ModelosFuente>(() => {
+  protected readonly fuente = computed<MatrizFuente>(() => {
     const usuarioId = this.usuarioId();
     return {
-      listar: () => this.service.modelosDelUsuario(usuarioId),
+      todas: () =>
+        this.service.modelosDelUsuario(usuarioId).pipe(map((filas) => filas.map(filaDeModelo))),
+      catalogo: (consulta) =>
+        this.catalogoService
+          .catalogoModelos(consulta)
+          .pipe(map((res) => mapPagina(res, opcionDeModelo))),
+      aplicaciones: () => this.catalogoService.aplicaciones(),
       agregar: (modelo, acciones) =>
-        this.service.agregarModelo({ usuario_id: usuarioId, modelo, ...acciones }),
-      actualizar: (id, cambios) => this.service.actualizarModelo(id, cambios),
+        this.service
+          .agregarModelo({
+            usuario_id: usuarioId,
+            modelo,
+            ...completarAcciones(acciones, ACCIONES_MODELO),
+          })
+          .pipe(map(filaDeModelo)),
+      actualizar: (id, cambios) =>
+        this.service.actualizarModelo(id, cambios).pipe(map(filaDeModelo)),
       quitar: (id) => this.service.quitarModelo(id),
     };
   });

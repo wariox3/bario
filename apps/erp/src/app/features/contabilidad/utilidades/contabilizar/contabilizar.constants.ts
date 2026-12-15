@@ -56,7 +56,7 @@ export const COLUMNS: readonly ColumnDef[] = [
 /** Filtros del usuario (port de `CONTABILIZAR_FILTERS`). */
 export const FILTER_FIELDS: readonly FilterField[] = [
   { name: 'id', displayNameKey: `${I18N}.columns.id`, type: 'number' },
-  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'string' },
+  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'number' },
   {
     name: 'documento_tipo__nombre',
     displayNameKey: `${I18N}.columns.documentoTipo`,

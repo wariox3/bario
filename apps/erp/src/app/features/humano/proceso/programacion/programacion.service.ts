@@ -11,6 +11,8 @@ import {
   type SortSpec,
 } from '@reddoc/core';
 import type { NominaRead } from '@erp/features/humano/documentos/nomina/nomina.model';
+import { NOMINA_INFORME_ENDPOINT } from '@erp/features/humano/informes/nomina/nomina.service';
+import { NOMINA_DETALLE_INFORME_ENDPOINT } from '@erp/features/humano/informes/nomina-detalle/nomina-detalle.service';
 import type { Programacion, ProgramacionDetalle, ProgramacionPayload } from './programacion.model';
 
 /** Endpoint del proceso. */
@@ -170,9 +172,8 @@ export class ProgramacionService extends BaseHttpService {
   }
 
   /**
-   * Notifica a los empleados.
-   *
-   * TODO(backend): confirmar si es idempotente (¿reenvía a quien ya se notificó?).
+   * Notifica a los empleados: el backend encola un correo por empleado y
+   * responde 202. No es idempotente: cada llamada reenvía a todos.
    */
   notificar(id: number): Observable<unknown> {
     return this.post<unknown>(`${this.resourcePath}notificar/`, cuerpoDe(id));
@@ -240,11 +241,11 @@ export function cuerpoDe(programacionId: number): { readonly programacion_id: nu
 const DOCUMENTO_ENDPOINT = '/general/documento/';
 
 /**
- * Qué reporte arma un `POST …excel/`. Depende del endpoint: los genéricos
- * eligen la forma con `serializador`; los `*-informe/` (como los contables)
- * con `informe`.
+ * Qué pide el cuerpo para que el endpoint responda el .xlsx. Los `excel/`
+ * genéricos eligen la forma con `serializador`; los informes del módulo
+ * (`/humano/informe/…`) responden la página JSON salvo que llegue `excel: true`.
  */
-type ReporteExcel = { readonly serializador: string } | { readonly informe: string };
+type ReporteExcel = { readonly serializador: string } | { readonly excel: true };
 
 /** Una exportación: endpoint, reporte, filtro que la acota, orden y nombre del archivo. */
 interface ExportacionProgramacion {
@@ -261,8 +262,7 @@ interface ExportacionProgramacion {
  * `cuerpoExportacion`.
  *
  * Las dos últimas exportan las **nóminas generadas**, no los renglones: por eso
- * apuntan a los informes de documentos (`documento-informe` y
- * `documento-detalle-informe`), que eligen el reporte con `informe`.
+ * apuntan a los informes de nómina del módulo, con `excel: true`.
  */
 export const PROGRAMACION_EXPORTS = {
   /** Los renglones de la programación. */
@@ -274,16 +274,16 @@ export const PROGRAMACION_EXPORTS = {
   },
   /** Las nóminas generadas (una fila por documento). */
   nomina: {
-    url: '/general/documento-informe/excel/',
-    reporte: { informe: 'nomina' },
+    url: NOMINA_INFORME_ENDPOINT,
+    reporte: { excel: true },
     filtro: 'programacion_detalle__programacion_id',
     orden: [{ field: 'fecha', direction: 'desc' }],
     archivo: 'nominas.xlsx',
   },
   /** Los conceptos de las nóminas generadas (una fila por línea del documento). */
   nominaDetalle: {
-    url: '/general/documento-detalle-informe/excel/',
-    reporte: { informe: 'nomina_detalle' },
+    url: NOMINA_DETALLE_INFORME_ENDPOINT,
+    reporte: { excel: true },
     filtro: 'documento__programacion_detalle__programacion_id',
     archivo: 'nominas-detalle.xlsx',
   },
@@ -295,7 +295,7 @@ export type ProgramacionExportKey = keyof typeof PROGRAMACION_EXPORTS;
 /**
  * Cuerpo del `POST …excel/` de una exportación: el filtro que la acota a esta
  * programación, en el formato de `filtros` del backend, más el reporte
- * (`serializador` o `informe`, según el endpoint).
+ * (`serializador` o `excel: true`, según el endpoint).
  *
  * El filtro **tiene** que ir dentro de `filtros`. Suelto en el cuerpo
  * (`{ programacion_detalle__programacion_id: 7 }`) el backend lo ignora sin

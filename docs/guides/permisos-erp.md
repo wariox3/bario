@@ -353,9 +353,21 @@ contenedor, o —hoy— porque el front todavía no filtra nada).
                                                └─ no → toast, el error sigue su camino
 ```
 
-**Qué cuenta como "niega el listado"**: un `POST` a `.../lista/`, la convención
-de listados del monorepo (la usan los 43 servicios y también el gateway de
-documentos). Deliberadamente **no** cuenta cualquier `GET`: los selects y
+**Qué cuenta como "niega el listado"**: primero manda lo que declara la propia
+petición con el `HttpContextToken` `PAGE_CONTENT` (en un servicio,
+`{ pageContent: true }` en las `RequestOptions` de `BaseHttpService`). Sin
+declarar, aplica la convención: un `POST` a `.../lista/` (la usan los masters y
+el gateway de documentos).
+
+Se declara en el servicio todo listado que **no** termine en `lista/`: los
+informes migrados (`/<modulo>/informe/<x>/`, con sus `totales/`), la lista de
+las utilidades de emisión y los listados `GET` de recepción. No se deduce de la
+URL porque el informe responde la página **y** el Excel en el mismo endpoint:
+la descarga no lleva la marca, así que un 403 al exportar solo avisa con toast
+y la pantalla sigue sirviendo. `pageContent: false` fuerza el toast aunque la
+URL termine en `lista/`.
+
+Deliberadamente **no** cuenta cualquier `GET` sin marcar: los selects y
 modales de un formulario también hacen GET, y un 403 en uno de ellos no invalida
 la pantalla entera. Preferimos quedarnos cortos y dejar el toast a bloquear de
 más.
@@ -480,3 +492,22 @@ adopción gradual), así que se puede migrar de a uno sin romper nada.
 `PermissionsService` → `ERP_MODULES` → los descriptores, y ese ciclo revienta al
 arrancar en vez de al compilar. Hay una regla de ESLint que lo impide, con el
 reemplazo en el mensaje.
+
+## Informes y procesos sin consulta inicial (`withPermisoSeguridad`)
+
+Una pantalla que no consulta nada al entrar (un proceso, o un informe que espera a que lo generen) no
+recibe un 403 que la bloquee. Su ruta se envuelve con
+`withPermisoSeguridad(PROCESO.<nombre> | INFORME.<nombre>, { path, loadChildren })`, igual que
+`withPermission`: el guard pregunta a `GET general/seguridad-permiso/usuario/` (permisos tipo `P` o
+`I`) y sin el permiso muestra el acceso denegado en la misma URL. Una pantalla nueva suma su entrada a
+`PROCESO` o `INFORME`, espejo del catálogo `23_seguridad_permiso.json` del backend. Si la consulta
+falla se deja pasar: el backend sigue decidiendo.
+
+Si la pantalla no tiene permiso propio en el catálogo y su endpoint exige el de un modelo, se pasa la
+acción sobre ese modelo: `withPermisoSeguridad({ modelo: MODELO.contabilidad.periodo, accion: 'crear' },
+…)`. Sale de `modelos` en la misma respuesta, así que sí niega (a diferencia de `withPermission`, que
+hoy permite todo). Ejemplo: Inconsistencias, que al entrar solo pide `periodo/seleccionar/`, abierto a
+cualquier miembro. La acción es la que exige el método del endpoint: un `POST` pide `crear`.
+
+Si la pantalla **sí** consulta al entrar no hace falta: basta con que esa petición termine en `lista/`
+o vaya con `{ pageContent: true }`.

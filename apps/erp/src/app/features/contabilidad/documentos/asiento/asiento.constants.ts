@@ -89,7 +89,7 @@ export const ASIENTO_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const ASIENTO_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.asiento.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.asiento.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.asiento.columns.fecha', type: 'date' },
   { name: 'soporte', displayNameKey: 'entities.asiento.columns.soporte', type: 'string' },
   {

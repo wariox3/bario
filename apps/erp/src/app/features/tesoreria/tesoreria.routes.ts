@@ -2,6 +2,7 @@ import type { Route } from '@angular/router';
 import { rutaContactos, rutaCuentasBanco } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
+import { INFORME, PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import { TESORERIA_MODULE } from './tesoreria.module-descriptor';
 
 /**
@@ -45,18 +46,25 @@ export const TESORERIA_ROUTES: Route[] = [
       // Masters compartidos (ver `masters-compartidos.routes.ts`).
       ...rutaContactos(),
       ...rutaCuentasBanco(),
-      {
+      ...withPermisoSeguridad(PROCESO.validarTesoreria, {
         path: 'proceso/validar-saldos',
         loadChildren: () =>
           import('@erp/features/documentos/validar-saldos/validar-saldos.routes').then((m) =>
             m.validarSaldosRoutes('pagar'),
           ),
-      },
+      }),
       {
         path: 'informes/cuenta-pagar',
         loadChildren: () =>
           import('./informes/cuenta-pagar/cuenta-pagar.routes').then((m) => m.CUENTA_PAGAR_ROUTES),
       },
+      ...withPermisoSeguridad(INFORME.pagarCorte, {
+        path: 'informes/cuenta-pagar-corte',
+        loadChildren: () =>
+          import('./informes/cuenta-pagar-corte/cuenta-pagar-corte.routes').then(
+            (m) => m.CUENTA_PAGAR_CORTE_ROUTES,
+          ),
+      }),
     ],
   },
 ];

@@ -88,7 +88,7 @@ export const PEDIDO_CLIENTE_COLUMNS: readonly ColumnDef[] = [
  * inyecta el gateway desde el config; aquí solo van los del usuario.
  */
 export const PEDIDO_CLIENTE_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: 'entities.pedidoCliente.columns.numero', type: 'string' },
+  { name: 'numero', displayNameKey: 'entities.pedidoCliente.columns.numero', type: 'number' },
   { name: 'fecha', displayNameKey: 'entities.pedidoCliente.columns.fecha', type: 'date' },
   {
     name: 'contacto__numero_identificacion',

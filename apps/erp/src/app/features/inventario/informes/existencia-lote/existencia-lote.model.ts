@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Existencias por lote**
- * (`POST /inventario/informe/lista/`, `informe: 'existencia_lote'`).
+ * (`POST /inventario/informe/existencia-lote/`).
  *
  * Grano **ítem × almacén × lote**, sobre `InvExistenciaLote`: el desglose de
  * `existencia_almacen` para los ítems que manejan lote (el backend fija

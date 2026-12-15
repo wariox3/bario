@@ -2,6 +2,92 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.49](https://github.com/wariox3/bario/compare/v0.1.48...v0.1.49) (2026-12-15)
+
+### Features
+
+- **auth:** botón de Google con el estándar de botones de la casa ([5fe2110](https://github.com/wariox3/bario/commit/5fe2110ab6c55b0943d5f9e11fa40fee7acf005c))
+- **auth:** iniciar sesión y registrarse con Google ([1ba5758](https://github.com/wariox3/bario/commit/1ba575844c656f7dd270ded4819b5279e0a6c0db))
+- **compra:** emisión electrónica y regenerar afectado con endpoints propios ([1ebaddf](https://github.com/wariox3/bario/commit/1ebaddff91fd96882f406be63982c1961515c909))
+- **compra:** página de recepción en utilidades con pestañas de documentos y correos ([5243dba](https://github.com/wariox3/bario/commit/5243dbab6288e6d08b234b8e351c51413a959d3d))
+- **corregir-documento:** add date correction functionality and validation ([f830aee](https://github.com/wariox3/bario/commit/f830aeecd25592d40f56f4b6d67f3c31503df4db))
+- **cuenta:** crear contraseña en las cuentas que entran con Google ([5d8b251](https://github.com/wariox3/bario/commit/5d8b25161863e4636cd49943f92ff1908f81a5c1))
+- **documentos:** eventos de la DIAN en la información electrónica de la factura ([7c327d1](https://github.com/wariox3/bario/commit/7c327d1579c5b14a4dfdb612815a8589993059db))
+- **erp:** acordeón «Funciones» en Humano y Contabilidad ([0fe52ca](https://github.com/wariox3/bario/commit/0fe52ca44d06e2a2b857a3330032627461355a4c))
+- **erp:** bloquear las pantallas de procesos sin permiso ([0b2f4d7](https://github.com/wariox3/bario/commit/0b2f4d746614ffc8a93051b49bff485c7ea74e32))
+- **erp:** bloquear los informes sin permiso que no consultan al entrar ([68c107a](https://github.com/wariox3/bario/commit/68c107ac62bf0a28c0192feb9d40027bced68ca1))
+- **erp:** llevar al POS los enlaces viejos de sus documentos ([4f39cf0](https://github.com/wariox3/bario/commit/4f39cf0d80a23c8063b1b3eae3f377970587a244))
+- **general:** el menú del módulo General deja solo Inicio ([68be23b](https://github.com/wariox3/bario/commit/68be23bc6c2f606462f87f76e16d097298038803))
+- **pos:** archivos y corrección contable en la ficha de un documento ([c1ec220](https://github.com/wariox3/bario/commit/c1ec2201e6fdacb65674e58e1fcd4ea650cb6f36))
+- **pos:** contabilidad de un documento desde su ficha ([c0d933b](https://github.com/wariox3/bario/commit/c0d933bee999ad80d12fd99846a19cc9c7701413))
+- **pos:** crear y editar una factura POS con su formulario ([25f78dc](https://github.com/wariox3/bario/commit/25f78dcd158a2cd9420f2507d30a3c403ba8e0fd))
+- **pos:** devolver una factura desde su ficha con nota de ajuste o devolución ([f1fe532](https://github.com/wariox3/bario/commit/f1fe53285487968895c3e8adb946f19e8d6c9783))
+- **pos:** editar una nota de ajuste o devolución sin aprobar ([67659fb](https://github.com/wariox3/bario/commit/67659fbbd3a26980c824766b0b7b68da337f613f))
+- **pos:** ficha de los documentos con aprobar, desaprobar, anular e imprimir ([27af160](https://github.com/wariox3/bario/commit/27af1609b39a78ec4b21dedc9911c603c091ca48))
+- **pos:** mover a documentos los listados de factura POS, nota de ajuste y devolución ([b262821](https://github.com/wariox3/bario/commit/b2628214e5b5866ea5c8e82ea2dc574fa107d578))
+- **pos:** nota de ajuste y devolución POS con el formulario de notas ([721ac58](https://github.com/wariox3/bario/commit/721ac58576e5a3fe8a71739e7de4c7edf398dcbd))
+- **pos:** organizar el sidebar en acordeones de documentos y administración ([b7811f8](https://github.com/wariox3/bario/commit/b7811f86a5f0ed303373b2f0d481920b0216c974))
+- **pos:** pantalla de acceso denegado cuando falta el permiso ([74962c4](https://github.com/wariox3/bario/commit/74962c43683b84202c1f0c8aa412edcef40887ad))
+- **pos:** turno pasa a una sección Funciones en el menú ([fbbd820](https://github.com/wariox3/bario/commit/fbbd82027612d3a5cecb882be702c694b93587bb))
+- **recepcion:** registrar compra automática, con ítem y desvincular ([7ebd822](https://github.com/wariox3/bario/commit/7ebd822c20e8a0359d01279bf7316f9d632f9489))
+- **seguridad:** pagina la ficha de usuario, la de grupo y sus modales ([f03919b](https://github.com/wariox3/bario/commit/f03919bfdd5ab56322fa2d060738c941df154dab))
+- **seguridad:** pestaña de documentos en la ficha del usuario y del grupo ([f991dcd](https://github.com/wariox3/bario/commit/f991dcdab976d551e4c90a0bf3b4afd4bbad2f45))
+- **venta:** muestra el documento tipo en pendiente por facturar ([9344fd9](https://github.com/wariox3/bario/commit/9344fd974a98ddc3fd63117a785a30d9310ad874))
+
+### Bug Fixes
+
+- **auth:** el error del ingreso con Google se avisa una sola vez ([f13eff4](https://github.com/wariox3/bario/commit/f13eff4280d316f06343d26c74458775979f8f53))
+- avisar el motivo cuando falla el catálogo del POS o el libro contable ([ae28e35](https://github.com/wariox3/bario/commit/ae28e358e2e4f5dcb9ebab2a09996f619013704e))
+- **cartera:** usa los endpoints propios del módulo en informes y validar saldos ([ed5f57b](https://github.com/wariox3/bario/commit/ed5f57b8ee848402d43ab27b221d11b7bbef178e))
+- **compra:** quita el informe de cuentas por pagar del módulo ([9657fc9](https://github.com/wariox3/bario/commit/9657fc9969bf65a1e02fa384119a4759eb5daab0))
+- **contabilidad:** bloquea inconsistencias sin permiso sobre periodo ([c5eb573](https://github.com/wariox3/bario/commit/c5eb5737840e6651c57361c995d546b4307ffa13))
+- **contabilidad:** un endpoint por informe y validar depreciación en su ruta del módulo ([5ff7c1d](https://github.com/wariox3/bario/commit/5ff7c1d1bfeb2c843e2b4aef925f34ba582715d9))
+- **core:** un 403 en un informe muestra el acceso denegado, no dos avisos ([019ea47](https://github.com/wariox3/bario/commit/019ea475b738d7e96d3ba86dbebf003af65a5340))
+- **erp,turnos:** los procesos usan las rutas de su módulo ([4050379](https://github.com/wariox3/bario/commit/40503798e52e507a95057995011dbb21f2c92caf))
+- **erp:** completar la cuenta al agregar seguridad social a un egreso ([a8b862d](https://github.com/wariox3/bario/commit/a8b862dc1140f6141f906de071a3375124417039))
+- **erp:** configuración rápida solo para el propietario ([720b7e1](https://github.com/wariox3/bario/commit/720b7e110af6f6ab735ca1debaa96a4f8d17fa14))
+- **erp:** deja en cero los errores del typecheck de specs ([93e713e](https://github.com/wariox3/bario/commit/93e713ec86e81b8e5bdbf3cd87a304f873f40919))
+- **erp:** el filtro de número de documentos y movimientos es numérico ([3dce58e](https://github.com/wariox3/bario/commit/3dce58e488f47f50bc4c494879a10fc6658df807))
+- **erp:** invitaciones electrónicas solo para el propietario ([249aa9a](https://github.com/wariox3/bario/commit/249aa9a2b86365b09b9226a3272426f739b27105))
+- **erp:** la pestaña Modelos del usuario pasa a Administradores ([4d71da4](https://github.com/wariox3/bario/commit/4d71da428bb73ea37e95d7f9e471776c598981a2))
+- **erp:** la pestaña Permisos del usuario pasa a Herramientas ([970049d](https://github.com/wariox3/bario/commit/970049d54796730add9effc37d2d2a3900099416))
+- **erp:** pestañas Administradores y Herramientas en la ficha del grupo ([e9f4e8b](https://github.com/wariox3/bario/commit/e9f4e8bd2a845579c830578fbb98dcbed208c101))
+- **humano:** abrir la programación sin permiso de adicionales ([11a504b](https://github.com/wariox3/bario/commit/11a504be4f616564c7de9144c5e22063e4beba11))
+- **humano:** usa los endpoints propios del módulo en informes y emisión electrónica ([4f51131](https://github.com/wariox3/bario/commit/4f511311d056f129c11603950a5a767d21b8ea36))
+- **inventario:** un endpoint por informe y Excel en historial de movimientos ([40412da](https://github.com/wariox3/bario/commit/40412da391c1fa286ebea6eec29e825440b7f645))
+- no bloquear la ficha sin permiso para ver los movimientos ([84e6e56](https://github.com/wariox3/bario/commit/84e6e566ab22a5f2984886f9c1f33c165755cdfb))
+- **novedad:** la ficha deja vacíos los campos sin valor, sin guion ([bf7d8a5](https://github.com/wariox3/bario/commit/bf7d8a55fcc1defbab33e654e92888d574b0f2cd))
+- **pos:** listado de documentos igual al del ERP ([3d5ef3c](https://github.com/wariox3/bario/commit/3d5ef3cad8370397862415dc05bdc18923e65f7b))
+- **pos:** mostrar el motivo del backend al fallar la consulta del turno ([c33777f](https://github.com/wariox3/bario/commit/c33777f23a4990fa810a00c7964041ac44d7df10))
+- **pos:** turno al crear una factura y un solo aviso al fallar la carga ([5b09d90](https://github.com/wariox3/bario/commit/5b09d907337526028ef8b758c0f49165f1cb4c37))
+- **seguridad:** las funciones salen en la pestaña de permisos ([6c411a4](https://github.com/wariox3/bario/commit/6c411a45e5576458b04ba20017cfb1f27280114d))
+- **tesoreria:** cuentas por pagar con su endpoint y nuevo informe al corte ([edce20a](https://github.com/wariox3/bario/commit/edce20a118abcf1ccd814eb0c1f2a614ada30d8f))
+- **venta:** quita el informe de cuentas por cobrar del módulo ([8938c9d](https://github.com/wariox3/bario/commit/8938c9d7b65c059daecebbc79152afdffd9ab227))
+- **venta:** usa los endpoints propios del módulo en informes y utilidades ([63ecada](https://github.com/wariox3/bario/commit/63ecadab4cadc46754f5c116e2cee8c2b8bd9e78))
+
+### Performance
+
+- **seguridad:** trae lo asignado en una petición en las fichas de usuario y grupo ([46cb968](https://github.com/wariox3/bario/commit/46cb968cd921f401f329a9bc625cec8543d646d8))
+
+### Refactoring
+
+- **core:** quitar de ContenedorService los métodos contra rutas retiradas ([3826bbc](https://github.com/wariox3/bario/commit/3826bbc5d1493a17fd094b252b05ae9ddd0cf780))
+- **document-detail-actions:** streamline menu item construction for document actions ([007eab2](https://github.com/wariox3/bario/commit/007eab293582ec5564871cedd932e44df1638e43))
+- **documentos:** lógica de los formularios de documentos al core ([296e872](https://github.com/wariox3/bario/commit/296e872a39fac16329409d3e7a279630d1280e67))
+- **documentos:** menú electrónico compartido y en la ficha del POS ([03e9f64](https://github.com/wariox3/bario/commit/03e9f648232e8583709263f477d2a3eae3d963ac))
+- **documentos:** piezas del formulario de un documento a feature-documentos ([6d66e6e](https://github.com/wariox3/bario/commit/6d66e6e6675fda11e759120bf9b94cdc444c0ad3))
+- **documentos:** sacar a libs las piezas de solo lectura de la ficha ([90c6a8b](https://github.com/wariox3/bario/commit/90c6a8bb72f566a3bea2316130e64aa391bb1697))
+- **erp:** quitar los documentos POS de Venta ([286bee6](https://github.com/wariox3/bario/commit/286bee65039703e66ee8fdc2d4489f90e657b580))
+
+### Documentation
+
+- depurar los pendientes con lo que el backend ya publicó ([70cc91d](https://github.com/wariox3/bario/commit/70cc91dadf06e589d07117e1431a2a0a498b2361))
+- documentos del POS y piezas compartidas del formulario ([2611f60](https://github.com/wariox3/bario/commit/2611f60483716f5c90f3bf1a502148ff844a673e))
+- **erp:** resultado de verificar contra el backend la migración de endpoints ([bd78a88](https://github.com/wariox3/bario/commit/bd78a8873d7e5f4a8b9b6bef19d3cd15edf8d8fb))
+- **erp:** segunda revisión de la migración de endpoints y de seguridad ([7bfeda5](https://github.com/wariox3/bario/commit/7bfeda5e4627398562aff200c9aafc6231988a2f))
+- **humano:** las columnas de nómina electrónica ya llegan del backend ([472f781](https://github.com/wariox3/bario/commit/472f7819bf76b9563473bb7183082afbe8b76836))
+- **seguridad:** exportar usuarios a Excel ya existe en el backend ([5a67174](https://github.com/wariox3/bario/commit/5a67174dd99f133d304f6d074373a331c1ecfd31))
+
 ## [0.1.48](https://github.com/wariox3/bario/compare/v0.1.47...v0.1.48) (2026-12-10)
 
 ### Features

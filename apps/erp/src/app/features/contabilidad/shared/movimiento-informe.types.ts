@@ -2,14 +2,15 @@ import type { FormControl, FormGroup } from '@angular/forms';
 import type { BackendFilter, ErpSelectOption } from '@reddoc/core';
 
 /**
- * Contrato de los **informes agregados sobre el movimiento contable**, servidos
- * por `/contabilidad/movimiento-informe-base/` en tres acciones con el **mismo body**:
- * `lista/` (paginada), `excel/` y `totales/`.
+ * Contrato de los **informes agregados sobre el movimiento contable**. Cada uno
+ * tiene su endpoint bajo `/contabilidad/informe/` (ver
+ * `INFORME_CONTABLE_ENDPOINT`), que con el **mismo body** sirve la página, el
+ * Excel (`excel: true`) y, en `totales/`, los totales.
  *
  * Los **nueve** informes contables del ERP viven acá. Lo que define todo lo
  * demás de la familia:
  *
- * - El informe se elige con el discriminador `informe` del body.
+ * - El informe lo elige el endpoint; el body no lleva discriminador.
  * - **Pagina** (`{ count, results }`), y por eso los totales de cuadre salen de
  *   una acción aparte: sumar la página daría el total de 25 filas.
  * - Acota con los **filtros dinámicos** genéricos (`{propiedad, operador,
@@ -21,20 +22,28 @@ import type { BackendFilter, ErpSelectOption } from '@reddoc/core';
  */
 
 /**
- * Los nueve informes del enum `informe`. Cinco son **jerárquicos** —recorren el
- * plan de cuentas con más o menos detalle colgando de cada auxiliar— y cuatro
- * son **planos**, sin jerarquía ni subtotales.
+ * Endpoints de los nueve informes. Cinco son **jerárquicos** —recorren el plan
+ * de cuentas con más o menos detalle colgando de cada auxiliar— y cuatro son
+ * **planos**, sin jerarquía ni subtotales.
+ *
+ * Los siete primeros paginan y tienen `totales/`; los dos estados financieros
+ * no paginan y eligen su presentación con `formal`.
  */
-export type InformeId =
-  | 'auxiliar_contacto'
-  | 'auxiliar_cuenta'
-  | 'auxiliar_general'
-  | 'balance_prueba'
-  | 'balance_prueba_contacto'
-  | 'bases'
-  | 'certificado_retencion'
-  | 'estado_resultados'
-  | 'estado_situacion_financiera';
+export const INFORME_CONTABLE_ENDPOINT = {
+  auxiliarContacto: '/contabilidad/informe/auxiliar-contacto/',
+  auxiliarCuenta: '/contabilidad/informe/auxiliar-cuenta/',
+  auxiliarGeneral: '/contabilidad/informe/auxiliar-general/',
+  balancePrueba: '/contabilidad/informe/balance-prueba/',
+  balancePruebaContacto: '/contabilidad/informe/balance-prueba-contacto/',
+  bases: '/contabilidad/informe/bases/',
+  certificadoRetencion: '/contabilidad/informe/certificado-retencion/',
+  estadoResultados: '/contabilidad/informe/estado-resultados/',
+  estadoSituacionFinanciera: '/contabilidad/informe/estado-situacion-financiera/',
+} as const;
+
+/** Endpoint de uno de los informes contables. */
+export type InformeContableEndpoint =
+  (typeof INFORME_CONTABLE_ENDPOINT)[keyof typeof INFORME_CONTABLE_ENDPOINT];
 
 /**
  * Qué es cada fila de un informe jerárquico. **Es lo único que distingue un

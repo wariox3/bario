@@ -50,12 +50,13 @@ libs/
   core/         Auth, tokens, theme, i18n, tenant + data-list building blocks (cross-app)
   ui/           Shared standalone components: TurnstileComponent + auth pages + AppSwitcherComponent
   feature-base/ DataTableComponent (tonto, cross-app)
+  feature-documentos/ Piezas de la ficha y del formulario de un documento (líneas, resumen, pagos, estados, menú Electrónico, widgets del form) — erp y pos
   styles/       SCSS design tokens + Tailwind @theme (brand colors, animations)
 ```
 
 Path aliases:
 
-- **Cross-app (libs)**: `@reddoc/core`, `@reddoc/ui`, `@reddoc/feature-base`, `@reddoc/styles`. Entry points aparte para lo que se carga eager: `@reddoc/ui/auth` (páginas de auth), `@reddoc/ui/i18n` (diccionarios) y `@reddoc/feature-contenedores/i18n`. Importarlos desde el barrel mete en el bundle inicial todo lo que el barrel re-exporta y alguna pantalla lazy usa (el POS bajó de 1.45 a 1.14 MB y el ERP de 1.89 a 1.55 MB al dejar de hacerlo).
+- **Cross-app (libs)**: `@reddoc/core`, `@reddoc/ui`, `@reddoc/feature-base`, `@reddoc/styles`. Entry points aparte para lo que se carga eager: `@reddoc/ui/auth` (páginas de auth), `@reddoc/ui/i18n` (diccionarios) y `@reddoc/feature-contenedores/i18n`. Importarlos desde el barrel mete en el bundle inicial todo lo que el barrel re-exporta y alguna pantalla lazy usa (el POS bajó de 1.45 a 1.14 MB y el ERP de 1.89 a 1.55 MB al dejar de hacerlo). Al revés, `@reddoc/core/formulario` (lógica de los formularios de documentos: filas de líneas y pagos, tablas en vivo, líneas diferidas, salir sin guardar, modelo de las notas) va aparte porque solo lo usan pantallas lazy: colgado del barrel, esbuild lo subía a un chunk inicial.
 - **Intra-app (solo erp)**: `@erp/*` → `apps/erp/src/app/*`. Permitido por excepción en `@nx/enforce-module-boundaries` para evitar paths relativos profundos (los masters viven anidados en `features/<modulo>/masters/<entity>/pages/<page>/`). Úsalo para imports cross-feature (`@erp/core/...`, `@erp/i18n`, `@erp/layouts/...`). Para hermanos del mismo bounded context, sigue con relativos cortos (`./contacto.service`). `@turnos/*` y `@pos/*` son el equivalente en sus apps; ESLint impide que una app importe el alias de otra.
 
 **Lo que ES cross-app va en libs/. Lo que es ERP-específico vive en `apps/erp/src/app/core/`.** El **núcleo compartido** del framework configuracional de documentos (tipos, gateway y `DocumentoDetalleService`) vive en `libs/core/documento` porque también lo consume `apps/turnos`; solo el registry, resolvers y `BaseDocumentListComponent` quedan en el ERP.
@@ -94,14 +95,14 @@ BaseAuthService<TUser extends BaseUsuario>   (libs/core)
 
 **Injection tokens** that must be provided in each app's `app.config.ts`:
 
-| Token               | Purpose                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `ENVIRONMENT`       | `{ apiUrl, turnstileSiteKey, cuentaUrl?, erpUrl?, turnosUrl?, posUrl? }` — las `<app>Url` alimentan el app-switcher  |
-| `ROUTE_PATHS_TOKEN` | `{ auth: { login, register, forgotPassword, resetPassword, resendVerification, verifyEmail }, dashboard: { root } }` |
-| `AUTH_SERVICE`      | `useExisting: AuthService` — exposes `AuthServiceContract` to interceptors, guards, and shared auth pages            |
-| `AUTH_SKIP_URLS`    | String array of API paths that bypass the 401-refresh logic                                                          |
-| `APP_BRANDING`      | `{ appName, tagline? }` — consumed by the shared auth pages in `@reddoc/ui` to render per-app brand panel            |
-| `CURRENT_APP`       | `ReddocAppId` (`'erp' \| 'turnos' \| 'pos'`) — quién soy; el app-switcher lo usa para excluirse de su propia lista   |
+| Token               | Purpose                                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENVIRONMENT`       | `{ apiUrl, turnstileSiteKey, googleClientId?, cuentaUrl?, erpUrl?, turnosUrl?, posUrl? }` — las `<app>Url` alimentan el app-switcher; sin `googleClientId` no hay botón de Google |
+| `ROUTE_PATHS_TOKEN` | `{ auth: { login, register, forgotPassword, resetPassword, resendVerification, verifyEmail }, dashboard: { root } }`                                                              |
+| `AUTH_SERVICE`      | `useExisting: AuthService` — exposes `AuthServiceContract` to interceptors, guards, and shared auth pages                                                                         |
+| `AUTH_SKIP_URLS`    | String array of API paths that bypass the 401-refresh logic                                                                                                                       |
+| `APP_BRANDING`      | `{ appName, tagline? }` — consumed by the shared auth pages in `@reddoc/ui` to render per-app brand panel                                                                         |
+| `CURRENT_APP`       | `ReddocAppId` (`'erp' \| 'turnos' \| 'pos'`) — quién soy; el app-switcher lo usa para excluirse de su propia lista                                                                |
 
 **Guards** (`authGuard`, `publicGuard`) inject `AUTH_SERVICE` and `ROUTE_PATHS_TOKEN`.
 
@@ -112,7 +113,7 @@ BaseAuthService<TUser extends BaseUsuario>   (libs/core)
 - Tipos: `ColumnDef`, `FilterField`, `ListQuery`, `ListResponse`, `FilterCondition`, `SortSpec`.
 - `serializeListQuery(query)` — convención Django REST de query-params (filtros `field__operator=value`, ordering, paginación).
 - `FilterStorageService` — persistencia agnóstica de filtros en localStorage por `storageKey: string`. Separa por tenant: antepone el slug activo (`acme:contratos:filters:v1`), así que la clave del consumidor describe solo el recurso y no lleva el tenant.
-- **Paginación fija de 25** — el backend pagina siempre de a `LIST_PAGE_SIZE` (25) e ignora `limit`/`page_size`. No se manda tamaño (`ListQuery` no tiene `pageSize`; `buildListParams` solo arma `?page=`) y `<lib-data-table>` no ofrece selector. Pedir otro tamaño desalinea el paginador: con 10 se ven 10 de 25 y la página siguiente da 404 «Página inválida». Para traer **todo** un recurso (líneas, pagos, catálogos) se usa `fetchAllPages`, nunca un `limit: 1000`; `lib-api-select` ya carga su catálogo así. Excepciones con contrato propio: `lista-dian/` (10) y recepción electrónica (`page_size`).
+- **Paginación fija de 25** — el backend pagina siempre de a `LIST_PAGE_SIZE` (25) e ignora `limit`/`page_size`. No se manda tamaño (`ListQuery` no tiene `pageSize`; `buildListParams` solo arma `?page=`) y `<lib-data-table>` no ofrece selector. Pedir otro tamaño desalinea el paginador: con 10 se ven 10 de 25 y la página siguiente da 404 «Página inválida». **No se usa `fetchAllPages` en código nuevo: siempre se pagina** (la lista con su paginador; la búsqueda y los filtros, en el backend). Si un caso de verdad necesita el recurso completo, **se le consulta antes al usuario**, diciéndole cuál es y por qué se considera viable; no se agrega por cuenta propia. Tampoco se reemplaza por un `limit: 1000`. Los usos que ya existen se migran cuando se toque esa pantalla. Excepciones con contrato propio: `lista-dian/` (10) y recepción electrónica (`page_size`).
 
 Cualquier app del monorepo puede usarlos para construir listas paginadas.
 
@@ -131,11 +132,22 @@ Los formularios (`FormGroup`) y las tablas editables de esas líneas siguen en e
 ### libs/ui — shared standalone components
 
 - `TurnstileComponent` (`lib-turnstile`) — Cloudflare Turnstile widget. Reads `turnstileSiteKey` from `ENVIRONMENT`. Dev key `1x00000000000000000000AA` always passes.
+- `GoogleSigninComponent` (`lib-google-signin`) — botón «Continuar con Google» (Google Identity Services). Solo emite `credencial` (el ID token); el login y el registro lo mandan a `AUTH_SERVICE.loginGoogle`, que responde igual que `login()` (sesión o desafío MFA). Lee `googleClientId` de `ENVIRONMENT`: hoy está en dev y staging, no en prod. Cada origen que lo muestre (puertos de dev, dominios de staging y prod) debe estar en los _Authorized JavaScript origins_ del cliente OAuth en Google Cloud, o Google responde `origin_mismatch`.
 - Auth pages (`LoginComponent`, `RegisterComponent`, `ForgotPasswordComponent`, `ResetPasswordComponent`, `ResendVerificationComponent`, `VerifyEmailComponent`) — fully implemented; each app routes to them via eager `component:` (Nx prohibits mixing lazy + static imports of the same lib).
 - `AppSwitcherComponent` (`lib-app-switcher`) — waffle en el header (`app-header__actions`) que salta entre apps hermanas. Requiere que la app provea `CURRENT_APP` y declare las `<app>Url` de sus hermanas en `ENVIRONMENT`. Trae su propio dict (`AppSwitcherTranslationsHost` + `appSwitcherEs/En`), igual que las auth pages. Lo usan erp, turnos y pos.
 - `SoporteComponent` (`lib-soporte`) — contacto con soporte en el header (`app-header__actions`, antes del app-switcher): despliega WhatsApp y correo, y el mensaje sale con empresa, app y pantalla ya escritas. Los datos viven en `libs/ui/src/lib/soporte/soporte.constants.ts`. Trae su propio dict (`SoporteTranslationsHost` + `soporteEs/En`). Lo usan erp, turnos, pos y cuenta; una app nueva lo suma a su header y a su `AppDict`.
+- `AccessDeniedComponent` (`lib-access-denied`) — el estado de acceso denegado (403) que se pinta en lugar del contenido. Lo usan erp y pos; cada app declara `common.accessDenied` (`title`, `sub`, `back`) en su diccionario. En el POS lo monta el workspace-layout cuando `ForbiddenPageStore` bloquea la pantalla, salvo en Vender.
 - `PageActionsComponent` (`lib-page-actions`) — la fila de botones de una página (volver / guardar). Se pega bajo el header al hacer scroll y solo entonces se viste de fondo + filete. Se usa envolviendo los botones, sin inputs. El sangrado lateral sale de `--page-gutter`, que **cada layout declara sobre su scrollport** con el valor de su padding (ya lo hacen los `workspace-layout` de erp, turnos y pos); un layout que no la declare cae al default de `1.75rem`. El scrollport **no debe llevar `padding-top`** (los navegadores no acuerdan desde dónde ancla un sticky con padding superior): el gutter de arriba va como espaciador `::before` en el flujo. Ver el patrón completo en `.interface-design/system.md`.
 - Assets: `src/assets/logos/reddoc.svg` and `reddoc-on-dark.svg` — copied into each app's build via `project.json` assets glob.
+
+### libs/feature-documentos — piezas de la ficha y del formulario de un documento
+
+- `lib-comercial-documento-lineas-table`, `lib-lotes-linea-resumen`, `lib-comercial-documento-resumen`, `lib-documento-pagos-table` y `lib-document-estados`: componentes tontos de solo lectura que comparten las fichas del ERP y del POS.
+- `lib-documento-electronico-menu`: el menú «Electrónico» de la ficha (emitir a la DIAN, corregir la cabecera electrónica, información de envíos). El botón lo pone la ficha en su `p-buttongroup` y abre el menú con `toggle($event)`; el menú va fuera del grupo. Los servicios de emisión (`DocumentoElectronicoEmisionService`, `DocumentoElectronicoErrorService`) viven en `@reddoc/core`; la pantalla de emisión por lotes sigue en el ERP (`@erp/core/documento-electronico`).
+- Diálogos de la ficha: `lib-archivos-dialog` (adjuntos de un documento o de un registro, contra `general/archivo/`), `lib-contabilidad-dialog` (el libro contable del documento, contabilizar y descontabilizar; `DocumentoContabilizacionService` también lo usa la utilidad Contabilizar del ERP) y `lib-corregir-documento-dialog` (corrección contable sin desaprobar). El ERP los usa desde su botonera de detalle y sus maestros; el POS, desde el menú «Opciones» de su ficha. La zona de carga que usan (`lib-file-dropzone`) vive en `@reddoc/ui` y `formatBytes` en `@reddoc/core`.
+- Widgets del **formulario**, sin nada del ERP: `lib-documento-pagos` (pagos editables), `lib-lotes-linea-boton` y su diálogo, `lib-impuesto-select`, `lib-item-autocomplete`, `lib-documento-referencia-select` (la factura que referencia una nota), `lib-cambios-sin-guardar`, `lib-mas-informacion` y `lib-vencimiento-hint`. Su lógica (filas, líneas diferidas, salir sin guardar, modelo de las notas) está en `@reddoc/core/formulario`. Las **pantallas** (formularios y tabla editable de líneas) no se comparten: cada app tiene su copia con su navegación y sus diálogos de alta.
+- Traen su propio dict: `FichaDocumentoTranslationsHost` + `fichaDocumentoEs/En` y `FormularioDocumentoTranslationsHost` + `formularioDocumentoEs/En`, desde `@reddoc/feature-documentos/i18n`. Cada app los suma a su `AppDict` como `fichaDocumento` y `formularioDocumento`.
+- Las reglas de qué acciones admite un documento según sus banderas (`capacidadesDocumento`), `DIAN_DOCUMENT_URL`, `PagoFormRawValue` y `pagoReadToFormValue` viven en `@reddoc/core`.
 
 ### libs/feature-base — building blocks de listados
 

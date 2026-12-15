@@ -27,7 +27,7 @@ type RegenerarStatus = 'idle' | 'running' | 'success' | 'error';
  * Página de una sola acción dentro del shell de listas (`<lib-list-shell>`),
  * igual que "Regenerar afectado" de Venta, pero con un selector de **período**:
  * el operador elige mes/año, confirma (muta datos en masa) y dispara
- * `POST /general/documento-detalle/regenerar-horas/ { anio, mes }`. Al terminar
+ * `POST /turno/proceso/regenerar-horas/ { anio, mes }`. Al terminar
  * muestra el resultado con el conteo si el backend lo devuelve.
  */
 @Component({

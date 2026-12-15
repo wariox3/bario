@@ -23,7 +23,7 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import { VentaItemService, VENTA_ITEM_INFORME } from '../../venta-item.service';
+import { VentaItemService } from '../../venta-item.service';
 import type { VentaItem } from '../../venta-item.model';
 import {
   VENTA_ITEM_COLUMNS,
@@ -151,7 +151,7 @@ export class VentaItemListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: VENTA_ITEM_INFORME,
+          excel: true,
         },
         fallbackFilename: 'ventas-por-item.xlsx',
       })

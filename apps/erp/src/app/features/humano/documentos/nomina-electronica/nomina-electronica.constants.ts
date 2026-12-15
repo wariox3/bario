@@ -97,7 +97,7 @@ export const NOMINA_ELECTRONICA_COLUMNS: readonly ColumnDef[] = [
  * están en la DIAN?".
  */
 export const NOMINA_ELECTRONICA_FILTERS: readonly FilterField[] = [
-  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'string' },
+  { name: 'numero', displayNameKey: `${I18N}.columns.numero`, type: 'number' },
   { name: 'fecha', displayNameKey: `${I18N}.columns.fecha`, type: 'date' },
   {
     name: 'contacto__numero_identificacion',

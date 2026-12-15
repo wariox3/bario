@@ -23,7 +23,7 @@ import {
 } from '@reddoc/feature-base';
 import { ActiveModuleStore, currentModuleId, resolveModuleName } from '@erp/core/erp-modules';
 import type { AppDict } from '@erp/i18n';
-import { NominaDetalleInformeService, NOMINA_DETALLE_INFORME } from '../../nomina-detalle.service';
+import { NominaDetalleInformeService } from '../../nomina-detalle.service';
 import type { NominaDetalleInforme } from '../../nomina-detalle.model';
 import {
   NOMINA_DETALLE_INFORME_COLUMNS,
@@ -151,7 +151,7 @@ export class NominaDetalleListComponent {
         body: {
           filtros: buildFiltros(this.activeFilters()),
           ordenamientos: buildOrdenamientos(this.sort()),
-          informe: NOMINA_DETALLE_INFORME,
+          excel: true,
         },
         fallbackFilename: 'nomina-detalle.xlsx',
       })

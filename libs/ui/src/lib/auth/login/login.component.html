@@ -221,6 +221,25 @@
             [disabled]="isLoading() || !captchaToken()"
           />
 
+          @if (env.googleClientId) {
+            <div
+              class="flex items-center gap-3 text-[0.75rem] text-brand-muted"
+              [class.hidden]="!google.disponible()"
+              aria-hidden="true"
+            >
+              <span class="h-px flex-1 bg-[rgba(20,48,73,0.12)]"></span>
+              {{ t().auth.google.divider }}
+              <span class="h-px flex-1 bg-[rgba(20,48,73,0.12)]"></span>
+            </div>
+
+            <lib-google-signin
+              #google
+              [etiqueta]="t().auth.google.signin"
+              [deshabilitado]="isLoading()"
+              (credencial)="onGoogle($event)"
+            />
+          }
+
           <p class="text-center text-[0.8rem] text-brand-muted m-0">
             {{ t().auth.login.noAccount }}
             <a

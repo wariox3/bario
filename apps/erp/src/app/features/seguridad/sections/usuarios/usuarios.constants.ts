@@ -9,18 +9,14 @@ export const SEGURIDAD_USUARIOS_FILTERS_STORAGE_KEY = 'seguridad:usuarios:filter
 /**
  * Query param de la búsqueda rápida sobre `lista-cliente/`.
  *
- * SUPUESTO: el `SearchFilter` genérico de DRF (`?search=`), que es el que ya
- * usa `/seguridad/usuario/seleccionar/`. Si el backend expone otro nombre, se
- * cambia acá y nada más.
+ * `lista-cliente/` busca con `?search=` en el nombre y el correo del miembro.
  */
 export const SEGURIDAD_USUARIOS_SEARCH_PARAM = 'search';
 
 /**
- * Exportación a Excel del listado.
- *
- * SUPUESTO pendiente de confirmar con backend: se sigue la convención del ERP
- * (`POST …/excel/` con `{filtros}`) sobre el recurso del schema público, más el
- * `cliente_id` que ese recurso exige para acotar al contenedor.
+ * Exportación a Excel del listado: `POST …/excel/` con `{ cliente_id, filtros }`,
+ * en el schema público. Acepta los mismos filtros que `lista-cliente/`; la
+ * búsqueda rápida no viaja, porque el endpoint no la recibe.
  */
 export const SEGURIDAD_USUARIOS_EXPORT_URL = '/seguridad/usuario-cliente/excel/';
 
@@ -65,7 +61,6 @@ export const SEGURIDAD_USUARIOS_FILTER_FIELDS: readonly FilterField[] = [
     displayNameKey: 'seguridad.usuarios.columns.propietario',
     type: 'boolean',
   },
-  // SUPUESTO, como `propietario`: el backend filtra por el nombre de la respuesta.
   {
     name: 'administrador',
     displayNameKey: 'seguridad.usuarios.columns.administrador',

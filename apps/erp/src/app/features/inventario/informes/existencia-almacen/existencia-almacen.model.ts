@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Existencias por almacén**
- * (`POST /inventario/informe/lista/`, `informe: 'existencia_almacen'`).
+ * (`POST /inventario/informe/existencia-almacen/`).
  *
  * A diferencia de `Existencia` (una fila por ítem, saldo consolidado), acá el
  * grano es **ítem × almacén**: el mismo ítem aparece una vez por cada almacén

@@ -1,6 +1,6 @@
 /**
  * Fila del informe **Pendiente por facturar**
- * (`POST /general/documento-detalle-informe/lista/`, `informe: 'pendiente_facturar'`).
+ * (`POST /venta/informe/pendiente-facturar/`).
  *
  * Es una línea de `documento-detalle` aplanada con datos del documento padre
  * (número, fecha, tipo, contacto) y de los catálogos (ítem, puesto, modalidad)

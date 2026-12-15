@@ -10,40 +10,35 @@ import {
 } from '@reddoc/core';
 
 /**
- * Punto único de los informes de inventario. Dos acciones, y **no reciben el
- * mismo body**:
- *
- * | Acción   | Body                                 |
- * | -------- | ------------------------------------ |
- * | `lista/` | `{ informe, filtros, ordenamientos }` |
- * | `excel/` | `{ informe, filtros }`               |
+ * Endpoints de los informes de inventario: uno por informe. Cada uno responde la
+ * página JSON con `{ filtros, ordenamientos }` en el body, y el .xlsx de todos
+ * los registros filtrados si además llega `excel: true`.
  */
-export const INVENTARIO_INFORME_ENDPOINT = '/inventario/informe/';
+export const INVENTARIO_INFORME_ENDPOINT = {
+  existencia: '/inventario/informe/existencia/',
+  existenciaAlmacen: '/inventario/informe/existencia-almacen/',
+  existenciaLote: '/inventario/informe/existencia-lote/',
+  inventarioValorizado: '/inventario/informe/inventario-valorizado/',
+  historialMovimiento: '/inventario/informe/historial-movimiento/',
+} as const;
 
-/**
- * Los informes del enum. Cada uno acota el queryset y elige su serializer,
- * así que **no hay filtros base que mandar desde el front**: el discriminador ya
- * los encapsula (antes cada pantalla pegaba a un master distinto y agregaba un
- * `inventario = true` a mano).
- */
-export type InventarioInformeId =
-  | 'existencia'
-  | 'existencia_almacen'
-  | 'existencia_lote'
-  | 'inventario_valorizado'
-  | 'historial_movimiento';
+/** Endpoint de uno de los informes de inventario. */
+export type InventarioInformeEndpoint =
+  (typeof INVENTARIO_INFORME_ENDPOINT)[keyof typeof INVENTARIO_INFORME_ENDPOINT];
 
 /**
  * Base de los servicios de los informes de inventario.
  *
- * Cada informe solo declara su `informe`; el resto —las dos acciones, la
- * paginación por query params, la forma de cada body— vive acá.
+ * Cada informe solo declara su `endpoint`; el resto —la paginación por query
+ * params, la forma del body de la lista y de la descarga— vive acá. El backend
+ * acota el queryset y elige el serializer por el endpoint, así que **no hay
+ * filtros base que mandar desde el front**.
  *
- * `lista/` **acepta `ordenamientos`** —a diferencia de los informes contables,
- * que los rechazan—, pero `excel/` **no**. Las tablas de estos informes no
- * ordenan justamente por eso: con la cabecera ordenable, la pantalla y el
- * archivo descargado saldrían en órdenes distintos sin que nadie lo avise. Si
- * algún día `excel/` los acepta, alcanza con volver a marcar las columnas.
+ * Las tablas de estos informes no ordenan: cuando la lista y el Excel eran dos
+ * acciones, el Excel no aceptaba `ordenamientos` y la pantalla y el archivo
+ * habrían salido en órdenes distintos. Hoy es el mismo endpoint, así que ese
+ * motivo ya no existe; volver a ordenar es solo marcar las columnas y mandar el
+ * orden en `buildExcelBody`.
  *
  * No tienen acción de totales ni parámetros de periodo: son listados, no
  * reportes que se generan.
@@ -51,28 +46,29 @@ export type InventarioInformeId =
  * Tenant-scoped por defecto (lo hereda de `BaseHttpService`).
  */
 export abstract class InventarioInformeService<TRow> extends BaseHttpService {
-  /** Discriminador que el backend lee del body para elegir el informe. */
-  protected abstract readonly informe: InventarioInformeId;
+  /** Endpoint del informe: el mismo para la lista y para el Excel. */
+  protected abstract readonly endpoint: InventarioInformeEndpoint;
 
-  /** URL de la descarga de Excel (la usa `FileDownloadService`). */
-  readonly exportUrl = `${INVENTARIO_INFORME_ENDPOINT}excel/`;
+  /** URL de la descarga de Excel (la usa `FileDownloadService`, con `excel: true` en el body). */
+  get exportUrl(): string {
+    return this.endpoint;
+  }
 
   /** Una página del informe. */
   list(query: ListQuery): Observable<PaginatedResponse<TRow>> {
     return this.post<PaginatedResponse<TRow>>(
-      `${INVENTARIO_INFORME_ENDPOINT}lista/`,
-      { informe: this.informe, ...buildListBody(query) },
+      this.endpoint,
+      buildListBody(query),
       buildListParams(query),
+      { pageContent: true },
     );
   }
 
   /**
-   * Body de la descarga. **Solo filtros**: `excel/` no acepta `ordenamientos`,
-   * así que el archivo sale con el orden que fije el backend y no con el de la
-   * tabla. Se arma acá y no en cada página justamente para que ninguna vuelva a
-   * mandar el orden creyendo que se respeta.
+   * Body de la descarga: los filtros activos y `excel: true`. Sin orden, porque
+   * las tablas tampoco ordenan (ver la cabecera de la clase).
    */
   buildExcelBody(filters: readonly FilterCondition[]): Record<string, unknown> {
-    return { informe: this.informe, filtros: buildFiltros(filters) };
+    return { filtros: buildFiltros(filters), excel: true };
   }
 }

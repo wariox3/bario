@@ -382,8 +382,12 @@ tres marcos para una sola pieza (se probó en contactos y pasó a estándar, 202
 - Un contenedor propio en el slot (`div[toolbar]` con filtros + botones de una utilidad, o el panel
   de parámetros de un informe) recibe del shell el divisor; si es un `div`, también el padding. El
   `lib-data-toolbar` que lleve dentro suelta su marco para no duplicarlo.
-- Una página que no pueda usar el shell (Enviar factura electrónica, por su tab-strip) copia el
-  mismo chrome: título suelto + un recuadro, y el tab-strip encabezándolo.
+- Una página que no pueda usar el shell porque lleva pestañas copia el mismo chrome: título suelto
+  - un recuadro, y el tab-strip encabezándolo (`[&_.p-tablist-tab-list]:px-5`). Cada pestaña trae
+    su botonera como banda (`border-b px-5 py-2.5`) y la tabla suelta; el filete de la tira de tabs
+    separa la cabecera, así que no se suma otro. Si las pestañas son rutas hijas, la activa sale de
+    la URL y cambiar de pestaña navega. Ejemplo vivo: Compra › Utilidad › Recepción
+    (`compra/utilidades/recepcion/pages/recepcion`).
 
 ### Filtros activos como píldoras
 
@@ -1071,6 +1075,26 @@ null>` y `isBusy = computed(() => enCurso() !== null)`.
 **Fuera del patrón:** las líneas de los documentos (`*-documento-detalles`, `documento-pagos`).
 Son tablas editables en línea —escáner, «Guardar todo (N)», menú de «Agregar línea»— con su propia
 banda de `p-button`; ya deshabilitan por estado y no se migran a `<lib-data-toolbar>`.
+
+## Patrón: botón de proveedor externo (Google) con el estándar de la casa
+
+`libs/ui/src/lib/google-signin/` (`<lib-google-signin>`) — «Continuar con Google» en login y
+registro. El botón de Google es un iframe con medidas fijas (40px, radio 4px) que no se pueden
+cambiar, y desentonaba al lado del `fluid` de «Ingresar».
+
+- **Dos capas:** el que se ve es nuestro y el de Google va **encima, invisible** (`opacity-0`,
+  `absolute inset-0`, `scale-y-110` para cubrir los 43px con su iframe de 40). El iframe recibe el
+  clic y el foco; el nuestro lleva `aria-hidden`. Las APIs de Google que aceptan botón propio
+  (`oauth2.initCodeClient`) no entregan el ID token que verifica el backend.
+- **Medidas = `.p-button-fluid`:** `h-[43px]`, `rounded-[7px]`, `0.9rem`. Peso `600` (no `700`):
+  es la alternativa, no el llamado principal.
+- **Superficie:** blanco + borde `rgba(20,48,73,0.16)` (el de los inputs). Hover vía `group-hover`
+  (el `:hover` del iframe sube al padre): borde `0.28` + fondo `rgba(20,48,73,0.02)`. Foco:
+  `group-focus-within:ring-2 ring-brand-blue/40`. Logo «G» multicolor 18px + `gap-2.5`.
+- **Deshabilitado:** `pointer-events-none` + `opacity-60` sobre el conjunto; quien lo usa además
+  ignora la `credencial` mientras haya una petición en vuelo.
+- **Separador «o»:** línea `h-px bg-[rgba(20,48,73,0.12)]` a cada lado, `0.75rem` muted. Se oculta
+  junto con el botón si el script no cargó (`disponible()`).
 
 ## i18n
 
