@@ -23,6 +23,7 @@ import {
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import type { AppDict } from '@erp/i18n';
 import { InvitarUsuarioDialogComponent } from '../../components/invitar-usuario-dialog/invitar-usuario-dialog.component';
 import {
@@ -37,7 +38,6 @@ import {
 } from '../../usuarios.constants';
 import { SeguridadUsuariosService } from '../../usuarios.service';
 import type { UsuarioFila } from '../../usuarios.utils';
-import { AccessDeniedComponent } from '@reddoc/ui';
 
 /**
  * Usuarios con acceso al contenedor activo.

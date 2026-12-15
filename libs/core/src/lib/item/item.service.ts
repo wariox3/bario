@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, forkJoin, map } from 'rxjs';
-import { BaseHttpService } from '../services/base-http.service';
+import { BaseHttpService, type RequestOptions } from '../services/base-http.service';
 import { buildListBody, buildListParams } from '../data-list/data/build-list-body';
 import type { ListQuery } from '../data-list/data/list-query.types';
 import type { PaginatedResponse } from '../models/pagination.model';
@@ -20,11 +20,16 @@ import type { Item, ItemPayload } from './item.model';
 export class ItemService extends BaseHttpService {
   private readonly resourcePath = '/general/item/';
 
-  list(query: ListQuery): Observable<PaginatedResponse<Item>> {
+  /**
+   * Una página de ítems. `opts` es para quien no los usa como contenido de su
+   * pantalla: la caja del POS pasa `pageContent: false`.
+   */
+  list(query: ListQuery, opts?: RequestOptions): Observable<PaginatedResponse<Item>> {
     return this.post<PaginatedResponse<Item>>(
       this.resourcePath + 'lista/',
       buildListBody(query),
       buildListParams(query),
+      opts,
     );
   }
 

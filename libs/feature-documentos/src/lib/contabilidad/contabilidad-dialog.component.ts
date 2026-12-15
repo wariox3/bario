@@ -280,7 +280,7 @@ export class ContabilidadDialogComponent {
             return;
           }
           const toast = this.t().fichaDocumento.contabilidad.toasts.loadError;
-          this.toast.error(toast.title, toast.desc);
+          this.toast.error(toast.title, extractErrorMessage(err, toast.desc));
         },
       });
   }

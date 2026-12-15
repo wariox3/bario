@@ -1,13 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { I18nService, TenantService } from '@reddoc/core';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { ActiveModuleStore } from '@erp/core/erp-modules';
 import {
   ACCESS_DENIED_VARIANT_KEY,
   type AccessDeniedVariant,
 } from '@erp/core/permissions/access-denied-route';
 import type { AppDict } from '@erp/i18n';
-import { AccessDeniedComponent } from '@reddoc/ui';
 
 /**
  * Página de acceso denegado, montada por las rutas gemelas de `withPermission`

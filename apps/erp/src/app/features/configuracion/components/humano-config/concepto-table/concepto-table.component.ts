@@ -9,6 +9,7 @@ import {
   type RowAction,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { MODELO, ModelPermissionsService } from '@erp/core/permissions';
 import type { AppDict } from '@erp/i18n';
 import { ConceptoConfiguracionService } from '../../../concepto/concepto.service';
@@ -17,7 +18,6 @@ import { toConceptoRow } from '../../../concepto/concepto.mapper';
 import { CONCEPTO_COLUMNS } from '../../../concepto/concepto.constants';
 import { HUMANO_TABLE_HEIGHT } from '../humano-config.constants';
 import { ConceptoCuentasDialogComponent } from '../concepto-cuentas-dialog/concepto-cuentas-dialog.component';
-import { AccessDeniedComponent } from '@reddoc/ui';
 
 /** Tamaño de página inicial. El backend devuelve todo; se pagina en el cliente. */
 const PAGE_SIZE_INICIAL = 25;

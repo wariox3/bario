@@ -2,8 +2,8 @@ import type { Route } from '@angular/router';
 import { rutaContactos, rutaCuentasBanco } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
+import { INFORME, PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import { CARTERA_MODULE } from './cartera.module-descriptor';
-import { PROCESO, withPermisoSeguridad, INFORME } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Cartera.

@@ -141,7 +141,9 @@ export class CatalogoStore implements OnDestroy {
       ],
       page: this.pagina,
     };
-    return this.itemService.list(query).pipe(
+    // Vender no se bloquea con un 403: el interceptor lo avisa y el catálogo queda
+    // en `error`. Sin esto la petición se corta sin error y carga para siempre.
+    return this.itemService.list(query, { pageContent: false }).pipe(
       map((respuesta) => ({
         respuesta,
         nuevos: respuesta.results.filter(esVendible).map(itemToProductoCatalogo),

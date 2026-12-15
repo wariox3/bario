@@ -1,6 +1,7 @@
 import type { Route } from '@angular/router';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
+import { PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import {
   rutaAlmacenes,
   rutaAsesores,
@@ -14,7 +15,6 @@ import {
 } from '../masters-compartidos.routes';
 import { DOCUMENTOS_EN_POS_ROUTES } from './documentos/documentos-en-pos';
 import { VENTA_MODULE } from './venta.module-descriptor';
-import { PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Venta.

@@ -22,8 +22,9 @@ const pagina = (items: Item[], count = items.length) => of({ count, results: ite
 
 function preparar() {
   const items = {
-    list: jest.fn((query: ListQuery) => {
+    list: jest.fn((query: ListQuery, opts?: { pageContent?: boolean }) => {
       void query;
+      void opts;
       return pagina([item(1), item(2)]);
     }),
     actualizarFavorito: jest.fn(() => of(item(1))),
@@ -82,6 +83,12 @@ describe('CatalogoStore', () => {
       store.recargar();
       expect(store.estado()).toBe('error');
       expect(store.productos()).toEqual([]);
+    });
+
+    it('un 403 le llega como error: no se pide como contenido de la pantalla', () => {
+      const { store, items } = preparar();
+      store.buscar({ modo: 'nombre', texto: '' });
+      expect(items.list).toHaveBeenCalledWith(expect.anything(), { pageContent: false });
     });
 
     it('una respuesta de una búsqueda vieja no pisa la nueva', () => {

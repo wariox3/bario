@@ -8,8 +8,8 @@ import {
 } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
-import { COMPRA_MODULE } from './compra.module-descriptor';
 import { PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
+import { COMPRA_MODULE } from './compra.module-descriptor';
 
 /**
  * Rutas del módulo Compra.

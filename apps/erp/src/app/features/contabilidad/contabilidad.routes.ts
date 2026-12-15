@@ -1,10 +1,10 @@
 import type { Route } from '@angular/router';
 import {
+  INFORME,
   MODELO,
-  withPermission,
   PROCESO,
   withPermisoSeguridad,
-  INFORME,
+  withPermission,
 } from '@erp/core/permissions';
 import { rutaContactos } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';

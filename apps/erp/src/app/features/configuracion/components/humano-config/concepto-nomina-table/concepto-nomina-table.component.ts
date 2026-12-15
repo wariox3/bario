@@ -8,6 +8,7 @@ import {
   type PageChangeEvent,
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
+import { AccessDeniedComponent } from '@reddoc/ui';
 import { MODELO, ModelPermissionsService, masterActions } from '@erp/core/permissions';
 import type { AppDict } from '@erp/i18n';
 import { ConceptoNominaService } from '../../../concepto-nomina/concepto-nomina.service';
@@ -15,7 +16,6 @@ import type { ConceptoNomina } from '../../../concepto-nomina/concepto-nomina.mo
 import { CONCEPTO_NOMINA_COLUMNS } from '../../../concepto-nomina/concepto-nomina.constants';
 import { EDITAR_ROW_ACTIONS, HUMANO_TABLE_HEIGHT } from '../humano-config.constants';
 import { ConceptoNominaEditDialogComponent } from '../concepto-nomina-edit-dialog/concepto-nomina-edit-dialog.component';
-import { AccessDeniedComponent } from '@reddoc/ui';
 
 /** Tamaño de página inicial. El backend devuelve todo; se pagina en el cliente. */
 const PAGE_SIZE_INICIAL = 25;
