@@ -493,11 +493,15 @@ adopción gradual), así que se puede migrar de a uno sin romper nada.
 arrancar en vez de al compilar. Hay una regla de ESLint que lo impide, con el
 reemplazo en el mensaje.
 
-## Pantallas de procesos (`withProceso`)
+## Informes y procesos sin consulta inicial (`withPermisoSeguridad`)
 
-La pantalla de un proceso no consulta nada al entrar, así que no hay un 403 que la bloquee. Su ruta
-se envuelve con `withProceso(PROCESO.<nombre>, { path, loadChildren })`, igual que `withPermission`:
-el guard pregunta a `GET general/seguridad-permiso/usuario/` (permisos tipo `P`) y sin el permiso
-muestra el acceso denegado en la misma URL. Un proceso nuevo suma su entrada a `PROCESO`, espejo del
-catálogo `23_seguridad_permiso.json` del backend. Si la consulta falla se deja pasar: el backend
-sigue decidiendo.
+Una pantalla que no consulta nada al entrar (un proceso, o un informe que espera a que lo generen) no
+recibe un 403 que la bloquee. Su ruta se envuelve con
+`withPermisoSeguridad(PROCESO.<nombre> | INFORME.<nombre>, { path, loadChildren })`, igual que
+`withPermission`: el guard pregunta a `GET general/seguridad-permiso/usuario/` (permisos tipo `P` o
+`I`) y sin el permiso muestra el acceso denegado en la misma URL. Una pantalla nueva suma su entrada a
+`PROCESO` o `INFORME`, espejo del catálogo `23_seguridad_permiso.json` del backend. Si la consulta
+falla se deja pasar: el backend sigue decidiendo.
+
+Si la pantalla **sí** consulta al entrar no hace falta: basta con que esa petición termine en `lista/`
+o vaya con `{ pageContent: true }`.

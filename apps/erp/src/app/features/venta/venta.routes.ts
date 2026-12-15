@@ -14,7 +14,7 @@ import {
 } from '../masters-compartidos.routes';
 import { DOCUMENTOS_EN_POS_ROUTES } from './documentos/documentos-en-pos';
 import { VENTA_MODULE } from './venta.module-descriptor';
-import { PROCESO, withProceso } from '@erp/core/permissions';
+import { PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Venta.
@@ -109,7 +109,7 @@ export const VENTA_ROUTES: Route[] = [
             (m) => m.PEDIDO_SERVICIO_ROUTES,
           ),
       },
-      ...withProceso(PROCESO.regenerarAfectadoVenta, {
+      ...withPermisoSeguridad(PROCESO.regenerarAfectadoVenta, {
         path: 'proceso/regenerar-afectado',
         loadChildren: () =>
           import('@erp/features/documentos/regenerar-afectado/regenerar-afectado.routes').then(

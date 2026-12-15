@@ -20,7 +20,7 @@ export interface PermisoUsuario {
   readonly permiso_id: number;
   /** App del backend: `general`, `cartera`, `contabilidad`… */
   readonly app: string;
-  /** `T` tarjeta y `P` proceso; informes, utilidades y funciones todavía no se leen. */
+  /** `T` tarjeta, `I` informe y `P` proceso; utilidades y funciones todavía no se leen. */
   readonly tipo: string;
   readonly codigo: string;
 }
@@ -57,8 +57,12 @@ export const TARJETA = {
   tesoreria: { app: 'tesoreria', codigo: 'resumen' },
 } as const satisfies Record<string, Tarjeta>;
 
-/** Un proceso del catálogo del backend (`GenSeguridadPermiso` tipo `P`). */
-export interface Proceso {
+/**
+ * Permiso del catálogo que abre una pantalla: un informe (`I`) o un proceso (`P`)
+ * de `GenSeguridadPermiso`.
+ */
+export interface PermisoPantalla {
+  readonly tipo: 'I' | 'P';
   readonly app: string;
   readonly codigo: string;
 }
@@ -68,13 +72,36 @@ export interface Proceso {
  * `<app>/proceso/<codigo>/` exige el suyo.
  */
 export const PROCESO = {
-  regenerarAfectadoVenta: { app: 'venta', codigo: 'regenerar_afectado' },
-  regenerarAfectadoCompra: { app: 'compra', codigo: 'regenerar_afectado' },
-  validarCartera: { app: 'cartera', codigo: 'validar_cartera' },
-  validarTesoreria: { app: 'tesoreria', codigo: 'validar_cartera' },
-  validarDepreciacion: { app: 'contabilidad', codigo: 'depreciacion_validar' },
-  validarCreditos: { app: 'humano', codigo: 'validar_creditos' },
-} as const satisfies Record<string, Proceso>;
+  regenerarAfectadoVenta: { tipo: 'P', app: 'venta', codigo: 'regenerar_afectado' },
+  regenerarAfectadoCompra: { tipo: 'P', app: 'compra', codigo: 'regenerar_afectado' },
+  validarCartera: { tipo: 'P', app: 'cartera', codigo: 'validar_cartera' },
+  validarTesoreria: { tipo: 'P', app: 'tesoreria', codigo: 'validar_cartera' },
+  validarDepreciacion: { tipo: 'P', app: 'contabilidad', codigo: 'depreciacion_validar' },
+  validarCreditos: { tipo: 'P', app: 'humano', codigo: 'validar_creditos' },
+} as const satisfies Record<string, PermisoPantalla>;
+
+/**
+ * Informes que no consultan al entrar (esperan a que se generen). Cada
+ * `<app>/informe/<codigo>/` exige el suyo. Los que listan al entrar no van acá:
+ * su propio 403 ya bloquea la pantalla (`pageContent`).
+ */
+export const INFORME = {
+  cobrarCorte: { tipo: 'I', app: 'cartera', codigo: 'cobrar_corte' },
+  pagarCorte: { tipo: 'I', app: 'tesoreria', codigo: 'pagar_corte' },
+  balancePrueba: { tipo: 'I', app: 'contabilidad', codigo: 'balance_prueba' },
+  balancePruebaContacto: { tipo: 'I', app: 'contabilidad', codigo: 'balance_prueba_contacto' },
+  auxiliarCuenta: { tipo: 'I', app: 'contabilidad', codigo: 'auxiliar_cuenta' },
+  auxiliarContacto: { tipo: 'I', app: 'contabilidad', codigo: 'auxiliar_contacto' },
+  auxiliarGeneral: { tipo: 'I', app: 'contabilidad', codigo: 'auxiliar_general' },
+  bases: { tipo: 'I', app: 'contabilidad', codigo: 'bases' },
+  certificadoRetencion: { tipo: 'I', app: 'contabilidad', codigo: 'certificado_retencion' },
+  estadoResultados: { tipo: 'I', app: 'contabilidad', codigo: 'estado_resultados' },
+  estadoSituacionFinanciera: {
+    tipo: 'I',
+    app: 'contabilidad',
+    codigo: 'estado_situacion_financiera',
+  },
+} as const satisfies Record<string, PermisoPantalla>;
 
 /** Permisos del tenant activo: `'todos'` o el set de `tipo:app:codigo`. */
 type Permitidos = 'todos' | ReadonlySet<string>;
@@ -86,12 +113,13 @@ interface Cargado {
 
 const clave = (tipo: string, app: string, codigo: string): string => `${tipo}:${app}:${codigo}`;
 
-const permite = (permitidos: Permitidos, tipo: string, { app, codigo }: Tarjeta | Proceso) =>
+const permite = (permitidos: Permitidos, tipo: string, { app, codigo }: Tarjeta) =>
   permitidos === 'todos' || permitidos.has(clave(tipo, app, codigo));
 
 /**
  * Permisos propios del usuario en el tenant activo: las **tarjetas** de los
- * inicios y los **procesos** (`GenSeguridadPermiso` tipos `T` y `P`). El backend
+ * inicios, los **informes** y los **procesos** (`GenSeguridadPermiso` tipos `T`,
+ * `I` y `P`). El backend
  * exige el suyo a cada uno y responde 403 sin él; preguntar antes evita ofrecer
  * lo que va a rebotar.
  *
@@ -136,14 +164,14 @@ export class PermisosUsuarioService extends BaseHttpService {
   }
 
   /**
-   * ¿Puede ejecutar el proceso? Emite una vez, cuando ya se sabe: lo usa el guard
-   * de su ruta.
+   * ¿Puede entrar a la pantalla? Emite una vez, cuando ya se sabe: lo usa el
+   * guard de su ruta.
    */
-  puedeEjecutar(proceso: Proceso): Observable<boolean> {
+  puedeAbrir(permiso: PermisoPantalla): Observable<boolean> {
     return this.cargado$.pipe(
       filter((c): c is Cargado => c !== null && c.slug === this.tenant.currentSlug()),
       take(1),
-      map((c) => permite(c.permitidos, 'P', proceso)),
+      map((c) => permite(c.permitidos, permiso.tipo, permiso)),
     );
   }
 }

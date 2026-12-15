@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT, TenantService } from '@reddoc/core';
 import {
+  INFORME,
   PermisosUsuarioService,
   PROCESO,
   TARJETA,
@@ -104,8 +105,8 @@ describe('PermisosUsuarioService', () => {
   it('para un proceso espera la respuesta y mira su tipo y su app', () => {
     const respuestas: boolean[] = [];
     entrar('acme');
-    service.puedeEjecutar(PROCESO.regenerarAfectadoVenta).subscribe((r) => respuestas.push(r));
-    service.puedeEjecutar(PROCESO.regenerarAfectadoCompra).subscribe((r) => respuestas.push(r));
+    service.puedeAbrir(PROCESO.regenerarAfectadoVenta).subscribe((r) => respuestas.push(r));
+    service.puedeAbrir(PROCESO.regenerarAfectadoCompra).subscribe((r) => respuestas.push(r));
     TestBed.tick();
     expect(respuestas).toEqual([]);
 
@@ -116,5 +117,24 @@ describe('PermisosUsuarioService', () => {
     TestBed.tick();
 
     expect(respuestas).toEqual([true, false]);
+  });
+
+  it('no deja abrir un informe con el permiso de la tarjeta del mismo código', () => {
+    const respuestas: boolean[] = [];
+    entrar('acme');
+    service.puedeAbrir(INFORME.estadoResultados).subscribe((r) => respuestas.push(r));
+    service.puedeAbrir(INFORME.balancePrueba).subscribe((r) => respuestas.push(r));
+    TestBed.tick();
+
+    http.expectOne(URL).flush({
+      todo: false,
+      permisos: [
+        { permiso_id: 1, app: 'contabilidad', tipo: 'T', codigo: 'estado_resultados' },
+        { permiso_id: 2, app: 'contabilidad', tipo: 'I', codigo: 'balance_prueba' },
+      ],
+    });
+    TestBed.tick();
+
+    expect(respuestas).toEqual([false, true]);
   });
 });

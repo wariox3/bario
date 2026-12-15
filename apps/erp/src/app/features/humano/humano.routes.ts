@@ -1,5 +1,5 @@
 import type { Route } from '@angular/router';
-import { MODELO, withPermission, PROCESO, withProceso } from '@erp/core/permissions';
+import { MODELO, withPermission, PROCESO, withPermisoSeguridad } from '@erp/core/permissions';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
 import { HUMANO_MODULE } from './humano.module-descriptor';
@@ -52,7 +52,7 @@ export const HUMANO_ROUTES: Route[] = [
         loadChildren: () =>
           import('./proceso/liquidacion/liquidacion.routes').then((m) => m.LIQUIDACION_ROUTES),
       },
-      ...withProceso(PROCESO.validarCreditos, {
+      ...withPermisoSeguridad(PROCESO.validarCreditos, {
         path: 'proceso/validar-creditos',
         loadChildren: () =>
           import('./proceso/validar-creditos/validar-creditos.routes').then(

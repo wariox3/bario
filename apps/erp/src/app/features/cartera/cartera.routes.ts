@@ -3,7 +3,7 @@ import { rutaContactos, rutaCuentasBanco } from '../masters-compartidos.routes';
 import { erpModuleResolver, moduleIndexRoute } from '@erp/core/erp-modules';
 import { activeModuleResolver } from '@erp/core/module-config';
 import { CARTERA_MODULE } from './cartera.module-descriptor';
-import { PROCESO, withProceso } from '@erp/core/permissions';
+import { PROCESO, withPermisoSeguridad, INFORME } from '@erp/core/permissions';
 
 /**
  * Rutas del módulo Cartera.
@@ -44,7 +44,7 @@ export const CARTERA_ROUTES: Route[] = [
       // Masters compartidos (ver `masters-compartidos.routes.ts`).
       ...rutaContactos(),
       ...rutaCuentasBanco(),
-      ...withProceso(PROCESO.validarCartera, {
+      ...withPermisoSeguridad(PROCESO.validarCartera, {
         path: 'proceso/validar-saldos',
         loadChildren: () =>
           import('@erp/features/documentos/validar-saldos/validar-saldos.routes').then((m) =>
@@ -58,13 +58,13 @@ export const CARTERA_ROUTES: Route[] = [
             (m) => m.CUENTA_COBRAR_ROUTES,
           ),
       },
-      {
+      ...withPermisoSeguridad(INFORME.cobrarCorte, {
         path: 'informes/cuenta-cobrar-corte',
         loadChildren: () =>
           import('./informes/cuenta-cobrar-corte/cuenta-cobrar-corte.routes').then(
             (m) => m.CUENTA_COBRAR_CORTE_ROUTES,
           ),
-      },
+      }),
     ],
   },
 ];
