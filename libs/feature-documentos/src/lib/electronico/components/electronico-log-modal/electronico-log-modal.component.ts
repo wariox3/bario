@@ -22,6 +22,7 @@ import {
   ToastService,
 } from '@reddoc/core';
 import type { FichaDocumentoTranslationsHost } from '../../../i18n';
+import { ElectronicoEventosDianComponent } from '../electronico-eventos-dian/electronico-eventos-dian.component';
 import { ElectronicoLogService } from '../../electronico-log.service';
 import type { ElectronicoLog } from '../../electronico-log.model';
 import {
@@ -39,16 +40,18 @@ import {
  * después de emitirlo. Una fila por destinatario —el cliente y la copia por
  * separado, porque que la copia lo abra no dice nada del cliente— con su estado
  * y una columna por etapa (enviado, entregado, abierto): la pregunta de quien lo
- * abre es "¿le llegó?", y se responde leyendo la fila del cliente. Debajo, las
- * validaciones que reportó la DIAN. Al pie, renotificar (reenviar el correo) y
- * descargar el XML firmado.
+ * abre es "¿le llegó?", y se responde leyendo la fila del cliente. Debajo, el
+ * historial de esos correos y las validaciones que reportó la DIAN. Al pie,
+ * renotificar (reenviar el correo) y descargar el XML firmado.
  *
- * Agnóstico del tipo de documento: recibe solo el id.
+ * En una factura de venta (`admiteEventos`) eso es la pestaña **Resumen** y se
+ * suma **Eventos**: lo que el cliente registró ante la DIAN (acuse, recibo,
+ * aceptación). Son consultas aparte: que la DIAN no responda no tapa el resumen.
  */
 @Component({
   selector: 'lib-electronico-log-modal',
   standalone: true,
-  imports: [DialogModule, ButtonModule],
+  imports: [DialogModule, ButtonModule, ElectronicoEventosDianComponent],
   templateUrl: './electronico-log-modal.component.html',
   styleUrl: './electronico-log-modal.component.scss',
 })
@@ -62,6 +65,10 @@ export class ElectronicoLogModalComponent {
   /** Visibilidad two-way: la ficha la abre seteándola en `true`. */
   readonly visible = model<boolean>(false);
   readonly documentoId = input<number | null>(null);
+  /** Sin notificar el backend no tiene registro de envíos (responde 400): no se consulta. */
+  readonly notificado = input<boolean>(true);
+  /** La DIAN solo admite eventos sobre facturas de venta: en las demás no hay pestaña. */
+  readonly admiteEventos = input<boolean>(false);
 
   protected readonly loading = signal(false);
   protected readonly isRenotificando = signal(false);
@@ -77,9 +84,12 @@ export class ElectronicoLogModalComponent {
     return log ? armarEnvios(log) : [];
   });
 
-  /** Resumen por destinatario o cada evento tal cual lo reportó el proveedor. */
+  /** Pestaña activa: los correos al cliente o los eventos de la factura ante la DIAN. */
   protected readonly vista = signal<'resumen' | 'eventos'>('resumen');
+  /** Si ya se entró a Eventos en esta apertura: hasta entonces no se consulta la DIAN. */
+  protected readonly eventosAbiertos = signal(false);
 
+  /** Historial de los correos: cada evento tal cual lo reportó el proveedor. */
   protected readonly eventos = computed<readonly EventoFila[]>(() => {
     const log = this.log();
     return log ? listarEventos(log) : [];
@@ -102,11 +112,19 @@ export class ElectronicoLogModalComponent {
     // Se consulta cada vez que se abre: el rastro cambia solo (un correo se abre
     // mientras la ficha está en pantalla), así que no se cachea.
     effect(() => {
-      if (!this.visible()) return;
+      const visible = this.visible();
+      this.vista.set('resumen');
+      this.eventosAbiertos.set(false);
+      if (!visible) return;
       const id = untracked(this.documentoId);
-      if (id == null) return;
+      if (id == null || !untracked(this.notificado)) return;
       untracked(() => this.load(id));
     });
+  }
+
+  protected abrirEventos(): void {
+    this.vista.set('eventos');
+    this.eventosAbiertos.set(true);
   }
 
   /** Nombre legible del evento; uno que el dict no conoce cae a su clave sin guiones. */

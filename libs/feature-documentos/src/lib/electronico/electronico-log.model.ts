@@ -51,3 +51,23 @@ export interface ElectronicoEvento {
   readonly ipEnvio?: string | null;
   readonly correoFecha: string | null;
 }
+
+/**
+ * Respuesta de `GET /general/documento/electronico-evento-radian/?id=`: los
+ * eventos que el cliente registró sobre una factura de venta, consultados en la
+ * DIAN en el momento. Solo para facturas de venta ya enviadas (400 en el resto).
+ */
+export interface EventosDianResponse {
+  readonly es_valido: boolean;
+  readonly codigo_estado: string | null;
+  /** Lo que respondió la DIAN, en texto. */
+  readonly descripcion: string | null;
+  readonly eventos: readonly EventoDian[];
+}
+
+/** El backend todavía no manda la fecha del evento. */
+export interface EventoDian {
+  /** `030` acuse, `031` reclamo, `032` recibo, `033` aceptación expresa, `034` tácita. */
+  readonly codigo: string;
+  readonly descripcion: string;
+}

@@ -14,6 +14,7 @@ import type { MenuItem } from 'primeng/api';
 import { Menu, MenuModule } from 'primeng/menu';
 import {
   capacidadesDocumento,
+  DOCUMENT_TYPE_ID,
   DocumentoElectronicoEmisionService,
   DocumentoElectronicoErrorService,
   extractErrorMessage,
@@ -96,12 +97,29 @@ export class DocumentoElectronicoMenuComponent {
    */
   private readonly puedeEmitir = computed(() => this.capacidades().puedeEmitirElectronico);
 
+  /** La DIAN solo registra eventos del cliente sobre facturas de venta. */
+  protected readonly admiteEventosDian = computed(
+    () => this.document().documentTypeId === DOCUMENT_TYPE_ID.FACTURA_VENTA,
+  );
+
+  /**
+   * Con el documento notificado ya hay registro de envíos. Una factura de venta
+   * además tiene eventos ante la DIAN desde que se envía, aunque el correo no
+   * haya salido.
+   */
+  private readonly puedeVerInformacion = computed(() => {
+    const estados = this.estados();
+    return (
+      !!estados.estado_electronico_notificado ||
+      (this.admiteEventosDian() && !!estados.estado_electronico_enviado)
+    );
+  });
+
   /**
    * Entradas del menú. `computed` porque recrear el array en cada detección de
    * cambios le hace perder el primer click a `p-menu`. Corregir solo aparece si
-   * el documento se declara electrónico en su config. Información solo se
-   * habilita con el documento ya notificado: antes el backend no tiene rastro y
-   * responde error ("nunca ha sido notificado").
+   * el documento se declara electrónico en su config. Información se
+   * habilita cuando hay algo que consultar (`puedeVerInformacion`).
    */
   protected readonly items = computed<MenuItem[]>(() => {
     const e = this.t().fichaDocumento.electronico;
@@ -124,7 +142,7 @@ export class DocumentoElectronicoMenuComponent {
     items.push({
       label: e.informacion,
       icon: 'pi pi-info-circle',
-      disabled: !this.estados().estado_electronico_notificado,
+      disabled: !this.puedeVerInformacion(),
       command: () => this.logVisible.set(true),
     });
     return items;

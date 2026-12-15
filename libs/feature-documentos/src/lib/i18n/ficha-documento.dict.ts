@@ -113,6 +113,16 @@ export interface FichaDocumentoDict {
     eventos: Readonly<Record<string, string>>;
     validaciones: { title: string; empty: string; cols: { fecha: string; detalle: string } };
     vista: { label: string; resumen: string; eventos: string };
+    historial: { title: string };
+    eventosDian: {
+      loading: string;
+      empty: string;
+      reintentar: string;
+      loadError: { title: string; desc: string };
+      cols: { codigo: string; evento: string };
+      /** Por código DIAN; uno que no esté acá se muestra con la descripción de la DIAN. */
+      nombres: Readonly<Record<string, string>>;
+    };
     eventosCols: {
       fecha: string;
       destinatario: string;

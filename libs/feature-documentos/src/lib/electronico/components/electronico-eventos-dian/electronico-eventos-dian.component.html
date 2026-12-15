@@ -1,0 +1,69 @@
+@let e = t().fichaDocumento.electronicoLog.eventosDian;
+
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center gap-3 py-16 text-brand-muted" role="status">
+    <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
+    <p class="m-0 text-[0.8rem]">{{ e.loading }}</p>
+  </div>
+} @else if (error(); as mensaje) {
+  <div
+    class="flex flex-col items-center rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface px-6 py-12 text-center"
+  >
+    <i class="pi pi-exclamation-triangle mb-3 text-2xl text-amber-500 opacity-80"></i>
+    <p class="m-0 text-[0.9rem] font-bold text-brand-text">{{ e.loadError.title }}</p>
+    <p class="m-0 mb-4 mt-1 max-w-md text-[0.8rem] leading-relaxed text-brand-muted">
+      {{ mensaje }}
+    </p>
+    <p-button
+      type="button"
+      [label]="e.reintentar"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="load()"
+    />
+  </div>
+} @else if (respuesta(); as r) {
+  @if (r.eventos.length > 0) {
+    <div class="overflow-hidden rounded-[10px] border border-[rgba(20,48,73,0.1)]">
+      <div class="max-h-[420px] overflow-auto">
+        <table class="w-full border-collapse text-[0.8rem]">
+          <thead class="sticky top-0 z-10 bg-white">
+            <tr
+              class="border-b border-[rgba(20,48,73,0.1)] bg-[rgba(20,48,73,0.03)] text-left text-[0.72rem] font-semibold text-brand-muted"
+            >
+              <th class="w-[6rem] px-3.5 py-2.5">{{ e.cols.codigo }}</th>
+              <th class="px-3.5 py-2.5">{{ e.cols.evento }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (evento of r.eventos; track $index) {
+              <tr
+                class="border-t border-[rgba(20,48,73,0.08)] align-top text-brand-text first:border-t-0"
+              >
+                <td class="px-3.5 py-2.5 tabular-nums text-brand-muted">{{ evento.codigo }}</td>
+                <td
+                  class="px-3.5 py-2.5 font-semibold"
+                  [class.text-red-600]="esReclamo(evento)"
+                  [attr.title]="evento.descripcion"
+                >
+                  {{ nombre(evento) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <div
+      class="rounded-[10px] border border-dashed border-[rgba(20,48,73,0.14)] px-4 py-8 text-center text-[0.8rem] text-brand-muted"
+    >
+      <p class="m-0">{{ e.empty }}</p>
+      <!-- Lo que dijo la DIAN: distingue "aún no hay" de una consulta que no pudo resolver. -->
+      @if (r.descripcion) {
+        <p class="m-0 mt-1 text-[0.75rem]">{{ r.descripcion }}</p>
+      }
+    </div>
+  }
+}

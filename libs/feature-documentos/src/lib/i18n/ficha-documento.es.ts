@@ -140,7 +140,29 @@ export const fichaDocumentoEs: FichaDocumentoDict = {
       empty: 'La DIAN no reportó validaciones.',
       cols: { fecha: 'Fecha', detalle: 'Detalle' },
     },
-    vista: { label: 'Vista de los envíos', resumen: 'Resumen', eventos: 'Eventos' },
+    vista: {
+      label: 'Secciones de la información electrónica',
+      resumen: 'Resumen',
+      eventos: 'Eventos',
+    },
+    historial: { title: 'Historial de los correos' },
+    eventosDian: {
+      loading: 'Consultando los eventos en la DIAN…',
+      empty: 'El cliente no tiene eventos registrados sobre esta factura.',
+      reintentar: 'Reintentar',
+      loadError: {
+        title: 'No se pudieron consultar los eventos',
+        desc: 'Intenta de nuevo en unos segundos.',
+      },
+      cols: { codigo: 'Código', evento: 'Evento' },
+      nombres: {
+        '030': 'Acuse de recibo',
+        '031': 'Reclamo',
+        '032': 'Recibo del bien o servicio',
+        '033': 'Aceptación expresa',
+        '034': 'Aceptación tácita',
+      },
+    },
     eventosCols: {
       fecha: 'Fecha',
       destinatario: 'Destinatario',

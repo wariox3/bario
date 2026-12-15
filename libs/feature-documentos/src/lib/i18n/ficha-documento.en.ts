@@ -140,7 +140,29 @@ export const fichaDocumentoEn: FichaDocumentoDict = {
       empty: 'The DIAN reported no validations.',
       cols: { fecha: 'Date', detalle: 'Detail' },
     },
-    vista: { label: 'Emails view', resumen: 'Summary', eventos: 'Events' },
+    vista: {
+      label: 'Electronic information sections',
+      resumen: 'Summary',
+      eventos: 'Events',
+    },
+    historial: { title: 'Email history' },
+    eventosDian: {
+      loading: 'Checking the events with the DIAN…',
+      empty: 'The customer has no events registered on this invoice.',
+      reintentar: 'Try again',
+      loadError: {
+        title: 'Could not check the events',
+        desc: 'Try again in a few seconds.',
+      },
+      cols: { codigo: 'Code', evento: 'Event' },
+      nombres: {
+        '030': 'Acknowledgement of receipt',
+        '031': 'Claim',
+        '032': 'Receipt of goods or services',
+        '033': 'Express acceptance',
+        '034': 'Tacit acceptance',
+      },
+    },
     eventosCols: {
       fecha: 'Date',
       destinatario: 'Recipient',

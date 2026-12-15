@@ -1,23 +1,38 @@
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import { BaseHttpService, FileDownloadService } from '@reddoc/core';
-import type { ElectronicoLogResponse } from './electronico-log.model';
+import type { ElectronicoLogResponse, EventosDianResponse } from './electronico-log.model';
 
 const DOCUMENTO_ENDPOINT = '/general/documento/';
 
 /**
  * Lo que se hace desde el modal **Información electrónica**: consultar el rastro
- * del documento (correos, eventos de entrega y validaciones DIAN), volver a
- * notificarlo al cliente y descargar su XML. Los tres son `POST` en el backend.
+ * del documento (correos, eventos de entrega y validaciones DIAN) y los eventos
+ * de la factura ante la DIAN, volver a notificarlo al cliente y descargar su XML.
  */
 @Injectable({ providedIn: 'root' })
 export class ElectronicoLogService extends BaseHttpService {
   private readonly fileDownload = inject(FileDownloadService);
 
   consultar(documentoId: number): Observable<ElectronicoLogResponse> {
-    return this.post<ElectronicoLogResponse>(`${DOCUMENTO_ENDPOINT}electronico-log/`, {
-      id: documentoId,
-    });
+    return this.post<ElectronicoLogResponse>(
+      `${DOCUMENTO_ENDPOINT}electronico-log/`,
+      { id: documentoId },
+      undefined,
+      { errorToast: false },
+    );
+  }
+
+  /**
+   * Acuse, recibo, aceptación o reclamo del cliente sobre una factura de venta.
+   * Sin el toast del interceptor: la pestaña pinta cualquier error.
+   */
+  consultarEventosDian(documentoId: number): Observable<EventosDianResponse> {
+    return this.get<EventosDianResponse>(
+      `${DOCUMENTO_ENDPOINT}electronico-evento-radian/`,
+      { id: documentoId },
+      { errorToast: false },
+    );
   }
 
   /**
