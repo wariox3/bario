@@ -45,12 +45,18 @@ import { rolDeMiembro, type UsuarioFila } from '../../usuarios.utils';
  * (los módulos que ve en el menú y de los que recibe pendientes,
  * `/seguridad/usuario-cliente-aplicacion/`, por membresía: el `id` de la URL).
  * Debajo, la card de acceso con la seguridad **de la empresa** (schema del
- * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Documentos", "Modelos",
- * "Permisos" y "Grupos".
+ * tenant, `GenSeguridadUsuario*`, por `usuario_id`): pestañas "Documentos",
+ * "Administradores", "Herramientas" y "Grupos".
  * Misma receta de deep-link `?tab=` que Configuración usa con `?seccion=`.
  */
 /** Pestañas de la card de acceso, en orden. */
-const TABS: readonly string[] = ['documentos', 'modelos', 'permisos', 'grupos'];
+const TABS: readonly string[] = ['documentos', 'administradores', 'herramientas', 'grupos'];
+
+/** Nombres anteriores de las pestañas: los enlaces guardados siguen abriendo la suya. */
+const TABS_ANTERIORES: Readonly<Record<string, string>> = {
+  modelos: 'administradores',
+  permisos: 'herramientas',
+};
 
 @Component({
   selector: 'app-usuario-detail',
@@ -90,8 +96,9 @@ export class UsuarioDetailComponent {
   /** Pestaña activa (query-param `?tab=`); por defecto la primera. */
   readonly tab = input<string>();
   protected readonly activeTab = computed(() => {
-    const tab = this.tab();
-    return tab && TABS.includes(tab) ? tab : TABS[0];
+    const pedida = this.tab() ?? '';
+    const tab = TABS_ANTERIORES[pedida] ?? pedida;
+    return TABS.includes(tab) ? tab : TABS[0];
   });
 
   protected readonly usuario = signal<UsuarioFila | null>(null);

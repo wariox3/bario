@@ -2515,7 +2515,7 @@ export const es: AppDict = {
           total: 'Total a pagar',
           adiciones: 'Adiciones',
           deducciones: 'Deducciones',
-          nota: 'Revísala en Liquidaciones antes de aprobarla: ahí puedes sumar adiciones o deducciones.',
+          nota: 'Revísala en Liquidación contratos antes de aprobarla: ahí puedes sumar adiciones o deducciones.',
           cerrar: 'Cerrar',
         },
         toasts: {
@@ -4559,7 +4559,7 @@ export const es: AppDict = {
       },
     },
     programacion: {
-      name: 'Programación',
+      name: 'Programación nómina',
       columns: {
         id: 'ID',
         nombre: 'Nombre',
@@ -4895,7 +4895,7 @@ export const es: AppDict = {
       },
     },
     liquidacion: {
-      name: 'Liquidaciones',
+      name: 'Liquidación contratos',
       columns: {
         id: 'ID',
         contrato: 'Contrato',
@@ -7645,7 +7645,7 @@ export const es: AppDict = {
       searchPlaceholder: 'Buscar por nombre...',
       columns: { id: 'Id', nombre: 'Nombre' },
       confirms: {
-        delete: 'Se eliminará el grupo con sus modelos y permisos. ¿Deseas continuar?',
+        delete: 'Se eliminará el grupo con sus administradores y herramientas. ¿Deseas continuar?',
       },
       form: {
         createTitle: 'Nuevo grupo',
@@ -7668,7 +7668,11 @@ export const es: AppDict = {
           title: 'Grupo no encontrado',
           desc: 'Puede que se haya eliminado o que el enlace no sea correcto.',
         },
-        tabs: { documento: 'Documento', modelo: 'Modelo', permiso: 'Permiso' },
+        tabs: {
+          documentos: 'Documentos',
+          administradores: 'Administradores',
+          herramientas: 'Herramientas',
+        },
         documentos: {
           count: {
             zero: 'Sin tipos de documento',
@@ -7728,12 +7732,12 @@ export const es: AppDict = {
         },
         modelos: {
           count: {
-            zero: 'Sin modelos',
-            one: '1 modelo',
-            other: '{n} modelos',
+            zero: 'Sin administradores',
+            one: '1 administrador',
+            other: '{n} administradores',
           },
-          agregar: 'Agregar modelo',
-          itemHeader: 'Modelo',
+          agregar: 'Agregar administrador',
+          itemHeader: 'Administrador',
           acciones: { leer: 'Leer', crear: 'Crear', editar: 'Editar', eliminar: 'Eliminar' },
           darHint: 'Permitir {accion} en {item}',
           quitarHint: 'Dejar de permitir {accion} en {item}',
@@ -7746,28 +7750,31 @@ export const es: AppDict = {
           hint: 'Toca una casilla, o el contador de la fila para dar o quitar las 4 acciones.',
           soloLectura: 'Solo lectura.',
           empty: {
-            title: 'El grupo aún no tiene modelos',
-            desc: 'Agrega los modelos sobre los que el grupo permite leer, crear, editar o eliminar.',
+            title: 'El grupo aún no tiene administradores',
+            desc: 'Agrega los administradores sobre los que el grupo permite leer, crear, editar o eliminar.',
           },
           dialog: {
-            title: 'Agregar modelo',
-            subtitle: 'Elige el modelo que sumas al grupo.',
-            search: 'Buscar modelo...',
+            title: 'Agregar administrador',
+            subtitle: 'Elige el administrador que sumas al grupo.',
+            search: 'Buscar administrador...',
             todas: 'Todas',
             agregar: 'Agregar',
             agregado: 'Agregado',
-            noResults: 'No hay modelos que coincidan con la búsqueda.',
+            noResults: 'No hay administradores que coincidan con la búsqueda.',
             hint: 'Entra solo con leer; las demás acciones las das en la tabla.',
           },
           toasts: {
-            agregado: { title: 'Modelo agregado', desc: '{item} quedó en el grupo con leer.' },
-            quitado: { title: 'Modelo quitado', desc: '{item} ya no está en el grupo.' },
+            agregado: {
+              title: 'Administrador agregado',
+              desc: '{item} quedó en el grupo con leer.',
+            },
+            quitado: { title: 'Administrador quitado', desc: '{item} ya no está en el grupo.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los modelos',
+              title: 'No se pudieron cargar los administradores',
               desc: 'Intenta de nuevo en unos segundos.',
             },
             catalogoError: {
@@ -7777,40 +7784,40 @@ export const es: AppDict = {
           },
         },
         permisos: {
-          count: { one: '1 permiso', other: '{n} permisos' },
+          count: { one: '1 herramienta', other: '{n} herramientas' },
           tipos: { F: 'Funciones', I: 'Informes', T: 'Tarjetas', U: 'Utilidades', P: 'Procesos' },
-          agregar: 'Agregar permiso',
+          agregar: 'Agregar herramienta',
           quitarPermiso: 'Quitar {permiso} del grupo',
-          hint: 'Toca la papelera de una fila para quitar el permiso.',
+          hint: 'Toca la papelera de una fila para quitar la herramienta.',
           soloLectura: 'Solo lectura.',
           empty: {
-            title: 'El grupo aún no tiene permisos',
+            title: 'El grupo aún no tiene herramientas',
             desc: 'Agrega las funciones, informes, tarjetas, utilidades y procesos que el grupo permite.',
           },
           dialog: {
-            title: 'Agregar permiso',
+            title: 'Agregar herramienta',
             subtitle: 'Elige el informe, tarjeta, utilidad o proceso que sumas al grupo.',
-            search: 'Buscar permiso...',
-            todos: 'Todos',
-            tipoAria: 'Tipo de permiso',
+            search: 'Buscar herramienta...',
+            todos: 'Todas',
+            tipoAria: 'Tipo de herramienta',
             todas: 'Todas',
             agregar: 'Agregar',
-            agregado: 'Agregado',
-            noResults: 'No hay permisos que coincidan con la búsqueda.',
+            agregado: 'Agregada',
+            noResults: 'No hay herramientas que coincidan con la búsqueda.',
             sinCatalogo: {
-              title: 'Aún no hay permisos para asignar',
+              title: 'Aún no hay herramientas para asignar',
               desc: 'Las funciones, informes, tarjetas, utilidades y procesos aparecen aquí cuando estén disponibles.',
             },
           },
           toasts: {
-            agregado: { title: 'Permiso agregado', desc: '{permiso} quedó en el grupo.' },
-            quitado: { title: 'Permiso quitado', desc: '{permiso} ya no está en el grupo.' },
+            agregado: { title: 'Herramienta agregada', desc: '{permiso} quedó en el grupo.' },
+            quitado: { title: 'Herramienta quitada', desc: '{permiso} ya no está en el grupo.' },
             error: {
               title: 'No se pudo guardar',
               desc: 'El cambio no quedó guardado. Intenta de nuevo.',
             },
             loadError: {
-              title: 'No se pudieron cargar los permisos',
+              title: 'No se pudieron cargar las herramientas',
               desc: 'Intenta de nuevo en unos segundos.',
             },
           },
@@ -7855,8 +7862,8 @@ export const es: AppDict = {
         eyebrow: 'Usuario del contenedor',
         tabs: {
           documentos: 'Documentos',
-          modelos: 'Administradores',
-          permisos: 'Herramientas',
+          administradores: 'Administradores',
+          herramientas: 'Herramientas',
           grupos: 'Grupos',
         },
         fields: { usuarioId: 'ID de usuario', rol: 'Rol' },
@@ -8074,7 +8081,7 @@ export const es: AppDict = {
             title: 'Todavía no pertenece a ningún grupo',
             desc: 'Agrégalo a los grupos de la empresa y tendrá lo que cada uno permite.',
           },
-          hint: 'Lo que permite cada grupo se suma a los administradores y herramientas propias de la persona.',
+          hint: 'Lo que permite cada grupo se suma a los administradores y herramientas propios de la persona.',
           soloLectura: 'Los permisos de un usuario de soporte no se modifican.',
           dialog: {
             title: 'Agregar grupos',

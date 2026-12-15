@@ -5841,7 +5841,7 @@ export interface AppDict
         eyebrow: string;
         desc: string;
         notFound: { title: string; desc: string };
-        tabs: { documento: string; modelo: string; permiso: string };
+        tabs: { documentos: string; administradores: string; herramientas: string };
         documentos: AccionesMatrizDict;
         modelos: AccionesMatrizDict;
         permisos: PermisosListaDict;
@@ -5874,7 +5874,12 @@ export interface AppDict
       };
       detalle: {
         eyebrow: string;
-        tabs: { documentos: string; modelos: string; permisos: string; grupos: string };
+        tabs: {
+          documentos: string;
+          administradores: string;
+          herramientas: string;
+          grupos: string;
+        };
         fields: { usuarioId: string; rol: string };
         accesoHint: string;
         notFound: { title: string; desc: string };

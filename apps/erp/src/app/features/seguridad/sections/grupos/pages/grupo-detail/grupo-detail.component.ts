@@ -25,18 +25,26 @@ import { SEGURIDAD_GRUPOS_PATH } from '../../grupos.constants';
 import { SeguridadGruposService } from '../../grupos.service';
 
 /** Pestañas de la card, en orden; la primera es la de por defecto. */
-const TABS = ['documento', 'modelo', 'permiso'] as const;
+const TABS = ['documentos', 'administradores', 'herramientas'] as const;
 type TabGrupo = (typeof TABS)[number];
 
-function esTabGrupo(tab: string | undefined): tab is TabGrupo {
-  return (TABS as readonly string[]).includes(tab ?? '');
+/** Nombres anteriores de las pestañas: los enlaces guardados siguen abriendo la suya. */
+const TABS_ANTERIORES: Readonly<Record<string, TabGrupo>> = {
+  documento: 'documentos',
+  modelo: 'administradores',
+  permiso: 'herramientas',
+};
+
+function esTabGrupo(tab: string): tab is TabGrupo {
+  return (TABS as readonly string[]).includes(tab);
 }
 
 /**
  * Ficha de un grupo de seguridad: el nombre arriba y, debajo, una card con tres
- * pestañas — **Documento** (`gen_seguridad_grupo_documento`), **Modelo**
- * (`gen_seguridad_grupo_modelo`) y **Permiso** (`gen_seguridad_grupo_permiso`). La pestaña activa vive en `?tab=`, igual que
- * la ficha del usuario, para que recargar o compartir la URL no la pierda.
+ * pestañas — **Documentos** (`gen_seguridad_grupo_documento`), **Administradores**
+ * (`gen_seguridad_grupo_modelo`) y **Herramientas** (`gen_seguridad_grupo_permiso`).
+ * La pestaña activa vive en `?tab=`, igual que la ficha del usuario, para que
+ * recargar o compartir la URL no la pierda.
  */
 @Component({
   selector: 'app-seguridad-grupo-detail',
@@ -69,7 +77,8 @@ export class SeguridadGrupoDetailComponent {
   readonly tab = input<string>();
 
   protected readonly activeTab = computed<TabGrupo>(() => {
-    const tab = this.tab();
+    const pedida = this.tab() ?? '';
+    const tab = TABS_ANTERIORES[pedida] ?? pedida;
     return esTabGrupo(tab) ? tab : TABS[0];
   });
 

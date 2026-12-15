@@ -2449,7 +2449,7 @@ export const en: AppDict = {
           total: 'Total to pay',
           adiciones: 'Additions',
           deducciones: 'Deductions',
-          nota: 'Review it in Settlements before approving it: you can add additions or deductions there.',
+          nota: 'Review it in Contract settlements before approving it: you can add additions or deductions there.',
           cerrar: 'Close',
         },
         toasts: {
@@ -4810,7 +4810,7 @@ export const en: AppDict = {
       },
     },
     liquidacion: {
-      name: 'Settlements',
+      name: 'Contract settlements',
       columns: {
         id: 'ID',
         contrato: 'Contract',
@@ -7531,7 +7531,7 @@ export const en: AppDict = {
       searchPlaceholder: 'Search by name...',
       columns: { id: 'Id', nombre: 'Name' },
       confirms: {
-        delete: 'The group will be deleted along with its models and permissions. Continue?',
+        delete: 'The group will be deleted along with its administrators and tools. Continue?',
       },
       form: {
         createTitle: 'New group',
@@ -7554,7 +7554,11 @@ export const en: AppDict = {
           title: 'Group not found',
           desc: 'It may have been deleted or the link may be wrong.',
         },
-        tabs: { documento: 'Document', modelo: 'Model', permiso: 'Permission' },
+        tabs: {
+          documentos: 'Documents',
+          administradores: 'Administrators',
+          herramientas: 'Tools',
+        },
         documentos: {
           count: {
             zero: 'No document types',
@@ -7611,12 +7615,12 @@ export const en: AppDict = {
         },
         modelos: {
           count: {
-            zero: 'No models',
-            one: '1 model',
-            other: '{n} models',
+            zero: 'No administrators',
+            one: '1 administrator',
+            other: '{n} administrators',
           },
-          agregar: 'Add model',
-          itemHeader: 'Model',
+          agregar: 'Add administrator',
+          itemHeader: 'Administrator',
           acciones: { leer: 'Read', crear: 'Create', editar: 'Edit', eliminar: 'Delete' },
           darHint: 'Allow {accion} on {item}',
           quitarHint: 'Stop allowing {accion} on {item}',
@@ -7629,25 +7633,25 @@ export const en: AppDict = {
           hint: 'Tap a cell, or the row counter to grant or remove all 4 actions.',
           soloLectura: 'Read only.',
           empty: {
-            title: 'This group has no models yet',
-            desc: 'Add the models the group allows to read, create, edit or delete.',
+            title: 'This group has no administrators yet',
+            desc: 'Add the administrators the group allows to read, create, edit or delete.',
           },
           dialog: {
-            title: 'Add model',
-            subtitle: 'Pick the model to add to the group.',
-            search: 'Search model...',
+            title: 'Add administrator',
+            subtitle: 'Pick the administrator to add to the group.',
+            search: 'Search administrator...',
             todas: 'All',
             agregar: 'Add',
             agregado: 'Added',
-            noResults: 'No models match the search.',
+            noResults: 'No administrators match the search.',
             hint: 'It starts with read only; grant the other actions in the table.',
           },
           toasts: {
-            agregado: { title: 'Model added', desc: '{item} was added with read.' },
-            quitado: { title: 'Model removed', desc: '{item} is no longer in the group.' },
+            agregado: { title: 'Administrator added', desc: '{item} was added with read.' },
+            quitado: { title: 'Administrator removed', desc: '{item} is no longer in the group.' },
             error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
             loadError: {
-              title: 'Could not load the models',
+              title: 'Could not load the administrators',
               desc: 'Try again in a few seconds.',
             },
             catalogoError: {
@@ -7657,37 +7661,37 @@ export const en: AppDict = {
           },
         },
         permisos: {
-          count: { one: '1 permission', other: '{n} permissions' },
+          count: { one: '1 tool', other: '{n} tools' },
           tipos: { F: 'Functions', I: 'Reports', T: 'Cards', U: 'Utilities', P: 'Processes' },
-          agregar: 'Add permission',
+          agregar: 'Add tool',
           quitarPermiso: 'Remove {permiso} from the group',
-          hint: 'Use the trash icon on a row to remove the permission.',
+          hint: 'Use the trash icon on a row to remove the tool.',
           soloLectura: 'Read only.',
           empty: {
-            title: 'The group has no permissions yet',
+            title: 'The group has no tools yet',
             desc: 'Add the functions, reports, cards, utilities and processes the group allows.',
           },
           dialog: {
-            title: 'Add permission',
+            title: 'Add tool',
             subtitle: 'Pick the report, card, utility or process to add to the group.',
-            search: 'Search permission...',
+            search: 'Search tool...',
             todos: 'All',
-            tipoAria: 'Permission type',
+            tipoAria: 'Tool type',
             todas: 'All',
             agregar: 'Add',
             agregado: 'Added',
-            noResults: 'No permissions match the search.',
+            noResults: 'No tools match the search.',
             sinCatalogo: {
-              title: 'No permissions to assign yet',
+              title: 'No tools to assign yet',
               desc: 'Functions, reports, cards, utilities and processes show up here once available.',
             },
           },
           toasts: {
-            agregado: { title: 'Permission added', desc: '{permiso} is now in the group.' },
-            quitado: { title: 'Permission removed', desc: '{permiso} is no longer in the group.' },
+            agregado: { title: 'Tool added', desc: '{permiso} is now in the group.' },
+            quitado: { title: 'Tool removed', desc: '{permiso} is no longer in the group.' },
             error: { title: 'Could not save', desc: 'The change was not saved. Try again.' },
             loadError: {
-              title: 'Could not load the permissions',
+              title: 'Could not load the tools',
               desc: 'Try again in a few seconds.',
             },
           },
@@ -7732,8 +7736,8 @@ export const en: AppDict = {
         eyebrow: 'Container user',
         tabs: {
           documentos: 'Documents',
-          modelos: 'Administrators',
-          permisos: 'Tools',
+          administradores: 'Administrators',
+          herramientas: 'Tools',
           grupos: 'Groups',
         },
         administrador: {

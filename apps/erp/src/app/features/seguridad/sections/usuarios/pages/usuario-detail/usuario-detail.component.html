@@ -139,8 +139,8 @@
       <p-tabs [value]="activeTab()" (valueChange)="onTabChange($any($event))" class="detalle-tabs">
         <p-tablist>
           <p-tab value="documentos">{{ det.tabs.documentos }}</p-tab>
-          <p-tab value="modelos">{{ det.tabs.modelos }}</p-tab>
-          <p-tab value="permisos">{{ det.tabs.permisos }}</p-tab>
+          <p-tab value="administradores">{{ det.tabs.administradores }}</p-tab>
+          <p-tab value="herramientas">{{ det.tabs.herramientas }}</p-tab>
           <p-tab value="grupos">{{ det.tabs.grupos }}</p-tab>
         </p-tablist>
 
@@ -158,17 +158,17 @@
             </div>
           </p-tabpanel>
 
-          <p-tabpanel value="modelos">
+          <p-tabpanel value="administradores">
             <div class="pt-7">
-              @if (activeTab() === 'modelos') {
+              @if (activeTab() === 'administradores') {
                 <app-usuario-modelos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />
               }
             </div>
           </p-tabpanel>
 
-          <p-tabpanel value="permisos">
+          <p-tabpanel value="herramientas">
             <div class="pt-7">
-              @if (activeTab() === 'permisos') {
+              @if (activeTab() === 'herramientas') {
                 <app-usuario-permisos-panel [usuarioId]="u.usuario_id" [soloLectura]="u.soporte" />
               }
             </div>
