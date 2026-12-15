@@ -234,7 +234,7 @@
         </div>
       }
 
-      @if (catalogo.sinCargar()) {
+      @if (catalogo.sinCargar() || lista.sinCargar()) {
         <div class="flex items-center justify-center py-10 text-brand-muted">
           <i class="pi pi-spin pi-spinner text-xl" aria-hidden="true"></i>
         </div>

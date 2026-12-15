@@ -50,18 +50,13 @@ export class UsuarioModelosPanelComponent {
   protected readonly fuente = computed<MatrizFuente>(() => {
     const usuarioId = this.usuarioId();
     return {
-      listar: (pagina) =>
-        this.service
-          .modelosDelUsuario(usuarioId, pagina)
-          .pipe(map((res) => mapPagina(res, filaDeModelo))),
+      todas: () =>
+        this.service.modelosDelUsuario(usuarioId).pipe(map((filas) => filas.map(filaDeModelo))),
       catalogo: (consulta) =>
         this.catalogoService
           .catalogoModelos(consulta)
           .pipe(map((res) => mapPagina(res, opcionDeModelo))),
-      asignados: (items) =>
-        this.service
-          .modelosDelUsuario(usuarioId, 0, [{ field: 'modelo_id', operator: 'in', value: items }])
-          .pipe(map((res) => res.results.map(filaDeModelo))),
+      aplicaciones: () => this.catalogoService.aplicaciones(),
       agregar: (modelo, acciones) =>
         this.service
           .agregarModelo({

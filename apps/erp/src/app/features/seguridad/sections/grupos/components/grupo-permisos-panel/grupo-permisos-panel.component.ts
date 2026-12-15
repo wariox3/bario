@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { map } from 'rxjs';
 import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import { PermisosListaComponent } from '../../../../shared/permisos-lista/permisos-lista.component';
@@ -32,14 +31,7 @@ export class GrupoPermisosPanelComponent {
   protected readonly fuente = computed<PermisosFuente>(() => {
     const grupo = this.grupoId();
     return {
-      listar: (pagina) =>
-        this.service.permisosDelGrupo(grupo, pagina, [
-          { field: 'permitir', operator: 'eq', value: true },
-        ]),
-      asignadas: (permisos) =>
-        this.service
-          .permisosDelGrupo(grupo, 0, [{ field: 'permiso_id', operator: 'in', value: permisos }])
-          .pipe(map((res) => res.results)),
+      todas: () => this.service.permisosDelGrupo(grupo),
       dar: (permiso) => this.service.darPermiso({ grupo, permiso, permitir: true }),
       actualizar: (id, permitir) => this.service.actualizarPermiso(id, permitir),
       quitar: (id) => this.service.quitarPermiso(id),

@@ -1,5 +1,6 @@
 import type { Observable } from 'rxjs';
 import type { PaginatedResponse } from '@reddoc/core';
+import type { AplicacionOpcion } from '../../sections/grupos/grupo.model';
 import type { ConsultaCatalogo } from '../pagina-remota/pagina-remota';
 
 /**
@@ -40,12 +41,12 @@ export interface OpcionMatriz {
  * Las escrituras van con `errorToast: false`: la matriz avisa cualquier status.
  */
 export interface MatrizFuente {
-  /** Una página (0-based) de las filas del dueño (grupo o usuario). */
-  listar(pagina: number): Observable<PaginatedResponse<FilaMatriz>>;
+  /** Todas las filas del dueño (grupo o usuario): a lo sumo, una por ítem. */
+  todas(): Observable<readonly FilaMatriz[]>;
   /** Una página de lo que se puede agregar. */
   catalogo(consulta: ConsultaCatalogo): Observable<PaginatedResponse<OpcionMatriz>>;
-  /** Las filas del dueño para esos ítems (a lo sumo, una página del catálogo). */
-  asignados(items: readonly number[]): Observable<readonly FilaMatriz[]>;
+  /** Aplicaciones por las que se puede filtrar el catálogo. */
+  aplicaciones(): Observable<readonly AplicacionOpcion[]>;
   /** Alta con estas banderas; devuelve la fila creada. */
   agregar(item: number, acciones: AccionesFila): Observable<FilaMatriz>;
   actualizar(id: number, cambios: AccionesFila): Observable<FilaMatriz>;

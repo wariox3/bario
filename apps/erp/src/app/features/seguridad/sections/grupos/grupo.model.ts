@@ -170,7 +170,7 @@ export interface GrupoDocumentoPayload extends DocumentoAcciones {
   documento_tipo: number;
 }
 
-/** Opción del catálogo de tipos de documento (`POST /general/documento-tipo/lista/`). */
+/** Opción del catálogo de tipos de documento (`GET /general/documento-tipo/configuracion/`). */
 export interface DocumentoTipoOpcion {
   readonly id: number;
   readonly nombre: string;

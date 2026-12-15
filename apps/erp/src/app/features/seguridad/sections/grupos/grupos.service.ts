@@ -96,12 +96,8 @@ export class SeguridadGruposService extends BaseHttpService {
 
   // ── Documentos del grupo ──────────────────────────────────────────────────
 
-  documentosDelGrupo(
-    grupoId: number,
-    pagina: number,
-    filtros: readonly FilterCondition[] = [],
-  ): Observable<PaginatedResponse<GrupoDocumento>> {
-    return this.listaDelGrupo<GrupoDocumento>(this.grupoDocumentoPath, grupoId, pagina, filtros);
+  documentosDelGrupo(grupoId: number): Observable<readonly GrupoDocumento[]> {
+    return this.todasDelGrupo<GrupoDocumento>(this.grupoDocumentoPath, grupoId);
   }
 
   /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
@@ -121,21 +117,18 @@ export class SeguridadGruposService extends BaseHttpService {
     return this.delete<void>(`${this.grupoDocumentoPath}${id}/`, { errorToast: false });
   }
 
-  /** Una página del catálogo de tipos de documento. Lo comparten el grupo y el usuario. */
-  catalogoDocumentoTipos(
-    consulta: ConsultaCatalogo,
-  ): Observable<PaginatedResponse<DocumentoTipoOpcion>> {
-    return this.catalogo<DocumentoTipoOpcion>(this.documentoTipoPath, consulta);
+  /**
+   * El catálogo de tipos de documento completo, en el orden del backend (id). Lo
+   * comparten el grupo y el usuario. `configuracion/` no pagina a propósito.
+   */
+  catalogoDocumentoTipos(): Observable<readonly DocumentoTipoOpcion[]> {
+    return this.get<readonly DocumentoTipoOpcion[]>(this.documentoTipoPath + 'configuracion/');
   }
 
   // ── Modelos del grupo ─────────────────────────────────────────────────────
 
-  modelosDelGrupo(
-    grupoId: number,
-    pagina: number,
-    filtros: readonly FilterCondition[] = [],
-  ): Observable<PaginatedResponse<GrupoModelo>> {
-    return this.listaDelGrupo<GrupoModelo>(this.grupoModeloPath, grupoId, pagina, filtros);
+  modelosDelGrupo(grupoId: number): Observable<readonly GrupoModelo[]> {
+    return this.todasDelGrupo<GrupoModelo>(this.grupoModeloPath, grupoId);
   }
 
   /** Las peticiones de la matriz las avisa el panel, para cualquier status. */
@@ -156,15 +149,26 @@ export class SeguridadGruposService extends BaseHttpService {
   }
 
   /**
-   * Una página del catálogo de modelos para agregar.
+   * Una página del catálogo de modelos para agregar; la búsqueda y la aplicación
+   * las filtra el backend.
    *
    * Solo los tipos que se manejan con permisos (`GenModelo.TIPOS_CON_PERMISO`:
    * administrador y movimiento): el alta de cualquier otro responde 400.
    */
   catalogoModelos(consulta: ConsultaCatalogo): Observable<PaginatedResponse<ModeloOpcion>> {
-    return this.catalogo<ModeloOpcion>(this.modeloPath, consulta, [
+    const filters: FilterCondition[] = [
       { field: 'tipo', operator: 'in', value: TIPOS_MODELO_CON_PERMISO },
-    ]);
+    ];
+    const termino = consulta.busqueda.trim();
+    if (termino) filters.push({ field: 'nombre', operator: 'contains', value: termino });
+    if (consulta.aplicacionId !== null)
+      filters.push({ field: 'aplicacion_id', operator: 'eq', value: consulta.aplicacionId });
+    const query: ListQuery = { filters, sort: ORDEN_CATALOGO, page: consulta.pagina };
+    return this.post<PaginatedResponse<ModeloOpcion>>(
+      this.modeloPath + 'lista/',
+      buildListBody(query),
+      buildListParams(query),
+    );
   }
 
   // ── Permisos del grupo ────────────────────────────────────────────────────
@@ -177,12 +181,8 @@ export class SeguridadGruposService extends BaseHttpService {
     return this.get<readonly PermisoCatalogo[]>(this.permisoPath + 'configuracion/');
   }
 
-  permisosDelGrupo(
-    grupoId: number,
-    pagina: number,
-    filtros: readonly FilterCondition[] = [],
-  ): Observable<PaginatedResponse<GrupoPermiso>> {
-    return this.listaDelGrupo<GrupoPermiso>(this.grupoPermisoPath, grupoId, pagina, filtros);
+  permisosDelGrupo(grupoId: number): Observable<readonly GrupoPermiso[]> {
+    return this.todasDelGrupo<GrupoPermiso>(this.grupoPermisoPath, grupoId);
   }
 
   darPermiso(payload: GrupoPermisoPayload): Observable<GrupoPermiso> {
@@ -206,42 +206,11 @@ export class SeguridadGruposService extends BaseHttpService {
 
   // ── Interno ───────────────────────────────────────────────────────────────
 
-  /** `lista/` de un catálogo: la búsqueda y la aplicación las filtra el backend. */
-  private catalogo<T>(
-    path: string,
-    consulta: ConsultaCatalogo,
-    propios: readonly FilterCondition[] = [],
-  ): Observable<PaginatedResponse<T>> {
-    const filters: FilterCondition[] = [...propios];
-    const termino = consulta.busqueda.trim();
-    if (termino) filters.push({ field: 'nombre', operator: 'contains', value: termino });
-    if (consulta.aplicacionId !== null)
-      filters.push({ field: 'aplicacion_id', operator: 'eq', value: consulta.aplicacionId });
-    const query: ListQuery = { filters, sort: ORDEN_CATALOGO, page: consulta.pagina };
-    return this.post<PaginatedResponse<T>>(
-      path + 'lista/',
-      buildListBody(query),
-      buildListParams(query),
-    );
-  }
-
   /**
-   * Una página (0-based) de `lista/` de un recurso del grupo (FK: con `_id` al filtrar).
-   * Sin `ordenamientos`: el orden por defecto del backend ya agrupa por
-   * aplicación, así que cada banda queda seguida de una página a otra.
+   * Todas las filas de un recurso del grupo, en el orden del backend (por
+   * aplicación). `grupo/` no pagina a propósito: hay a lo sumo una por ítem del catálogo.
    */
-  private listaDelGrupo<T>(
-    path: string,
-    grupoId: number,
-    pagina: number,
-    filtros: readonly FilterCondition[],
-  ): Observable<PaginatedResponse<T>> {
-    const porGrupo: FilterCondition = { field: 'grupo_id', operator: 'eq', value: grupoId };
-    const query: ListQuery = { filters: [porGrupo, ...filtros], sort: [], page: pagina };
-    return this.post<PaginatedResponse<T>>(
-      path + 'lista/',
-      buildListBody(query),
-      buildListParams(query),
-    );
+  private todasDelGrupo<T>(path: string, grupoId: number): Observable<readonly T[]> {
+    return this.get<readonly T[]>(path + 'grupo/', { grupo_id: grupoId });
   }
 }

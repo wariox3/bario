@@ -41,16 +41,11 @@ export class GrupoModelosPanelComponent {
   protected readonly fuente = computed<MatrizFuente>(() => {
     const grupo = this.grupoId();
     return {
-      listar: (pagina) =>
-        this.service
-          .modelosDelGrupo(grupo, pagina)
-          .pipe(map((res) => mapPagina(res, filaDeModelo))),
+      todas: () =>
+        this.service.modelosDelGrupo(grupo).pipe(map((filas) => filas.map(filaDeModelo))),
       catalogo: (consulta) =>
         this.service.catalogoModelos(consulta).pipe(map((res) => mapPagina(res, opcionDeModelo))),
-      asignados: (items) =>
-        this.service
-          .modelosDelGrupo(grupo, 0, [{ field: 'modelo_id', operator: 'in', value: items }])
-          .pipe(map((res) => res.results.map(filaDeModelo))),
+      aplicaciones: () => this.service.aplicaciones(),
       agregar: (modelo, acciones) =>
         this.service
           .agregarModelo({ grupo, modelo, ...completarAcciones(acciones, ACCIONES_MODELO) })

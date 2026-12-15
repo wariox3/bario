@@ -102,6 +102,13 @@ export function mapPagina<T, R>(
   return { ...respuesta, results: respuesta.results.map(transformar) };
 }
 
+/** Una página (0-based) de una lista que ya se tiene completa, con la forma de una del backend. */
+export function paginar<T>(filas: readonly T[], pagina: number): PaginatedResponse<T> {
+  const desde = pagina * LIST_PAGE_SIZE;
+  const results = filas.slice(desde, desde + LIST_PAGE_SIZE);
+  return { count: filas.length, next: null, previous: null, results };
+}
+
 /** Lo que pide un modal de agregar: una página del catálogo con su búsqueda y filtros. */
 export interface ConsultaCatalogo {
   readonly pagina: number;

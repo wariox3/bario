@@ -48,7 +48,7 @@ export function filtrarPermisos(
 }
 
 /** Minúsculas y sin tildes, para que «telefono» encuentre «Teléfono» al buscar. */
-function normalizarBusqueda(texto: string): string {
+export function normalizarBusqueda(texto: string): string {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 

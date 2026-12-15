@@ -4,12 +4,11 @@ import { I18nService } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
 import { AccionesMatrizComponent } from '../../../../shared/acciones-matriz/acciones-matriz.component';
 import {
+  catalogoDeDocumentos,
   completarAcciones,
   filaDeDocumento,
-  opcionDeDocumentoTipo,
 } from '../../../../shared/acciones-matriz/acciones-matriz.fuentes';
 import type { MatrizFuente } from '../../../../shared/acciones-matriz/acciones-matriz.types';
-import { mapPagina } from '../../../../shared/pagina-remota/pagina-remota';
 import { ACCIONES_DOCUMENTO } from '../../../grupos/grupo.model';
 import { SeguridadGruposService } from '../../../grupos/grupos.service';
 import { UsuarioSeguridadService } from '../../usuario-seguridad.service';
@@ -52,20 +51,11 @@ export class UsuarioDocumentosPanelComponent {
   protected readonly fuente = computed<MatrizFuente>(() => {
     const usuarioId = this.usuarioId();
     return {
-      listar: (pagina) =>
+      todas: () =>
         this.service
-          .documentosDelUsuario(usuarioId, pagina)
-          .pipe(map((res) => mapPagina(res, filaDeDocumento))),
-      catalogo: (consulta) =>
-        this.catalogoService
-          .catalogoDocumentoTipos(consulta)
-          .pipe(map((res) => mapPagina(res, opcionDeDocumentoTipo))),
-      asignados: (items) =>
-        this.service
-          .documentosDelUsuario(usuarioId, 0, [
-            { field: 'documento_tipo_id', operator: 'in', value: items },
-          ])
-          .pipe(map((res) => res.results.map(filaDeDocumento))),
+          .documentosDelUsuario(usuarioId)
+          .pipe(map((filas) => filas.map(filaDeDocumento))),
+      ...catalogoDeDocumentos(this.catalogoService.catalogoDocumentoTipos()),
       agregar: (documentoTipo, acciones) =>
         this.service
           .agregarDocumento({
