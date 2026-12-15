@@ -7,9 +7,9 @@
  * `documento_afectado`, `valor = pendiente` y la cuenta/naturaleza del cruce.
  *
  * El serializer de `documento/lista/` trae ya resuelto todo lo que necesita el
- * cruce: la **cuenta del tipo** —id, código y nombre, la de CxC o la de CxP— y
- * la **operación del tipo**, la que decide si el documento suma o resta
- * cartera. Con las dos, la línea nace con su cuenta y su naturaleza puestas sin
+ * cruce: la **cuenta** —la propia del documento y la del tipo, de CxC o de CxP,
+ * con id, código y nombre— y la **operación del tipo**, la que decide si el
+ * documento suma o resta cartera. Con las dos, la línea nace con su cuenta y su naturaleza puestas sin
  * consultar ningún catálogo.
  */
 
@@ -39,6 +39,14 @@ export interface DocumentoPendienteApi {
   readonly afectado: string | null;
   /** Valor pendiente de cruce (`total − afectado`). Siempre > 0 acá. */
   readonly pendiente: string | null;
+
+  /**
+   * Cuenta propia del documento. En CxP es la del cruce cuando viene: el backend
+   * la fija al aprobar (seguridad social, compra con forma de pago).
+   */
+  readonly cuenta: number | null;
+  readonly cuenta_codigo: string | null;
+  readonly cuenta_nombre: string | null;
 
   /** Cuenta de cruce del tipo, CxC. */
   readonly documento_tipo_cuenta_cobrar_id: number | null;
