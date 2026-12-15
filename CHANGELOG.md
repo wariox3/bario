@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.50](https://github.com/wariox3/bario/compare/v0.1.49...v0.1.50) (2026-12-15)
+
+### Features
+
+- **auth:** habilita el ingreso con Google en producción ([50ca7ed](https://github.com/wariox3/bario/commit/50ca7ed73ab19ec136b74f362f99ff0dff70f158))
+
 ## [0.1.49](https://github.com/wariox3/bario/compare/v0.1.48...v0.1.49) (2026-12-15)
 
 ### Features
