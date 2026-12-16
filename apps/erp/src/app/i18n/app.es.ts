@@ -2280,6 +2280,7 @@ export const es: AppDict = {
           novedadTipo: 'Tipo de novedad',
           contrato: 'Contrato',
           contratoPlaceholder: 'Buscar contrato…',
+          contratoTerminado: 'Terminado el',
           fechaDesde: 'Fecha desde',
           fechaHasta: 'Fecha hasta',
           detalle: 'Detalle',

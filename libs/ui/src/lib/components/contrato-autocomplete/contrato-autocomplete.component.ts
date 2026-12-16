@@ -17,7 +17,7 @@ import { InputGroupModule } from 'primeng/inputgroup';
 import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { Subject, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
-import { ErpSelectDataService, type ParamValue } from '@reddoc/core';
+import { ErpSelectDataService, formatFechaCorta, type ParamValue } from '@reddoc/core';
 
 /**
  * Opción de contrato seleccionado. Igual que `EmpleadoOption`, conserva la
@@ -29,6 +29,8 @@ export interface ContratoOption {
   readonly id: number;
   readonly nombre: string;
   readonly numero_identificacion: string;
+  /** Fecha de terminación (AAAA-MM-DD), solo si el contrato está terminado. */
+  readonly fecha_terminacion?: string | null;
 }
 
 /**
@@ -44,6 +46,8 @@ interface ContratoApiRow {
   readonly contacto_nombre_corto?: string;
   readonly contacto_numero_identificacion?: string;
   readonly nombre?: string;
+  readonly fecha_hasta?: string | null;
+  readonly estado_terminado?: boolean;
 }
 
 /** Mapea la fila cruda a la opción tipada del control (nombre + identificación separados). */
@@ -52,6 +56,8 @@ function toOption(row: ContratoApiRow): ContratoOption {
     id: row.id,
     nombre: row.contacto_nombre_corto ?? row.nombre ?? '',
     numero_identificacion: row.contacto_numero_identificacion ?? '',
+    // En un contrato sin terminar `fecha_hasta` no es definitiva: no se lleva.
+    fecha_terminacion: row.estado_terminado ? (row.fecha_hasta ?? null) : null,
   };
 }
 
@@ -64,7 +70,8 @@ function toOption(row: ContratoApiRow): ContratoOption {
  * - Busca con el parámetro genérico DRF `?search=<query>` (el back resuelve contra
  *   el nombre del empleado del contrato).
  * - Muestra cada contrato a **dos líneas** (nombre + `C.C. <identificación>`) para
- *   desambiguar homónimos.
+ *   desambiguar homónimos. Si `extraParams` deja pasar contratos terminados, esos
+ *   suman la fecha en que terminaron: así se distingue el de quien salió y volvió.
  * - Pinta el id del contrato y la cédula del empleado en **addons pegados** a la
  *   derecha, siempre visibles (guion `—` cuando no hay selección).
  *
@@ -111,6 +118,11 @@ function toOption(row: ContratoApiRow): ContratoOption {
             @if (option.numero_identificacion) {
               <span class="text-[0.72rem] leading-tight tabular-nums text-brand-muted">
                 C.C. {{ option.numero_identificacion }}
+              </span>
+            }
+            @if (option.fecha_terminacion) {
+              <span class="text-[0.72rem] leading-tight tabular-nums text-amber-700">
+                {{ terminadoLabel() }} {{ fechaCorta(option.fecha_terminacion) }}
               </span>
             }
           </div>
@@ -179,10 +191,15 @@ export class ContratoAutocompleteComponent implements ControlValueAccessor {
   /** Etiqueta accesible del addon del id de contrato. */
   readonly contratoIdAriaLabel = input<string>('ID del contrato');
 
+  /** Antecede a la fecha en la opción de un contrato terminado. */
+  readonly terminadoLabel = input<string>('Terminado el');
+
   /** Endpoint de selección. Default: contratos; overridable para otros masters. */
   readonly endpoint = input<string>('/humano/contrato/seleccionar/');
   /** Filtros fijos extra. Default: solo contratos vigentes. */
   readonly extraParams = input<Record<string, ParamValue>>({ estado_terminado: 'False' });
+
+  protected readonly fechaCorta = formatFechaCorta;
 
   readonly value = signal<ContratoOption | null>(null);
   readonly disabled = signal(false);
