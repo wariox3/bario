@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.51](https://github.com/wariox3/bario/compare/v0.1.50...v0.1.51) (2026-12-16)
+
+### Features
+
+- **humano:** permite elegir contratos terminados en novedades ([d0a3c5a](https://github.com/wariox3/bario/commit/d0a3c5a2092cfaa37fbe6ca45b61141724ad0792))
+
 ## [0.1.50](https://github.com/wariox3/bario/compare/v0.1.49...v0.1.50) (2026-12-15)
 
 ### Features
