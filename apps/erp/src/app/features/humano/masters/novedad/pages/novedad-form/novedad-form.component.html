@@ -85,6 +85,8 @@
             inputId="contrato"
             formControlName="contrato"
             [placeholder]="t().entities.novedad.form.fields.contratoPlaceholder"
+            [terminadoLabel]="t().entities.novedad.form.fields.contratoTerminado"
+            [extraParams]="contratoParams"
             [invalid]="form.controls.contrato.invalid && form.controls.contrato.touched"
           />
           <lib-field-error

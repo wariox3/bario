@@ -88,6 +88,12 @@ export class NovedadFormComponent implements OnInit {
   protected readonly t = this.i18n.t;
 
   protected readonly novedadTipoEndpoint = SELECT_ENDPOINTS.novedadTipo;
+  /**
+   * Sin filtrar por `estado_terminado`: una novedad puede llegar después del retiro
+   * (una incapacidad de los últimos días). El backend exige que termine a más tardar
+   * el día en que terminó el contrato.
+   */
+  protected readonly contratoParams: Readonly<Record<string, string>> = {};
   protected readonly detalleMaxLength = NOVEDAD_DETALLE_MAX_LENGTH;
   protected readonly novedadReferenciaEndpoint = NOVEDAD_REFERENCIA_ENDPOINT;
 

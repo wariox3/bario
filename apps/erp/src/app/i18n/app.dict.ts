@@ -1735,6 +1735,7 @@ export interface AppDict
           novedadTipo: string;
           contrato: string;
           contratoPlaceholder: string;
+          contratoTerminado: string;
           fechaDesde: string;
           fechaHasta: string;
           detalle: string;
