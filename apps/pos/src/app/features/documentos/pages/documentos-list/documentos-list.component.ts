@@ -29,10 +29,12 @@ import {
   type RowActionInvokedEvent,
 } from '@reddoc/feature-base';
 import type { AppDict } from '@pos/i18n';
+import { VentaPosService } from '../../../../core/documento/venta-pos.service';
 import type { DocumentoPos } from '../../documentos.config';
 import {
   ACCION_EDITAR,
   ACCION_ELIMINAR,
+  ACCION_IMPRIMIR,
   ACCION_NUEVO,
   ACCION_VER,
   DOCUMENTOS_ACCIONES_TOOLBAR,
@@ -48,7 +50,8 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
  *
  * Igual que el listado del ERP: filtros recordados en el dispositivo, crear, ver
  * la ficha, editar los no aprobados, eliminar (menú «⋮» o lo marcado) y, en
- * «Acciones», imprimir lo que se ve (un PDF o un ZIP) y exportar a Excel.
+ * «Acciones», imprimir lo que se ve (un PDF o un ZIP) y exportar a Excel. Las
+ * facturas suman imprimir en la fila, que abre el diálogo de impresión.
  * Qué se imprime lo decide `alcanceImpresion`, la misma regla que el ERP: lo
  * marcado, o lo filtrado, o nada.
  *
@@ -71,6 +74,7 @@ type FilaDocumento = DocumentoListRowBase & { readonly estado_electronico?: bool
 })
 export class DocumentosListComponent implements OnInit {
   private readonly gateway = inject(ENTITY_DATA_GATEWAY);
+  private readonly ventas = inject(VentaPosService);
   private readonly tenant = inject(TenantService);
   private readonly router = inject(Router);
   private readonly filterStorage = inject(FilterStorageService);
@@ -97,16 +101,18 @@ export class DocumentosListComponent implements OnInit {
   /**
    * Como en el ERP: editar y ver en la fila (editar solo en los no aprobados) y
    * eliminar en el menú «⋮», siempre; el backend rechaza borrar un aprobado y el
-   * error se avisa.
+   * error se avisa. Las facturas (sin `referencia`) suman imprimir: en la caja
+   * se reimprime el tiquete a cada rato.
    */
   protected readonly rowActions = computed<readonly RowAction[]>(() => {
-    const editable = this.config().canEditRow;
+    const { canEditRow: editable, referencia } = this.config();
     return [
       {
         ...ACCION_EDITAR,
         visibleFor: editable ? (row: unknown) => editable(row as FilaDocumento) : undefined,
       },
       ACCION_VER,
+      ...(referencia ? [] : [ACCION_IMPRIMIR]),
       ACCION_ELIMINAR,
     ];
   });
@@ -178,6 +184,12 @@ export class DocumentosListComponent implements OnInit {
         break;
       case 'editar':
         this.irA(this.config().routes.edit, fila.id);
+        break;
+      case 'imprimir':
+        this.descargar(
+          () => this.ventas.imprimir(fila.id),
+          () => this.t().documentos.toasts.imprimirError,
+        );
         break;
       case 'eliminar':
         this.confirmarEliminar([fila.id]);
