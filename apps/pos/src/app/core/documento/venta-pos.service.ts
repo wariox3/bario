@@ -70,10 +70,12 @@ export class VentaPosService extends BaseHttpService {
   }
 }
 
+/** Sin toast del interceptor: quien imprime o descarga avisa el error. */
 function opcionesPdf(id: number): FileDownloadOptions {
   return {
     method: 'POST',
     body: { filtros: [{ propiedad: 'id', operador: '=', valor: id }] },
     fallbackFilename: `venta-${id}.pdf`,
+    errorToast: false,
   };
 }

@@ -75,7 +75,8 @@
    `DocumentEntityConfig` del ERP y todo va por `ENTITY_DATA_GATEWAY`.
    - **Listado** (`DocumentosListComponent`, uno para los cuatro), igual al del ERP: filtros,
      «Nuevo», ver y editar (los no aprobados) en la fila, eliminar en el menú «⋮» o lo marcado,
-     y en «Acciones» imprimir lo que se ve (PDF o ZIP) y Excel.
+     y en «Acciones» imprimir lo que se ve (PDF o ZIP) y Excel. Las dos facturas suman imprimir
+     en la fila, que abre el diálogo de impresión.
    - **Ficha** (`…/detalle/:id`, `DocumentoFichaComponent`): cabecera, líneas y pagos con las
      piezas de `@reddoc/feature-documentos`; aprobar, desaprobar, anular (facturas), editar e
      imprimir según `capacidadesDocumento`. Las electrónicas suman el menú Electrónico: emitir,
