@@ -143,6 +143,14 @@ export const ACCION_VER: RowAction = {
   inline: true,
 };
 
+/** Solo en las facturas: reimprimir el tiquete sin entrar a la ficha. */
+export const ACCION_IMPRIMIR: RowAction = {
+  id: 'imprimir',
+  labelKey: 'documentos.ficha.acciones.imprimir',
+  iconClass: 'pi pi-print',
+  inline: true,
+};
+
 export const ACCION_ELIMINAR: RowAction = {
   id: 'eliminar',
   labelKey: 'common.actions.delete',

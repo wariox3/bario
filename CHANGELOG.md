@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.52](https://github.com/wariox3/bario/compare/v0.1.51...v0.1.52) (2026-12-17)
+
+### Bug Fixes
+
+- **pos:** imprimir en la fila de las facturas POS ([d43f824](https://github.com/wariox3/bario/commit/d43f824f540fbc45f3716a314c16356897273f11))
+
 ## [0.1.51](https://github.com/wariox3/bario/compare/v0.1.50...v0.1.51) (2026-12-16)
 
 ### Features
