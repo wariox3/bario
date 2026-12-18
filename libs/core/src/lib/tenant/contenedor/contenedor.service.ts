@@ -205,12 +205,11 @@ export class ContenedorService extends BaseHttpService {
 
   /**
    * Catálogo de aplicaciones (módulos) para invitar: global, del schema
-   * público, sin `X-Tenant`.
+   * público, sin `X-Tenant`. `configuracion/` las trae todas, ordenadas por id
+   * y sin paginar.
    */
   getAplicaciones(): Observable<readonly Aplicacion[]> {
-    return fetchAllPages((page) =>
-      this.get<PaginatedResponse<Aplicacion>>('/contenedor/aplicacion/', { page }),
-    );
+    return this.get<readonly Aplicacion[]>('/contenedor/aplicacion/configuracion/');
   }
 
   /**
