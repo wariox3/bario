@@ -58,13 +58,6 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     align: 'right',
   },
   {
-    field: 'cantidad_afectada',
-    headerKey: 'entities.pendienteFacturar.columns.cantidadAfectada',
-    type: 'number',
-    width: '110px',
-    align: 'right',
-  },
-  {
     field: 'cantidad_pendiente',
     headerKey: 'entities.pendienteFacturar.columns.cantidadPendiente',
     type: 'number',
