@@ -241,6 +241,12 @@ export class ComercialDocumentoDetallesComponent {
   readonly importOrigen = input<ImportarDocumentoOrigen>('pendiente');
 
   /**
+   * Tipo del documento origen del que se importan líneas (`DOCUMENT_TYPE_ID`).
+   * `null` = todos los que traiga el `importOrigen`.
+   */
+  readonly importDocumentoTipoId = input<number | null>(null);
+
+  /**
    * Lista de precios del contacto de la cabecera (`precio_id` del contacto;
    * ver `precioListaDeContacto`). Solo aplica en `modo="venta"`: al elegir un
    * ítem se cotiza contra la lista y ese precio pisa el del ítem. `null` = sin
@@ -900,6 +906,7 @@ export class ComercialDocumentoDetallesComponent {
     const data: ImportarDocumentoModalData = {
       contactoId: this.contactoId(),
       origen: this.importOrigen(),
+      documentoTipoId: this.importDocumentoTipoId(),
     };
 
     from(

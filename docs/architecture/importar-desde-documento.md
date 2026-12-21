@@ -187,7 +187,8 @@ importarDesdeDocumento: {
 > **Actualización (2026-12):** el modal tiene dos orígenes (`ImportarDocumentoOrigen`). La factura de
 > venta usa `'pendiente-facturar'` (`POST /venta/informe/pendiente-facturar/`, el mismo del informe):
 > pedidos de cliente y remisiones aprobados, controlados por unidades, y se importan solo las que
-> faltan (`cantidad_pendiente`). Los demás formularios siguen con `'pendiente'`, que es lo que
+> faltan (`cantidad_pendiente`). La remisión usa el mismo, acotado a pedidos de cliente
+> (`importDocumentoTipoId`). Los demás formularios siguen con `'pendiente'`, que es lo que
 > describe esta sección.
 
 ### 6.1 Endpoint de origen — listar líneas pendientes

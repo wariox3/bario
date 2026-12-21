@@ -173,12 +173,20 @@ export class ImportarDocumentoModalComponent {
   }
 
   /**
-   * Arma el `ListQuery`: líneas del contacto (si lo hay) + orden + página. Que
+   * Arma el `ListQuery`: líneas del contacto y del tipo (si los hay) + orden + página. Que
    * tengan saldo pendiente lo garantiza el backend en los dos orígenes; que el
    * documento esté aprobado, solo `'pendiente-facturar'`.
    */
   private buildQuery(): ListQuery {
     const filters: FilterCondition[] = [];
+    const documentoTipoId = this.data?.documentoTipoId;
+    if (documentoTipoId != null) {
+      filters.push({
+        field: 'documento__documento_tipo_id',
+        operator: 'eq',
+        value: documentoTipoId,
+      });
+    }
     const contactoId = this.data?.contactoId;
     if (contactoId != null) {
       filters.push({ field: 'documento__contacto_id', operator: 'eq', value: contactoId });

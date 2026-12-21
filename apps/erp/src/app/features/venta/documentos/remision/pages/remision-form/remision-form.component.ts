@@ -25,6 +25,7 @@ import {
   MascaraFechaDirective,
 } from '@reddoc/ui';
 import {
+  DOCUMENT_TYPE_ID,
   FormErrorService,
   I18nService,
   startOfToday,
@@ -140,6 +141,8 @@ export class RemisionFormComponent implements OnInit, CanComponentDeactivate {
    */
   protected readonly tablasOcupadas = computed(() => this.detallesTable()?.ocupado() ?? false);
 
+  /** La remisión importa líneas pendientes solo de pedidos de cliente. */
+  protected readonly importDocumentoTipoId = DOCUMENT_TYPE_ID.PEDIDO_CLIENTE;
   protected readonly sedeEndpoint = SEDE_ENDPOINT;
   protected readonly almacenEndpoint = SELECT_ENDPOINTS.almacen;
 

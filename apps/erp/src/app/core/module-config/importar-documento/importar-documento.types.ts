@@ -108,6 +108,11 @@ export interface ImportarDocumentoModalData {
   readonly contactoId: number | null;
   /** Endpoint del que salen las líneas. */
   readonly origen: ImportarDocumentoOrigen;
+  /**
+   * Tipo del documento origen (`DOCUMENT_TYPE_ID`), p. ej. la remisión solo trae
+   * pedidos de cliente. `null` = todos los del origen.
+   */
+  readonly documentoTipoId: number | null;
 }
 
 /**
