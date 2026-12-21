@@ -4465,6 +4465,7 @@ export const en: AppDict = {
         documentoTipo: 'Document type',
         numero: 'Number',
         fecha: 'Date',
+        contacto: 'Contact',
         cod: 'Code',
         puesto: 'Post',
         item: 'Item',

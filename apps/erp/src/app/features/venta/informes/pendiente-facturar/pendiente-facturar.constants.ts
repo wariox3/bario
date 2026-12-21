@@ -5,7 +5,7 @@ export const PENDIENTE_FACTURAR_FILTERS_STORAGE_KEY = 'pendiente-facturar:filter
 
 /**
  * Columnas del informe, en el orden pedido por negocio: identifican el documento
- * (tipo, número, fecha) y la línea (ítem, cantidad), y cierran con los montos
+ * (tipo, número, fecha, contacto) y la línea (ítem, cantidad), y cierran con los montos
  * (valor, total, afectado y valor pendiente).
  */
 export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
@@ -33,6 +33,11 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     headerKey: 'entities.pendienteFacturar.columns.fecha',
     type: 'date',
     width: '110px',
+  },
+  {
+    field: 'contacto_nombre_corto',
+    headerKey: 'entities.pendienteFacturar.columns.contacto',
+    type: 'text',
   },
   { field: 'item_nombre', headerKey: 'entities.pendienteFacturar.columns.item', type: 'text' },
   {

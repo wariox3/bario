@@ -3518,6 +3518,7 @@ export interface AppDict
         documentoTipo: string;
         numero: string;
         fecha: string;
+        contacto: string;
         cod: string;
         puesto: string;
         item: string;
