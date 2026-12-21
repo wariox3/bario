@@ -6989,6 +6989,53 @@ export const es: AppDict = {
         },
       },
     },
+    actualizarSalarioMinimo: {
+      name: 'Actualizar salario mínimo',
+      description:
+        'Este proceso cambia el salario mínimo y el auxilio de transporte de la configuración, y sube al nuevo mínimo los contratos sin terminar que ganen menos. No toca aprendices ni practicantes.',
+      actual: 'Actual',
+      run: 'Actualizar',
+      retry: 'Reintentar',
+      loadError: 'No se pudieron consultar los valores actuales.',
+      fields: {
+        salarioMinimo: 'Nuevo salario mínimo',
+        auxilioTransporte: 'Nuevo auxilio de transporte',
+      },
+      contratos: {
+        zero: 'Ningún contrato gana el mínimo actual o menos.',
+        one: '1 contrato gana el mínimo actual o menos.',
+        other: '{n} contratos ganan el mínimo actual o menos.',
+      },
+      validation: {
+        required: 'Este campo es obligatorio.',
+        menorAlActual: 'No puede ser menor al salario mínimo actual.',
+        mayorACero: 'Debe ser mayor a cero.',
+      },
+      valores: {
+        salarioMinimo: 'Salario mínimo actual',
+        auxilioTransporte: 'Auxilio de transporte actual',
+      },
+      modal: {
+        subtitle: 'Escribe los valores nuevos',
+        warning:
+          'Se cambiará la configuración y subirán al nuevo mínimo todos los contratos sin terminar que ganen menos, incluidos los que hoy están por encima del mínimo actual.',
+      },
+      toasts: {
+        success: {
+          title: 'Salario mínimo actualizado',
+          desc: {
+            generic: 'Se actualizaron la configuración y los contratos.',
+            zero: 'Se actualizó la configuración. Ningún contrato ganaba menos del nuevo mínimo.',
+            one: 'Se actualizaron la configuración y 1 contrato.',
+            other: 'Se actualizaron la configuración y {n} contratos.',
+          },
+        },
+        error: {
+          title: 'No se pudo actualizar',
+          desc: 'Ocurrió un error al actualizar el salario mínimo. Intenta de nuevo.',
+        },
+      },
+    },
     validarDepreciacion: {
       name: 'Validar depreciación',
       description:

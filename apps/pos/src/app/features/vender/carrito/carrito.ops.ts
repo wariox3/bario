@@ -13,6 +13,7 @@ import {
   POS_DOCUMENTO_TIPOS,
   type PosDocumentoTipoId,
 } from '../../configuracion/configuracion-caja.model';
+import { MEDIOS_PAGO_POS } from '../cobro/medios-pago';
 import type { ProductoCatalogo } from '../catalogo/producto-catalogo.model';
 import {
   VERSION_CARRITOS,
@@ -217,7 +218,19 @@ function esCobroPendiente(valor: unknown): boolean {
     valor === undefined ||
     (esObjeto(valor) &&
       typeof valor['documentoId'] === 'number' &&
-      typeof valor['pagado'] === 'boolean')
+      typeof valor['pagado'] === 'boolean' &&
+      (valor['recibido'] === undefined || typeof valor['recibido'] === 'number') &&
+      (valor['pagos'] === undefined ||
+        (Array.isArray(valor['pagos']) && valor['pagos'].every(esPagoCobro))))
+  );
+}
+
+function esPagoCobro(valor: unknown): boolean {
+  return (
+    esObjeto(valor) &&
+    MEDIOS_PAGO_POS.some((m) => m.id === valor['medio']) &&
+    typeof valor['monto'] === 'number' &&
+    esOpcion(valor['cuentaBanco'])
   );
 }
 

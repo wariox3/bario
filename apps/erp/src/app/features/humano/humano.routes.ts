@@ -60,6 +60,14 @@ export const HUMANO_ROUTES: Route[] = [
           ),
       }),
       {
+        // Sin `withPermisoSeguridad`: consulta al entrar y su propio 403 la bloquea.
+        path: 'proceso/actualizar-salario-minimo',
+        loadChildren: () =>
+          import('./proceso/actualizar-salario-minimo/actualizar-salario-minimo.routes').then(
+            (m) => m.ACTUALIZAR_SALARIO_MINIMO_ROUTES,
+          ),
+      },
+      {
         path: 'utilidades/enviar-nomina-electronica',
         loadChildren: () =>
           import('./utilidades/enviar-nomina-electronica/enviar-nomina-electronica.routes').then(

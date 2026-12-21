@@ -441,7 +441,6 @@ export const es: AppDict = {
       },
       efectivo: {
         recibido: 'Recibido',
-        recibidoMinimo: 'Lo recibido no cubre el total.',
         exacto: 'Exacto',
         cambioEntregar: 'Cambio a entregar',
         faltaRecibir: 'Falta por recibir',
@@ -453,14 +452,24 @@ export const es: AppDict = {
         aprobacion: 'N.º aprobación',
       },
       transferencia: {
-        cuentaDestino: 'Cuenta destino',
         referencia: 'Referencia / comprobante (opcional)',
         referenciaPlaceholder: 'Ej. M123456',
-        aRecibir: 'Total a recibir',
+        monto: 'Monto transferido',
         comentario: 'Transferencia, ref.',
       },
       noDisponible:
         'Este medio de pago estará disponible pronto. Por ahora cobra en efectivo o por transferencia.',
+      combinado: {
+        pagos: 'Pagos',
+        completar: 'Completar con {medio}',
+        quitar: 'Quitar {medio}',
+        exceso: 'Transferido de más',
+        errores: {
+          exceso: 'Lo transferido supera el total.',
+          cubierto: 'Lo transferido ya cubre el total: quita el efectivo.',
+          minimo: 'El monto debe ser mayor que cero.',
+        },
+      },
       ingreso: {
         cuenta: 'Cuenta',
         asesor: 'Asesor',
@@ -551,6 +560,8 @@ export const es: AppDict = {
         configuracion: 'Falta configurar la caja: tipo de documento o almacén.',
         turno: 'No tienes un turno abierto: ábrelo en la sección Turno para cobrar.',
         cuenta: 'Todavía no se cargan las cuentas. Intenta de nuevo en un momento.',
+        pagosDistintos:
+          'El documento tiene pagos distintos a los de este cobro. Corrígelos en Documentos o descarta el cobro.',
         plazoContado: 'La empresa no tiene un plazo de pago de contado (0 días).',
         lotes:
           'No hay lotes suficientes de {item} en el almacén de la caja: hay {disponible} y se piden {cantidad}.',
