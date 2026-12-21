@@ -573,6 +573,7 @@ export interface AppDict
       contacto: string;
       item: string;
       cantidad: string;
+      cantidadPendiente: string;
       precio: string;
       total: string;
       pendiente: string;
@@ -3518,16 +3519,14 @@ export interface AppDict
         documentoTipo: string;
         numero: string;
         fecha: string;
+        identificacion: string;
         contacto: string;
-        cod: string;
-        puesto: string;
         item: string;
-        modalidad: string;
         cantidad: string;
-        valor: string;
+        cantidadAfectada: string;
+        cantidadPendiente: string;
+        precio: string;
         total: string;
-        afectado: string;
-        valorPendiente: string;
       };
     };
     programacion: {
@@ -5449,7 +5448,6 @@ export interface AppDict
         successTitle: string;
         successDesc: string;
         updatedLabel: string;
-        viewReport: string;
       };
       toasts: {
         success: { title: string; desc: string };

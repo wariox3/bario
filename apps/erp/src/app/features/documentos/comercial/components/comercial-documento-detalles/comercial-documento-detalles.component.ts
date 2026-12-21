@@ -83,6 +83,7 @@ import {
 import {
   DocumentoDetalleService,
   type ImportarDocumentoModalData,
+  type ImportarDocumentoOrigen,
   type LineaPendienteApi,
 } from '@erp/core/module-config';
 import { ENTITY_ACTION_DIALOG_DEFAULTS } from '@erp/core/module-config/actions/entity-action-dialog.defaults';
@@ -236,11 +237,8 @@ export class ComercialDocumentoDetallesComponent {
    */
   readonly contactoId = input<number | null>(null);
 
-  /**
-   * Tipos de documento origen de los que se importan líneas (`DOCUMENT_TYPE_ID`).
-   * Vacío = el modal no filtra por tipo y trae pendientes de cualquier documento.
-   */
-  readonly importDocumentoTipoIds = input<readonly number[]>([]);
+  /** De dónde salen las líneas que ofrece el modal de importar desde documento. */
+  readonly importOrigen = input<ImportarDocumentoOrigen>('pendiente');
 
   /**
    * Lista de precios del contacto de la cabecera (`precio_id` del contacto;
@@ -901,7 +899,7 @@ export class ComercialDocumentoDetallesComponent {
     if (this.ocupado()) return;
     const data: ImportarDocumentoModalData = {
       contactoId: this.contactoId(),
-      documentoTipoIds: this.importDocumentoTipoIds(),
+      origen: this.importOrigen(),
     };
 
     from(

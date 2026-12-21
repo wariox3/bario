@@ -12,11 +12,10 @@ Probado contra `reddocapi.uk` (tenant `demo`, solo lecturas) con lo que declara 
 cada campo que pinta la tabla, cada filtro con el operador que manda la pantalla, cada orden y el
 Excel.
 
-| Endpoint                                   | Lista | Columnas               | Filtros | Excel |
-| ------------------------------------------ | ----- | ---------------------- | ------- | ----- |
-| `POST /venta/informe/venta-item/`          | ok    | ok                     | 7/7 ok  | ok    |
-| `POST /venta/informe/pendiente-facturar/`  | ok    | sin filas para validar | 4/7     | ok    |
-| `POST /venta/utilidad/emitir-electronico/` | ok    | ok                     | 4/4 ok  | n/a   |
+| Endpoint                                   | Lista | Columnas | Filtros | Excel |
+| ------------------------------------------ | ----- | -------- | ------- | ----- |
+| `POST /venta/informe/venta-item/`          | ok    | ok       | 7/7 ok  | ok    |
+| `POST /venta/utilidad/emitir-electronico/` | ok    | ok       | 4/4 ok  | n/a   |
 
 Resuelto: `venta-item` ya trae `subtotal`, `impuesto` y `contacto_numero_identificacion`, que en
 la primera verificación (contra `lumber`) faltaban.
@@ -24,19 +23,11 @@ la primera verificación (contra `lumber`) faltaban.
 No se probaron, porque escriben: `…/emitir-electronico/emitir/` y `/venta/proceso/regenerar-afectado/`.
 Los dos están en el schema.
 
-### 1.1 Filtros que `pendiente-facturar` rechaza
+### 1.1 `pendiente-facturar` cambió de contrato (2026-12-21)
 
-`puesto__nombre`, `modalidad__nombre` y `cantidad` responden **400** («Propiedad … no permitida»).
-El front los ofrece en el modal de filtros (`PENDIENTE_FACTURAR_FILTER_FIELDS`), así que elegirlos
-deja la tabla vacía con el toast de error de carga. Pendiente: que backend los sume a los campos
-filtrables o quitarlos del front.
-
-Las columnas de este informe tampoco se pudieron contrastar: `demo` no tiene pendientes por facturar.
-
-Sigue igual el 2026-12-13 (segunda pasada, `semantica` y `demo`). La whitelist está en
-`general/serializers/documento_detalle_informe.py`: del puesto y la modalidad solo acepta el id
-(`puesto_id`, `modalidad_id`), y de las cantidades de la línea solo `afectado` y `pendiente`. Contra
-el serializer, las columnas y el modelo del informe sí coinciden.
+Desde el commit `14dd461` lista pedidos de cliente (26) y remisiones (29) aprobados y no anulados, y se
+controla por unidades (`cantidad_pendiente` > 0) en vez de por valor. Columnas y filtros del front se
+contrastaron con su serializer; falta probarlo con datos. Los pedidos de servicio (35) ya no salen.
 
 ## 2. Observado de paso: fecha inválida en un filtro da 500 (2026-12-13)
 

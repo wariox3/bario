@@ -12,6 +12,7 @@ import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import {
   I18nService,
   ToastService,
+  extractErrorMessage,
   type ColumnDef,
   type FilterCondition,
   type ListQuery,
@@ -74,12 +75,31 @@ const IMPORTAR_DOCUMENTO_COLUMNS: readonly ColumnDef[] = [
   },
 ];
 
+/** Unidades que faltan por facturar: las que se van a importar. */
+const CANTIDAD_PENDIENTE_COLUMN: ColumnDef = {
+  field: 'cantidad_pendiente',
+  headerKey: 'documentImport.columns.cantidadPendiente',
+  type: 'number',
+  align: 'right',
+  width: '7rem',
+};
+
+/**
+ * Columnas de `'pendiente-facturar'`: ese origen se controla por unidades, así que
+ * en vez del valor pendiente muestra la cantidad pendiente, junto a la cantidad.
+ */
+const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = IMPORTAR_DOCUMENTO_COLUMNS.filter(
+  (columna) => columna.field !== 'pendiente',
+).flatMap((columna) =>
+  columna.field === 'cantidad' ? [columna, CANTIDAD_PENDIENTE_COLUMN] : [columna],
+);
+
 /** Orden por defecto: documentos más recientes primero (`-documento__fecha`). */
 const DEFAULT_SORT: readonly SortSpec[] = [{ field: 'documento__fecha', direction: 'desc' }];
 
 /**
  * Modal de **importar desde documento**: lista las líneas pendientes
- * (`POST /general/documento-detalle/pendiente/`) con selección múltiple,
+ * del origen pedido (`ImportarDocumentoOrigen`) con selección múltiple,
  * paginación y orden. No persiste nada: al confirmar **cierra el diálogo
  * emitiendo las filas seleccionadas** (`LineaPendienteApi[]`) por `ref.onClose`;
  * al cancelar emite `null`. La resolución de cada línea y la persistencia las
@@ -105,10 +125,13 @@ export class ImportarDocumentoModalComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly t = this.i18n.t;
-  protected readonly columns = IMPORTAR_DOCUMENTO_COLUMNS;
 
-  /** Datos de entrada del diálogo (contacto a filtrar). */
+  /** Datos de entrada del diálogo (contacto a filtrar y origen de las líneas). */
   private readonly data = this.dialogConfig.data as ImportarDocumentoModalData | undefined;
+  private readonly origen = this.data?.origen ?? 'pendiente';
+
+  protected readonly columns =
+    this.origen === 'pendiente-facturar' ? PENDIENTE_FACTURAR_COLUMNS : IMPORTAR_DOCUMENTO_COLUMNS;
 
   protected readonly page = signal(0);
   private readonly sort = signal<readonly SortSpec[]>([]);
@@ -150,22 +173,12 @@ export class ImportarDocumentoModalComponent {
   }
 
   /**
-   * Arma el `ListQuery`: solo documentos aprobados, del contacto y de los tipos origen
-   * (si los hay) + orden + página. El saldo pendiente > 0 lo garantiza el backend.
+   * Arma el `ListQuery`: líneas del contacto (si lo hay) + orden + página. Que
+   * tengan saldo pendiente lo garantiza el backend en los dos orígenes; que el
+   * documento esté aprobado, solo `'pendiente-facturar'`.
    */
   private buildQuery(): ListQuery {
-    const filters: FilterCondition[] = [
-      // se comenta mientras el back agrega el campo
-      // { field: 'documento__estado_aprobado', operator: 'eq', value: true },
-    ];
-    const documentoTipoIds = this.data?.documentoTipoIds ?? [];
-    if (documentoTipoIds.length > 0) {
-      filters.push({
-        field: 'documento__documento_tipo_id',
-        operator: 'in',
-        value: documentoTipoIds,
-      });
-    }
+    const filters: FilterCondition[] = [];
     const contactoId = this.data?.contactoId;
     if (contactoId != null) {
       filters.push({ field: 'documento__contacto_id', operator: 'eq', value: contactoId });
@@ -178,7 +191,7 @@ export class ImportarDocumentoModalComponent {
   private load(): void {
     this.loading.set(true);
     this.service
-      .listarPendientes(this.buildQuery())
+      .listarPendientes(this.origen, this.buildQuery())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
@@ -186,10 +199,10 @@ export class ImportarDocumentoModalComponent {
           this.totalCount.set(res.totalCount);
           this.loading.set(false);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.loading.set(false);
           const toast = this.t().documentImport.toasts.loadError;
-          this.toast.error(toast.title, toast.desc);
+          this.toast.error(toast.title, extractErrorMessage(err, toast.desc));
         },
       });
   }

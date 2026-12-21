@@ -8,7 +8,7 @@ import {
 import type { LineaPendienteApi } from '@erp/core/module-config';
 
 /**
- * Adapta una **fila pendiente** (`POST documento-detalle/pendiente/`) a una línea
+ * Adapta una **línea pendiente** (`ImportarDocumentoService`) a una línea
  * **nueva** del formulario para "importar desde documento". La fila ya trae todo
  * (item, precio, cantidad, impuestos), así que no se requiere lectura extra:
  *  - construye el `ItemOption` desde `item_id`/`item_nombre`/`precio`;
@@ -19,12 +19,12 @@ import type { LineaPendienteApi } from '@erp/core/module-config';
  *  - `id = null` para que la línea se cree (POST), no se actualice (PATCH);
  *  - fija `documento_detalle_afectado = id` (línea origen) para descontar su pendiente.
  *
- * Caso simple (decidido): cantidad y precio salen directos de la fila; el reparto
- * parcial cuando `afectado > 0` queda fuera de esta primera versión.
+ * Se importan las unidades que faltan (`cantidad_pendiente`) si el origen las manda;
+ * si no, la cantidad completa de la línea.
  */
 export function pendienteLineaToFormValue(row: LineaPendienteApi): ComercialDetalleFormRawValue {
   const precio = toFiniteNumber(row.precio) ?? 0;
-  const cantidad = toFiniteNumber(row.cantidad);
+  const cantidad = toFiniteNumber(row.cantidad_pendiente ?? row.cantidad);
   const tasas: TasaImpuesto[] = row.impuestos.map((imp) => ({
     id: imp.impuesto,
     nombre: imp.impuesto_nombre_extendido ?? imp.impuesto_nombre ?? '',

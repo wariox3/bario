@@ -589,11 +589,12 @@ export const en: AppDict = {
     cancel: 'Cancel',
     columns: {
       tipo: 'Type',
-      documento: 'Document',
+      documento: 'Number',
       fecha: 'Date',
       contacto: 'Contact',
       item: 'Item',
-      cantidad: 'Quantity',
+      cantidad: 'Qty.',
+      cantidadPendiente: 'Pend.',
       precio: 'Price',
       total: 'Total',
       pendiente: 'Pending',
@@ -4462,19 +4463,17 @@ export const en: AppDict = {
       name: 'Pending to invoice',
       columns: {
         id: 'ID',
-        documentoTipo: 'Document type',
+        documentoTipo: 'Type',
         numero: 'Number',
         fecha: 'Date',
+        identificacion: 'Identification',
         contacto: 'Contact',
-        cod: 'Code',
-        puesto: 'Post',
         item: 'Item',
-        modalidad: 'Modality',
-        cantidad: 'Qty',
-        valor: 'Value',
+        cantidad: 'Qty.',
+        cantidadAfectada: 'Affected',
+        cantidadPendiente: 'Pend.',
+        precio: 'Price',
         total: 'Total',
-        afectado: 'Billed',
-        valorPendiente: 'Pending',
       },
     },
     programacion: {
@@ -6968,7 +6967,7 @@ export const en: AppDict = {
       porModulo: {
         venta: {
           description:
-            'This process reviews the lines of sales documents and recomputes how much of each one is already affected (linked to an invoice). Use it when the pending to invoice report looks out of date.',
+            'This process reviews the lines of sales documents and recomputes how much of each one is already affected (linked to an invoice). Use it when the pending amounts of the lines look out of date.',
           confirmMessage:
             'The affectation of the sales document lines will be recomputed. This may take a few seconds.',
         },
@@ -6988,7 +6987,6 @@ export const en: AppDict = {
         successTitle: 'Recompute completed',
         successDesc: 'The affectation of the lines was regenerated successfully.',
         updatedLabel: 'Updated lines',
-        viewReport: 'View pending to invoice',
       },
       toasts: {
         success: {
