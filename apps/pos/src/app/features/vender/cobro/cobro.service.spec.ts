@@ -8,12 +8,12 @@ import type { Carrito } from '../carrito/carrito.model';
 import { CatalogosCobroService } from './catalogos-cobro.service';
 import {
   CobroError,
+  PagosDistintosError,
   TotalDescuadradoError,
   type EventoCobro,
   type SolicitudCobro,
 } from './cobro.model';
 import { CobroService } from './cobro.service';
-import { MEDIOS_PAGO_POS } from './medios-pago';
 import { VentaPosService } from '../../../core/documento/venta-pos.service';
 
 jest.mock('@sentry/angular', () => ({ captureException: jest.fn() }));
@@ -30,8 +30,7 @@ const solicitud = (cambios: Partial<Carrito> = {}): SolicitudCobro => ({
   venta: { ...venta, ...cambios },
   turno: 12,
   documentoTipoId: DOCUMENT_TYPE_ID.FACTURA_POS,
-  medio: MEDIOS_PAGO_POS[0],
-  pagos: [{ cuentaBanco: { id: 9, nombre: 'Caja' }, monto: 1000 }],
+  pagos: [{ medio: 'efectivo', cuentaBanco: { id: 9, nombre: 'Caja' }, monto: 1000 }],
   almacen: { id: 2, nombre: 'Principal' },
   sede: null,
   asesor: null,
@@ -71,6 +70,15 @@ function preparar() {
   return { servicio: TestBed.inject(CobroService), ventas, pagos, catalogos, lotes };
 }
 
+const registrado = (cuenta_banco: number, pago: string): PagoRead => ({
+  id: 1,
+  documento: 77,
+  cuenta_banco,
+  cuenta_banco_nombre: 'Cuenta',
+  pago,
+  estado_anulado: false,
+});
+
 const eventos = (obs: ReturnType<CobroService['cobrar']>) => lastValueFrom(obs.pipe(toArray()));
 
 describe('CobroService', () => {
@@ -107,14 +115,14 @@ describe('CobroService', () => {
 
   it('al retomar no crea otro documento ni repite un pago que ya quedó', async () => {
     const { servicio, ventas, pagos } = preparar();
-    pagos.listarPorDocumento.mockReturnValue(of([{ id: 1, estado_anulado: false }]));
+    pagos.listarPorDocumento.mockReturnValue(of([registrado(9, '1000.000000')]));
     const resultado = await eventos(
       servicio.cobrar(solicitud({ cobro: { documentoId: 77, pagado: false } })),
     );
     expect(ventas.crear).not.toHaveBeenCalled();
     expect(pagos.crear).not.toHaveBeenCalled();
     expect(ventas.aprobar).toHaveBeenCalledWith(77);
-    expect(resultado.at(-1)).toEqual({ tipo: 'listo', documentoId: 77, total: null });
+    expect(resultado.at(-1)).toEqual({ tipo: 'listo', documentoId: 77, total: 1000 });
   });
 
   it('al retomar no aprueba un documento que ya quedó aprobado', async () => {
@@ -122,6 +130,54 @@ describe('CobroService', () => {
     ventas.estaAprobado.mockReturnValue(of(true));
     await eventos(servicio.cobrar(solicitud({ cobro: { documentoId: 77, pagado: true } })));
     expect(ventas.aprobar).not.toHaveBeenCalled();
+  });
+
+  describe('varios pagos', () => {
+    const pagosMixtos: SolicitudCobro['pagos'] = [
+      { medio: 'transferencia', cuentaBanco: { id: 4, nombre: 'Banco' }, monto: 600 },
+      { medio: 'efectivo', cuentaBanco: { id: 9, nombre: 'Caja' }, monto: 400 },
+    ];
+    const retomada = (): SolicitudCobro => ({
+      ...solicitud({ cobro: { documentoId: 77, pagado: false } }),
+      pagos: pagosMixtos,
+    });
+
+    it('registra uno tras otro: si el primero falla, el segundo no se intenta', async () => {
+      const { servicio, ventas, pagos } = preparar();
+      pagos.crear.mockReturnValue(throwError(() => new Error('500')));
+      await expect(
+        eventos(servicio.cobrar({ ...solicitud(), pagos: pagosMixtos })),
+      ).rejects.toMatchObject({ fase: 'pagando', documentoId: 55, pagado: false });
+      expect(pagos.crear).toHaveBeenCalledTimes(1);
+      expect(ventas.aprobar).not.toHaveBeenCalled();
+    });
+
+    it('al retomar con un pago ya registrado, registra solo el que falta y aprueba', async () => {
+      const { servicio, ventas, pagos } = preparar();
+      pagos.listarPorDocumento.mockReturnValue(of([registrado(4, '600.000000')]));
+      await eventos(servicio.cobrar(retomada()));
+      expect(pagos.crear.mock.calls).toEqual([
+        [{ documento: 77, cuenta_banco: 9, pago: '400.00' }],
+      ]);
+      expect(ventas.aprobar).toHaveBeenCalledWith(77);
+    });
+
+    it('al retomar con pagos ajenos que no cubren el total, se detiene sin aprobar', async () => {
+      const { servicio, ventas, pagos } = preparar();
+      pagos.listarPorDocumento.mockReturnValue(of([registrado(4, '100.000000')]));
+      const error = await eventos(servicio.cobrar(retomada())).catch((e: unknown) => e);
+      expect((error as CobroError).causa).toBeInstanceOf(PagosDistintosError);
+      expect(pagos.crear).not.toHaveBeenCalled();
+      expect(ventas.aprobar).not.toHaveBeenCalled();
+    });
+
+    it('si otros pagos ya cubren el total, no registra nada más', async () => {
+      const { servicio, ventas, pagos } = preparar();
+      pagos.listarPorDocumento.mockReturnValue(of([registrado(30, '1000.000000')]));
+      await eventos(servicio.cobrar(retomada()));
+      expect(pagos.crear).not.toHaveBeenCalled();
+      expect(ventas.aprobar).toHaveBeenCalledWith(77);
+    });
   });
 
   describe('total del documento guardado', () => {

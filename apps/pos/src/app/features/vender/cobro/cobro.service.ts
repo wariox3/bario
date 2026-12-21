@@ -4,26 +4,43 @@ import {
   type Observable,
   forkJoin,
   concat,
+  concatMap,
   defer,
+  from,
   ignoreElements,
   map,
   of,
   switchMap,
   tap,
   throwError,
+  toArray,
   catchError,
 } from 'rxjs';
-import { DocumentoPagoService, LoteService, startOfToday, type LoteOpcion } from '@reddoc/core';
+import {
+  DocumentoPagoService,
+  LoteService,
+  startOfToday,
+  type LoteOpcion,
+  type PagoRead,
+} from '@reddoc/core';
 import { CatalogosCobroService } from './catalogos-cobro.service';
-import { ajustarPagos, pagosToPayload, solicitudToPayload, totalPagos } from './cobro.mapper';
+import {
+  ajustarPagos,
+  pagosFaltantes,
+  pagosToPayload,
+  solicitudToPayload,
+  totalPagos,
+  totalRegistrado,
+} from './cobro.mapper';
 import {
   CobroError,
+  PagosDistintosError,
   TotalDescuadradoError,
   type EventoCobro,
   type FaseCobro,
-  type PagoCobro,
   type SolicitudCobro,
 } from './cobro.model';
+import type { PagoCobro } from './pago-cobro.model';
 import { VentaPosService } from '../../../core/documento/venta-pos.service';
 import { asignarLotesFefo, pideLotes } from './lotes-cobro';
 
@@ -34,7 +51,9 @@ import { asignarLotesFefo, pideLotes } from './lotes-cobro';
  * el error es un `CobroError` con la fase y el documento si ya existía, para que
  * la venta quede marcada y el siguiente intento **retome** en vez de crear otra
  * factura. Al retomar se verifica lo que ya quedó hecho en el backend: no se
- * registra un pago que ya está ni se aprueba un documento ya aprobado.
+ * registra un pago que ya está ni se aprueba un documento ya aprobado. Con varios
+ * pagos se registran solo los que faltan: el backend aprueba un documento a medio
+ * pagar sin quejarse y deja el resto en cartera, así que nadie más lo detecta.
  *
  * Los pagos se registran por el total con que el backend **guardó** el
  * documento, no por el del carrito: si los dos difirieran (un centavo por
@@ -85,22 +104,17 @@ export class CobroService {
     const pagar = paso('pagando', () => {
       if (pagado) return of(null);
       const id = idDocumento();
-      // Al retomar, un pago que alcanzó a quedar no se vuelve a registrar.
-      const yaRegistrados = retomado
-        ? this.pagos.listarPorDocumento(id).pipe(map((ps) => ps.some((p) => !p.estado_anulado)))
-        : of(false);
-      return yaRegistrados.pipe(
-        switchMap((hay) =>
-          hay
-            ? of(null)
-            : this.ventas.leer(id).pipe(
-                switchMap(({ total }) => {
-                  totalDocumento = total;
-                  const pagos = this.pagosContra(id, solicitud.pagos, total);
-                  return forkJoin(pagosToPayload(id, pagos).map((p) => this.pagos.crear(p)));
-                }),
-              ),
-        ),
+      return this.ventas.leer(id).pipe(
+        switchMap(({ total, aprobado }) => {
+          totalDocumento = total;
+          // Aprobado por fuera de la caja: ya no admite pagos y no hay más que hacer.
+          if (aprobado) return of(null);
+          const pagos = this.pagosContra(id, solicitud.pagos, total);
+          if (!retomado) return this.registrar(id, pagos);
+          return this.pagos
+            .listarPorDocumento(id)
+            .pipe(switchMap((ya) => this.registrar(id, this.porRegistrar(id, pagos, ya, total))));
+        }),
         tap(() => (pagado = true)),
       );
     });
@@ -125,6 +139,28 @@ export class CobroService {
         ),
       ),
     );
+  }
+
+  /** Registra los pagos uno tras otro: si uno falla, los siguientes no quedan en el aire. */
+  private registrar(documentoId: number, pagos: readonly PagoCobro[]): Observable<unknown> {
+    return from(pagosToPayload(documentoId, pagos)).pipe(
+      concatMap((pago) => this.pagos.crear(pago)),
+      toArray(),
+    );
+  }
+
+  /** Al retomar: los pagos que faltan, dado lo que el documento ya tiene. */
+  private porRegistrar(
+    documentoId: number,
+    pagos: readonly PagoCobro[],
+    registrados: readonly PagoRead[],
+    total: number,
+  ): readonly PagoCobro[] {
+    // Ya cubierto, aunque sea por otras cuentas (se corrigió en Documentos).
+    if (total > 0 && totalRegistrado(registrados) === total) return [];
+    const faltan = pagosFaltantes(pagos, registrados);
+    if (faltan === null) throw new PagosDistintosError(documentoId);
+    return faltan;
   }
 
   /**

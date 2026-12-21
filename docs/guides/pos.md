@@ -54,9 +54,16 @@
    el papel dice "Documento no válido como factura". La ciudad de la empresa no sale porque
    la configuración solo trae su id.
 
-5. **Cobrar.** Efectivo: lo recibido (con billetes sugeridos) y el cambio. Transferencia: el
-   total exacto, y la referencia del comprobante (opcional) va al comentario del documento,
-   porque el pago no tiene dónde guardarla. El asesor sale de la caja y se puede cambiar.
+5. **Cobrar.** Efectivo: lo recibido (con billetes sugeridos) y el cambio. Transferencia:
+   el monto que entra a la cuenta, y la referencia del comprobante (opcional) va al comentario
+   del documento, porque el pago no tiene dónde guardarla. El asesor sale de la caja y se puede cambiar.
+
+   **Pago combinado.** No es un modo que se elija antes: si lo escrito no cubre el total, la
+   banda «Falta por recibir» ofrece completarlo con otro medio (`F6`) y cada pago pasa a ser
+   una fila con su monto y su cuenta. Admite un solo efectivo y hasta tres transferencias. El
+   efectivo cubre lo que no se transfirió y solo de él sale cambio; lo transferido no puede
+   pasar del total. Editar una fila no mueve las demás. No se cobra por menos del total: el
+   backend lo aprobaría dejando el resto en cartera. Las cuentas están en `cobro/reparto.ts`.
 
    **La cuenta sale del medio.** El selector solo ofrece las cuentas bancarias de su tipo:
    el efectivo, las de tipo caja (`CUENTA_BANCO_TIPO_CAJA`, el 3); el resto, cualquier otro
@@ -110,6 +117,7 @@
 | `F4`       | Nueva venta                                           |
 | `Enter`    | En modo código, buscar y agregar                      |
 | `F1`–`F4`  | En el cobro: efectivo, transferencia, crédito, débito |
+| `F6`       | En el cobro, completar lo que falta con otro medio    |
 | `Enter`    | En el cobro, cobrar                                   |
 
 Si se teclea sin ningún campo con foco (lo que hace el lector de barras), el foco salta al
@@ -125,8 +133,10 @@ abre desde la barra inferior (cantidad y total).
 Si el cobro falla **después** de crear el documento (al registrar el pago o al aprobar),
 la venta queda **bloqueada** con el número de ese documento: no se edita ni se cierra.
 
-- **Reintentar** retoma desde donde falló: no crea otra factura, no repite un pago que
-  ya quedó y no aprueba un documento ya aprobado.
+- **Reintentar** retoma desde donde falló, con los mismos pagos con que se empezó (se guardan
+  con la venta y sobreviven a una recarga): no crea otra factura, registra solo los pagos que
+  faltan y no aprueba un documento ya aprobado. Si el documento tiene pagos que no son los del
+  cobro y no cubren el total, se detiene y lo dice en vez de aprobarlo a medio pagar.
 - **Descartar** borra el documento sin aprobar y desbloquea la venta.
 
 El cobro termina aunque se cierre el diálogo o se cambie de sección: sus efectos quedan en

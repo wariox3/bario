@@ -435,7 +435,6 @@ export const en: AppDict = {
       },
       efectivo: {
         recibido: 'Received',
-        recibidoMinimo: 'The amount received does not cover the total.',
         exacto: 'Exact',
         cambioEntregar: 'Change to give back',
         faltaRecibir: 'Still to receive',
@@ -447,14 +446,24 @@ export const en: AppDict = {
         aprobacion: 'Approval no.',
       },
       transferencia: {
-        cuentaDestino: 'Destination account',
         referencia: 'Reference / receipt (optional)',
         referenciaPlaceholder: 'E.g. M123456',
-        aRecibir: 'Amount to receive',
+        monto: 'Amount transferred',
         comentario: 'Transfer, ref.',
       },
       noDisponible:
         'This payment method will be available soon. For now, charge in cash or by transfer.',
+      combinado: {
+        pagos: 'Payments',
+        completar: 'Complete with {medio}',
+        quitar: 'Remove {medio}',
+        exceso: 'Transferred in excess',
+        errores: {
+          exceso: 'The transferred amount exceeds the total.',
+          cubierto: 'Transfers already cover the total: remove the cash.',
+          minimo: 'The amount must be greater than zero.',
+        },
+      },
       ingreso: {
         cuenta: 'Account',
         asesor: 'Advisor',
@@ -544,6 +553,8 @@ export const en: AppDict = {
         generico: 'The charge could not be completed. Try again.',
         configuracion: 'The register is not set up: document type or warehouse.',
         turno: 'You have no open shift: open it in the Shift section to charge.',
+        pagosDistintos:
+          'The document has payments other than those of this charge. Fix them in Documents or discard the charge.',
         plazoContado: 'The company has no cash payment term (0 days).',
         lotes:
           'Not enough lots of {item} in the register warehouse: {disponible} available, {cantidad} requested.',

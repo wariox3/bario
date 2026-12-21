@@ -346,7 +346,6 @@ export interface AppDict
       medios: Record<MedioPagoId, string> & { proximamente: string };
       efectivo: {
         recibido: string;
-        recibidoMinimo: string;
         exacto: string;
         cambioEntregar: string;
         faltaRecibir: string;
@@ -354,14 +353,24 @@ export interface AppDict
       };
       tarjeta: { datafono: string; datafonoPlaceholder: string; aprobacion: string };
       transferencia: {
-        cuentaDestino: string;
         referencia: string;
         referenciaPlaceholder: string;
-        aRecibir: string;
+        monto: string;
         /** Prefijo de la referencia en el comentario del documento. */
         comentario: string;
       };
       noDisponible: string;
+      /** Pago con varios medios. */
+      combinado: {
+        pagos: string;
+        /** Lleva `{medio}`, en minúscula. */
+        completar: string;
+        /** Lleva `{medio}`, en minúscula. */
+        quitar: string;
+        exceso: string;
+        /** Errores del monto de una fila. */
+        errores: { exceso: string; cubierto: string; minimo: string };
+      };
       ingreso: {
         cuenta: string;
         asesor: string;
@@ -422,6 +431,8 @@ export interface AppDict
         turno: string;
         /** Lleva `{medio}` (en minúscula) y `{codigo}`, el código DIAN que no está. */
         plazoContado: string;
+        /** El documento a medias tiene pagos que no son los del cobro. */
+        pagosDistintos: string;
         /** Lleva `{item}`, `{disponible}` y `{cantidad}`. */
         lotes: string;
         descartar: string;

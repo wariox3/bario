@@ -1,8 +1,8 @@
-import { DOCUMENT_TYPE_ID } from '@reddoc/core';
+import { DOCUMENT_TYPE_ID, type PagoRead } from '@reddoc/core';
 import type { Carrito, LineaCarrito } from '../carrito/carrito.model';
-import { MEDIOS_PAGO_POS } from './medios-pago';
-import { ajustarPagos, pagosToPayload, solicitudToPayload } from './cobro.mapper';
+import { ajustarPagos, pagosFaltantes, pagosToPayload, solicitudToPayload } from './cobro.mapper';
 import type { SolicitudCobro } from './cobro.model';
+import type { PagoCobro } from './pago-cobro.model';
 
 const linea: LineaCarrito = {
   id: null,
@@ -36,8 +36,7 @@ const solicitud: SolicitudCobro = {
   venta,
   turno: 12,
   documentoTipoId: DOCUMENT_TYPE_ID.FACTURA_POS,
-  medio: MEDIOS_PAGO_POS[0],
-  pagos: [{ cuentaBanco: { id: 9, nombre: 'Caja general' }, monto: 2380 }],
+  pagos: [{ medio: 'efectivo', cuentaBanco: { id: 9, nombre: 'Caja general' }, monto: 2380 }],
   almacen: { id: 2, nombre: 'Principal' },
   sede: null,
   asesor: { id: 4, nombre: 'Ana' },
@@ -114,25 +113,73 @@ describe('ajustarPagos', () => {
   const banco = { id: 4, nombre: 'Banco' };
 
   it('deja los pagos como están si suman el total', () => {
-    const pagos = [{ cuentaBanco: caja, monto: 8000 }];
+    const pagos: PagoCobro[] = [{ medio: 'efectivo', cuentaBanco: caja, monto: 8000 }];
     expect(ajustarPagos(pagos, 8000)).toBe(pagos);
   });
 
   it('lleva la diferencia al último pago, hacia abajo o hacia arriba', () => {
-    expect(ajustarPagos([{ cuentaBanco: caja, monto: 8000 }], 7999.99)).toEqual([
-      { cuentaBanco: caja, monto: 7999.99 },
+    expect(ajustarPagos([{ medio: 'efectivo', cuentaBanco: caja, monto: 8000 }], 7999.99)).toEqual([
+      { medio: 'efectivo', cuentaBanco: caja, monto: 7999.99 },
     ]);
     expect(
       ajustarPagos(
         [
-          { cuentaBanco: caja, monto: 5000 },
-          { cuentaBanco: banco, monto: 3000 },
+          { medio: 'efectivo', cuentaBanco: caja, monto: 5000 },
+          { medio: 'transferencia', cuentaBanco: banco, monto: 3000 },
         ],
         8000.01,
       ),
     ).toEqual([
-      { cuentaBanco: caja, monto: 5000 },
-      { cuentaBanco: banco, monto: 3000.01 },
+      { medio: 'efectivo', cuentaBanco: caja, monto: 5000 },
+      { medio: 'transferencia', cuentaBanco: banco, monto: 3000.01 },
     ]);
+  });
+
+  it('un último pago que quedaría en cero no se registra', () => {
+    expect(
+      ajustarPagos(
+        [
+          { medio: 'transferencia', cuentaBanco: banco, monto: 7999.99 },
+          { medio: 'efectivo', cuentaBanco: caja, monto: 0.01 },
+        ],
+        7999.99,
+      ),
+    ).toEqual([{ medio: 'transferencia', cuentaBanco: banco, monto: 7999.99 }]);
+  });
+});
+
+describe('pagosFaltantes', () => {
+  const pago = (id: number, monto: number): PagoCobro => ({
+    medio: 'transferencia',
+    cuentaBanco: { id, nombre: 'Cuenta' },
+    monto,
+  });
+  const registrado = (cuenta_banco: number, valor: string, estado_anulado = false): PagoRead => ({
+    id: 1,
+    documento: 55,
+    cuenta_banco,
+    cuenta_banco_nombre: 'Cuenta',
+    pago: valor,
+    estado_anulado,
+  });
+
+  it('deja solo los que no están en el documento', () => {
+    expect(pagosFaltantes([pago(4, 600), pago(9, 400)], [registrado(4, '600.000000')])).toEqual([
+      pago(9, 400),
+    ]);
+  });
+
+  it('dos pagos iguales son dos: con uno registrado falta el otro', () => {
+    expect(pagosFaltantes([pago(4, 500), pago(4, 500)], [registrado(4, '500.000000')])).toEqual([
+      pago(4, 500),
+    ]);
+  });
+
+  it('un pago anulado no cuenta', () => {
+    expect(pagosFaltantes([pago(4, 600)], [registrado(4, '600.000000', true)])).toHaveLength(1);
+  });
+
+  it('con un pago ajeno al cobro no dice qué falta', () => {
+    expect(pagosFaltantes([pago(4, 600)], [registrado(4, '100.000000')])).toBeNull();
   });
 });

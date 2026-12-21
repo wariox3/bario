@@ -98,7 +98,10 @@ retomarlo; los que necesitan backend lo dicen.
 - **Cuadre de caja.** No hay nada que portar: en el POS anterior la pantalla
   estaba vacía. Necesita modelo y endpoints en el backend (apertura con base,
   arqueo por medio de pago, cierre) antes de cualquier pantalla.
-- **Tarjeta crédito y débito, y pago combinado.** Transferencia ya cobra
+- **Pago combinado en la tirilla.** La caja ya cobra una venta con varios pagos (efectivo y
+  transferencias, 2026-12-21), pero el PDF del POS no imprime los pagos. Pedir al backend que
+  `FormatoDocumentoPos` liste cada pago con su cuenta.
+- **Tarjeta crédito y débito.** Transferencia ya cobra
   (2026-10-15, cuenta propia en la configuración de la caja). Las tarjetas se
   ven en el cobro pero no cobran: falta su cuenta y decidir qué se guarda del
   datáfono. El backend acepta varios pagos por documento. `documento-pago/` no
