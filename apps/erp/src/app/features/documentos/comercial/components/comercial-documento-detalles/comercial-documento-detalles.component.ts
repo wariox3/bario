@@ -237,10 +237,10 @@ export class ComercialDocumentoDetallesComponent {
   readonly contactoId = input<number | null>(null);
 
   /**
-   * Tipo del documento origen del que se importan líneas (`DOCUMENT_TYPE_ID`).
-   * `null` = el modal no filtra por tipo y trae pendientes de cualquier documento.
+   * Tipos de documento origen de los que se importan líneas (`DOCUMENT_TYPE_ID`).
+   * Vacío = el modal no filtra por tipo y trae pendientes de cualquier documento.
    */
-  readonly importDocumentoTipoId = input<number | null>(null);
+  readonly importDocumentoTipoIds = input<readonly number[]>([]);
 
   /**
    * Lista de precios del contacto de la cabecera (`precio_id` del contacto;
@@ -901,7 +901,7 @@ export class ComercialDocumentoDetallesComponent {
     if (this.ocupado()) return;
     const data: ImportarDocumentoModalData = {
       contactoId: this.contactoId(),
-      documentoTipoId: this.importDocumentoTipoId(),
+      documentoTipoIds: this.importDocumentoTipoIds(),
     };
 
     from(

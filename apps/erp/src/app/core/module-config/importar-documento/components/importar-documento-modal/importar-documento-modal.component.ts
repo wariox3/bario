@@ -150,7 +150,7 @@ export class ImportarDocumentoModalComponent {
   }
 
   /**
-   * Arma el `ListQuery`: solo documentos aprobados, del contacto y del tipo origen
+   * Arma el `ListQuery`: solo documentos aprobados, del contacto y de los tipos origen
    * (si los hay) + orden + página. El saldo pendiente > 0 lo garantiza el backend.
    */
   private buildQuery(): ListQuery {
@@ -158,12 +158,12 @@ export class ImportarDocumentoModalComponent {
       // se comenta mientras el back agrega el campo
       // { field: 'documento__estado_aprobado', operator: 'eq', value: true },
     ];
-    const documentoTipoId = this.data?.documentoTipoId;
-    if (documentoTipoId != null) {
+    const documentoTipoIds = this.data?.documentoTipoIds ?? [];
+    if (documentoTipoIds.length > 0) {
       filters.push({
         field: 'documento__documento_tipo_id',
-        operator: 'eq',
-        value: documentoTipoId,
+        operator: 'in',
+        value: documentoTipoIds,
       });
     }
     const contactoId = this.data?.contactoId;

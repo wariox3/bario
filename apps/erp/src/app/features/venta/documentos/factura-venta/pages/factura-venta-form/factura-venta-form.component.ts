@@ -198,8 +198,11 @@ export class FacturaVentaFormComponent implements OnInit, CanComponentDeactivate
     pagos: 'pagos',
   };
 
-  /** La factura de venta importa líneas pendientes solo de remisiones. */
-  protected readonly importDocumentoTipoId = DOCUMENT_TYPE_ID.REMISION;
+  /** La factura de venta importa líneas pendientes de remisiones y pedidos de cliente. */
+  protected readonly importDocumentoTipoIds: readonly number[] = [
+    DOCUMENT_TYPE_ID.REMISION,
+    DOCUMENT_TYPE_ID.PEDIDO_CLIENTE,
+  ];
   protected readonly plazoPagoEndpoint = SELECT_ENDPOINTS.plazoPago;
   protected readonly sedeEndpoint = SEDE_ENDPOINT;
   protected readonly almacenEndpoint = SELECT_ENDPOINTS.almacen;

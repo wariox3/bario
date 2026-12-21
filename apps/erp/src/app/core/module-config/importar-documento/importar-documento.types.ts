@@ -90,8 +90,9 @@ export interface ImportarDocumentoModalData {
   /** Contacto del documento actual; filtra las pendientes. `null` = sin filtro. */
   readonly contactoId: number | null;
   /**
-   * Tipo del documento origen (`DOCUMENT_TYPE_ID`); acota las pendientes a ese
-   * tipo, p. ej. la factura de venta solo trae remisiones. `null` = sin filtro.
+   * Tipos de documento origen (`DOCUMENT_TYPE_ID`); acotan las pendientes a esos
+   * tipos, p. ej. la factura de venta trae remisiones y pedidos de cliente.
+   * Vacío = sin filtro.
    */
-  readonly documentoTipoId: number | null;
+  readonly documentoTipoIds: readonly number[];
 }
