@@ -1,0 +1,99 @@
+@let s = t().entities.actualizarSalarioMinimo;
+
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  libFocusInvalid
+  autocomplete="off"
+  class="flex flex-col gap-5"
+>
+  <div class="flex items-center gap-3.5">
+    <span
+      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+    >
+      <i class="pi pi-wallet text-[1.1rem]"></i>
+    </span>
+    <div class="flex min-w-0 flex-col gap-[0.1rem]">
+      <h2
+        class="m-0 text-[1.05rem] font-extrabold leading-tight tracking-[-0.03em] text-brand-navy"
+      >
+        {{ s.name }}
+      </h2>
+      <p class="m-0 text-[0.75rem] tracking-[0.01em] text-brand-muted">{{ s.modal.subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label for="salario_minimo" class="text-[0.855rem] font-semibold text-brand-text">
+        {{ s.fields.salarioMinimo }}
+        <span class="ml-px text-red-500">*</span>
+      </label>
+      <p-inputnumber
+        inputId="salario_minimo"
+        formControlName="salario_minimo"
+        mode="currency"
+        currency="COP"
+        locale="es-CO"
+        [min]="0"
+        [fluid]="true"
+        [invalid]="form.controls.salario_minimo.invalid && form.controls.salario_minimo.touched"
+      />
+      <p class="m-0 flex flex-wrap justify-between gap-x-2 text-[0.75rem] tabular-nums">
+        <span class="text-brand-muted">{{ s.actual }}: {{ formatCop(actual.salario) }}</span>
+        <span class="font-semibold text-brand-text">{{ variacionSalario() }}</span>
+      </p>
+      <lib-field-error [control]="form.controls.salario_minimo" [messages]="salarioMensajes()" />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="auxilio_transporte" class="text-[0.855rem] font-semibold text-brand-text">
+        {{ s.fields.auxilioTransporte }}
+        <span class="ml-px text-red-500">*</span>
+      </label>
+      <p-inputnumber
+        inputId="auxilio_transporte"
+        formControlName="auxilio_transporte"
+        mode="currency"
+        currency="COP"
+        locale="es-CO"
+        [min]="0"
+        [fluid]="true"
+        [invalid]="
+          form.controls.auxilio_transporte.invalid && form.controls.auxilio_transporte.touched
+        "
+      />
+      <p class="m-0 flex flex-wrap justify-between gap-x-2 text-[0.75rem] tabular-nums">
+        <span class="text-brand-muted">{{ s.actual }}: {{ formatCop(actual.auxilio) }}</span>
+        <span class="font-semibold text-brand-text">{{ variacionAuxilio() }}</span>
+      </p>
+      <lib-field-error
+        [control]="form.controls.auxilio_transporte"
+        [messages]="{ required: s.validation.required }"
+      />
+    </div>
+  </div>
+
+  <!-- Cambia contratos en bloque y el proceso no los vuelve a bajar: queda dicho antes. -->
+  <p class="m-0 rounded-lg bg-amber-50 px-3 py-2 text-[0.78rem] leading-relaxed text-amber-800">
+    <i class="pi pi-exclamation-triangle mr-1.5"></i>{{ s.modal.warning }}
+  </p>
+
+  <div class="mt-1 flex items-center justify-end gap-3 border-t border-[rgba(20,48,73,0.08)] pt-5">
+    <p-button
+      type="button"
+      [label]="t().common.actions.cancel"
+      [outlined]="true"
+      severity="secondary"
+      [disabled]="isSaving()"
+      (onClick)="onClose()"
+    />
+    <p-button
+      type="submit"
+      [label]="s.run"
+      icon="pi pi-check"
+      [loading]="isSaving()"
+      [disabled]="isSaving()"
+    />
+  </div>
+</form>

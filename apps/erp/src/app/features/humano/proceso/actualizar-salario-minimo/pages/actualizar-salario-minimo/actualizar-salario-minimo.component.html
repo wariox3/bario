@@ -1,0 +1,52 @@
+<!--
+  Proceso "Actualizar salario mínimo" (Humano). Misma consola que Validar créditos:
+  breadcrumb + card con panel centrado, con lo configurado hoy, y un botón que abre
+  el modal donde se piden los valores nuevos.
+-->
+@let s = t().entities.actualizarSalarioMinimo;
+
+<lib-list-shell [breadcrumb]="breadcrumbItems()" [title]="s.name">
+  <div table class="flex items-center justify-center p-8 max-[576px]:p-5">
+    <div class="flex w-full max-w-md flex-col items-center gap-5 text-center">
+      <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+        <i class="pi pi-wallet text-[1.5rem]"></i>
+      </span>
+
+      <p class="m-0 text-[0.9rem] leading-relaxed text-brand-text/80">{{ s.description }}</p>
+
+      @if (loading()) {
+        <div class="h-28 w-full animate-pulse rounded-xl bg-[rgba(20,48,73,0.06)]"></div>
+      } @else if (actual(); as a) {
+        <dl
+          class="m-0 flex w-full flex-col gap-2 border-y border-[rgba(20,48,73,0.08)] py-4 text-[0.85rem]"
+        >
+          <div class="flex justify-between gap-4">
+            <dt class="text-brand-muted">{{ s.valores.salarioMinimo }}</dt>
+            <dd class="m-0 font-semibold tabular-nums text-brand-text">
+              {{ formatCop(a.salario) }}
+            </dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-brand-muted">{{ s.valores.auxilioTransporte }}</dt>
+            <dd class="m-0 font-semibold tabular-nums text-brand-text">
+              {{ formatCop(a.auxilio) }}
+            </dd>
+          </div>
+        </dl>
+
+        <p class="m-0 text-[0.82rem] text-brand-muted">{{ contratosTexto() }}</p>
+
+        <p-button [label]="s.run" icon="pi pi-pencil" (onClick)="onActualizar(a)" />
+      } @else {
+        <p class="m-0 text-sm text-brand-muted">{{ s.loadError }}</p>
+        <p-button
+          [label]="s.retry"
+          icon="pi pi-refresh"
+          [outlined]="true"
+          severity="secondary"
+          (onClick)="cargar()"
+        />
+      }
+    </div>
+  </div>
+</lib-list-shell>
