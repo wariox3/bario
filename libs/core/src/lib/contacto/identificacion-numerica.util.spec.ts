@@ -1,7 +1,7 @@
 import { FormControl } from '@angular/forms';
 import {
   esIdentificacionNumerica,
-  soloDigitosSegunIdentificacionValidator,
+  formatoIdentificacionValidator,
 } from './identificacion-numerica.util';
 
 describe('esIdentificacionNumerica', () => {
@@ -25,9 +25,9 @@ describe('esIdentificacionNumerica', () => {
   });
 });
 
-describe('soloDigitosSegunIdentificacionValidator', () => {
+describe('formatoIdentificacionValidator', () => {
   const validar = (valor: string, numerica: boolean) =>
-    soloDigitosSegunIdentificacionValidator(() => numerica)(new FormControl(valor));
+    formatoIdentificacionValidator(() => numerica)(new FormControl(valor));
 
   it('en un tipo numérico rechaza lo que no sea dígito', () => {
     expect(validar('1.020.345', true)).toEqual({ soloDigitos: true });
@@ -37,6 +37,13 @@ describe('soloDigitosSegunIdentificacionValidator', () => {
   it('en un tipo alfanumérico deja pasar letras', () => {
     expect(validar('AB123456', false)).toBeNull();
   });
+
+  it.each(['J1118260344   /', 'AB 123', 'AB-123', ' AB123'])(
+    'en un tipo alfanumérico rechaza espacios y símbolos: "%s"',
+    (valor) => {
+      expect(validar(valor, false)).toEqual({ alfanumerico: true });
+    },
+  );
 
   it('vacío no es asunto suyo (para eso está required)', () => {
     expect(validar('', true)).toBeNull();

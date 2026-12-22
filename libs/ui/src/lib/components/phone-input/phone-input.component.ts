@@ -158,7 +158,7 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
 
   /**
    * Deja pasar solo dígitos, reubicando el cursor por conteo de **dígitos**
-   * (misma técnica que `SoloDigitosDirective`, que acá no aplica: este input
+   * (misma técnica que `NumeroIdentificacionDirective`, que acá no aplica: este input
    * interno no tiene `NgControl`). La ganancia principal es pegar: un número
    * copiado de WhatsApp llega con espacios o guiones y entra limpio.
    */

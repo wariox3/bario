@@ -1077,6 +1077,7 @@ export const en: AppDict = {
           celularLongitud: "The number doesn't match a mobile length for the selected country.",
           numeroIdentificacionExistente: 'This identification number is already registered.',
           soloDigitos: 'This ID type only allows digits.',
+          alfanumerico: 'This ID type only allows letters and digits, without spaces or symbols.',
         },
         submitCreate: 'Create contact',
         submitEdit: 'Save changes',

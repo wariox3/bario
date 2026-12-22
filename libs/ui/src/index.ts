@@ -33,7 +33,7 @@ export { DetailHeaderComponent } from './lib/components/detail-header/detail-hea
 export { PageActionsComponent } from './lib/components/page-actions/page-actions.component';
 export { FocusInvalidDirective } from './lib/directives/focus-invalid.directive';
 export { UppercaseDirective } from './lib/directives/uppercase.directive';
-export { SoloDigitosDirective } from './lib/directives/solo-digitos.directive';
+export { NumeroIdentificacionDirective } from './lib/directives/numero-identificacion.directive';
 export { MascaraFechaDirective } from './lib/directives/mascara-fecha.directive';
 export { AceptarConEnterDirective } from './lib/directives/aceptar-con-enter.directive';
 export {

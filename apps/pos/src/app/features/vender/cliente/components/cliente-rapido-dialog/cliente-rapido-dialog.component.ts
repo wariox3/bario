@@ -27,7 +27,7 @@ import {
   datosDeConsultaDian,
   esIdentificacionNumerica,
   numeroIdentificacionUnicoValidator,
-  soloDigitosSegunIdentificacionValidator,
+  formatoIdentificacionValidator,
   type Ciudad,
   type ErpSelectOption,
 } from '@reddoc/core';
@@ -36,7 +36,7 @@ import {
   ErpApiSelectComponent,
   FieldErrorComponent,
   FocusInvalidDirective,
-  SoloDigitosDirective,
+  NumeroIdentificacionDirective,
 } from '@reddoc/ui';
 import type { AppDict } from '@pos/i18n';
 import { clienteCreadoToOpcion, clienteRapidoToPayload } from '../../cliente-rapido.mapper';
@@ -61,7 +61,7 @@ import { ClienteRapidoService } from '../../cliente-rapido.service';
     ErpApiSelectComponent,
     FieldErrorComponent,
     FocusInvalidDirective,
-    SoloDigitosDirective,
+    NumeroIdentificacionDirective,
   ],
   templateUrl: './cliente-rapido-dialog.component.html',
 })
@@ -109,7 +109,7 @@ export class ClienteRapidoDialogComponent {
       [
         Validators.required,
         Validators.maxLength(20),
-        soloDigitosSegunIdentificacionValidator(() => this.identificacionNumerica()),
+        formatoIdentificacionValidator(() => this.identificacionNumerica()),
       ],
     ],
     nombre_corto: ['', Validators.maxLength(200)],

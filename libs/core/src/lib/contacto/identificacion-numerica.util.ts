@@ -30,15 +30,19 @@ export function esIdentificacionNumerica(identificacion: ErpSelectOption | null)
 }
 
 /**
- * Marca `{ soloDigitos: true }` si el tipo elegido es numérico y el número trae
- * otra cosa (p. ej. se pasó de pasaporte a cédula con letras ya escritas, o un
- * contacto viejo guardado con puntos). Se acompaña de `[libSoloDigitos]`, que
- * limpia al escribir; este validador cubre lo que ya estaba en el campo.
+ * El número de identificación no lleva espacios ni símbolos: solo dígitos si el
+ * tipo elegido es numérico (`{ soloDigitos: true }`), letras y dígitos en los
+ * demás (`{ alfanumerico: true }`).
+ *
+ * Se acompaña de `libNumeroIdentificacion`, que limpia al escribir; este
+ * validador cubre lo que ya estaba en el campo (p. ej. se pasó de pasaporte a
+ * cédula con letras ya escritas, o un contacto viejo guardado con espacios).
  */
-export function soloDigitosSegunIdentificacionValidator(esNumerica: () => boolean): ValidatorFn {
+export function formatoIdentificacionValidator(esNumerica: () => boolean): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const valor: unknown = control.value;
-    if (!esNumerica() || typeof valor !== 'string' || !/\D/.test(valor)) return null;
-    return { soloDigitos: true };
+    if (typeof valor !== 'string') return null;
+    if (esNumerica()) return /\D/.test(valor) ? { soloDigitos: true } : null;
+    return /[^A-Za-z0-9]/.test(valor) ? { alfanumerico: true } : null;
   };
 }

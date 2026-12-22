@@ -24,7 +24,7 @@ import {
   FocusInvalidDirective,
   PageActionsComponent,
   PhoneInputComponent,
-  SoloDigitosDirective,
+  NumeroIdentificacionDirective,
 } from '@reddoc/ui';
 import {
   CIUDAD_FUENTE,
@@ -41,7 +41,7 @@ import {
   esIdentificacionNumerica,
   type NumeroIdentificacionSnapshot,
   numeroIdentificacionUnicoValidator,
-  soloDigitosSegunIdentificacionValidator,
+  formatoIdentificacionValidator,
 } from '@reddoc/core';
 import { BreadcrumbComponent, type BreadcrumbItem } from '@reddoc/feature-base';
 import { ErpApiSelectComponent, ErpAsesorSelectComponent } from '@reddoc/ui';
@@ -89,7 +89,7 @@ const MODAL_TITLE_ID = 'contacto-form-modal-title';
     PhoneInputComponent,
     EmailChipsInputComponent,
     CiudadAutocompleteComponent,
-    SoloDigitosDirective,
+    NumeroIdentificacionDirective,
   ],
   templateUrl: './contacto-form.component.html',
   styleUrl: './contacto-form.component.scss',
@@ -197,10 +197,7 @@ export class ContactoFormComponent implements OnInit {
     identificacion: this.fb.control<ErpSelectOption | null>(null, Validators.required),
     numero_identificacion: [
       '',
-      [
-        Validators.required,
-        soloDigitosSegunIdentificacionValidator(() => this.identificacionNumerica()),
-      ],
+      [Validators.required, formatoIdentificacionValidator(() => this.identificacionNumerica())],
     ],
     digito_verificacion: this.fb.control<string>({ value: '', disabled: true }),
     nombre_corto: ['', Validators.required],

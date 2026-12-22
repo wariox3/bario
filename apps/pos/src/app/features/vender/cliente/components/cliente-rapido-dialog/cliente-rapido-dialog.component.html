@@ -73,7 +73,8 @@
         <div class="flex items-center gap-2">
           <input
             pInputText
-            [libSoloDigitos]="identificacionNumerica()"
+            libNumeroIdentificacion
+            [soloDigitos]="identificacionNumerica()"
             id="cliente-numero"
             formControlName="numero_identificacion"
             autocomplete="off"
@@ -103,6 +104,7 @@
           [messages]="{
             numeroIdentificacionExistente: tx.errores.existente,
             soloDigitos: tx.errores.soloDigitos,
+            alfanumerico: tx.errores.alfanumerico,
           }"
         />
       </div>

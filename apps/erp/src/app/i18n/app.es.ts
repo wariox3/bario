@@ -1102,6 +1102,8 @@ export const es: AppDict = {
           celularLongitud: 'El número no tiene el largo de un celular del país elegido.',
           numeroIdentificacionExistente: 'Este número de identificación ya está registrado.',
           soloDigitos: 'Este tipo de identificación solo admite números.',
+          alfanumerico:
+            'Este tipo de identificación solo admite letras y números, sin espacios ni símbolos.',
         },
         submitCreate: 'Crear contacto',
         submitEdit: 'Guardar cambios',

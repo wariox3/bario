@@ -375,6 +375,8 @@ export const es: AppDict = {
       errores: {
         existente: 'Ya existe un contacto con esta identificación.',
         soloDigitos: 'Este tipo de identificación solo admite números.',
+        alfanumerico:
+          'Este tipo de identificación solo admite letras y números, sin espacios ni símbolos.',
       },
       dian: {
         consultar: 'Consultar DIAN',
