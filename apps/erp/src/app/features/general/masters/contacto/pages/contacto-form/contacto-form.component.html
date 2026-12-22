@@ -148,7 +148,8 @@
               id="numero_identificacion"
               pInputText
               type="text"
-              [libSoloDigitos]="identificacionNumerica()"
+              libNumeroIdentificacion
+              [soloDigitos]="identificacionNumerica()"
               formControlName="numero_identificacion"
               class="flex-1"
               fluid
@@ -185,6 +186,7 @@
               numeroIdentificacionExistente:
                 t().entities.contacto.form.validation.numeroIdentificacionExistente,
               soloDigitos: t().entities.contacto.form.validation.soloDigitos,
+              alfanumerico: t().entities.contacto.form.validation.alfanumerico,
             }"
           />
         </div>

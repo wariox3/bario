@@ -5,7 +5,7 @@ export { construirNombreCorto } from './nombre-corto.util';
 export {
   IDENTIFICACIONES_NUMERICAS,
   esIdentificacionNumerica,
-  soloDigitosSegunIdentificacionValidator,
+  formatoIdentificacionValidator,
 } from './identificacion-numerica.util';
 export type { NombresInput } from './nombre-corto.util';
 export { numeroIdentificacionUnicoValidator } from './numero-identificacion-unico.validator';

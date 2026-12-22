@@ -357,7 +357,7 @@ export {
   datosDeConsultaDian,
   esIdentificacionNumerica,
   numeroIdentificacionUnicoValidator,
-  soloDigitosSegunIdentificacionValidator,
+  formatoIdentificacionValidator,
 } from './lib/contacto';
 export type {
   ConsultaDianRequest,

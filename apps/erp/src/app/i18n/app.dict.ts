@@ -929,6 +929,7 @@ export interface AppDict
           celularLongitud: string;
           numeroIdentificacionExistente: string;
           soloDigitos: string;
+          alfanumerico: string;
         };
         submitCreate: string;
         submitEdit: string;

@@ -298,7 +298,7 @@ export interface AppDict
         direccion: string;
         ciudad: string;
       };
-      errores: { existente: string; soloDigitos: string };
+      errores: { existente: string; soloDigitos: string; alfanumerico: string };
       dian: {
         consultar: string;
         sinResultados: { title: string; desc: string };

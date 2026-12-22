@@ -375,6 +375,7 @@ export const en: AppDict = {
       errores: {
         existente: 'A contact with this ID already exists.',
         soloDigitos: 'This ID type only allows digits.',
+        alfanumerico: 'This ID type only allows letters and digits, without spaces or symbols.',
       },
       dian: {
         consultar: 'Look up DIAN',
