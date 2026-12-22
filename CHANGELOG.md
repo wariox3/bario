@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.54](https://github.com/wariox3/bario/compare/v0.1.53...v0.1.54) (2026-12-22)
+
+### Bug Fixes
+
+- **contacto:** el número de identificación no admite espacios ni símbolos ([23e36d7](https://github.com/wariox3/bario/commit/23e36d75dbb98a11cc6b0b9292bf57516e002651))
+
 ## [0.1.53](https://github.com/wariox3/bario/compare/v0.1.52...v0.1.53) (2026-12-22)
 
 ### Features
