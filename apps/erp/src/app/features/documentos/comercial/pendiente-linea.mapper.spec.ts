@@ -59,6 +59,18 @@ describe('pendienteLineaToFormValue', () => {
     expect(lineNeto(linea)).toBe(14161);
   });
 
+  it('importa solo las unidades que faltan cuando el origen las manda', () => {
+    const linea = pendienteLineaToFormValue(
+      remision({ cantidad: '10.000000', cantidad_pendiente: '4.000000' }),
+    );
+    expect(linea.cantidad).toBe(4);
+    expect(lineNeto(linea)).toBe(50979.6);
+  });
+
+  it('sin unidades pendientes en la fila importa la cantidad completa', () => {
+    expect(pendienteLineaToFormValue(remision({ cantidad: '10.000000' })).cantidad).toBe(10);
+  });
+
   it('apunta a la línea origen y nace sin id', () => {
     const linea = pendienteLineaToFormValue(remision());
     expect(linea.id).toBeNull();

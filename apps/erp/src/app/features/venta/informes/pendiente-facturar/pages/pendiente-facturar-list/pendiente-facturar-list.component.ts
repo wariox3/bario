@@ -34,10 +34,11 @@ import {
 /**
  * Informe **Pendiente por facturar** del módulo Venta.
  *
- * Lista de solo lectura sobre `documento-detalle`: paginación, filtros,
- * búsqueda rápida y descarga de Excel. No tiene crear/editar/eliminar ni
- * selección múltiple (camino B recortado a un informe). Reusa los building
- * blocks compartidos (`<lib-data-toolbar>` + `<lib-data-table>`).
+ * Líneas de los pedidos de cliente y las remisiones, aprobados y no anulados, a las
+ * que todavía les quedan unidades por facturar (`cantidad_pendiente` > 0), sin mirar
+ * el valor. Lista de solo lectura: paginación, filtros y descarga de Excel. No tiene
+ * crear/editar/eliminar ni selección múltiple. Reusa los building blocks
+ * compartidos (`<lib-data-toolbar>` + `<lib-data-table>`).
  */
 @Component({
   selector: 'app-pendiente-facturar-list',

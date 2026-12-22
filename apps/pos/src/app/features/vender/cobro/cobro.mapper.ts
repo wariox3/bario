@@ -3,9 +3,11 @@ import {
   redondearMoneda,
   type ErpSelectOption,
   type PagoPayload,
+  type PagoRead,
   type PosDocumentoPayload,
 } from '@reddoc/core';
-import type { PagoCobro, SolicitudCobro } from './cobro.model';
+import type { SolicitudCobro } from './cobro.model';
+import type { PagoCobro } from './pago-cobro.model';
 
 /**
  * Método de pago de todo documento POS, sea cual sea el medio: va fijo, sin
@@ -69,11 +71,48 @@ export function totalPagos(pagos: readonly PagoCobro[]): number {
  * Los pagos ajustados al total con que quedó guardado el documento. Los montos
  * salen del total del carrito; si el backend calculó otro, la diferencia va al
  * último pago: el backend no aprueba un documento con pagos por encima de su
- * total, y por debajo lo dejaría con saldo pendiente.
+ * total, y por debajo lo dejaría con saldo pendiente. El efectivo va de último
+ * para que la diferencia no altere una transferencia, que ya entró por su valor.
+ * Un pago que quedaría en cero no se registra: su diferencia pasa al anterior.
  */
 export function ajustarPagos(pagos: readonly PagoCobro[], total: number): readonly PagoCobro[] {
   const diferencia = redondearMoneda(total - totalPagos(pagos));
   if (diferencia === 0 || pagos.length === 0) return pagos;
   const ultimo = pagos[pagos.length - 1];
-  return [...pagos.slice(0, -1), { ...ultimo, monto: redondearMoneda(ultimo.monto + diferencia) }];
+  const monto = redondearMoneda(ultimo.monto + diferencia);
+  if (monto <= 0 && pagos.length > 1) return ajustarPagos(pagos.slice(0, -1), total);
+  return [...pagos.slice(0, -1), { ...ultimo, monto }];
+}
+
+/**
+ * Los pagos del cobro que todavía no están en el documento, comparando por cuenta
+ * y monto uno a uno (dos transferencias iguales son dos pagos). `null` si el
+ * documento tiene alguno que no es del cobro. Los anulados no cuentan.
+ */
+export function pagosFaltantes(
+  pagos: readonly PagoCobro[],
+  registrados: readonly PagoRead[],
+): readonly PagoCobro[] | null {
+  const faltan = [...pagos];
+  for (const registrado of registrados) {
+    if (registrado.estado_anulado) continue;
+    const monto = montoRegistrado(registrado);
+    const indice = faltan.findIndex(
+      (p) => p.cuentaBanco.id === registrado.cuenta_banco && redondearMoneda(p.monto) === monto,
+    );
+    if (indice < 0) return null;
+    faltan.splice(indice, 1);
+  }
+  return faltan;
+}
+
+/** Lo que suman los pagos vigentes que ya tiene el documento. */
+export function totalRegistrado(registrados: readonly PagoRead[]): number {
+  return redondearMoneda(
+    registrados.filter((p) => !p.estado_anulado).reduce((acc, p) => acc + montoRegistrado(p), 0),
+  );
+}
+
+function montoRegistrado(pago: PagoRead): number {
+  return redondearMoneda(Number(pago.pago ?? 0));
 }

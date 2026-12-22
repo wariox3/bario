@@ -65,6 +65,7 @@ export type {
   LineaPendienteApi,
   LineaPendienteImpuesto,
   ImportarDocumentoModalData,
+  ImportarDocumentoOrigen,
 } from './importar-documento/importar-documento.types';
 
 // Agregar documento (cruce de cartera: servicio + tipos; el modal NO se exporta

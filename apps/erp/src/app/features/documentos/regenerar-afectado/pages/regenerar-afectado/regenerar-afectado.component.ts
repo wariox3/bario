@@ -1,6 +1,5 @@
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -12,15 +11,6 @@ import type {
   RegenerarAfectadoModulo,
   RegenerarAfectadoResult,
 } from '../../regenerar-afectado.model';
-
-/**
- * Informe que el proceso mantiene consistente, por módulo: el panel de éxito
- * enlaza ahí. Compra no tiene uno, así que no muestra enlace.
- */
-const INFORME_POR_MODULO = {
-  venta: ['informes', 'pendiente-facturar'],
-  compra: null,
-} as const satisfies Record<RegenerarAfectadoModulo, readonly string[] | null>;
 
 /** Fase de la consola: gobierna botón, panel de resultado y feedback. */
 type RegenerarStatus = 'idle' | 'running' | 'success' | 'error';
@@ -34,13 +24,12 @@ type RegenerarStatus = 'idle' | 'running' | 'success' | 'error';
  * hay tabla, el área de contenido aloja un panel de acción centrado que explica
  * el recálculo, pide confirmación (muta datos en masa) y dispara
  * `POST <modulo>/proceso/regenerar-afectado/`. Al terminar muestra el resultado
- * con el conteo y, en Venta, un enlace al informe "Pendiente por facturar", que
- * es lo que este proceso mantiene consistente.
+ * con el conteo de líneas.
  */
 @Component({
   selector: 'app-regenerar-afectado',
   standalone: true,
-  imports: [RouterLink, ButtonModule, ConfirmDialogModule, ListShellComponent],
+  imports: [ButtonModule, ConfirmDialogModule, ListShellComponent],
   templateUrl: './regenerar-afectado.component.html',
   styleUrl: './regenerar-afectado.component.scss',
   providers: [ConfirmationService],
@@ -82,15 +71,6 @@ export class RegenerarAfectadoComponent {
       },
       { label: this.t().entities.regenerarAfectado.name },
     ];
-  });
-
-  /** Ruta del informe que este proceso alimenta, o `null` si el módulo no tiene. */
-  protected readonly informeLink = computed<readonly string[] | null>(() => {
-    const modulo = this.modulo();
-    const informe = INFORME_POR_MODULO[modulo];
-    if (!informe) return null;
-    const slug = this.tenant.currentSlug();
-    return slug ? ['/t', slug, modulo, ...informe] : ['/', modulo, ...informe];
   });
 
   // ── Handlers del template ─────────────────────────────────────────────────

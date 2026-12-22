@@ -124,6 +124,10 @@ export const HUMANO_MODULE: ErpModuleDescriptor = {
               labelKey: 'entities.validarCreditos.name',
               path: 'proceso/validar-creditos',
             },
+            {
+              labelKey: 'entities.actualizarSalarioMinimo.name',
+              path: 'proceso/actualizar-salario-minimo',
+            },
           ],
         },
       ],

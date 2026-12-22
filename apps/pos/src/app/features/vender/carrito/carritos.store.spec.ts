@@ -10,6 +10,7 @@ import {
 } from '@reddoc/core';
 import { ConfiguracionCajaStore } from '../../configuracion/configuracion-caja.store';
 import type { ProductoCatalogo } from '../catalogo/producto-catalogo.model';
+import type { CobroPendiente } from './carrito.model';
 import { CarritosStore } from './carritos.store';
 
 const producto = (cambios: Partial<ProductoCatalogo> = {}): ProductoCatalogo => ({
@@ -283,6 +284,18 @@ describe('CarritosStore', () => {
       const recargado = recargar();
       expect(recargado.cobroPendiente()).toEqual({ documentoId: 55, pagado: true });
       expect(await agregar(recargado)).toBe('bloqueada');
+    });
+
+    it('una recarga conserva con qué pagos se estaba cobrando', async () => {
+      const { store } = await conCobroPendiente();
+      const cobro: CobroPendiente = {
+        documentoId: 55,
+        pagado: false,
+        pagos: [{ medio: 'transferencia', cuentaBanco: { id: 4, nombre: 'Banco' }, monto: 600 }],
+        recibido: 0,
+      };
+      store.registrarCobro(store.activo().uuid, cobro);
+      expect(recargar().cobroPendiente()).toEqual(cobro);
     });
 
     it('al descartarlo la venta vuelve a editarse con sus líneas', async () => {

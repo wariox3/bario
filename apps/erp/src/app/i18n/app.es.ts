@@ -607,11 +607,12 @@ export const es: AppDict = {
     cancel: 'Cancelar',
     columns: {
       tipo: 'Tipo',
-      documento: 'Documento',
+      documento: 'Número',
       fecha: 'Fecha',
       contacto: 'Contacto',
       item: 'Ítem',
-      cantidad: 'Cantidad',
+      cantidad: 'Cant.',
+      cantidadPendiente: 'Pend.',
       precio: 'Precio',
       total: 'Total',
       pendiente: 'Pendiente',
@@ -4543,18 +4544,17 @@ export const es: AppDict = {
       name: 'Pendiente por facturar',
       columns: {
         id: 'ID',
-        documentoTipo: 'Documento tipo',
+        documentoTipo: 'Tipo',
         numero: 'Número',
         fecha: 'Fecha',
-        cod: 'Cód.',
-        puesto: 'Puesto',
+        identificacion: 'Identificación',
+        contacto: 'Contacto',
         item: 'Ítem',
-        modalidad: 'Modalidad',
         cantidad: 'Cant.',
-        valor: 'Valor',
+        cantidadAfectada: 'Afectada',
+        cantidadPendiente: 'Pend.',
+        precio: 'Precio',
         total: 'Total',
-        afectado: 'Afectado',
-        valorPendiente: 'Vr pendiente',
       },
     },
     programacion: {
@@ -6988,6 +6988,53 @@ export const es: AppDict = {
         },
       },
     },
+    actualizarSalarioMinimo: {
+      name: 'Actualizar salario mínimo',
+      description:
+        'Este proceso cambia el salario mínimo y el auxilio de transporte de la configuración, y sube al nuevo mínimo los contratos sin terminar que ganen menos. No toca aprendices ni practicantes.',
+      actual: 'Actual',
+      run: 'Actualizar',
+      retry: 'Reintentar',
+      loadError: 'No se pudieron consultar los valores actuales.',
+      fields: {
+        salarioMinimo: 'Nuevo salario mínimo',
+        auxilioTransporte: 'Nuevo auxilio de transporte',
+      },
+      contratos: {
+        zero: 'Ningún contrato gana el mínimo actual o menos.',
+        one: '1 contrato gana el mínimo actual o menos.',
+        other: '{n} contratos ganan el mínimo actual o menos.',
+      },
+      validation: {
+        required: 'Este campo es obligatorio.',
+        menorAlActual: 'No puede ser menor al salario mínimo actual.',
+        mayorACero: 'Debe ser mayor a cero.',
+      },
+      valores: {
+        salarioMinimo: 'Salario mínimo actual',
+        auxilioTransporte: 'Auxilio de transporte actual',
+      },
+      modal: {
+        subtitle: 'Escribe los valores nuevos',
+        warning:
+          'Se cambiará la configuración y subirán al nuevo mínimo todos los contratos sin terminar que ganen menos, incluidos los que hoy están por encima del mínimo actual.',
+      },
+      toasts: {
+        success: {
+          title: 'Salario mínimo actualizado',
+          desc: {
+            generic: 'Se actualizaron la configuración y los contratos.',
+            zero: 'Se actualizó la configuración. Ningún contrato ganaba menos del nuevo mínimo.',
+            one: 'Se actualizaron la configuración y 1 contrato.',
+            other: 'Se actualizaron la configuración y {n} contratos.',
+          },
+        },
+        error: {
+          title: 'No se pudo actualizar',
+          desc: 'Ocurrió un error al actualizar el salario mínimo. Intenta de nuevo.',
+        },
+      },
+    },
     validarDepreciacion: {
       name: 'Validar depreciación',
       description:
@@ -7017,7 +7064,7 @@ export const es: AppDict = {
       porModulo: {
         venta: {
           description:
-            'Este proceso revisa las líneas de los documentos de venta y recalcula cuánto de cada una ya está afectado (enlazado a una factura). Úsalo cuando el informe pendiente por facturar se vea desactualizado.',
+            'Este proceso revisa las líneas de los documentos de venta y recalcula cuánto de cada una ya está afectado (enlazado a una factura). Úsalo cuando lo pendiente de las líneas se vea desactualizado.',
           confirmMessage:
             'Se recalculará la afectación de las líneas de los documentos de venta. La operación puede tardar unos segundos.',
         },
@@ -7037,7 +7084,6 @@ export const es: AppDict = {
         successTitle: 'Recálculo completado',
         successDesc: 'La afectación de las líneas se regeneró correctamente.',
         updatedLabel: 'Líneas actualizadas',
-        viewReport: 'Ver pendiente por facturar',
       },
       toasts: {
         success: {

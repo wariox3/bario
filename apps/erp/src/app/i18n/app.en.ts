@@ -589,11 +589,12 @@ export const en: AppDict = {
     cancel: 'Cancel',
     columns: {
       tipo: 'Type',
-      documento: 'Document',
+      documento: 'Number',
       fecha: 'Date',
       contacto: 'Contact',
       item: 'Item',
-      cantidad: 'Quantity',
+      cantidad: 'Qty.',
+      cantidadPendiente: 'Pend.',
       precio: 'Price',
       total: 'Total',
       pendiente: 'Pending',
@@ -4462,18 +4463,17 @@ export const en: AppDict = {
       name: 'Pending to invoice',
       columns: {
         id: 'ID',
-        documentoTipo: 'Document type',
+        documentoTipo: 'Type',
         numero: 'Number',
         fecha: 'Date',
-        cod: 'Code',
-        puesto: 'Post',
+        identificacion: 'Identification',
+        contacto: 'Contact',
         item: 'Item',
-        modalidad: 'Modality',
-        cantidad: 'Qty',
-        valor: 'Value',
+        cantidad: 'Qty.',
+        cantidadAfectada: 'Affected',
+        cantidadPendiente: 'Pend.',
+        precio: 'Price',
         total: 'Total',
-        afectado: 'Billed',
-        valorPendiente: 'Pending',
       },
     },
     programacion: {
@@ -6891,6 +6891,53 @@ export const en: AppDict = {
         },
       },
     },
+    actualizarSalarioMinimo: {
+      name: 'Update minimum wage',
+      description:
+        'This process changes the minimum wage and transport allowance in the settings, and raises to the new minimum the active contracts that earn less. Apprentices and interns are not affected.',
+      actual: 'Current',
+      run: 'Update',
+      retry: 'Try again',
+      loadError: 'The current values could not be loaded.',
+      fields: {
+        salarioMinimo: 'New minimum wage',
+        auxilioTransporte: 'New transport allowance',
+      },
+      contratos: {
+        zero: 'No contracts earn the current minimum or less.',
+        one: '1 contract earns the current minimum or less.',
+        other: '{n} contracts earn the current minimum or less.',
+      },
+      validation: {
+        required: 'This field is required.',
+        menorAlActual: 'It cannot be lower than the current minimum wage.',
+        mayorACero: 'It must be greater than zero.',
+      },
+      valores: {
+        salarioMinimo: 'Current minimum wage',
+        auxilioTransporte: 'Current transport allowance',
+      },
+      modal: {
+        subtitle: 'Enter the new values',
+        warning:
+          'The settings will change and all active contracts that earn less will be raised to the new minimum, including those currently above the current minimum.',
+      },
+      toasts: {
+        success: {
+          title: 'Minimum wage updated',
+          desc: {
+            generic: 'The settings and contracts were updated.',
+            zero: 'The settings were updated. No contracts earned less than the new minimum.',
+            one: 'The settings and 1 contract were updated.',
+            other: 'The settings and {n} contracts were updated.',
+          },
+        },
+        error: {
+          title: 'Could not update',
+          desc: 'An error occurred while updating the minimum wage. Try again.',
+        },
+      },
+    },
     validarDepreciacion: {
       name: 'Validate depreciation',
       description:
@@ -6920,7 +6967,7 @@ export const en: AppDict = {
       porModulo: {
         venta: {
           description:
-            'This process reviews the lines of sales documents and recomputes how much of each one is already affected (linked to an invoice). Use it when the pending to invoice report looks out of date.',
+            'This process reviews the lines of sales documents and recomputes how much of each one is already affected (linked to an invoice). Use it when the pending amounts of the lines look out of date.',
           confirmMessage:
             'The affectation of the sales document lines will be recomputed. This may take a few seconds.',
         },
@@ -6940,7 +6987,6 @@ export const en: AppDict = {
         successTitle: 'Recompute completed',
         successDesc: 'The affectation of the lines was regenerated successfully.',
         updatedLabel: 'Updated lines',
-        viewReport: 'View pending to invoice',
       },
       toasts: {
         success: {

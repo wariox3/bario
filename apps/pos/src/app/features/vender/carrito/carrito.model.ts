@@ -1,4 +1,5 @@
 import type { ComercialDetalleFormRawValue, ErpSelectOption, ItemOption } from '@reddoc/core';
+import type { PagoCobro } from '../cobro/pago-cobro.model';
 import type { PosDocumentoTipoId } from '../../configuracion/configuracion-caja.model';
 
 /**
@@ -30,8 +31,16 @@ export interface LineaCarrito extends ComercialDetalleFormRawValue {
  */
 export interface CobroPendiente {
   readonly documentoId: number;
-  /** El pago ya quedó registrado: falta solo aprobar. */
+  /** Los pagos ya quedaron registrados: falta solo aprobar. */
   readonly pagado: boolean;
+  /**
+   * Cómo se estaba pagando: retomar registra estos mismos pagos aunque se haya
+   * recargado la página. Ausente en los cobros que quedaron a medias antes de
+   * que se guardara.
+   */
+  readonly pagos?: readonly PagoCobro[];
+  /** Efectivo recibido en mano, para decir el cambio al terminar. */
+  readonly recibido?: number;
 }
 
 /** Una venta abierta (una pestaña). */

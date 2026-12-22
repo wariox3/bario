@@ -1,13 +1,7 @@
 import type { ErpSelectOption } from '@reddoc/core';
 import type { Carrito } from '../carrito/carrito.model';
 import type { PosDocumentoTipoId } from '../../configuracion/configuracion-caja.model';
-import type { MedioPagoPos } from './medios-pago';
-
-/** Un pago del cobro: cuánto entra y a qué cuenta. */
-export interface PagoCobro {
-  readonly cuentaBanco: ErpSelectOption;
-  readonly monto: number;
-}
+import type { PagoCobro } from './pago-cobro.model';
 
 /** Todo lo que el cobro necesita, ya validado por el diálogo. */
 export interface SolicitudCobro {
@@ -15,13 +9,13 @@ export interface SolicitudCobro {
   /** El turno abierto de quien cobra: toda venta del POS queda en un turno. */
   readonly turno: number;
   readonly documentoTipoId: PosDocumentoTipoId;
-  readonly medio: MedioPagoPos;
+  /** Uno por medio y cuenta, con el efectivo de último (ver `ajustarPagos`). */
   readonly pagos: readonly PagoCobro[];
   readonly almacen: ErpSelectOption;
   readonly sede: ErpSelectOption | null;
   readonly asesor: ErpSelectOption | null;
   readonly soporte: string | null;
-  /** Lo que escribió quien cobra, más la referencia de una transferencia. */
+  /** Lo que escribió quien cobra, más la referencia de las transferencias. */
   readonly comentario: string | null;
 }
 
@@ -53,6 +47,19 @@ export class CobroError extends Error {
   ) {
     super(`El cobro falló en la fase ${fase}`);
     this.name = 'CobroError';
+  }
+}
+
+/**
+ * Al retomar, el documento tiene pagos que no son los del cobro (se tocaron por
+ * fuera de la caja). No se completan ni se borran a ciegas: aprobar con pagos de
+ * menos dejaría la venta con saldo en cartera sin que nadie lo sepa.
+ */
+export class PagosDistintosError extends Error {
+  override readonly name = 'PagosDistintosError';
+
+  constructor(readonly documentoId: number) {
+    super(`Los pagos del documento ${documentoId} no son los del cobro`);
   }
 }
 

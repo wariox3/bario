@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.53](https://github.com/wariox3/bario/compare/v0.1.52...v0.1.53) (2026-12-22)
+
+### Features
+
+- **humano:** proceso para actualizar el salario mínimo ([a1dfde8](https://github.com/wariox3/bario/commit/a1dfde8669eae3721a73ac7ffcea9b1ae8c706c8))
+- **pos:** cobro combinado en efectivo y transferencia ([d6353bc](https://github.com/wariox3/bario/commit/d6353bc4efa739d71059e178cfa572db58957140))
+- **venta:** columna contacto en el informe pendiente por facturar ([c5fc000](https://github.com/wariox3/bario/commit/c5fc000362fbc4e76bb49f34c7b217560c8d378e))
+- **venta:** importar pedidos de cliente en la factura de venta ([1b809ce](https://github.com/wariox3/bario/commit/1b809cecc28b226a1d1557da17f3c6301bbe57d8))
+- **venta:** la remisión importa solo pedidos de cliente ([3b2c8cd](https://github.com/wariox3/bario/commit/3b2c8cd41684c69432c976c7556022565cda533c))
+- **venta:** pendiente por facturar por unidades e importarlo en la factura ([2ac67f1](https://github.com/wariox3/bario/commit/2ac67f190b4b6ae65aa3c168312facbf12ca3f2d))
+- **venta:** quitar la columna afectada del informe pendiente por facturar ([77cb5ca](https://github.com/wariox3/bario/commit/77cb5ca279c1f7ac7387102c6cddbc0949b1adab))
+
+### Performance
+
+- **contenedor:** trae las aplicaciones de configuracion/ en una sola petición ([d0a6573](https://github.com/wariox3/bario/commit/d0a6573d5a0a4cab624258b232fbd38f2b8cccca))
+
 ## [0.1.52](https://github.com/wariox3/bario/compare/v0.1.51...v0.1.52) (2026-12-17)
 
 ### Bug Fixes

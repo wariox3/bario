@@ -573,6 +573,7 @@ export interface AppDict
       contacto: string;
       item: string;
       cantidad: string;
+      cantidadPendiente: string;
       precio: string;
       total: string;
       pendiente: string;
@@ -3518,15 +3519,14 @@ export interface AppDict
         documentoTipo: string;
         numero: string;
         fecha: string;
-        cod: string;
-        puesto: string;
+        identificacion: string;
+        contacto: string;
         item: string;
-        modalidad: string;
         cantidad: string;
-        valor: string;
+        cantidadAfectada: string;
+        cantidadPendiente: string;
+        precio: string;
         total: string;
-        afectado: string;
-        valorPendiente: string;
       };
     };
     programacion: {
@@ -5401,6 +5401,29 @@ export interface AppDict
         error: { title: string; desc: string };
       };
     };
+    actualizarSalarioMinimo: {
+      name: string;
+      description: string;
+      /** Prefijo del valor configurado hoy, bajo cada campo. */
+      actual: string;
+      run: string;
+      retry: string;
+      loadError: string;
+      fields: { salarioMinimo: string; auxilioTransporte: string };
+      /** Contratos que ganan el mínimo actual o menos: no es cuántos se actualizarán. */
+      contratos: { zero: string; one: string; other: string };
+      validation: { required: string; menorAlActual: string; mayorACero: string };
+      /** Rótulos de lo configurado hoy, en la página. */
+      valores: { salarioMinimo: string; auxilioTransporte: string };
+      modal: { subtitle: string; warning: string };
+      toasts: {
+        success: {
+          title: string;
+          desc: { generic: string; zero: string; one: string; other: string };
+        };
+        error: { title: string; desc: string };
+      };
+    };
     validarDepreciacion: {
       name: string;
       description: string;
@@ -5425,7 +5448,6 @@ export interface AppDict
         successTitle: string;
         successDesc: string;
         updatedLabel: string;
-        viewReport: string;
       };
       toasts: {
         success: { title: string; desc: string };

@@ -1,6 +1,6 @@
 import { type Signal, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { FormGroup } from '@angular/forms';
+import type { FormArray, FormGroup } from '@angular/forms';
 import { type Observable, Subject, of, throwError } from 'rxjs';
 import { ConfirmationService, type Confirmation } from 'primeng/api';
 import { I18nService, ToastService } from '@reddoc/core';
@@ -19,7 +19,9 @@ import {
 } from '../../cobro.model';
 import { CobroService } from '../../cobro.service';
 import { CuentasCobroService, type CuentaCobro } from '../../cuentas-cobro';
-import type { MedioPagoPos } from '../../medios-pago';
+import { medioPago, type MedioPagoPos } from '../../medios-pago';
+import type { PagoCobro } from '../../pago-cobro.model';
+import type { Reparto } from '../../reparto';
 import { CobroDialogComponent } from './cobro-dialog.component';
 
 /** Lo protegido del diálogo que estas pruebas leen o accionan. */
@@ -29,14 +31,17 @@ interface Interno {
   readonly medio: Signal<MedioPagoPos>;
   readonly error: Signal<string | null>;
   readonly estadoCuentas: Signal<'cargando' | 'listo' | 'error'>;
-  readonly cuentasMedio: Signal<readonly CuentaCobro[]>;
-  readonly faltante: Signal<number>;
+  readonly cuentasPorTipo: Signal<Record<'caja' | 'banco', readonly CuentaCobro[]>>;
+  readonly combinado: Signal<boolean>;
+  readonly completarCon: Signal<readonly MedioPagoPos[]>;
+  readonly reparto: Signal<Reparto>;
+  readonly pagos: FormArray<FormGroup>;
   readonly resumenMasInfo: Signal<string>;
   readonly ventaCobrada: Signal<{
     documentoId: number;
-    medio: string;
     total: number;
-    recibido: number;
+    pagos: readonly PagoCobro[];
+    recibido: number | null;
     cambio: number;
   } | null>;
   readonly form: FormGroup;
@@ -46,6 +51,8 @@ interface Interno {
   onTecla(event: KeyboardEvent): void;
   onEscape(): void;
   usarMonto(monto: number): void;
+  completar(medio: MedioPagoPos): void;
+  quitarPago(indice: number): void;
   cargarCuentas(): void;
 }
 
@@ -158,6 +165,9 @@ function preparar(
   };
 }
 
+/** La fila `i` del cobro; con un solo medio, la única. */
+const fila = (interno: Interno, i = 0): FormGroup => interno.pagos.at(i);
+
 const tecla = (key: string) => new KeyboardEvent('keydown', { key, cancelable: true });
 
 describe('CobroDialogComponent', () => {
@@ -166,10 +176,8 @@ describe('CobroDialogComponent', () => {
       const { interno } = preparar();
       expect(interno.vista()).toBe('cobro');
       expect(interno.form.getRawValue()).toEqual({
-        recibido: 47_600,
-        cuenta,
+        pagos: [{ medio: 'efectivo', monto: 47_600, cuenta, referencia: '' }],
         asesor: null,
-        referencia: '',
         soporte: '',
         comentario: '',
       });
@@ -188,8 +196,8 @@ describe('CobroDialogComponent', () => {
     it('sin cuentas de efectivo, la cuenta queda vacía y no cobra', () => {
       const { interno, cobro } = preparar({ cuentas: [banco] });
       expect(interno.estadoCuentas()).toBe('listo');
-      expect(interno.cuentasMedio()).toEqual([]);
-      expect(interno.form.controls['cuenta'].value).toBeNull();
+      expect(interno.cuentasPorTipo().caja).toEqual([]);
+      expect(fila(interno).controls['cuenta'].value).toBeNull();
       interno.onCobrar();
       expect(cobro.cobrar).not.toHaveBeenCalled();
     });
@@ -235,8 +243,8 @@ describe('CobroDialogComponent', () => {
       interno.usarMonto(40_000);
       interno.onCobrar();
       expect(cobro.cobrar).not.toHaveBeenCalled();
-      expect(interno.form.controls['recibido'].hasError('insuficiente')).toBe(true);
-      expect(interno.faltante()).toBe(7_600);
+      expect(fila(interno).controls['monto'].hasError('insuficiente')).toBe(true);
+      expect(interno.reparto().faltante).toBe(7_600);
     });
 
     it('registra el total como pago: el cambio se devuelve, no entra a la cuenta', () => {
@@ -244,9 +252,8 @@ describe('CobroDialogComponent', () => {
       interno.usarMonto(50_000);
       interno.onCobrar();
       const solicitud = cobro.cobrar.mock.calls[0][0];
-      expect(solicitud.pagos).toEqual([{ cuentaBanco: cuenta, monto: 47_600 }]);
+      expect(solicitud.pagos).toEqual([{ medio: 'efectivo', cuentaBanco: cuenta, monto: 47_600 }]);
       expect(solicitud.documentoTipoId).toBe(27);
-      expect(solicitud.medio.id).toBe('efectivo');
     });
 
     it('al terminar muestra el éxito con recibido y cambio, y cierra la venta', () => {
@@ -256,8 +263,8 @@ describe('CobroDialogComponent', () => {
       expect(interno.vista()).toBe('exito');
       expect(interno.ventaCobrada()).toEqual({
         documentoId: 55,
-        medio: 'efectivo',
         total: 47_600,
+        pagos: [{ medio: 'efectivo', cuentaBanco: cuenta, monto: 47_600 }],
         recibido: 50_000,
         cambio: 2_400,
       });
@@ -316,7 +323,7 @@ describe('CobroDialogComponent', () => {
       const { interno, cobro } = preparar();
       interno.onTecla(tecla('F2'));
       interno.form.controls['comentario'].setValue('Entregar en bodega');
-      interno.form.controls['referencia'].setValue('M123456');
+      fila(interno).controls['referencia'].setValue('M123456');
       interno.onCobrar();
       expect(cobro.cobrar.mock.calls[0][0].comentario).toBe(
         `Entregar en bodega · ${es.vender.cobro.transferencia.comentario} M123456`,
@@ -342,14 +349,12 @@ describe('CobroDialogComponent', () => {
 
     it('el selector solo ofrece las cuentas del tipo del medio', () => {
       const { interno } = preparar({ cuentas: [cuenta, caja2, banco] });
-      expect(interno.cuentasMedio()).toEqual([cuenta, caja2]);
-      interno.onTecla(tecla('F2'));
-      expect(interno.cuentasMedio()).toEqual([banco]);
+      expect(interno.cuentasPorTipo()).toEqual({ caja: [cuenta, caja2], banco: [banco] });
     });
 
     it('con varias del medio no propone ninguna si la caja no ha usado una', () => {
       const { interno, cobro } = preparar({ cuentas: [cuenta, caja2, banco] });
-      expect(interno.form.controls['cuenta'].value).toBeNull();
+      expect(fila(interno).controls['cuenta'].value).toBeNull();
       interno.onCobrar();
       expect(cobro.cobrar).not.toHaveBeenCalled();
     });
@@ -359,17 +364,17 @@ describe('CobroDialogComponent', () => {
         cuentas: [cuenta, caja2, banco],
         recordadas: { efectivo: 10 },
       });
-      expect(interno.form.controls['cuenta'].value).toEqual(caja2);
+      expect(fila(interno).controls['cuenta'].value).toEqual(caja2);
     });
 
     it('una cuenta recordada que ya no existe no se propone', () => {
       const { interno } = preparar({ cuentas: [cuenta, caja2], recordadas: { efectivo: 99 } });
-      expect(interno.form.controls['cuenta'].value).toBeNull();
+      expect(fila(interno).controls['cuenta'].value).toBeNull();
     });
 
     it('al cobrar recuerda la cuenta elegida para ese medio', () => {
       const { interno, cuentasCobro } = preparar({ cuentas: [cuenta, caja2, banco] });
-      interno.form.controls['cuenta'].setValue(caja2);
+      fila(interno).controls['cuenta'].setValue(caja2);
       interno.onCobrar();
       expect(cuentasCobro.recordar).toHaveBeenCalledWith('efectivo', 10);
     });
@@ -381,7 +386,7 @@ describe('CobroDialogComponent', () => {
       expect(interno.estadoCuentas()).toBe('error');
       interno.cargarCuentas();
       expect(interno.estadoCuentas()).toBe('listo');
-      expect(interno.form.controls['cuenta'].value).toEqual(cuenta);
+      expect(fila(interno).controls['cuenta'].value).toEqual(cuenta);
     });
   });
 
@@ -389,20 +394,19 @@ describe('CobroDialogComponent', () => {
     it('toma la única cuenta de banco y cobra el total', () => {
       const { interno, cobro } = preparar();
       interno.onTecla(tecla('F2'));
-      expect(interno.form.controls['cuenta'].value).toEqual(banco);
-      // Lo recibido no aplica: ni un monto menor al total bloquea.
-      interno.usarMonto(10);
+      expect(fila(interno).controls['cuenta'].value).toEqual(banco);
       interno.onCobrar();
       const solicitud = cobro.cobrar.mock.calls[0][0];
-      expect(solicitud.medio.id).toBe('transferencia');
-      expect(solicitud.pagos).toEqual([{ cuentaBanco: banco, monto: 47_600 }]);
+      expect(solicitud.pagos).toEqual([
+        { medio: 'transferencia', cuentaBanco: banco, monto: 47_600 },
+      ]);
       expect(solicitud.comentario).toBeNull();
     });
 
     it('la referencia del comprobante va al comentario del documento', () => {
       const { interno, cobro } = preparar();
       interno.onTecla(tecla('F2'));
-      interno.form.controls['referencia'].setValue(' M123456 ');
+      fila(interno).controls['referencia'].setValue(' M123456 ');
       interno.onCobrar();
       expect(cobro.cobrar.mock.calls[0][0].comentario).toBe(
         `${es.vender.cobro.transferencia.comentario} M123456`,
@@ -415,9 +419,9 @@ describe('CobroDialogComponent', () => {
       interno.onCobrar();
       expect(interno.ventaCobrada()).toEqual({
         documentoId: 55,
-        medio: 'transferencia',
         total: 47_600,
-        recibido: 47_600,
+        pagos: [{ medio: 'transferencia', cuentaBanco: banco, monto: 47_600 }],
+        recibido: null,
         cambio: 0,
       });
     });
@@ -425,7 +429,7 @@ describe('CobroDialogComponent', () => {
     it('sin cuentas de banco la cuenta queda vacía y no cobra', () => {
       const { interno, cobro } = preparar({ cuentas: [cuenta] });
       interno.onTecla(tecla('F2'));
-      expect(interno.form.controls['cuenta'].value).toBeNull();
+      expect(fila(interno).controls['cuenta'].value).toBeNull();
       interno.onCobrar();
       expect(cobro.cobrar).not.toHaveBeenCalled();
     });
@@ -434,7 +438,121 @@ describe('CobroDialogComponent', () => {
       const { interno } = preparar();
       interno.onTecla(tecla('F2'));
       interno.onTecla(tecla('F1'));
-      expect(interno.form.controls['cuenta'].value).toEqual(cuenta);
+      expect(fila(interno).controls['cuenta'].value).toEqual(cuenta);
+    });
+  });
+
+  describe('pago combinado', () => {
+    const nequi: CuentaCobro = { id: 12, nombre: 'Nequi', tipo: 2 };
+
+    it('F6 completa con transferencia lo que el efectivo no cubre', () => {
+      const { interno, cobro } = preparar();
+      interno.usarMonto(30_000);
+      interno.onTecla(tecla('F6'));
+      expect(interno.combinado()).toBe(true);
+      expect(fila(interno, 1).getRawValue()).toEqual({
+        medio: 'transferencia',
+        monto: 17_600,
+        cuenta: banco,
+        referencia: '',
+      });
+      fila(interno, 1).controls['referencia'].setValue('M1');
+      interno.onCobrar();
+      const solicitud = cobro.cobrar.mock.calls[0][0];
+      // El efectivo va de último: un ajuste de centavos no toca la transferencia.
+      expect(solicitud.pagos).toEqual([
+        { medio: 'transferencia', cuentaBanco: banco, monto: 17_600 },
+        { medio: 'efectivo', cuentaBanco: cuenta, monto: 30_000 },
+      ]);
+      expect(solicitud.comentario).toBe(`${es.vender.cobro.transferencia.comentario} M1`);
+    });
+
+    it('sin nada pendiente, F6 no agrega pagos', () => {
+      const { interno } = preparar();
+      interno.onTecla(tecla('F6'));
+      expect(interno.combinado()).toBe(false);
+    });
+
+    it('desde una transferencia parcial se completa con efectivo, y el cambio sale de él', () => {
+      const { interno, cobro } = preparar();
+      interno.onTecla(tecla('F2'));
+      interno.usarMonto(20_000);
+      expect(interno.completarCon().map((m) => m.id)).toEqual(['efectivo', 'transferencia']);
+      interno.completar(medioPago('efectivo'));
+      fila(interno, 1).controls['monto'].setValue(30_000);
+      interno.onCobrar();
+      expect(cobro.cobrar.mock.calls[0][0].pagos.map((p) => p.monto)).toEqual([20_000, 27_600]);
+      expect(interno.ventaCobrada()).toMatchObject({ recibido: 30_000, cambio: 2_400 });
+    });
+
+    it('editar un monto no mueve el otro, y sin cubrir el total no cobra', () => {
+      const { interno, cobro } = preparar();
+      interno.usarMonto(30_000);
+      interno.completar(medioPago('transferencia'));
+      fila(interno, 1).controls['monto'].setValue(10_000);
+      expect(fila(interno).controls['monto'].value).toBe(30_000);
+      expect(interno.reparto().faltante).toBe(7_600);
+      interno.onCobrar();
+      expect(cobro.cobrar).not.toHaveBeenCalled();
+      // Al corregirlo, la otra fila deja de estar en error.
+      fila(interno, 1).controls['monto'].setValue(17_600);
+      expect(interno.form.valid).toBe(true);
+    });
+
+    it('una transferencia por encima del total no cobra: no se da cambio de ella', () => {
+      const { interno, cobro } = preparar();
+      interno.onTecla(tecla('F2'));
+      interno.usarMonto(50_000);
+      expect(fila(interno).controls['monto'].hasError('exceso')).toBe(true);
+      interno.onCobrar();
+      expect(cobro.cobrar).not.toHaveBeenCalled();
+    });
+
+    it('si lo transferido cubre todo, el efectivo sobra', () => {
+      const { interno } = preparar();
+      interno.usarMonto(30_000);
+      interno.completar(medioPago('transferencia'));
+      fila(interno, 1).controls['monto'].setValue(47_600);
+      expect(fila(interno).controls['monto'].hasError('cubierto')).toBe(true);
+    });
+
+    it('la segunda transferencia propone otra cuenta, y son tres como mucho', () => {
+      const { interno } = preparar({
+        cuentas: [cuenta, banco, nequi],
+        recordadas: { transferencia: 11 },
+      });
+      const transferencia = medioPago('transferencia');
+      interno.onTecla(tecla('F2'));
+      interno.usarMonto(10_000);
+      interno.completar(transferencia);
+      expect(fila(interno).controls['cuenta'].value).toEqual(banco);
+      expect(fila(interno, 1).controls['cuenta'].value).toEqual(nequi);
+      fila(interno, 1).controls['monto'].setValue(10_000);
+      interno.completar(transferencia);
+      fila(interno, 2).controls['monto'].setValue(10_000);
+      expect(interno.completarCon().map((m) => m.id)).toEqual(['efectivo']);
+    });
+
+    it('quitar un pago vuelve a un solo medio, con lo que falta a la vista', () => {
+      const { interno } = preparar();
+      interno.usarMonto(30_000);
+      interno.completar(medioPago('transferencia'));
+      interno.quitarPago(1);
+      expect(interno.combinado()).toBe(false);
+      expect(interno.reparto().faltante).toBe(17_600);
+    });
+
+    it('retomar usa los pagos con que se empezó, no lo que propone el formulario', () => {
+      const pagos: PagoCobro[] = [
+        { medio: 'transferencia', cuentaBanco: banco, monto: 17_600 },
+        { medio: 'efectivo', cuentaBanco: cuenta, monto: 30_000 },
+      ];
+      const { interno, cobro } = preparar({
+        pendiente: { documentoId: 55, pagado: false, pagos, recibido: 50_000 },
+      });
+      interno.onReintentar();
+      expect(cobro.cobrar.mock.calls[0][0].pagos).toEqual(pagos);
+      expect(interno.ventaCobrada()).toMatchObject({ recibido: 50_000, cambio: 20_000 });
     });
   });
 
@@ -448,6 +566,8 @@ describe('CobroDialogComponent', () => {
       expect(carritos.registrarCobro).toHaveBeenCalledWith('u1', {
         documentoId: 55,
         pagado: true,
+        pagos: [{ medio: 'efectivo', cuentaBanco: cuenta, monto: 47_600 }],
+        recibido: 47_600,
       });
       expect(interno.vista()).toBe('pendiente');
       expect(interno.error()).toBeTruthy();
@@ -485,6 +605,8 @@ describe('CobroDialogComponent', () => {
       expect(carritos.registrarCobro).toHaveBeenCalledWith('u1', {
         documentoId: 55,
         pagado: false,
+        pagos: [{ medio: 'efectivo', cuentaBanco: cuenta, monto: 47_600 }],
+        recibido: 47_600,
       });
       expect(cobradas).not.toHaveBeenCalled();
     });

@@ -32,7 +32,19 @@ export interface LineaPendienteImpuesto {
 }
 
 /**
- * Fila cruda del endpoint `POST /general/documento-detalle/pendiente/`.
+ * De dónde salen las líneas pendientes del modal:
+ *
+ * - `'pendiente'`: `/general/documento-detalle/pendiente/`, líneas de cualquier
+ *   documento con saldo en **valor**, sin mirar si está aprobado.
+ * - `'pendiente-facturar'`: `/venta/informe/pendiente-facturar/`, el informe
+ *   «Pendiente por facturar»: pedidos de cliente y remisiones aprobados con
+ *   **unidades** por facturar. Exige el permiso de ese informe.
+ */
+export type ImportarDocumentoOrigen = 'pendiente' | 'pendiente-facturar';
+
+/**
+ * Línea pendiente, igual para los dos orígenes (el servicio adapta los nombres de
+ * campo del informe a los de `documento-detalle/pendiente/`).
  *
  * Trae **todo** lo necesario para construir la línea del formulario sin lecturas
  * extra: `item_id`, `precio`, `cantidad` e `impuestos`. Se usa tanto para la UI
@@ -62,6 +74,11 @@ export interface LineaPendienteApi {
   readonly item_maneja_lote?: boolean | null;
   /** Cantidad de la línea origen (decimal como string). */
   readonly cantidad: string;
+  /**
+   * Unidades que faltan por facturar: son las que se importan. Solo las manda
+   * `'pendiente-facturar'`; sin ellas se importa la `cantidad` completa.
+   */
+  readonly cantidad_pendiente?: string | null;
   /** Precio unitario de la línea origen (decimal como string). */
   readonly precio: string;
   /**
@@ -89,9 +106,23 @@ export interface LineaPendienteApi {
 export interface ImportarDocumentoModalData {
   /** Contacto del documento actual; filtra las pendientes. `null` = sin filtro. */
   readonly contactoId: number | null;
+  /** Endpoint del que salen las líneas. */
+  readonly origen: ImportarDocumentoOrigen;
   /**
-   * Tipo del documento origen (`DOCUMENT_TYPE_ID`); acota las pendientes a ese
-   * tipo, p. ej. la factura de venta solo trae remisiones. `null` = sin filtro.
+   * Tipo del documento origen (`DOCUMENT_TYPE_ID`), p. ej. la remisión solo trae
+   * pedidos de cliente. `null` = todos los del origen.
    */
   readonly documentoTipoId: number | null;
+}
+
+/**
+ * Fila cruda de `POST /venta/informe/pendiente-facturar/`: la misma línea, con otro
+ * nombre para el id y el tipo del documento.
+ */
+export interface LineaPendienteFacturarApi extends Omit<
+  LineaPendienteApi,
+  'documento' | 'documento_documento_tipo_nombre'
+> {
+  readonly documento_id: number;
+  readonly documento_tipo_nombre: string | null;
 }

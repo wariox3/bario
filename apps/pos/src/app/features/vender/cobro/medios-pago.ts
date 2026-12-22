@@ -27,6 +27,11 @@ export function cuentaAdmiteMedio(cuentaBancoTipo: number | null, medio: MedioPa
   return medio.cuenta === 'caja' ? esCaja : cuentaBancoTipo !== null && !esCaja;
 }
 
+/** Medio de pago por su id. */
+export function medioPago(id: MedioPagoId): MedioPagoPos {
+  return MEDIOS_PAGO_POS.find((m) => m.id === id) ?? MEDIOS_PAGO_POS[0];
+}
+
 export const MEDIOS_PAGO_POS: readonly MedioPagoPos[] = [
   { id: 'efectivo', icono: 'pi pi-money-bill', habilitado: true, cuenta: 'caja' },
   {

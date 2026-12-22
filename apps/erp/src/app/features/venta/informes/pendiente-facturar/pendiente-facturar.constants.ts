@@ -1,12 +1,12 @@
 import type { ColumnDef, FilterField } from '@reddoc/core';
 import type { ToolbarAction } from '@reddoc/feature-base';
 
-export const PENDIENTE_FACTURAR_FILTERS_STORAGE_KEY = 'pendiente-facturar:filters:v2';
+export const PENDIENTE_FACTURAR_FILTERS_STORAGE_KEY = 'pendiente-facturar:filters:v3';
 
 /**
- * Columnas del informe, en el orden pedido por negocio: identifican el documento
- * (tipo, número, fecha) y la línea (ítem, cantidad), y cierran con los montos
- * (valor, total, afectado y valor pendiente).
+ * Columnas del informe: identifican el documento (tipo, número, fecha, contacto) y la línea
+ * (ítem), siguen con las unidades —lo que controla este informe— y cierran con los
+ * montos.
  */
 export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
   {
@@ -20,7 +20,7 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     field: 'documento_tipo_nombre',
     headerKey: 'entities.pendienteFacturar.columns.documentoTipo',
     type: 'text',
-    width: '160px',
+    width: '150px',
   },
   {
     field: 'documento_numero',
@@ -34,17 +34,39 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     type: 'date',
     width: '110px',
   },
-  { field: 'item_nombre', headerKey: 'entities.pendienteFacturar.columns.item', type: 'text' },
+  {
+    field: 'contacto_numero_identificacion',
+    headerKey: 'entities.pendienteFacturar.columns.identificacion',
+    type: 'text',
+    width: '130px',
+  },
+  {
+    field: 'contacto_nombre_corto',
+    headerKey: 'entities.pendienteFacturar.columns.contacto',
+    type: 'text',
+  },
+  {
+    field: 'item_nombre',
+    headerKey: 'entities.pendienteFacturar.columns.item',
+    type: 'text',
+  },
   {
     field: 'cantidad',
     headerKey: 'entities.pendienteFacturar.columns.cantidad',
     type: 'number',
-    width: '80px',
+    width: '90px',
+    align: 'right',
+  },
+  {
+    field: 'cantidad_pendiente',
+    headerKey: 'entities.pendienteFacturar.columns.cantidadPendiente',
+    type: 'number',
+    width: '110px',
     align: 'right',
   },
   {
     field: 'precio',
-    headerKey: 'entities.pendienteFacturar.columns.valor',
+    headerKey: 'entities.pendienteFacturar.columns.precio',
     type: 'currency',
     width: '130px',
     align: 'right',
@@ -56,28 +78,9 @@ export const PENDIENTE_FACTURAR_COLUMNS: readonly ColumnDef[] = [
     width: '130px',
     align: 'right',
   },
-  {
-    field: 'afectado',
-    headerKey: 'entities.pendienteFacturar.columns.afectado',
-    type: 'currency',
-    width: '130px',
-    align: 'right',
-  },
-  {
-    field: 'pendiente',
-    headerKey: 'entities.pendienteFacturar.columns.valorPendiente',
-    type: 'currency',
-    width: '130px',
-    align: 'right',
-  },
 ];
 
-/**
- * Campos por los que se puede filtrar (columnas descriptivas; no los montos calculados).
- *
- * TODO(backend): `puesto__nombre`, `modalidad__nombre` y `cantidad` responden 400 («no
- * permitida»), verificado el 2026-12-13. Ver `venta/PENDIENTES.md` §1.1.
- */
+/** Campos por los que se puede filtrar; todos están en la whitelist del backend. */
 export const PENDIENTE_FACTURAR_FILTER_FIELDS: readonly FilterField[] = [
   {
     name: 'documento__numero',
@@ -89,10 +92,14 @@ export const PENDIENTE_FACTURAR_FILTER_FIELDS: readonly FilterField[] = [
     displayNameKey: 'entities.pendienteFacturar.columns.fecha',
     type: 'date',
   },
-  { name: 'puesto_id', displayNameKey: 'entities.pendienteFacturar.columns.cod', type: 'number' },
   {
-    name: 'puesto__nombre',
-    displayNameKey: 'entities.pendienteFacturar.columns.puesto',
+    name: 'documento__contacto__numero_identificacion',
+    displayNameKey: 'entities.pendienteFacturar.columns.identificacion',
+    type: 'string',
+  },
+  {
+    name: 'documento__contacto__nombre_corto',
+    displayNameKey: 'entities.pendienteFacturar.columns.contacto',
     type: 'string',
   },
   {
@@ -101,13 +108,18 @@ export const PENDIENTE_FACTURAR_FILTER_FIELDS: readonly FilterField[] = [
     type: 'string',
   },
   {
-    name: 'modalidad__nombre',
-    displayNameKey: 'entities.pendienteFacturar.columns.modalidad',
-    type: 'string',
-  },
-  {
     name: 'cantidad',
     displayNameKey: 'entities.pendienteFacturar.columns.cantidad',
+    type: 'number',
+  },
+  {
+    name: 'cantidad_afectada',
+    displayNameKey: 'entities.pendienteFacturar.columns.cantidadAfectada',
+    type: 'number',
+  },
+  {
+    name: 'cantidad_pendiente',
+    displayNameKey: 'entities.pendienteFacturar.columns.cantidadPendiente',
     type: 'number',
   },
 ];

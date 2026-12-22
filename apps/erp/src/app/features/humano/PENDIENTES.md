@@ -86,6 +86,14 @@ responden.
 - `estado_electronico_enviando` (`core/documento-electronico/emision-electronica.types.ts`) no existe
   en el modelo ni en el serializer del documento: siempre llega `undefined`.
 
+### 1.1.b Conteo de «Actualizar salario mínimo»
+
+La vista previa (`POST /humano/proceso/actualizar-salario-minimo/`) cuenta los contratos que ganan el
+mínimo **actual** o menos, pero `…/aplicar/` sube a todos los que ganan menos del **nuevo**: los que
+están entre ambos se actualizan sin haberse contado. Falta pedir a backend que la vista previa reciba
+el salario nuevo y cuente con él. Mientras tanto la pantalla dice qué cuenta y el modal avisa de
+los demás.
+
 ### 1.2 Nombres de campo del empleado
 
 **Resuelto (2026-09-08), verificado contra la respuesta real de `/humano/contrato/lista/`.** El
