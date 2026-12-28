@@ -14,6 +14,8 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import type { MenuItem } from 'primeng/api';
+import { MenuModule } from 'primeng/menu';
 import { SelectModule } from 'primeng/select';
 import { catchError, finalize, of, switchMap } from 'rxjs';
 import {
@@ -35,6 +37,8 @@ import type { AppDict } from '@erp/i18n';
 import { ACCIONES_RECEPCION_ROW } from '../../documento-recibido.acciones';
 import { RecepcionAccionesComponent } from '../../components/recepcion-acciones/recepcion-acciones.component';
 import { CargarDocumentoDialogComponent } from '../../components/cargar-documento-dialog/cargar-documento-dialog.component';
+import { CargarCufeDialogComponent } from '../../components/cargar-cufe-dialog/cargar-cufe-dialog.component';
+import { CargarCufesDialogComponent } from '../../components/cargar-cufes-dialog/cargar-cufes-dialog.component';
 import {
   COLUMNS,
   DOCUMENTOS_RECIBIDOS_FILTERS_STORAGE_KEY,
@@ -91,7 +95,7 @@ interface FiltrosRecepcion {
  * Arranca en los documentos sin recepción y sin fechas: vacías no viajan y el
  * backend decide el rango. Lo aplicado con Filtrar se guarda en `localStorage`
  * (por tenant) y es lo que se encuentra al volver. A la derecha,
- * **Cargar archivo** para lo que no llegó por correo.
+ * **Cargar archivo** y **Cargar por CUFE** para lo que no llegó por correo.
  *
  * Desde Correos se llega con `?correo=&desde=&hasta=`: los documentos que salieron
  * de ese correo, con un chip para quitar el filtro y volver a la bandeja.
@@ -106,10 +110,13 @@ interface FiltrosRecepcion {
     IconFieldModule,
     InputIconModule,
     InputTextModule,
+    MenuModule,
     SelectModule,
     MascaraFechaDirective,
     DataTableComponent,
     CargarDocumentoDialogComponent,
+    CargarCufeDialogComponent,
+    CargarCufesDialogComponent,
     RecepcionAccionesComponent,
   ],
   templateUrl: './documentos-recibidos-tab.component.html',
@@ -165,6 +172,16 @@ export class DocumentosRecibidosTabComponent {
   private readonly recargas = signal(0);
 
   protected readonly cargaVisible = signal(false);
+  protected readonly cargaCufeVisible = signal(false);
+  protected readonly cargaCufesVisible = signal(false);
+  /** Menú de «Cargar por CUFE»: cada opción abre su ventana, con su propio endpoint. */
+  protected readonly cargaCufeItems = computed<MenuItem[]>(() => {
+    const c = this.t().entities.documentoRecibido.cargaCufe;
+    return [
+      { label: c.uno.menu, icon: 'pi pi-file', command: () => this.cargaCufeVisible.set(true) },
+      { label: c.varios.menu, icon: 'pi pi-list', command: () => this.cargaCufesVisible.set(true) },
+    ];
+  });
 
   /** Ejecuta las acciones de fila: confirmación, diálogos y avisos. */
   private readonly acciones = viewChild.required(RecepcionAccionesComponent);
@@ -341,13 +358,17 @@ export class DocumentosRecibidosTabComponent {
   protected onRowAction(event: RowActionInvokedEvent): void {
     const doc = event.row as DocumentoRecibidoRow;
     if (event.actionId === ROW_ACTION_DETALLE) {
-      void this.router.navigate(['detalle', doc.id], { relativeTo: this.route });
+      this.abrirDetalle(doc.id);
       return;
     }
     this.acciones().ejecutar(event.actionId, doc);
   }
 
-  /** Tras cualquier acción el documento pudo cambiar de estado. */
+  protected abrirDetalle(id: string): void {
+    void this.router.navigate(['detalle', id], { relativeTo: this.route });
+  }
+
+  /** Tras cualquier acción, o una carga por CUFE, la bandeja pudo cambiar. */
   protected onCambio(): void {
     this.recargas.update((n) => n + 1);
   }

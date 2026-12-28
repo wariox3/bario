@@ -6257,6 +6257,7 @@ export const en: AppDict = {
     documentoRecibido: {
       name: 'Documents',
       cargar: 'Upload file',
+      cargarCufe: 'Load by CUFE',
       verDetalle: 'View details',
       columns: {
         fecha: 'Date',
@@ -6641,6 +6642,58 @@ export const en: AppDict = {
       empty: {
         title: 'No received documents',
         sub: 'Try another date range or upload the file the supplier sent you.',
+      },
+      cargaCufe: {
+        uno: {
+          menu: 'One CUFE',
+          title: 'Load one CUFE',
+          desc: 'We fetch the XML of the document from DIAN right away, without the PDF.',
+          placeholder: 'Paste the CUFE or the QR code link here',
+          vacio: 'Type or paste the CUFE.',
+          pegoVarios:
+            'You pasted more than one CUFE. Leave only one, or use the “Several CUFEs” option.',
+          cargarOtro: 'Load another',
+        },
+        varios: {
+          menu: 'Several CUFEs',
+          title: 'Load several CUFEs',
+          desc: 'Copy the CUFEs from Excel and paste them here. They load in the background and appear in the list as they finish, without the PDF.',
+          placeholder: 'Paste the CUFEs here, one per line',
+        },
+        label: 'CUFE',
+        quitar: 'Remove CUFE',
+        editar: 'Edit CUFE',
+        guardarCambio: 'Save change',
+        descartarCambio: 'Discard change',
+        yaEnLista: 'This CUFE is already in the list.',
+        cancelar: 'Cancel',
+        cerrar: 'Close',
+        cargar: 'Load',
+        cargarOtros: 'Load more',
+        sinCufes: 'We found no CUFE in the text. Each one has 96 characters.',
+        longitud: 'It has {n} characters and must have 96. It is not sent.',
+        noHexadecimal: 'It can only have numbers and letters from A to F. It is not sent.',
+        limite: 'The DIAN query limit was reached. Wait a minute and try again.',
+        reintentar: 'You can try again: documents already loaded are not duplicated.',
+        tope: 'There are already 200 to load: remove one to save this one.',
+        consultando: 'Checking with DIAN. This can take up to half a minute.',
+        sobrantes:
+          'Up to 200 can be loaded at a time. {n} were left out: paste them in the next load.',
+        errorGenerico: 'The load could not be completed.',
+        creado: 'Document loaded',
+        repetido: 'This document was already loaded',
+        verificando: 'DIAN is verifying it: you can register it as a purchase once it is valid.',
+        enProceso: 'In progress: {n}',
+        yaEstaban: 'Already loaded: {n}',
+        todosRepetidos: 'All of them were already loaded',
+        enProcesoAyuda:
+          'They appear in the list as they finish. Press Filter to refresh it, and adjust the dates if they are from another month.',
+        siFalta: 'If one does not appear, load it with the “One CUFE” option to see the reason.',
+        sinEnviar: 'Not sent because of an error in the CUFE: {n}',
+        corregir: 'Fix',
+        verDocumento: 'View document',
+        limiteCola:
+          'The limit for loading several CUFEs was reached. Try again later or load them with the “One CUFE” option.',
       },
       carga: {
         title: 'Upload document',

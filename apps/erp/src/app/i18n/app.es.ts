@@ -6353,6 +6353,7 @@ export const es: AppDict = {
     documentoRecibido: {
       name: 'Documentos',
       cargar: 'Cargar archivo',
+      cargarCufe: 'Cargar por CUFE',
       verDetalle: 'Ver detalle',
       columns: {
         fecha: 'Fecha',
@@ -6739,6 +6740,59 @@ export const es: AppDict = {
       empty: {
         title: 'No hay documentos recibidos',
         sub: 'Prueba con otro rango de fechas o carga el archivo que te envió el proveedor.',
+      },
+      cargaCufe: {
+        uno: {
+          menu: 'Un CUFE',
+          title: 'Cargar un CUFE',
+          desc: 'Traemos el XML del documento desde la DIAN en el momento, sin el PDF.',
+          placeholder: 'Pega aquí el CUFE o el enlace del código QR',
+          vacio: 'Escribe o pega el CUFE.',
+          pegoVarios: 'Pegaste más de un CUFE. Deja solo uno, o usa la opción «Varios CUFE».',
+          cargarOtro: 'Cargar otro',
+        },
+        varios: {
+          menu: 'Varios CUFE',
+          title: 'Cargar varios CUFE',
+          desc: 'Copia los CUFE desde Excel y pégalos aquí. Se cargan en segundo plano y van apareciendo en la lista, sin el PDF.',
+          placeholder: 'Pega aquí los CUFE, uno por línea',
+        },
+        label: 'CUFE',
+        quitar: 'Quitar CUFE',
+        editar: 'Editar CUFE',
+        guardarCambio: 'Guardar cambio',
+        descartarCambio: 'Descartar cambio',
+        yaEnLista: 'Este CUFE ya está en la lista.',
+        cancelar: 'Cancelar',
+        cerrar: 'Cerrar',
+        cargar: 'Cargar',
+        cargarOtros: 'Cargar otros',
+        sinCufes: 'No encontramos ningún CUFE en el texto. Cada uno tiene 96 caracteres.',
+        longitud: 'Tiene {n} caracteres y debe tener 96. No se envía.',
+        noHexadecimal: 'Solo puede tener números y letras de la A a la F. No se envía.',
+        limite:
+          'Se alcanzó el límite de consultas a la DIAN. Espera un minuto y vuelve a intentarlo.',
+        reintentar: 'Puedes volver a intentarlo: los que ya se cargaron no se duplican.',
+        tope: 'Ya hay 200 por cargar: quita uno para poder guardar este.',
+        consultando: 'Consultando en la DIAN. Puede tardar hasta medio minuto.',
+        sobrantes:
+          'Se cargan máximo 200 a la vez. Quedaron {n} por fuera: pégalos en la siguiente carga.',
+        errorGenerico: 'No se pudo hacer la carga.',
+        creado: 'Documento cargado',
+        repetido: 'Este documento ya estaba cargado',
+        verificando:
+          'La DIAN lo está verificando: podrás registrarlo como compra cuando quede válido.',
+        enProceso: 'En proceso: {n}',
+        yaEstaban: 'Ya estaban cargados: {n}',
+        todosRepetidos: 'Todos ya estaban cargados',
+        enProcesoAyuda:
+          'Van apareciendo en la lista. Pulsa Filtrar para actualizarla y ajusta las fechas si son de otro mes.',
+        siFalta: 'Si alguno no aparece, cárgalo con la opción «Un CUFE» para ver el motivo.',
+        sinEnviar: 'Sin enviar por error en el CUFE: {n}',
+        corregir: 'Corregir',
+        verDocumento: 'Ver documento',
+        limiteCola:
+          'Se alcanzó el límite de cargas de varios CUFE. Vuelve a intentarlo más tarde o cárgalos con la opción «Un CUFE».',
       },
       carga: {
         title: 'Cargar documento',
