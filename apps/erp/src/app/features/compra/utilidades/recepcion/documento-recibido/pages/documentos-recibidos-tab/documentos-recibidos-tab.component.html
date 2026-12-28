@@ -1,8 +1,8 @@
 <!--
   Pestaña Documentos de Recepción. El recuadro y las tabs los pone la página; aquí
   la botonera va como banda bajo las tabs (`border-b px-5 py-2.5`, como toda card
-  con tabs de tablas): filtros en línea a la izquierda y Cargar archivo a la
-  derecha. Cada filtro lleva su label encima; las fechas van en un ancho acotado
+  con tabs de tablas): filtros en línea a la izquierda y las dos cargas (por
+  CUFE y de archivo) a la derecha. Cada filtro lleva su label encima; las fechas van en un ancho acotado
   y `fluid`, como pide el sistema. Lo aplicado con Filtrar se recuerda en localStorage.
 -->
 @let d = t().entities.documentoRecibido;
@@ -162,12 +162,23 @@
     }
   </div>
 
-  <p-button
-    size="small"
-    icon="pi pi-upload"
-    [label]="d.cargar"
-    (onClick)="cargaVisible.set(true)"
-  />
+  <div class="ml-auto flex flex-wrap items-center gap-2">
+    <p-button
+      size="small"
+      icon="pi pi-chevron-down"
+      iconPos="right"
+      severity="secondary"
+      [label]="d.cargarCufe"
+      (onClick)="cargaCufeMenu.toggle($event)"
+    />
+    <p-menu #cargaCufeMenu [popup]="true" [model]="cargaCufeItems()" appendTo="body" />
+    <p-button
+      size="small"
+      icon="pi pi-upload"
+      [label]="d.cargar"
+      (onClick)="cargaVisible.set(true)"
+    />
+  </div>
 </div>
 
 <lib-data-table
@@ -189,3 +200,11 @@
 <app-recepcion-acciones (cambio)="onCambio()" />
 
 <app-cargar-documento-dialog [(visible)]="cargaVisible" (cargado)="onCargado()" />
+
+<app-cargar-cufe-dialog
+  [(visible)]="cargaCufeVisible"
+  (cargado)="onCambio()"
+  (verDocumento)="abrirDetalle($event)"
+/>
+
+<app-cargar-cufes-dialog [(visible)]="cargaCufesVisible" (cargado)="onCambio()" />

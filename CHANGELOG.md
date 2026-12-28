@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.55](https://github.com/wariox3/bario/compare/v0.1.54...v0.1.55) (2026-12-28)
+
+### Features
+
+- **compra:** cargar documentos recibidos por su CUFE ([417d309](https://github.com/wariox3/bario/commit/417d3098e520e4872b951865f6d03b4d50c34a6b))
+- **compra:** mostrar de dónde llegó el documento recibido ([2c7c54e](https://github.com/wariox3/bario/commit/2c7c54ea74a1d73ebd33b1e220e70408f2bda6c6))
+
 ## [0.1.54](https://github.com/wariox3/bario/compare/v0.1.53...v0.1.54) (2026-12-22)
 
 ### Bug Fixes

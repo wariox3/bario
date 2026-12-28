@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import type { Observable } from 'rxjs';
-import { BaseHttpService } from '@reddoc/core';
+import { HttpContext, HttpStatusCode } from '@angular/common/http';
+import { map, type Observable } from 'rxjs';
+import { BaseHttpService, ERROR_TOAST, TENANT_SCOPED } from '@reddoc/core';
 import type {
   DocumentoRecibido,
   DocumentoRecibidoDetalle,
@@ -13,9 +14,18 @@ import type {
   EventoRadian,
   RegistrarEventoPayload,
 } from './evento-radian.model';
+import type { CufeCargado, CufesEncolados } from './cargar-cufe.model';
 import type { CompraCreada, CompraPreparada, CrearCompraPayload } from './recepcion-compra.model';
 
 const BASE = '/compra/utilidad/recepcion/';
+
+/** La carga por CUFE respondió bien pero sin el documento. */
+export class CufeSinDocumentoError extends Error {
+  constructor() {
+    super('La carga por CUFE no devolvió el documento');
+    this.name = 'CufeSinDocumentoError';
+  }
+}
 
 /**
  * Recepción de documentos de proveedores en RedEDoc: la bandeja y la carga a
@@ -178,6 +188,45 @@ export class DocumentoRecibidoService extends BaseHttpService {
   /** Elimina el documento y sus archivos; solo si no tiene eventos RADIAN. */
   eliminar(id: string): Observable<void> {
     return this.post<void>(`${BASE}documento-eliminar/`, { id }, undefined, {
+      errorToast: false,
+    });
+  }
+
+  /**
+   * Registra un documento solo con su CUFE, en el momento: RedEDoc le pide el XML
+   * a la DIAN (hasta 30 s) y queda sin PDF. 201 si lo creó, 200 si ya estaba. 400
+   * con el motivo si no se puede registrar, 429 si se pasa del límite de RedEDoc
+   * (compartido por todas las empresas) y 502 si la DIAN no responde; reintentar no
+   * duplica. Sin toast: el diálogo muestra cualquier status.
+   */
+  cargarPorCufe(cufe: string): Observable<CufeCargado> {
+    // Directo con `http`: solo el status distingue el creado del que ya estaba.
+    return this.http
+      .post<DocumentoRecibido>(
+        `${this.baseUrl}${BASE}documento-cargar-cufe/`,
+        { cufe },
+        {
+          observe: 'response',
+          context: new HttpContext().set(TENANT_SCOPED, true).set(ERROR_TOAST, false),
+        },
+      )
+      .pipe(
+        map(({ status, body }) => {
+          if (!body) throw new CufeSinDocumentoError();
+          return { creado: status === HttpStatusCode.Created, documento: body };
+        }),
+      );
+  }
+
+  /**
+   * Encola el registro de varios documentos por su CUFE (hasta `CUFES_MAXIMO`).
+   * Responde 202 con cantidades: los que no se puedan registrar se descartan sin
+   * avisar. 400 si alguno está mal formado (no encola ninguno), 429 si se pasa del
+   * límite (pocos envíos por hora, compartidos por todas las empresas) y 502 si la
+   * cola no responde; reenviar no duplica. Sin toast: lo muestra el diálogo.
+   */
+  cargarPorCufes(cufes: readonly string[]): Observable<CufesEncolados> {
+    return this.post<CufesEncolados>(`${BASE}documento-cargar-cufes/`, { cufes }, undefined, {
       errorToast: false,
     });
   }

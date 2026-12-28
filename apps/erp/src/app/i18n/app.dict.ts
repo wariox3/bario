@@ -4952,6 +4952,7 @@ export interface AppDict
     documentoRecibido: {
       name: string;
       cargar: string;
+      cargarCufe: string;
       verDetalle: string;
       columns: {
         fecha: string;
@@ -5166,6 +5167,8 @@ export interface AppDict
         >;
         fechaValidacion: string;
         recibido: string;
+        entrada: string;
+        archivo: string;
         cue: string;
         verDian: string;
         idRededoc: string;
@@ -5237,6 +5240,49 @@ export interface AppDict
         };
       };
       empty: { title: string; sub: string };
+      cargaCufe: {
+        uno: {
+          menu: string;
+          title: string;
+          desc: string;
+          placeholder: string;
+          vacio: string;
+          pegoVarios: string;
+          cargarOtro: string;
+        };
+        varios: { menu: string; title: string; desc: string; placeholder: string };
+        label: string;
+        quitar: string;
+        cancelar: string;
+        cerrar: string;
+        cargar: string;
+        cargarOtros: string;
+        editar: string;
+        guardarCambio: string;
+        descartarCambio: string;
+        yaEnLista: string;
+        tope: string;
+        consultando: string;
+        sinCufes: string;
+        sobrantes: string;
+        longitud: string;
+        noHexadecimal: string;
+        limite: string;
+        reintentar: string;
+        errorGenerico: string;
+        creado: string;
+        repetido: string;
+        verificando: string;
+        enProceso: string;
+        yaEstaban: string;
+        todosRepetidos: string;
+        enProcesoAyuda: string;
+        siFalta: string;
+        sinEnviar: string;
+        corregir: string;
+        verDocumento: string;
+        limiteCola: string;
+      };
       carga: {
         title: string;
         desc: string;
