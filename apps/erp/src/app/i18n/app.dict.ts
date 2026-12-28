@@ -5167,6 +5167,8 @@ export interface AppDict
         >;
         fechaValidacion: string;
         recibido: string;
+        entrada: string;
+        archivo: string;
         cue: string;
         verDian: string;
         idRededoc: string;

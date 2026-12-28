@@ -1,3 +1,4 @@
+import type { CorreoRecibidoOrigen } from '../correo-recibido/correo-recibido.model';
 import type { EventoRadian } from './evento-radian.model';
 import type { RecepcionAdjunto } from './recepcion-adjunto.model';
 
@@ -161,12 +162,38 @@ export interface DocumentoRecibidoPagina {
 }
 
 /**
+ * De dónde salió el documento: el correo que llegó al buzón o la carga a mano.
+ *
+ * La respuesta trae también `usuario`, que no se declara a propósito: es el de
+ * RedEDoc y, con la llave del ERP, siempre es la cuenta de servicio, no quien
+ * hizo la carga.
+ */
+export interface DocumentoRecibidoEntrada {
+  /** El mismo id del correo en la pestaña Correos. */
+  readonly id: number;
+  readonly origen: CorreoRecibidoOrigen;
+  /** Vacío en una carga a mano. */
+  readonly remitente: string;
+  /** Asunto del correo; en una carga de archivo, el nombre del archivo. */
+  readonly asunto: string;
+  /** ISO con zona. */
+  readonly recibido_en: string;
+}
+
+/** ¿El `asunto` es el nombre del archivo que se subió a mano? */
+export function esArchivoCargado(entrada: DocumentoRecibidoEntrada): boolean {
+  return entrada.origen === 'carga' && /\.(zip|xml)$/i.test(entrada.asunto.trim());
+}
+
+/**
  * Respuesta de `GET recepcion/documento-detalle/?id=`: el documento con todo lo
  * suyo, para la ficha. Solo metadatos: los archivos se bajan con
  * `adjunto-descargar/`. El OpenAPI la declara como objeto genérico; la forma
  * sale de la documentación del endpoint.
  */
 export interface DocumentoRecibidoDetalle extends DocumentoRecibido {
+  /** Ausente en un backend que todavía no lo mande. */
+  readonly entrada?: DocumentoRecibidoEntrada | null;
   /** Los RADIAN pedidos sobre el documento, en el orden en que se pidieron y en cualquier estado. */
   readonly eventos: readonly EventoRadian[];
   /**

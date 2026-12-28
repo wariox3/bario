@@ -6631,6 +6631,8 @@ export const es: AppDict = {
         },
         fechaValidacion: 'Fecha de validación',
         recibido: 'Recibido en RedEDoc',
+        entrada: 'Entrada',
+        archivo: 'Archivo',
         cue: 'CUE',
         verDian: 'Ver en la DIAN',
         idRededoc: 'Id en RedEDoc',

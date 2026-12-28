@@ -6533,6 +6533,8 @@ export const en: AppDict = {
         },
         fechaValidacion: 'Validation date',
         recibido: 'Received in RedEDoc',
+        entrada: 'Source',
+        archivo: 'File',
         cue: 'CUE',
         verDian: 'View at DIAN',
         idRededoc: 'RedEDoc id',
