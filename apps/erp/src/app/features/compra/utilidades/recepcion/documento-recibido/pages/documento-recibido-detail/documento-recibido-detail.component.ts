@@ -55,9 +55,11 @@ import {
   EVENTO_ACTION_REENVIAR,
 } from '../../documento-recibido.constants';
 import {
+  esArchivoCargado,
   puedeRegistrarCompra,
   toDocumentoRecibidoRow,
   type DocumentoRecibidoDetalle,
+  type DocumentoRecibidoEntrada,
   type DocumentoRecibidoRow,
   type VerificacionEstado,
 } from '../../documento-recibido.model';
@@ -96,9 +98,10 @@ const VERIFICACION_PILL: Record<
 /** Cuánto dura el check de «copiado». */
 const COPIADO_MS = 1500;
 
-/** El detalle ya listo para pintar: el documento, sus eventos y sus adjuntos. */
+/** El detalle ya listo para pintar: el documento, su entrada, sus eventos y sus adjuntos. */
 interface Detalle {
   readonly doc: DocumentoRecibidoRow;
+  readonly entrada: DocumentoRecibidoEntrada | null;
   readonly eventos: readonly EventoRadianRow[];
   readonly adjuntos: readonly RecepcionAdjuntoRow[];
 }
@@ -115,12 +118,18 @@ interface FalloCarga {
 type Carga = Detalle | FalloCarga | null | undefined;
 
 function toDetalle(detalle: DocumentoRecibidoDetalle): Detalle {
-  const { eventos, adjuntos, ...doc } = detalle;
+  const { entrada, eventos, adjuntos, ...doc } = detalle;
   return {
     doc: toDocumentoRecibidoRow(doc),
+    entrada: entrada ?? null,
     eventos: (eventos ?? []).map(toEventoRadianRow),
     adjuntos: (adjuntos ?? []).map(toRecepcionAdjuntoRow),
   };
+}
+
+/** `21/12/2026 13:13`; vacío sin fecha. */
+function fechaHora(iso: string | null): string {
+  return iso ? `${formatFechaCorta(iso, '')} ${toHora(new Date(iso))}` : '';
 }
 
 function esDetalle(carga: Carga): carga is Detalle {
@@ -134,10 +143,10 @@ function esDetalle(carga: Carga): carga is Detalle {
  * va como botón principal en el encabezado; las demás, en el menú «Acciones».
  *
  * Todo sale de una sola petición, `documento-detalle/?id=`: el documento, sus
- * eventos RADIAN y sus adjuntos. Bajo la cabecera, una card por bloque:
- * **Eventos RADIAN** (los que la empresa registró en la DIAN sobre el
- * documento) y, al final, **Adjuntos** (los del documento y los demás de su
- * correo).
+ * eventos RADIAN, su entrada y sus adjuntos. Bajo la cabecera, una card por
+ * bloque: **Entrada** (el correo o la carga de donde salió), **Eventos RADIAN**
+ * (los que la empresa registró en la DIAN sobre el documento) y **Adjuntos**
+ * (los del documento y los demás de su correo).
  */
 @Component({
   selector: 'app-documento-recibido-detail',
@@ -312,14 +321,29 @@ export class DocumentoRecibidoDetailComponent {
         descripcion: doc.verificacion_descripcion ?? '',
       },
       fechaValidacion: formatFechaCorta(doc.fecha_validacion, ''),
-      recibido: doc.creado_en
-        ? `${formatFechaCorta(doc.creado_en, '')} ${toHora(new Date(doc.creado_en))}`
-        : '',
+      recibido: fechaHora(doc.creado_en),
       dianUrl: doc.cufe_cude ? `${DIAN_DOCUMENT_URL}${doc.cufe_cude}` : null,
       compraLink: doc.registro_compra ? this.compraRuta(doc.referencia_externa) : null,
       valorBruto: formatCop(doc.valor_bruto),
       impuestos: formatCop(doc.total_impuestos),
       total: formatCop(doc.total_a_pagar),
+    };
+  });
+
+  /** Cómo llegó el documento; `null` si el backend no lo manda. */
+  protected readonly entrada = computed(() => {
+    const entrada = this.detalle()?.entrada;
+    if (!entrada) return null;
+    const { columns, origenes } = this.t().entities.correoRecibido;
+    return {
+      origen: origenes[entrada.origen] ?? entrada.origen,
+      recibido: fechaHora(entrada.recibido_en),
+      remitente: entrada.remitente,
+      asunto: entrada.asunto,
+      // En una carga a mano el `asunto` es el nombre del archivo.
+      asuntoLabel: esArchivoCargado(entrada)
+        ? this.t().entities.documentoRecibido.detalle.archivo
+        : columns.asunto,
     };
   });
 

@@ -1,0 +1,126 @@
+@let c = t().entities.documentoRecibido.cargaCufe;
+
+<p-dialog
+  [header]="c.uno.title"
+  [visible]="visible()"
+  (visibleChange)="$event ? visible.set(true) : cerrar()"
+  (onShow)="enfocar()"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="!cargando()"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <div class="flex flex-col gap-3">
+    @if (!resultado()) {
+      <p class="m-0 text-[0.8rem] text-brand-muted">{{ c.uno.desc }}</p>
+
+      <div class="flex flex-col gap-1">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="cc-cufe" class="text-[0.8rem] font-medium text-brand-text">{{
+            c.label
+          }}</label>
+          <span class="text-[0.72rem] tabular-nums text-brand-muted"
+            >{{ leido().cufe.length }} / {{ longitud }}</span
+          >
+        </div>
+        <textarea
+          #entrada
+          id="cc-cufe"
+          pTextarea
+          rows="3"
+          class="w-full resize-none text-[0.8rem] break-all"
+          spellcheck="false"
+          autocomplete="off"
+          [placeholder]="c.uno.placeholder"
+          [disabled]="cargando()"
+          [attr.aria-invalid]="!!errorCufe()"
+          aria-describedby="cc-cufe-error"
+          [ngModel]="texto()"
+          (ngModelChange)="onTexto($event)"
+          (paste)="revisado.set(true)"
+          (keydown.enter)="cargar($event)"
+        ></textarea>
+        <span id="cc-cufe-error" class="block text-[0.72rem] text-red-600">{{ errorCufe() }}</span>
+      </div>
+    }
+
+    @if (cargando()) {
+      <p class="m-0 text-[0.78rem] text-brand-muted" role="status">{{ c.consultando }}</p>
+    }
+
+    @if (resultado(); as res) {
+      <div
+        class="flex items-start gap-3 rounded-lg border border-[rgba(20,48,73,0.12)] px-4 py-3"
+        role="status"
+      >
+        <i
+          class="pi mt-0.5 text-[0.95rem]"
+          [class]="
+            res.creado ? 'pi-check-circle text-emerald-700' : 'pi-info-circle text-brand-muted'
+          "
+        ></i>
+        <div class="min-w-0 flex-1">
+          <p class="m-0 text-[0.85rem] font-semibold text-brand-text">
+            {{ res.creado ? c.creado : c.repetido }}
+          </p>
+          <p class="m-0 mt-0.5 text-[0.8rem] wrap-break-word text-brand-text">
+            {{ resumen() }}
+          </p>
+          @if (res.documento.verificacion_estado === 'pendiente') {
+            <p class="m-0 mt-1 text-[0.75rem] text-brand-muted">{{ c.verificando }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (errores().length > 0) {
+      <div
+        class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5"
+        role="alert"
+      >
+        <i class="pi pi-exclamation-circle mt-0.5 text-[0.85rem] text-red-600"></i>
+        <ul
+          class="m-0 flex min-w-0 flex-1 list-none flex-col gap-0.5 p-0 text-[0.78rem] wrap-anywhere text-red-700"
+        >
+          @for (msg of errores(); track $index) {
+            <li>{{ msg }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      [label]="resultado() ? c.cerrar : c.cancelar"
+      [text]="true"
+      severity="secondary"
+      size="small"
+      [disabled]="cargando()"
+      (onClick)="cerrar()"
+    />
+    @if (resultado(); as res) {
+      <p-button
+        [label]="c.uno.cargarOtro"
+        severity="secondary"
+        size="small"
+        (onClick)="limpiar()"
+      />
+      <p-button
+        [label]="c.verDocumento"
+        icon="pi pi-eye"
+        size="small"
+        (onClick)="abrirDocumento(res.documento.id)"
+      />
+    } @else {
+      <p-button
+        [label]="c.cargar"
+        icon="pi pi-cloud-download"
+        size="small"
+        [loading]="cargando()"
+        (onClick)="cargar()"
+      />
+    }
+  </ng-template>
+</p-dialog>

@@ -167,11 +167,15 @@
         <dt class="documento-recibido-detail__label">{{ d.detalle.fechaValidacion }}</dt>
         <dd class="documento-recibido-detail__value">{{ v.fechaValidacion }}</dd>
       </div>
-      <div class="flex flex-col gap-0.5">
-        <dt class="documento-recibido-detail__label">{{ d.detalle.recibido }}</dt>
-        <dd class="documento-recibido-detail__value tabular-nums">{{ v.recibido }}</dd>
-      </div>
-      <div class="flex flex-col gap-0.5">
+      <!-- Con la card Entrada, la llegada se lee allá -->
+      @if (!entrada()) {
+        <div class="flex flex-col gap-0.5">
+          <dt class="documento-recibido-detail__label">{{ d.detalle.recibido }}</dt>
+          <dd class="documento-recibido-detail__value tabular-nums">{{ v.recibido }}</dd>
+        </div>
+      }
+      <!-- Los montos comparten la última columna -->
+      <div class="flex flex-col gap-0.5 lg:col-start-4">
         <dt class="documento-recibido-detail__label">{{ d.columns.total }}</dt>
         <dd class="documento-recibido-detail__value tabular-nums">{{ v.total }}</dd>
       </div>
@@ -208,6 +212,55 @@
       </div>
     </dl>
   </section>
+
+  <!-- ── Entrada: el correo o la carga de donde salió ─────────────────────────── -->
+  @if (entrada(); as e) {
+    <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">
+      <div
+        class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[rgba(20,48,73,0.08)] px-5 py-3.5"
+      >
+        <span
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-sky-50 text-sky-700"
+        >
+          <i class="pi pi-sign-in text-[1rem]"></i>
+        </span>
+        <h2 class="m-0 text-[0.9rem] font-bold tracking-tight text-brand-text">
+          {{ d.detalle.entrada }}
+        </h2>
+      </div>
+      <dl class="m-0 grid grid-cols-1 gap-x-6 gap-y-3 px-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="flex flex-col gap-0.5">
+          <dt class="documento-recibido-detail__label">
+            {{ t().entities.correoRecibido.columns.origen }}
+          </dt>
+          <dd class="documento-recibido-detail__value">{{ e.origen }}</dd>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <dt class="documento-recibido-detail__label">
+            {{ t().entities.correoRecibido.columns.recibido }}
+          </dt>
+          <dd class="documento-recibido-detail__value tabular-nums">{{ e.recibido }}</dd>
+        </div>
+        @if (e.remitente) {
+          <div class="flex flex-col gap-0.5">
+            <dt class="documento-recibido-detail__label">
+              {{ t().entities.correoRecibido.columns.remitente }}
+            </dt>
+            <dd class="documento-recibido-detail__value">{{ e.remitente }}</dd>
+          </div>
+        }
+        @if (e.asunto) {
+          <div
+            class="flex flex-col gap-0.5"
+            [class]="e.remitente ? 'col-span-full' : 'lg:col-span-2'"
+          >
+            <dt class="documento-recibido-detail__label">{{ e.asuntoLabel }}</dt>
+            <dd class="documento-recibido-detail__value">{{ e.asunto }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+  }
 
   <!-- ── Eventos RADIAN ───────────────────────────────────────────────────────── -->
   <section class="overflow-hidden rounded-xl border border-[rgba(20,48,73,0.1)] bg-brand-surface">

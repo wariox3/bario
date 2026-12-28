@@ -1,0 +1,227 @@
+@let c = t().entities.documentoRecibido.cargaCufe;
+
+<p-dialog
+  [header]="c.varios.title"
+  [visible]="visible()"
+  (visibleChange)="$event ? visible.set(true) : cerrar()"
+  (onShow)="enfocar()"
+  [modal]="true"
+  [draggable]="false"
+  [closable]="!cargando()"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  <div class="flex flex-col gap-3">
+    @if (!terminado()) {
+      <p class="m-0 text-[0.8rem] text-brand-muted">{{ c.varios.desc }}</p>
+
+      <div class="flex flex-col gap-1">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="cc-cufes" class="text-[0.8rem] font-medium text-brand-text">{{
+            c.label
+          }}</label>
+          <span class="text-[0.72rem] tabular-nums text-brand-muted">
+            {{ porEnviar().length }} / {{ maximo }}
+          </span>
+        </div>
+        <textarea
+          #entrada
+          id="cc-cufes"
+          pTextarea
+          rows="3"
+          class="w-full resize-none text-[0.8rem]"
+          spellcheck="false"
+          autocomplete="off"
+          [placeholder]="c.varios.placeholder"
+          [disabled]="cargando()"
+          [ngModel]="texto()"
+          (ngModelChange)="texto.set($event)"
+          (paste)="onPegar($event)"
+          (keydown.enter)="onEnter($event)"
+        ></textarea>
+      </div>
+    }
+
+    @if (aviso()) {
+      <p class="m-0 flex items-start gap-2 text-[0.78rem] text-amber-700" role="status">
+        <i class="pi pi-exclamation-circle mt-0.5 text-[0.8rem]"></i>
+        {{ aviso() }}
+      </p>
+    }
+
+    @if (!terminado() && items().length > 0) {
+      <ol
+        class="m-0 max-h-80 list-none divide-y divide-[rgba(20,48,73,0.08)] overflow-y-auto [scrollbar-color:rgba(19,38,60,0.22)_transparent] [scrollbar-width:thin] rounded-lg border border-[rgba(20,48,73,0.12)] p-0"
+        aria-live="polite"
+      >
+        @for (item of items(); track item.cufe) {
+          <li class="flex items-start gap-3 px-3 py-2">
+            <span
+              class="w-6 shrink-0 pt-px text-right text-[0.72rem] tabular-nums text-brand-muted"
+              >{{ $index + 1 }}</span
+            >
+            @if (editando() === item.cufe) {
+              <div class="min-w-0 flex-1">
+                <textarea
+                  #editor
+                  pTextarea
+                  rows="3"
+                  class="w-full resize-none text-[0.8rem] break-all"
+                  spellcheck="false"
+                  autocomplete="off"
+                  [attr.aria-label]="c.editar"
+                  [attr.aria-invalid]="!!errorBorrador()"
+                  aria-describedby="cc-error-borrador"
+                  [ngModel]="borrador()"
+                  (ngModelChange)="borrador.set($event)"
+                  (keydown.enter)="guardarEdicion($event)"
+                  (keydown.escape)="cancelarEdicion($event)"
+                ></textarea>
+                <span id="cc-error-borrador" class="block text-[0.72rem] text-red-600">{{
+                  errorBorrador()
+                }}</span>
+              </div>
+              <div class="flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-md text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text disabled:opacity-50"
+                  [disabled]="cargando()"
+                  [attr.aria-label]="c.guardarCambio"
+                  [title]="c.guardarCambio"
+                  (click)="guardarEdicion()"
+                >
+                  <i class="pi pi-check text-[0.7rem]"></i>
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-md text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text disabled:opacity-50"
+                  [disabled]="cargando()"
+                  [attr.aria-label]="c.descartarCambio"
+                  [title]="c.descartarCambio"
+                  (click)="cancelarEdicion()"
+                >
+                  <i class="pi pi-times text-[0.7rem]"></i>
+                </button>
+              </div>
+            } @else {
+              <div class="min-w-0 flex-1">
+                <span
+                  class="block truncate text-[0.8rem] font-medium tabular-nums text-brand-text"
+                  [title]="item.cufe"
+                  >{{ abreviar(item.cufe) }}</span
+                >
+                @if (!item.valido) {
+                  <span class="block text-[0.72rem] text-red-600">{{
+                    motivoInvalido(item.cufe, c)
+                  }}</span>
+                }
+              </div>
+
+              <div class="flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-md text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text disabled:opacity-50"
+                  [disabled]="cargando()"
+                  [attr.aria-label]="c.editar"
+                  [title]="c.editar"
+                  (click)="editar(item.cufe)"
+                >
+                  <i class="pi pi-pencil text-[0.7rem]"></i>
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-md text-brand-muted transition-colors hover:bg-[rgba(20,48,73,0.06)] hover:text-brand-text disabled:opacity-50"
+                  [disabled]="cargando()"
+                  [attr.aria-label]="c.quitar"
+                  [title]="c.quitar"
+                  (click)="quitar(item.cufe)"
+                >
+                  <i class="pi pi-times text-[0.7rem]"></i>
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ol>
+    }
+
+    @if (cola(); as res) {
+      <div
+        class="flex items-start gap-3 rounded-lg border border-[rgba(20,48,73,0.12)] px-4 py-3"
+        role="status"
+      >
+        <i
+          class="pi mt-0.5 text-[0.95rem]"
+          [class]="res.encolados > 0 ? 'pi-clock text-sky-700' : 'pi-info-circle text-brand-muted'"
+        ></i>
+        <div class="min-w-0 flex-1">
+          <p class="m-0 text-[0.85rem] font-semibold tabular-nums text-brand-text">
+            {{
+              res.encolados > 0 ? c.enProceso.replace('{n}', '' + res.encolados) : c.todosRepetidos
+            }}
+          </p>
+          @if (res.encolados > 0) {
+            @if (res.repetidos > 0) {
+              <p class="m-0 mt-0.5 text-[0.8rem] tabular-nums text-brand-text">
+                {{ c.yaEstaban.replace('{n}', '' + res.repetidos) }}
+              </p>
+            }
+            <p class="m-0 mt-1 text-[0.75rem] text-brand-muted">{{ c.enProcesoAyuda }}</p>
+            <p class="m-0 mt-1 text-[0.75rem] text-brand-muted">{{ c.siFalta }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (sinEnviar() > 0) {
+      <p class="m-0 flex items-start gap-2 text-[0.78rem] text-amber-700">
+        <i class="pi pi-exclamation-circle mt-0.5 text-[0.8rem]"></i>
+        {{ c.sinEnviar.replace('{n}', '' + sinEnviar()) }}
+      </p>
+    }
+
+    @if (errores().length > 0) {
+      <div
+        class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5"
+        role="alert"
+      >
+        <i class="pi pi-exclamation-circle mt-0.5 text-[0.85rem] text-red-600"></i>
+        <ul
+          class="m-0 flex min-w-0 flex-1 list-none flex-col gap-0.5 p-0 text-[0.78rem] wrap-anywhere text-red-700"
+        >
+          @for (msg of errores(); track $index) {
+            <li>{{ msg }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      [label]="terminado() ? c.cerrar : c.cancelar"
+      [text]="true"
+      severity="secondary"
+      size="small"
+      [disabled]="cargando()"
+      (onClick)="cerrar()"
+    />
+    @if (!terminado()) {
+      <p-button
+        [label]="c.cargar"
+        icon="pi pi-cloud-download"
+        size="small"
+        [loading]="cargando()"
+        [disabled]="porEnviar().length === 0 && !texto().trim()"
+        (onClick)="cargar()"
+      />
+    } @else {
+      <p-button
+        [label]="sinEnviar() > 0 ? c.corregir : c.cargarOtros"
+        severity="secondary"
+        size="small"
+        (onClick)="continuar()"
+      />
+    }
+  </ng-template>
+</p-dialog>
