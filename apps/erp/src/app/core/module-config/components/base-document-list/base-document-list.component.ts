@@ -25,6 +25,7 @@ import {
   type ListQuery,
   type SortSpec,
 } from '@reddoc/core';
+import { ChunkNoCargaComponent } from '@reddoc/ui';
 import {
   DataFilterModalComponent,
   DataTableComponent,
@@ -105,6 +106,7 @@ const NEW_ACTION: ToolbarAction = {
     DataFilterModalComponent,
     DocumentoAfectacionModalComponent,
     ImportDialogComponent,
+    ChunkNoCargaComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './base-document-list.component.html',

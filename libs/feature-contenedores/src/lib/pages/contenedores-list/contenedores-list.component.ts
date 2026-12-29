@@ -33,7 +33,7 @@ import {
   TenantService,
   ToastService,
 } from '@reddoc/core';
-import { SaludoComponent } from '@reddoc/ui';
+import { ChunkNoCargaComponent, SaludoComponent } from '@reddoc/ui';
 import { isSuscripcionExpired } from '../../utils/contenedor-suscripcion.utils';
 import { ContenedoresCreateDialogComponent } from '../../components/create-dialog/contenedores-create-dialog.component';
 import { ContenedoresDeleteDialogComponent } from '../../components/delete-dialog/contenedores-delete-dialog.component';
@@ -75,6 +75,7 @@ interface EstadoConsultado {
     SaludoComponent,
     InvitacionesRecibidasComponent,
     IdeasComponent,
+    ChunkNoCargaComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './contenedores-list.component.html',
@@ -164,13 +165,27 @@ export class ContenedoresListComponent {
   readonly response = toSignal(
     this.reload$.pipe(
       startWith(undefined),
-      switchMap(() => this.contenedorService.getAccesos()),
+      switchMap(() =>
+        this.contenedorService.getAccesos().pipe(
+          // `null` = la carga falló. El `catchError` va adentro: afuera, el
+          // error mataría el stream y `toSignal` lo relanzaría en cada lectura,
+          // dejando la pantalla rota hasta recargar. El aviso lo da el interceptor.
+          catchError(() => of(null)),
+        ),
+      ),
       // La lista recién traída ya refleja cada estado: lo consultado aparte sobra.
       tap(() => this.estadosConsultados.set(new Map())),
     ),
   );
 
   readonly isLoading = computed(() => this.response() === undefined);
+
+  /** La lista no se pudo traer: se ofrece reintentar en lugar del «sin empresas». */
+  readonly cargaFallida = computed(() => this.response() === null);
+
+  reintentar(): void {
+    this.reload$.next();
+  }
 
   /**
    * Empresa a la que la persona se acaba de unir aceptando una invitación: va

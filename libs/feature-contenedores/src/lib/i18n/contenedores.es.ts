@@ -59,6 +59,11 @@ export const contenedoresEs: ContenedoresDict = {
         sub: 'Aún no tienes ningún espacio de trabajo asignado.',
         cta: 'Crear primera empresa',
       },
+      error: {
+        title: 'No pudimos cargar tus empresas',
+        sub: 'Revisa tu conexión e intenta de nuevo en un momento.',
+        cta: 'Reintentar',
+      },
     },
     expired: {
       badge: 'Vencida',

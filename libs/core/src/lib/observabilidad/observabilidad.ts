@@ -56,7 +56,8 @@ export function iniciarObservabilidad({ app, sentry }: ObservabilidadOptions): v
     ignoreErrors: [...MENSAJES_CHUNK_NO_CARGA],
     // HTTP lo reporta solo `observabilidadInterceptor` (5xx, agrupado por
     // endpoint). Un `HttpErrorResponse` que llegue por el ErrorHandler sería un
-    // duplicado del 5xx o un 4xx que nadie atrapó: ruido.
+    // duplicado del 5xx o un 4xx que nadie atrapó: ruido. Llega entero hasta acá
+    // gracias a `extraerError`.
     beforeSend: (event, hint) =>
       hint.originalException instanceof HttpErrorResponse ? null : event,
   });
@@ -73,10 +74,25 @@ export function iniciarObservabilidad({ app, sentry }: ObservabilidadOptions): v
  */
 export function provideObservabilidad(): EnvironmentProviders {
   return makeEnvironmentProviders([
-    { provide: ErrorHandler, useValue: Sentry.createErrorHandler() },
+    {
+      provide: ErrorHandler,
+      useValue: Sentry.createErrorHandler({ extractor: extraerError }),
+    },
     provideEnvironmentInitializer(() => {
       sincronizarContextoSentry();
       recargarAnteVersionNueva();
     }),
   ]);
+}
+
+/**
+ * Qué captura el `ErrorHandler` de Sentry por cada error de Angular. El
+ * extractor por defecto convierte un `HttpErrorResponse` en su mensaje (un
+ * string), y así el `beforeSend` ya no lo reconoce: llegaban a Sentry como
+ * issues sin tipo ni agrupación. Acá se deja pasar entero para que el
+ * `beforeSend` lo descarte.
+ */
+export function extraerError(error: unknown, porDefecto: (error: unknown) => unknown): unknown {
+  const original = (error as { ngOriginalError?: unknown } | null)?.ngOriginalError ?? error;
+  return original instanceof HttpErrorResponse ? original : porDefecto(error);
 }

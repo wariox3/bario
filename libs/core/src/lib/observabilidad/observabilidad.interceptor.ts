@@ -4,8 +4,14 @@ import { catchError, throwError } from 'rxjs';
 import { normalizeHttpError } from '../utils/error-normalizer';
 import { BackendNoDisponibleError, RespuestaServidorError } from './observabilidad.errors';
 
-/** Status del proxy cuando el backend no está: se agrupan en un issue por status. */
-const BACKEND_NO_DISPONIBLE: ReadonlySet<number> = new Set([502, 503, 504]);
+/**
+ * Status del proxy cuando el backend no está: se agrupan en un issue por status.
+ * 502–504 los responde el proxy del servidor; 520–524, Cloudflare cuando no
+ * logra llegar al servidor.
+ */
+const BACKEND_NO_DISPONIBLE: ReadonlySet<number> = new Set([
+  502, 503, 504, 520, 521, 522, 523, 524,
+]);
 
 /**
  * Reporta a Sentry las respuestas 5xx del backend. Va **último** en

@@ -12,8 +12,8 @@ export class RespuestaServidorError extends Error {
 }
 
 /**
- * El proxy respondió 502/503/504: el backend estaba caído, reiniciando o no
- * contestó a tiempo. Lo reporta `observabilidadInterceptor` en un solo issue
+ * El proxy respondió 502/503/504 (o Cloudflare, 520–524): el backend estaba
+ * caído, reiniciando o no contestó a tiempo. Lo reporta `observabilidadInterceptor` en un solo issue
  * por status —una caída tumba todas las peticiones de la pantalla a la vez y,
  * agrupada por endpoint, abría un issue por cada una—. El endpoint va en el
  * tag `http.route`.

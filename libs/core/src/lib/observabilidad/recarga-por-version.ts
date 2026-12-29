@@ -30,17 +30,37 @@ export function recargarAnteVersionNueva(): void {
     .subscribe((evento) => {
       if (!esChunkNoCarga(evento.error)) return;
 
-      // Sin poder recordar la recarga no se recarga: sería un bucle si el chunk
-      // de verdad no existe.
-      if (recargoHacePoco() || !marcarRecarga()) {
-        Sentry.captureException(new ChunkNoCargaError(evento.url), {
-          extra: { mensajeOriginal: mensajeDe(evento.error) },
-        });
-        return;
-      }
+      if (!puedeRecargar(evento.url, mensajeDe(evento.error))) return;
 
       window.location.assign(evento.url);
     });
+}
+
+/**
+ * Lo mismo para un bloque `@defer` cuyo chunk no cargó: recarga la página una
+ * vez y, si ya se había recargado, lo reporta. Lo dispara `<lib-chunk-no-carga>`
+ * desde el `@error` del bloque; sin `@error`, Angular lanza un `NG0750` que no
+ * dice nada y el diálogo simplemente no abre.
+ */
+export function recargarPorBloqueDiferido(): void {
+  const url = window.location.pathname;
+  if (!puedeRecargar(url, 'El chunk de un bloque @defer no cargó')) return;
+
+  // `reload` y no `assign`: con un fragmento en la URL, `assign` no recarga.
+  window.location.reload();
+}
+
+/**
+ * `true` si toca recargar (y deja anotada la recarga). Sin poder recordarla no
+ * se recarga: sería un bucle si el chunk de verdad no existe. En ese caso, y si
+ * ya se recargó hace poco, reporta `ChunkNoCargaError` y responde `false`.
+ */
+function puedeRecargar(url: string, mensajeOriginal: string): boolean {
+  if (recargoHacePoco() || !marcarRecarga()) {
+    Sentry.captureException(new ChunkNoCargaError(url), { extra: { mensajeOriginal } });
+    return false;
+  }
+  return true;
 }
 
 function esChunkNoCarga(error: unknown): boolean {

@@ -3,7 +3,7 @@ import { NavigationError, Router } from '@angular/router';
 import * as Sentry from '@sentry/angular';
 import { Subject } from 'rxjs';
 import { ChunkNoCargaError } from './observabilidad.errors';
-import { recargarAnteVersionNueva } from './recarga-por-version';
+import { recargarAnteVersionNueva, recargarPorBloqueDiferido } from './recarga-por-version';
 
 jest.mock('@sentry/angular', () => ({ captureException: jest.fn() }));
 
@@ -76,5 +76,37 @@ describe('recargarAnteVersionNueva', () => {
 
     expect(assign).not.toHaveBeenCalled();
     expect(captureException).not.toHaveBeenCalled();
+  });
+});
+
+describe('recargarPorBloqueDiferido', () => {
+  let reload: jest.Mock;
+
+  beforeEach(() => {
+    captureException.mockClear();
+    sessionStorage.clear();
+    reload = jest.fn();
+    Object.defineProperty(window, 'location', {
+      value: { reload, pathname: '/t/acme/venta/factura-venta/list' },
+      writable: true,
+    });
+  });
+
+  it('recarga la página la primera vez', () => {
+    recargarPorBloqueDiferido();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
+  it('si ya recargó hace poco, no recarga otra vez: reporta', () => {
+    recargarPorBloqueDiferido();
+    recargarPorBloqueDiferido();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(captureException).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/t/acme/venta/factura-venta/list' }),
+      expect.anything(),
+    );
   });
 });

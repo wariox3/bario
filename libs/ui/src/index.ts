@@ -31,6 +31,7 @@ export { ContratoAutocompleteComponent } from './lib/components/contrato-autocom
 export type { ContratoOption } from './lib/components/contrato-autocomplete/contrato-autocomplete.component';
 export { DetailHeaderComponent } from './lib/components/detail-header/detail-header.component';
 export { PageActionsComponent } from './lib/components/page-actions/page-actions.component';
+export { ChunkNoCargaComponent } from './lib/components/chunk-no-carga/chunk-no-carga.component';
 export { FocusInvalidDirective } from './lib/directives/focus-invalid.directive';
 export { UppercaseDirective } from './lib/directives/uppercase.directive';
 export { NumeroIdentificacionDirective } from './lib/directives/numero-identificacion.directive';

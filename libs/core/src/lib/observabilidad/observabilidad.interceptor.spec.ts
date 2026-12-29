@@ -62,19 +62,22 @@ describe('observabilidadInterceptor', () => {
     expect(primero.fingerprint).toEqual(segundo.fingerprint);
   });
 
-  it.each([502, 503, 504])('agrupa un %s por status, sin importar el endpoint', (status) => {
-    responder('/api/general/sede/seleccionar/', status);
-    responder('/api/documento/7/', status);
+  it.each([502, 503, 504, 520, 521, 522, 523, 524])(
+    'agrupa un %s por status, sin importar el endpoint',
+    (status) => {
+      responder('/api/general/sede/seleccionar/', status);
+      responder('/api/documento/7/', status);
 
-    const [error, primero] = captureException.mock.calls[0];
-    const [, segundo] = captureException.mock.calls[1];
-    expect(error).toBeInstanceOf(BackendNoDisponibleError);
-    expect(error.message).toBe(`El backend no respondió (${status})`);
-    expect(primero.fingerprint).toEqual(['backend-no-disponible', String(status)]);
-    expect(segundo.fingerprint).toEqual(primero.fingerprint);
-    expect(primero.tags['http.route']).toBe('/api/general/sede/seleccionar/');
-    expect(segundo.tags['http.route']).toBe('/api/documento/:id/');
-  });
+      const [error, primero] = captureException.mock.calls[0];
+      const [, segundo] = captureException.mock.calls[1];
+      expect(error).toBeInstanceOf(BackendNoDisponibleError);
+      expect(error.message).toBe(`El backend no respondió (${status})`);
+      expect(primero.fingerprint).toEqual(['backend-no-disponible', String(status)]);
+      expect(segundo.fingerprint).toEqual(primero.fingerprint);
+      expect(primero.tags['http.route']).toBe('/api/general/sede/seleccionar/');
+      expect(segundo.tags['http.route']).toBe('/api/documento/:id/');
+    },
+  );
 
   it('normaliza también los uuid', () => {
     responder('/api/archivo/3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90/', 500);
