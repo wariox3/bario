@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.58](https://github.com/wariox3/bario/compare/v0.1.57...v0.1.58) (2026-12-30)
+
+### Bug Fixes
+
+- **humano:** mostrar la fecha hasta al editar un contrato indefinido terminado ([4abd56b](https://github.com/wariox3/bario/commit/4abd56bcfb8afac22d4faf69f1a35fd74fd72368))
+
 ## [0.1.57](https://github.com/wariox3/bario/compare/v0.1.56...v0.1.57) (2026-12-30)
 
 ### Features
