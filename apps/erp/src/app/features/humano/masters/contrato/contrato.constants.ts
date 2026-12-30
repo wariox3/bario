@@ -17,7 +17,8 @@ export const CONTRATOS_QUICK_SEARCH_FIELD = 'contacto__nombre_corto';
 
 /**
  * Id del tipo de contrato indefinido (sin fecha de fin). Cuando el tipo
- * seleccionado coincide, el formulario oculta `fecha_hasta` y le quita la
+ * seleccionado coincide y el contrato sigue vigente, el formulario oculta
+ * `fecha_hasta` y le quita la
  * validación de requerido.
  */
 export const CONTRATO_TIPO_INDEFINIDO_ID = 1;

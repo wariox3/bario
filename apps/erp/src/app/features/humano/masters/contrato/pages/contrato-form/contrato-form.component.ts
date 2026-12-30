@@ -68,11 +68,11 @@ import { contratoToFormValue, formValueToPayload } from '../../contrato.mapper';
  * comparten el endpoint `/humano/entidad/seleccionar/` discriminado por el query param
  * booleano correspondiente (`salud` / `pension` / `cesantias` / `caja`).
  *
- * Regla de negocio del tipo de contrato: si es indefinido (id
+ * Regla de negocio del tipo de contrato: si es indefinido y sigue vigente (id
  * `CONTRATO_TIPO_INDEFINIDO_ID`) se oculta `fecha_hasta` en la UI y se le quitan
  * sus validadores, pero el backend la exige no nula: se la mantiene **igual a
  * `fecha_desde`**, como el ERP anterior, para que nunca quede antes que ella.
- * En los demás tipos `fecha_hasta` no puede ser anterior a `fecha_desde`
+ * En los demás casos `fecha_hasta` no puede ser anterior a `fecha_desde`
  * (`fechaHastaPosteriorValidator`). Solo en alta, al iniciar, se sugiere la
  * fecha de hoy en `fecha_desde` / `fecha_hasta`.
  *
@@ -151,9 +151,15 @@ export class ContratoFormComponent implements OnInit {
   /** Tipo de contrato seleccionado (espejo reactivo del control para la plantilla). */
   private readonly contratoTipo = signal<ErpSelectOption | null>(null);
 
-  /** `true` cuando el tipo de contrato es indefinido → sin `fecha_hasta`. */
-  protected readonly isIndefinido = computed(
-    () => this.contratoTipo()?.id === CONTRATO_TIPO_INDEFINIDO_ID,
+  /** `true` cuando el contrato que se edita ya está terminado. */
+  private readonly terminado = signal(false);
+
+  /**
+   * `true` cuando el contrato no tiene fecha de fin que mostrar: un indefinido
+   * vigente. Terminado sí la tiene, sea cual sea el tipo: es la de terminación.
+   */
+  protected readonly sinFechaHasta = computed(
+    () => this.contratoTipo()?.id === CONTRATO_TIPO_INDEFINIDO_ID && !this.terminado(),
   );
 
   /** `true` cuando el tipo de contrato es el de aprendiz del SENA. */
@@ -244,16 +250,16 @@ export class ContratoFormComponent implements OnInit {
   }
 
   /**
-   * Regla de negocio según el tipo de contrato: si es indefinido oculta
-   * `fecha_hasta` en la UI y le quita los validadores (ver
-   * `sincronizarFechaHasta`); cualquier otro tipo la vuelve requerida y no
-   * anterior a `fecha_desde`.
+   * Regla de negocio según el tipo de contrato: si es indefinido y sigue vigente
+   * oculta `fecha_hasta` en la UI y le quita los validadores (ver
+   * `sincronizarFechaHasta`); en cualquier otro caso es requerida y no anterior
+   * a `fecha_desde`.
    */
   private onContratoTipoChange(value: ErpSelectOption | null): void {
     this.contratoTipo.set(value);
     const fechaHasta = this.form.controls.fecha_hasta;
 
-    if (this.isIndefinido()) {
+    if (this.sinFechaHasta()) {
       fechaHasta.clearValidators();
     } else {
       fechaHasta.setValidators([Validators.required, fechaHastaPosteriorValidator]);
@@ -264,18 +270,19 @@ export class ContratoFormComponent implements OnInit {
   }
 
   /**
-   * El indefinido no tiene fin, pero el backend exige `fecha_hasta` no nula y no
+   * El indefinido vigente no tiene fin, pero el backend exige `fecha_hasta` no nula y no
    * anterior a `fecha_desde`. Fijarla una sola vez dejaba un valor oculto que
    * quedaba atrás al mover `fecha_desde` hacia adelante, y el backend rechazaba
    * el guardado sin un campo visible que corregir. Se la mantiene igual a
    * `fecha_desde` cada vez que alguna de las dos cambia, como el ERP anterior.
    *
-   * En los demás tipos solo se revalida: `fechaHastaPosteriorValidator` lee
+   * En los demás casos solo se revalida —en un indefinido terminado, pisarla
+   * borraría la fecha de terminación—: `fechaHastaPosteriorValidator` lee
    * `fecha_desde`, así que su error depende de ella.
    */
   private sincronizarFechaHasta(): void {
     const fechaHasta = this.form.controls.fecha_hasta;
-    if (this.isIndefinido()) {
+    if (this.sinFechaHasta()) {
       fechaHasta.setValue(this.form.controls.fecha_desde.value, { emitEvent: false });
     }
     fechaHasta.updateValueAndValidity({ emitEvent: false });
@@ -376,9 +383,11 @@ export class ContratoFormComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (c) => {
+          // Antes del parche: la regla de `fecha_hasta` corre al escribir `contrato_tipo`.
+          this.terminado.set(c.estado_terminado);
           this.form.patchValue(contratoToFormValue(c));
           // El parche escribe `fecha_hasta` después de `contrato_tipo` y `fecha_desde`:
-          // en un indefinido guardado con otra fecha de fin, la regla se reaplica acá.
+          // en un indefinido vigente guardado con otra fecha de fin, la regla se reaplica acá.
           this.sincronizarFechaHasta();
         },
         error: () => {
