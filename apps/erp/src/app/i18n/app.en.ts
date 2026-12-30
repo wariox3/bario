@@ -2464,6 +2464,8 @@ export const en: AppDict = {
         title: 'Initial parameters',
         subtitle: 'Starting point of the settlement',
         hint: 'Each benefit is calculated from these dates. Leave the field empty if there was no prior payment.',
+        avisoTerminado:
+          'The contract is terminated: after saving, recalculate the settlement so it uses these dates.',
         fields: {
           general: 'Last payment',
           prima: 'Last bonus payment',
@@ -6269,7 +6271,7 @@ export const en: AppDict = {
         total: 'Total',
         formaPago: 'Payment method',
         radian: 'RADIAN status',
-        registroCompra: 'REG',
+        estadoRecepcion: 'REC',
       },
       tipos: {
         factura_venta: 'Invoice',

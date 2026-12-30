@@ -68,20 +68,14 @@ export class ContratoService extends BaseHttpService {
   }
 
   /**
-   * Fechas de último pago con las que arranca la liquidación.
+   * Corrige las fechas de último pago, también en un contrato terminado.
    *
-   * Deciden **desde cuándo** se liquida cada prestación, así que se cargan antes
-   * de terminar el contrato: corregirlas después obliga a reliquidar.
-   *
-   * ⚠️ El ERP anterior las guarda con un `PUT` sobre el propio contrato y las lee
-   * con `serializador=parametros_iniciales`. Acá se reusa `update` para no
-   * inventar un endpoint; ver el pendiente en `humano/PENDIENTES.md`.
+   * Tiene endpoint propio porque el editar del contrato rechaza cambiarlas. Viajan
+   * **solo las que cambian**; `null` es "sin pago previo". No recalcula la
+   * liquidación: si ya existe, hay que reliquidarla.
    */
-  guardarParametrosIniciales(
-    id: number,
-    payload: ParametrosInicialesPayload,
-  ): Observable<Contrato> {
-    return this.patch<Contrato>(`${this.resourcePath}${id}/`, payload);
+  actualizarFechasUltimoPago(payload: FechasUltimoPagoPayload): Observable<Contrato> {
+    return this.patch<Contrato>(`${this.resourcePath}fechas-ultimo-pago/`, payload);
   }
 }
 
@@ -100,9 +94,14 @@ export interface TerminarContratoPayload {
 }
 
 /** Las cuatro fechas de último pago del contrato. */
-export interface ParametrosInicialesPayload {
+export interface FechasUltimoPago {
   readonly fecha_ultimo_pago: string | null;
   readonly fecha_ultimo_pago_prima: string | null;
   readonly fecha_ultimo_pago_cesantia: string | null;
   readonly fecha_ultimo_pago_vacacion: string | null;
+}
+
+/** Lo que pide `fechas-ultimo-pago/`: el contrato y solo las fechas que cambian. */
+export interface FechasUltimoPagoPayload extends Partial<FechasUltimoPago> {
+  readonly contrato_id: number;
 }

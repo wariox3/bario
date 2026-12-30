@@ -120,6 +120,7 @@ export {
   iniciarObservabilidad,
   provideObservabilidad,
   observabilidadInterceptor,
+  recargarPorBloqueDiferido,
   SENTRY_PRODUCCION,
 } from './lib/observabilidad';
 export type { ObservabilidadOptions, SentryConfig } from './lib/observabilidad';

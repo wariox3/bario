@@ -124,8 +124,8 @@ export const COLUMNS: readonly ColumnDef[] = [
     width: '190px',
   },
   {
-    field: 'registro_compra',
-    headerKey: `${I18N}.columns.registroCompra`,
+    field: 'estado_recepcion',
+    headerKey: `${I18N}.columns.estadoRecepcion`,
     type: 'boolean',
     width: '70px',
     align: 'center',

@@ -24,6 +24,11 @@ describe('readModuleAccessFlags', () => {
     expect(readModuleAccessFlags({ ...MIEMBRO, aplicaciones: [] })).toEqual(new Set());
   });
 
+  it('una membresía sin el campo aplicaciones no rompe: Set vacío', () => {
+    const sinCampo = { ...MIEMBRO } as Parameters<typeof readModuleAccessFlags>[0];
+    expect(readModuleAccessFlags(sinCampo)).toEqual(new Set());
+  });
+
   it.each(['propietario', 'administrador', 'soporte'] as const)(
     '%s entra a todo aunque no tenga aplicaciones',
     (bandera) => {

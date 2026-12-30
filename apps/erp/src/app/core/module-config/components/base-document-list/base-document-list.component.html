@@ -56,6 +56,8 @@
     [(visible)]="afectacionVisible"
     [documentoId]="afectacionDocumentoId()"
   />
+} @error {
+  <lib-chunk-no-carga />
 }
 
 <!-- Importación por Excel: mismo criterio de carga diferida que la afectación. -->
@@ -73,6 +75,8 @@
     [exampleConfig]="importExample()"
     (importRequested)="importar.submit($event)"
   />
+} @error {
+  <lib-chunk-no-carga />
 }
 
 <p-confirmDialog />

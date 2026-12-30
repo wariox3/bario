@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.58](https://github.com/wariox3/bario/compare/v0.1.57...v0.1.58) (2026-12-30)
+
+### Bug Fixes
+
+- **humano:** mostrar la fecha hasta al editar un contrato indefinido terminado ([4abd56b](https://github.com/wariox3/bario/commit/4abd56bcfb8afac22d4faf69f1a35fd74fd72368))
+
+## [0.1.57](https://github.com/wariox3/bario/compare/v0.1.56...v0.1.57) (2026-12-30)
+
+### Features
+
+- **humano:** corregir las fechas de último pago también en contratos terminados ([d39d641](https://github.com/wariox3/bario/commit/d39d6414bd65fa88d5aa4dd780ecbaa88b1475d9))
+
+## [0.1.56](https://github.com/wariox3/bario/compare/v0.1.55...v0.1.56) (2026-12-29)
+
+### Bug Fixes
+
+- **observabilidad:** quitar de Sentry el ruido de HTTP y de chunks sin cargar ([d91f75d](https://github.com/wariox3/bario/commit/d91f75d38120b9ccc4481aa6128fa0671f22a401))
+- **recepcion:** la columna REC muestra el estado de recepción ([6427373](https://github.com/wariox3/bario/commit/64273737063bae1576b5101a295b44759d82b0c9))
+
 ## [0.1.55](https://github.com/wariox3/bario/compare/v0.1.54...v0.1.55) (2026-12-28)
 
 ### Features

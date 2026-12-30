@@ -29,6 +29,7 @@ import type { AppDict } from '@erp/i18n';
 import { ContratoService } from '../../contrato.service';
 import { CONTRATO_LIST_PATH } from '../../contrato.constants';
 import type { Contrato } from '../../contrato.model';
+import type { ParametrosInicialesModalData } from '../../components/parametros-iniciales-modal/parametros-iniciales-modal.component';
 import type { TerminarContratoModalData } from '../../components/terminar-contrato-modal/terminar-contrato-modal.component';
 
 /** Una de las cuatro fechas de último pago: su etiqueta i18n y el valor ya formateado. */
@@ -75,8 +76,8 @@ export class ContratoDetailComponent implements OnInit {
   private readonly utilidadesMenu = viewChild<Menu>('utilidadesMenu');
 
   /**
-   * Entradas del dropdown "Utilidades" — lo que se corrige sobre un contrato
-   * vigente. `computed` y no un getter: recrear el array en cada detección de
+   * Entradas del dropdown "Utilidades" — lo que se corrige sobre un contrato,
+   * vigente o terminado. `computed` y no un getter: recrear el array en cada detección de
    * cambios le hace perder el primer click a `p-menu`.
    */
   protected readonly utilidadesItems = computed<MenuItem[]>(() => [
@@ -200,7 +201,8 @@ export class ContratoDetailComponent implements OnInit {
               fechaUltimoPagoPrima: c.fecha_ultimo_pago_prima,
               fechaUltimoPagoCesantia: c.fecha_ultimo_pago_cesantia,
               fechaUltimoPagoVacacion: c.fecha_ultimo_pago_vacacion,
-            },
+              terminado: c.estado_terminado,
+            } satisfies ParametrosInicialesModalData,
           });
           return ref ? ref.onClose : EMPTY;
         }),

@@ -82,7 +82,9 @@ export function readModuleAccessFlags(
   if (administraContenedor(contenedor) || contenedor.soporte) return null;
 
   const flags = new Set<AccesoFlagName>();
-  for (const aplicacion of contenedor.aplicaciones) {
+  // `?? []`: una membresía sin `aplicaciones` (respuesta de un backend anterior
+  // al campo) no debe tumbar el menú; queda solo General.
+  for (const aplicacion of contenedor.aplicaciones ?? []) {
     const acceso = APLICACION_ACCESO.get(aplicacion);
     if (acceso !== undefined) flags.add(accesoFlag(acceso));
   }

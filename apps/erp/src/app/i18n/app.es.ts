@@ -2531,6 +2531,8 @@ export const es: AppDict = {
         title: 'Parámetros iniciales',
         subtitle: 'Punto de partida de la liquidación',
         hint: 'Desde estas fechas se liquida cada prestación. Deja el campo vacío si no hubo un pago previo.',
+        avisoTerminado:
+          'El contrato está terminado: después de guardar, reliquida la liquidación para que tome estas fechas.',
         fields: {
           general: 'Último pago',
           prima: 'Último pago de prima',
@@ -6365,7 +6367,7 @@ export const es: AppDict = {
         total: 'Total',
         formaPago: 'Forma de pago',
         radian: 'Estado RADIAN',
-        registroCompra: 'REC',
+        estadoRecepcion: 'REC',
       },
       tipos: {
         factura_venta: 'Factura',

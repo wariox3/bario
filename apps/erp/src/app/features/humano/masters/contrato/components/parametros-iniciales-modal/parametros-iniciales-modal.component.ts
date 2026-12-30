@@ -7,7 +7,7 @@ import { MascaraFechaDirective } from '@reddoc/ui';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { FormErrorService, I18nService, ToastService, fromIsoDate, toIsoDate } from '@reddoc/core';
 import type { AppDict } from '@erp/i18n';
-import { ContratoService } from '../../contrato.service';
+import { ContratoService, type FechasUltimoPago } from '../../contrato.service';
 
 /** Datos con los que la ficha abre el modal: las cuatro fechas que ya tiene. */
 export interface ParametrosInicialesModalData {
@@ -17,14 +17,17 @@ export interface ParametrosInicialesModalData {
   readonly fechaUltimoPagoPrima: string | null;
   readonly fechaUltimoPagoCesantia: string | null;
   readonly fechaUltimoPagoVacacion: string | null;
+  /** Terminado ya tiene liquidación: el modal avisa que hay que reliquidarla. */
+  readonly terminado: boolean;
 }
 
 /**
  * Las cuatro **fechas de último pago** del contrato: general, prima, cesantía y
  * vacación.
  *
- * Deciden desde cuándo se liquida cada prestación, así que se cargan **antes** de
- * terminar el contrato: corregirlas después obliga a reliquidar.
+ * Deciden desde cuándo se liquida cada prestación. Se pueden corregir también con
+ * el contrato terminado, pero su liquidación no se recalcula sola: hay que
+ * reliquidarla, y por eso el modal lo avisa.
  *
  * Ninguna es obligatoria — un contrato nuevo no tiene pagos previos y el backend
  * acepta nulo.
@@ -68,18 +71,17 @@ export class ParametrosInicialesModalComponent {
   protected onSubmit(): void {
     if (this.isSaving()) return;
 
-    const raw = this.form.getRawValue();
+    const cambios = this.fechasCambiadas();
+    if (Object.keys(cambios).length === 0) {
+      this.ref.close();
+      return;
+    }
+
     const toasts = this.t().entities.contrato.parametrosIniciales.toasts;
 
     this.isSaving.set(true);
     this.service
-      .guardarParametrosIniciales(this.datos.contratoId, {
-        // Un campo vacío es "sin pago previo", no "sin cambio": viaja como null.
-        fecha_ultimo_pago: toIsoDate(raw.fecha_ultimo_pago),
-        fecha_ultimo_pago_prima: toIsoDate(raw.fecha_ultimo_pago_prima),
-        fecha_ultimo_pago_cesantia: toIsoDate(raw.fecha_ultimo_pago_cesantia),
-        fecha_ultimo_pago_vacacion: toIsoDate(raw.fecha_ultimo_pago_vacacion),
-      })
+      .actualizarFechasUltimoPago({ contrato_id: this.datos.contratoId, ...cambios })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -96,5 +98,26 @@ export class ParametrosInicialesModalComponent {
 
   protected onCancel(): void {
     this.ref.close();
+  }
+
+  /**
+   * Solo las fechas distintas a las que tenía el contrato: el backend valida todas
+   * las que recibe, y una vieja que nadie tocó no debe impedir guardar las demás.
+   * Un campo que se vació sí es un cambio: viaja como `null`, "sin pago previo".
+   */
+  private fechasCambiadas(): Partial<FechasUltimoPago> {
+    const raw = this.form.getRawValue();
+    const originales: FechasUltimoPago = {
+      fecha_ultimo_pago: this.datos.fechaUltimoPago,
+      fecha_ultimo_pago_prima: this.datos.fechaUltimoPagoPrima,
+      fecha_ultimo_pago_cesantia: this.datos.fechaUltimoPagoCesantia,
+      fecha_ultimo_pago_vacacion: this.datos.fechaUltimoPagoVacacion,
+    };
+    const cambios: { -readonly [K in keyof FechasUltimoPago]?: FechasUltimoPago[K] } = {};
+    for (const campo of Object.keys(originales) as (keyof FechasUltimoPago)[]) {
+      const fecha = toIsoDate(raw[campo]);
+      if (fecha !== originales[campo]) cambios[campo] = fecha;
+    }
+    return cambios;
   }
 }

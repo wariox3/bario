@@ -59,6 +59,11 @@ export const contenedoresEn: ContenedoresDict = {
         sub: 'You do not have any workspaces assigned yet.',
         cta: 'Create first company',
       },
+      error: {
+        title: 'We could not load your companies',
+        sub: 'Check your connection and try again in a moment.',
+        cta: 'Retry',
+      },
     },
     expired: {
       badge: 'Expired',

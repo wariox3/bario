@@ -198,6 +198,21 @@
             <p class="cl-empty__title">{{ t().contenedores.list.empty.noResults.title }}</p>
             <p class="cl-empty__sub">{{ t().contenedores.list.empty.noResults.sub }}</p>
           </div>
+        } @else if (cargaFallida()) {
+          <div class="cl-empty">
+            <span class="cl-empty__icon-wrap">
+              <i class="pi pi-exclamation-triangle"></i>
+            </span>
+            <p class="cl-empty__title">{{ t().contenedores.list.empty.error.title }}</p>
+            <p class="cl-empty__sub">{{ t().contenedores.list.empty.error.sub }}</p>
+            <p-button
+              class="mt-4"
+              [label]="t().contenedores.list.empty.error.cta"
+              icon="pi pi-refresh"
+              [outlined]="true"
+              (onClick)="reintentar()"
+            />
+          </div>
         } @else {
           <div class="cl-empty">
             <span class="cl-empty__icon-wrap">
@@ -214,6 +229,8 @@
   @if (capabilities().ideas) {
     @defer (on idle) {
       <lib-ideas class="mt-4" />
+    } @error {
+      <!-- Accesorio y sin clic de por medio: si su chunk no carga, no se muestra. -->
     }
   }
 </div>
@@ -230,6 +247,8 @@
       (created)="onContenedorCreated()"
     />
   }
+} @error {
+  <lib-chunk-no-carga />
 }
 
 @defer (when showEdit()) {
@@ -242,6 +261,8 @@
       (imagenChanged)="onContenedorImagenChanged()"
     />
   }
+} @error {
+  <lib-chunk-no-carga />
 }
 
 @defer (when showTransfer()) {
@@ -253,6 +274,8 @@
       (transferred)="onContenedorTransferred()"
     />
   }
+} @error {
+  <lib-chunk-no-carga />
 }
 
 @defer (when showDelete()) {
@@ -264,6 +287,8 @@
       (deleted)="onContenedorDeleted()"
     />
   }
+} @error {
+  <lib-chunk-no-carga />
 }
 
 @defer (when showSupport()) {
@@ -274,6 +299,8 @@
       (added)="onSupportAdded()"
     />
   }
+} @error {
+  <lib-chunk-no-carga />
 }
 
 @defer (when showInvite()) {
@@ -284,4 +311,6 @@
       (visibleChange)="onInviteClose($event)"
     />
   }
+} @error {
+  <lib-chunk-no-carga />
 }

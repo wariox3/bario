@@ -1937,6 +1937,7 @@ export interface AppDict
         title: string;
         subtitle: string;
         hint: string;
+        avisoTerminado: string;
         fields: { general: string; prima: string; cesantia: string; vacacion: string };
         toasts: {
           success: { title: string; desc: string };
@@ -4964,7 +4965,7 @@ export interface AppDict
         total: string;
         formaPago: string;
         radian: string;
-        registroCompra: string;
+        estadoRecepcion: string;
       };
       tipos: Record<'factura_venta' | 'nota_credito' | 'nota_debito', string>;
       radianEstados: Record<'sin_eventos' | 'acuse' | 'recibo' | 'aceptada' | 'reclamada', string>;

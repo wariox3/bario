@@ -57,6 +57,7 @@ export interface ContenedoresDict {
     empty: {
       noResults: { title: string; sub: string };
       noContenedores: { title: string; sub: string; cta: string };
+      error: { title: string; sub: string; cta: string };
     };
     expired: {
       badge: string;
