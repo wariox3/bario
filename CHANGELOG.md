@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.57](https://github.com/wariox3/bario/compare/v0.1.56...v0.1.57) (2026-12-30)
+
+### Features
+
+- **humano:** corregir las fechas de último pago también en contratos terminados ([d39d641](https://github.com/wariox3/bario/commit/d39d6414bd65fa88d5aa4dd780ecbaa88b1475d9))
+
 ## [0.1.56](https://github.com/wariox3/bario/compare/v0.1.55...v0.1.56) (2026-12-29)
 
 ### Bug Fixes
