@@ -1937,6 +1937,7 @@ export interface AppDict
         title: string;
         subtitle: string;
         hint: string;
+        avisoTerminado: string;
         fields: { general: string; prima: string; cesantia: string; vacacion: string };
         toasts: {
           success: { title: string; desc: string };

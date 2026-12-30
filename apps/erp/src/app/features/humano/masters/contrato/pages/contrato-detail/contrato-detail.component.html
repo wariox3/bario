@@ -16,8 +16,9 @@
   />
   @if (contrato(); as c) {
     <!-- Editar, Terminar y Utilidades fundidos en un segmento, como el grupo de las
-         fichas de documento; Volver queda suelto. Terminar y Utilidades solo mientras
-         el contrato siga vigente: terminado, el grupo queda con Editar.
+         fichas de documento; Volver queda suelto. Terminar solo mientras el contrato
+         siga vigente; Utilidades siempre, porque las fechas de último pago también
+         se corrigen en un contrato terminado.
 
          Terminar queda como botón y no dentro de Utilidades: cierra el contrato
          y fabrica la liquidación, no es una utilidad más. Va en `danger` y no en
@@ -57,21 +58,19 @@
           size="small"
           (onClick)="onTerminar()"
         />
-        <p-button
-          type="button"
-          [label]="t().entities.contrato.utilidades.action"
-          icon="pi pi-chevron-down"
-          iconPos="right"
-          severity="secondary"
-          [outlined]="true"
-          size="small"
-          (onClick)="toggleUtilidades($event)"
-        />
       }
+      <p-button
+        type="button"
+        [label]="t().entities.contrato.utilidades.action"
+        icon="pi pi-chevron-down"
+        iconPos="right"
+        severity="secondary"
+        [outlined]="true"
+        size="small"
+        (onClick)="toggleUtilidades($event)"
+      />
     </p-buttongroup>
-    @if (!c.estado_terminado) {
-      <p-menu #utilidadesMenu [popup]="true" [model]="utilidadesItems()" appendTo="body" />
-    }
+    <p-menu #utilidadesMenu [popup]="true" [model]="utilidadesItems()" appendTo="body" />
   }
 </header>
 

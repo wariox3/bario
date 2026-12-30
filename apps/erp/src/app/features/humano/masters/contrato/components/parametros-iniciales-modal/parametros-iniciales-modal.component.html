@@ -22,6 +22,15 @@
 
   <p class="m-0 text-[0.78rem] leading-relaxed text-brand-muted">{{ m.hint }}</p>
 
+  @if (datos.terminado) {
+    <p
+      class="m-0 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[0.78rem] leading-relaxed text-amber-800"
+    >
+      <i class="pi pi-exclamation-triangle mt-[0.2rem] text-[0.8rem]"></i>
+      <span>{{ m.avisoTerminado }}</span>
+    </p>
+  }
+
   <div class="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
     <div class="flex flex-col gap-1.5">
       <label for="fecha_ultimo_pago" class="text-[0.855rem] font-semibold text-brand-text">
